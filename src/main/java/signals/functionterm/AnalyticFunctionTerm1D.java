@@ -39,41 +39,24 @@ implements AnalyticFunctionTerm {
 		return formatter.format(getAmplitude())+" \u00D7 ";
 	}
 
-	/**
-	 * returns "(x - x0)/b" or "x/b" or "x-x0" or "x" (if x0 is pos). If x0 is neg, returns (x + x0) 
-	 */
-	public String formattedParamString( String param ) {
+    /** Format the coordinate used by the generator, using the current display precision. */
+    protected static String coordinateArgument(String variable, double center, double scale) {
+        NumberFormat format = Core.getDisplayOptions().getFormat();
+        String shifted = variable;
+        if (center > 0) shifted += " - " + format.format(center);
+        if (center < 0) shifted += " + " + format.format(-center);
+        if (scale == 1) return shifted;
+        return center == 0 ? variable + "/" + format.format(scale)
+                : "(" + shifted + ") / " + format.format(scale);
+    }
 
-		NumberFormat formatter = Core.getDisplayOptions().getFormat();
+    public String formattedParamString(String variable) {
+        return coordinateArgument(variable, hasCenter() ? getCenter() : 0, hasWidth() ? getWidth() : 1);
+    }
 
-		String shifted = null; 
-		if( !hasCenter() || getCenter() == 0 ) shifted = param; 
-		else if(getCenter() > 0) shifted = param + " - " + formatter.format( getCenter() ); 
-		else shifted = param + " + " + formatter.format( -1*getCenter() );
-
-		if( !hasWidth() || getWidth() == 1 ) return shifted; //return "x" or "x - x0" 
-		if( !hasCenter() || getCenter() == 0 ) return param + "/" + formatter.format(getWidth()); //return "x / b" 
-		return "(" + shifted + ") / " + formatter.format(getWidth()); //return "(x - x0) / b" 
-
-	}
-
-	/**
-	 * returns "(x + x0)/b" or "x/b" or "x+x0" or "x" (if x0 is pos). If x0 is neg, returns (x - x0) 
-	 */
-	public String formattedParamStringNeg( String param ) {
-
-		NumberFormat formatter = Core.getDisplayOptions().getFormat();
-
-		String shifted = null; 
-		if( !hasCenter() || getCenter() == 0 ) shifted = param; 
-		else if(getCenter() > 0) shifted = param + " + " + formatter.format( getCenter() ); 
-		else shifted = param + " - " + formatter.format( -1*getCenter() );
-
-		if( !hasWidth() || getWidth() == 1 ) return shifted; //return "x" or "x + x0" 
-		if( !hasCenter() || getCenter() == 0 ) return param + "/" + formatter.format(getWidth()); //return "x / b" 
-		return "(" + shifted + ") / " + formatter.format(getWidth()); //return "(x + x0) / b" 
-
-	}
+    public String formattedParamStringNeg(String variable) {
+        return coordinateArgument(variable, hasCenter() ? -getCenter() : 0, hasWidth() ? getWidth() : 1);
+    }
 
 	public int amplitude_idx, center_idx, width_idx;
 

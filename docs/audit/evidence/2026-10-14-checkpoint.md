@@ -1,5 +1,8 @@
 # SignalShow audit checkpoint — October 15, 2026
 
+Newer code-only work: [November 5 audit checkpoint](2026-11-05-code-math.md#checkpoint-and-reproduction).
+The following describes the October release.
+
 ## Current state
 
 Juliet requested a new release and a link when ready. **1.2.7 is published as the

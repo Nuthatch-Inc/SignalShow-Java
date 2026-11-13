@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Locale;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,10 +15,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import signals.gui.Colors;
 import signals.io.ComplexIO;
 import signals.operation.RealOp;
+import signals.operation.SquaredMagnitudeOp;
 import signals.operation.ThresholdOp;
 import signals.operation.TimesOp;
 
@@ -109,6 +112,34 @@ class ComplexDataWorkflowTest {
         assertDoesNotThrow(() -> ComplexIO.read(file.toFile())));
     assertEquals(64, reopened.getDimension());
     assertSameSamples(source, reopened);
+  }
+
+  @ParameterizedTest @CsvSource({"true,true,de","true,false,fr","false,true,fr","false,false,de"})
+  void complexFilesRoundTripAcrossRegionalSettings(boolean image,boolean centered,String language,
+          @TempDir Path directory) throws IOException {
+    int w=32,h=image?16:1;
+    double[] real=new double[w*h],imag=new double[w*h];
+    for(int k=0;k<real.length;k++){real[k]=(k%7-3)*.125;imag[k]=1.234+(k%5)*.25;}
+    String name="Étude 30°";
+    Function source=image?FunctionFactory.createFunction2D(real,imag,centered,name,w,h)
+                         :FunctionFactory.createFunction1D(real,imag,centered,name);
+    source.setDescriptor(name);
+    Path file=directory.resolve("complex.txt");
+    Locale prior=Locale.getDefault(Locale.Category.FORMAT);
+    try {
+      Locale.setDefault(Locale.Category.FORMAT,Locale.US);
+      ComplexIO.write(file.toFile(),source);
+      Locale.setDefault(Locale.Category.FORMAT,Locale.forLanguageTag(language));
+      Function loaded=ComplexIO.read(file.toFile());
+      assertSameSamples(source,loaded);
+      Function intensity=new SquaredMagnitudeOp(new ParameterBlock()).create(loaded);
+      for(int k=0;k<real.length;k++)assertEquals(real[k]*real[k]+imag[k]*imag[k],intensity.getReal()[k],1e-12);
+      ComplexIO.write(file.toFile(),loaded);
+      Locale.setDefault(Locale.Category.FORMAT,Locale.US);
+      assertSameSamples(source,ComplexIO.read(file.toFile()));
+    } finally {
+      Locale.setDefault(Locale.Category.FORMAT,prior);
+    }
   }
 
   @Test

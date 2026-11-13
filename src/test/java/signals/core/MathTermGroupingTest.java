@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import signals.functionterm.ConstantFunctionTerm1D;
+import signals.functionterm.DataFunctionTerm2D;
 import signals.functionterm.XYFunctionTerm2D;
 import signals.operation.SquaredMagnitudeOp;
 
@@ -43,6 +45,52 @@ class MathTermGroupingTest extends MathAuditSupport {
         OperatorSystem downstream = image ? new OperatorSystem2D(rule, new ArrayList<>(List.of(source)), ops)
                 : new OperatorSystem1D(rule, new ArrayList<>(List.of(source)), ops);
         assertSamples(downstream.getFunction(), image, centered, real * real + imag * imag, 0);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false,true","false,false","true,true","true,false"})
+    void zeroProductDoesNotRemoveOtherTerms(boolean image,boolean centered) {
+        int f=CombineTermsRule.FUNCTION_TERM;
+        int[] tokens={f,CombineTermsRule.ADD,f,CombineTermsRule.MULTIPLY,f};
+        Function source;
+        if(image) {
+            FunctionPart2D r=part2D(new double[]{2,5,1},3,tokens),i=part2D(new double[]{-3,2,1},3,tokens);
+            r.getTermsList().set(2,new signals.functionterm.ZeroFunctionTerm2D(new ParameterBlock()));
+            i.getTermsList().set(2,new signals.functionterm.ZeroFunctionTerm2D(new ParameterBlock()));
+            source=new RealImagFunction2D(r,i,"A+B*Zero",64,32,centered);
+        } else {
+            FunctionPart1D r=part1D(new double[]{2,5,1},3,tokens),i=part1D(new double[]{-3,2,1},3,tokens);
+            r.getTermsList().set(2,new signals.functionterm.ZeroFunctionTerm1D(new ParameterBlock()));
+            i.getTermsList().set(2,new signals.functionterm.ZeroFunctionTerm1D(new ParameterBlock()));
+            source=new RealImagFunction1D(r,i,"A+B*Zero",64,centered);
+        }
+        assertSamples(source,image,centered,2,-3);
+        assertSamples(new SquaredMagnitudeOp(new ParameterBlock()).create(source),image,centered,13,0);
+        int length=image?64*32:64;
+        assertArrayEquals(new double[length],Zeros.zeros(length),0,"the shared Zero term stays zero");
+    }
+
+    @ParameterizedTest @CsvSource({"2,true","2,false","3,true","3,false","4,true","4,false"})
+    void rebuildingACompositeDoesNotEditItsOriginalSampledImages(int operator,boolean centered) {
+        int w=64,h=32;
+        double[] a=new double[w*h],b=new double[a.length],expected=new double[a.length];
+        for(int k=0;k<a.length;k++){
+            a[k]=.25+(k%13)*.05;b[k]=-.75+(k%9)*.125;
+            expected[k]=switch(operator){case CombineTermsRule.ADD -> a[k]+b[k];
+                    case CombineTermsRule.SUBTRACT -> a[k]-b[k];default -> a[k]*b[k];};
+        }
+        Function2D src=image(a,b,w,h,centered),copy=(Function2D)src.clone();
+        FunctionTerm2D left=copy.getPartA().getTermsList().get(0),right=copy.getPartB().getTermsList().get(0);
+        var combined=new FunctionPart2D(new ArrayList<>(List.of(left,right)),new CombineTermsRule(new int[]{1,operator,1}));
+        copy.setPartA(combined);
+        for(int edit=0;edit<2;edit++){
+            copy.setPartA(combined);
+            assertArrayEquals(expected,copy.getReal(),1e-12,"repeat calculation uses original samples");
+            assertArrayEquals(b,copy.getImaginary(),0,"an operand shared with the other channel stays intact");
+            assertArrayEquals(a,((DataFunctionTerm2D)left).getOriginalData(),0);
+            assertArrayEquals(b,((DataFunctionTerm2D)right).getOriginalData(),0);
+        }
+        assertImage(src,a,b,w,h,centered);
     }
 
     private static double expected(String expression, double[] v) {

@@ -1,0 +1,1 @@
+12 complex grating/chirp configurations; 24576 pixels; both printed components, Real and Intensity verified; maximum error 8.882e-16

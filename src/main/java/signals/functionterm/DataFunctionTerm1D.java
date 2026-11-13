@@ -203,34 +203,18 @@ public class DataFunctionTerm1D extends AnalyticFunctionTerm1D {
 		return output;
 	}
 
-	private double[] createCropped(int dimension, boolean zeroCentered) {
+    private double[] createCropped(int dimension, boolean zeroCentered) {
+        int center = (int)getCenter() + (zeroCentered ? dimension / 2 : 0);
+        int halfWidth = (int)getWidth();
+        int left = Math.max(0, center - halfWidth);
+        int right = Math.min(dimension - 1, center + halfWidth);
+        if (right < left) return new double[dimension];
 
-		int center = (int)getCenter();  
-		int width = 2*(int)getWidth(); 
-
-		if( zeroCentered ) {
-
-			center += dimension/2; ; 
-		}
-
-		int left = boundValue( center - width/2, 0, dimension-1 ); 
-		int right = boundValue( center + width/2, 0, dimension-1 );
-
-		
-		double[] output = getScaledResizedData(dimension, zeroCentered);
-		
-		for( int i = 0; i < left; ++i ) {
-			
-			output[i] = 0; 
-		}
-		
-		for( int i = right+1; i < dimension; ++i ) {
-			
-			output[i] = 0;
-		}
-
-		return output; 
-	}
+        double[] output = getScaledResizedData(dimension, zeroCentered);
+        java.util.Arrays.fill(output, 0, left, 0);
+        java.util.Arrays.fill(output, right + 1, dimension, 0);
+        return output;
+    }
 
 	@SuppressWarnings("unchecked")
 	public void initTypeModel( DataGeneratorTypeModel model ) {

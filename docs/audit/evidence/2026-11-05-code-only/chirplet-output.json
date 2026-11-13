@@ -1,0 +1,64 @@
+{
+  "offsets": [
+    16,
+    0
+  ],
+  "root": [
+    2,
+    1
+  ],
+  "bessel": {
+    "default": [
+      -0.5668240889093903,
+      0.5668240889093903
+    ],
+    "radial": [
+      0.5668240889093903,
+      0.5668240889093903
+    ]
+  },
+  "polar": [
+    {
+      "centered": true,
+      "radiusZero": [
+        32,
+        16
+      ],
+      "atTopLeft": [
+        35.77708763999664,
+        153.434948822922
+      ],
+      "atBottomLeft": [
+        35.34119409414458,
+        -154.88516511385544
+      ],
+      "atRadiusZero": [
+        0,
+        0
+      ]
+    },
+    {
+      "centered": false,
+      "radiusZero": [
+        0,
+        0
+      ],
+      "atTopLeft": [
+        0,
+        90
+      ],
+      "atBottomLeft": [
+        31,
+        0
+      ],
+      "atRadiusZero": [
+        0,
+        90
+      ]
+    }
+  ],
+  "restoredRectanglePeaks": [
+    2,
+    3
+  ]
+}

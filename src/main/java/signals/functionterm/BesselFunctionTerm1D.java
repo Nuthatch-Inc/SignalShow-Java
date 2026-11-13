@@ -65,60 +65,7 @@ public class BesselFunctionTerm1D extends AnalyticFunctionTerm1D {
 		for ( int i = 0; i < dimension; i++ )  { //i in array coordinates
 
 			double c = Math.PI * Math.abs( ( indices[i] - center ) / width ); 
-			double besselF = 0;
-
-			if( order == 0 ) {
-
-				besselF = Bessel.J0( c ); 
-
-			} else if ( order == 1 ) {
-
-				besselF = Bessel.J1( c );
-
-			} else { //recursive case
-
-				//special case, don't bother to calculate
-				if( c == 0 ) {
-
-					besselF = 0; 
-
-				} else {
-
-					double besselF1 = Bessel.J1( c ); 
-					double besselF0 = Bessel.J0( c ); 
-
-					for( int j = 2; j <= order; j++ ) {
-
-						besselF = 2 * ( j - 1) / c * besselF1 - besselF0; 
-						besselF0 = besselF1; 
-						besselF1 = besselF; 
-
-					} //end for
-
-				} //end else
-
-			} //end recursive case
-
-			//
-			// Fix round-off errors
-			//
-
-			if( besselF > 1) {
-
-				besselF = 0; 
-			}
-
-			if( order > 5 ) {
-
-				if( ( ( 3 * c / order < 1 ) && ( Math.abs( besselF ) > .0001 ) ) ||
-						( c < 8.6 ) && ( besselF < 0 ) ) {
-
-					besselF = 0; 
-				} 
-			}
-
-			//multiply by amplitude and store in array
-			bessel[i] = amplitude * besselF;
+			bessel[i] = amplitude * Bessel.nonnegativeJn(order, c);
 
 		}	
 
@@ -163,6 +110,6 @@ public class BesselFunctionTerm1D extends AnalyticFunctionTerm1D {
 	
 	@Override
 	public String getEquation(String[] variables) {
-		return amplitudeMultiplierString() + "J" + getOrder() + "["+formattedParamString(variables[0])+"]"; 
+		return amplitudeMultiplierString() + "J" + getOrder() + "[π × |" + formattedParamString(variables[0]) + "|]";
 	}
 }

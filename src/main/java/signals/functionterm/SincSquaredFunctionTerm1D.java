@@ -75,6 +75,6 @@ public class SincSquaredFunctionTerm1D extends AnalyticFunctionTerm1D {
 	
 	@Override
 	public String getEquation(String[] variables) {
-		return amplitudeMultiplierString() + "SINC\00B2["+formattedParamString(variables[0])+"]"; 
+		return amplitudeMultiplierString() + "SINC²[" + formattedParamString(variables[0]) + "]";
 	}
 }

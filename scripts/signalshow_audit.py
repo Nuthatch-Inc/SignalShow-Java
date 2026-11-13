@@ -49,6 +49,17 @@ def validate(data):
             assert row['evidence'], f'{row["id"]}: reviewed checks require evidence'
         if 'not-applicable' in row['checks'].values():
             assert row.get('notApplicable'), row['id']
+    differences = data['chirpletDifferences']
+    diff_ids = [row['id'] for row in differences]
+    assert len(diff_ids) == len(set(diff_ids)), 'Duplicate Chirplet difference'
+    for row in differences:
+        assert re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', row['id']), row['id']
+        assert re.fullmatch(r'[0-9a-f]{40}', row['chirpletRevision']), row['id']
+        source = Path(row['chirpletSource'])
+        assert not source.is_absolute() and '..' not in source.parts, row['id']
+        assert all(row.get(k) for k in ('id', 'title', 'signalshow', 'chirplet', 'effect', 'chirpletSource', 'reviewedOn')), row
+        assert set(row['mathIds']) <= set(ids), row['id']
+        assert row['evidence'] and set(row['evidence']) <= evidence.keys(), row['id']
     scenarios = data['scenarios']
     ids = [row['id'] for row in scenarios]
     assert len(ids) == len(set(ids)), 'Duplicate scenario IDs'
@@ -98,7 +109,7 @@ def render(data):
            '<h1>Testing matrix</h1>',
            f'<p>{esc(data["purpose"])}</p>',
            f'<p class="muted">Updated {esc(data["reviewedOn"])} · baseline <code>{esc(data["baselineCommit"][:10])}</code> plus local changes</p>',
-           '<nav aria-label="Report sections"><a href="#queue">Current work</a><a href="#usage">Usage</a><a href="#files">Files</a><a href="#math">Mathematics</a><a href="#memory">Memory</a><a href="#platform">Platforms</a><a href="#human">Human testing</a><a href="#evidence">Evidence</a></nav>',
+           '<nav aria-label="Report sections"><a href="#queue">Current work</a><a href="#usage">Usage</a><a href="#files">Files</a><a href="#math">Mathematics</a><a href="#chirplet-differences">Chirplet differences</a><a href="#memory">Memory</a><a href="#platform">Platforms</a><a href="#human">Human testing</a><a href="#evidence">Evidence</a></nav>',
            f'<div class="callout">{len(data["math"])} registered mathematical entries; {len(data["scenarios"])} bounded scenarios, {counts["checked"]} checked. These counts describe recorded evidence, not whole-application completion. Headless tests do not certify visible desktop behavior or Windows.</div>',
            '<section id="queue"><h2>Current work</h2>',
            f'<p>{esc(data["scenarioPlan"]["focus"])}</p>',
@@ -124,13 +135,24 @@ def render(data):
             steps = ''.join(f'<li>{esc(step)}</li>' for step in row['steps'])
             out.append(f'<tr id="{esc(row["id"])}"><td><strong>{esc(row["title"])}</strong><p><small>{esc(row["id"])} · {esc(row["priority"])}</small></p></td><td>{badge(row["status"])}<p>{esc(row["summary"])}</p><p><small>{esc(row["scope"])}</small></p></td><td><ol>{steps}</ol><p><strong>Expected:</strong> {esc(row["expected"])}</p></td><td>{evidence_links(row["evidence"])}<p><small>{esc(row["environment"])}</small></p></td></tr>')
         out.append('</tbody></table></div></section>')
-    out.append('<section id="math"><h2>Mathematical accuracy</h2><p>The registry inventory includes each 1D/2D function or operation separately. Definition, generated equations, numerical results, parameters and handbook explanations are independent checks. Specialized menus and demonstrations also require usage coverage.</p><div class="table-wrap"><table class="math"><thead><tr><th>Function / operation</th>')
+    out.append('<section id="math"><h2>Mathematical accuracy</h2><p>The registry inventory includes each 1D/2D function or operation separately. Definition, generated equations, numerical results, parameters and handbook explanations are independent checks. Specialized menus and demonstrations also require usage coverage. See the <a href="#chirplet-differences">running list of Chirplet differences</a>.</p><div class="table-wrap"><table class="math"><thead><tr><th>Function / operation</th>')
     out.extend(f'<th>{esc(check.title())}</th>' for check in CHECKS)
     out.append('<th>Verification scope and remaining work</th></tr></thead><tbody>')
+    differences_by_math = {}
+    for note in data['chirpletDifferences']:
+        for mid in note['mathIds']:
+            differences_by_math.setdefault(mid, []).append(note)
     for row in data['math']:
+        links = ' · '.join(f'<a href="#difference-{esc(n["id"])}">{esc(n["title"])}</a>' for n in differences_by_math.get(row['id'], []))
+        related = f'<p>Chirplet comparison: {links}</p>' if links else ''
         out.append(f'<tr id="{esc(row["id"])}"><td><strong>{esc(row["title"])}</strong><p><small>{esc(row["area"])}</small></p>{source_link(row["source"], row["class"])}</td>')
         out.extend(f'<td>{badge(row["checks"][check])}</td>' for check in CHECKS)
-        out.append(f'<td class="detail"><p>{esc(row["scope"])}</p><p><strong>Remaining:</strong> {esc(row["remaining"])}</p>{evidence_links(row["evidence"])}</td></tr>')
+        out.append(f'<td class="detail"><p>{esc(row["scope"])}</p>{related}<p><strong>Remaining:</strong> {esc(row["remaining"])}</p>{evidence_links(row["evidence"])}</td></tr>')
+    out.append('</tbody></table></div></section><section id="chirplet-differences"><h2>Chirplet differences</h2><p>Keep Java’s established conventions. Each note describes a verified difference and its consequence for someone using both applications.</p><div class="table-wrap"><table><thead><tr><th>Topic</th><th>Java SignalShow</th><th>Chirplet</th><th>What changes</th></tr></thead><tbody>')
+    for n in data['chirpletDifferences']:
+        ref = n['chirpletRevision']
+        url = f'https://github.com/Nuthatch-Inc/nuthatch-desktop/blob/{ref}/{quote(n["chirpletSource"], safe="/")}'
+        out.append(f'<tr id="difference-{esc(n["id"])}"><td><strong>{esc(n["title"])}</strong><p><small>{esc(n["reviewedOn"])}</small></p></td><td>{esc(n["signalshow"])}</td><td>{esc(n["chirplet"])}<p><a href="{esc(url)}"><code>{esc(n["chirpletSource"])}</code></a> <small>({esc(ref[:8])})</small></p></td><td>{esc(n["effect"])}<p>{evidence_links(n["evidence"])}</p></td></tr>')
     out.append('</tbody></table></div></section><section id="human"><h2>Human testing</h2>')
     for row in data['humanTesting']:
         out.append(f'<p><strong>{esc(row["tester"])}:</strong> {esc(row["status"])}. {esc(row["scope"])}</p>')

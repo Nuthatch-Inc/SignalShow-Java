@@ -862,3 +862,53 @@ Windows remains unverified for this continuation.
 - Expected behavior: Assistive tools can identify the editable controls by their existing visible names.
 - Actual behavior: Name/dimension labels were not associated with controls, operation fields relied on border titles, and numeric text children lacked names.
 - Notes / PR: Associate existing labels and propagate parameter names to spinner text children, preserving label-to-spinner semantics. Ten original cases fail at missing names after their accessible edits/computations succeed. All 91 affected checks and the full 1,252-test package pass. Mac state exposes the names and native Increment updates Gaussian amplitude/expression. Native direct text replacement still fails with -10005; the missing labels do not fully explain that separate limitation. See docs/audit/evidence/2026-10-15-accessibility.md.
+
+- ID: BUG-071
+- Title: Center-anchored 1D unwrapping used the wrong adjacent phase change
+- Status: fixed locally; source and synthetic phase checks, 2026-11-05
+- A nonconstant phase slope changed to the left of the selected anchor. Subtract the wrapped increment at i, between samples i and i+1. Known continuous chirps verify all samples and the chosen anchor. See docs/audit/evidence/2026-11-05-code-math.md.
+
+- ID: BUG-072
+- Title: Unwrapped images discarded phase on all four edges and could leave cut pixels at zero
+- Status: fixed locally; source and synthetic phase checks, 2026-11-05
+- Preserve the interior Goldstein solution. Assign the remaining rim and cut samples by local phase continuation. Smooth phase and measured complex phasors verified over entire rectangular images, including their edges. See docs/audit/evidence/2026-11-05-code-math.md.
+
+- ID: BUG-073
+- Title: A later product with Zero erased an unrelated nonzero term
+- Status: fixed locally; code-only regression checks, 2026-11-05
+- Both operands are consumed, including when the right operand is a shared Zero. 1D/2D complex expressions and downstream Intensity retain the expected result. See docs/audit/evidence/2026-11-05-code-math.md.
+
+- ID: BUG-074
+- Title: Odd-height sampled images landed one raster row too low
+- Status: fixed locally; code-only regression checks, 2026-11-05
+- Crop and scale-and-pad now convert the complete physical footprint to raster rows. A moved image stays centered when changing height from 8 to 9 or 17. See docs/audit/evidence/2026-11-05-code-math.md.
+
+- ID: BUG-075
+- Title: An entirely off-screen 1D crop left a stray endpoint
+- Status: fixed locally; code-only regression checks, 2026-11-05
+- Intersect the crop with the signal extent. Both edges, partially visible crops and moving back are covered. See docs/audit/evidence/2026-11-05-code-math.md.
+
+- ID: BUG-076
+- Title: Generated equations misdescribed apertures, impulse pairs, Bessel and squared sinc
+- Status: fixed locally; code-only regression checks, 2026-11-05
+- Corrected six generator equations and the separator for Cartesian/polar products; compared translated samples, support, signs and overlap with the expressions. See docs/audit/evidence/2026-11-05-code-math.md.
+
+- ID: BUG-077
+- Title: Order-5 polar Bessel images could show false near-center pixels
+- Status: fixed locally; code-only regression checks, 2026-11-05
+- The angular value at (97,56) was −0.113 instead of effectively zero. Use a series or stable recurrence below the turning point; Java keeps the absolute argument. See docs/audit/evidence/2026-11-05-code-math.md.
+
+- ID: BUG-078
+- Title: Bicubic rotation distorted interior peaks in complex images
+- Status: fixed locally; code-only regression checks, 2026-11-05
+- A JAI affine fast path missed a sample by 0.168 at unit scale. Reuse the same cubic coefficients with the general affine implementation. Java rotation axis, direction and conservative boundary clipping are unchanged. See docs/audit/evidence/2026-11-05-code-math.md.
+
+- ID: BUG-079
+- Title: Complex files failed to reopen under comma-decimal regional settings
+- Status: fixed locally; code-only regression checks, 2026-11-05
+- Read the existing dot-decimal file format independently of the UI locale. Four French/German complex signal and image round trips pass. See docs/audit/evidence/2026-11-05-code-math.md.
+
+- ID: BUG-080
+- Title: Rebuilding arithmetic on sampled images overwrote the source samples
+- Status: fixed locally; code-only regression checks, 2026-11-05
+- Arithmetic now reuses only intermediate arrays it owns; calculation preserves both inputs even when the original image shares a term between channels. Six addition, subtraction and multiplication cases reproduced the damage. See docs/audit/evidence/2026-11-05-code-math.md.

@@ -85,13 +85,20 @@ public abstract class ImageFunctionTerm2D extends AnalyticFunctionTerm2D {
 		return Math.max( min, Math.min( value, max ) );
 	}
 	
+    private static int topRasterRow(int canvasHeight, int centerY, int height) {
+        // The physical interval starts at centerY - floor(height/2), runs
+        // upward for height samples, and is stored top row first.
+        int bottomY = centerY - height / 2;
+        return canvasHeight - (bottomY + height);
+    }
+
 	public double[] createScaledPadded( int x_dimension, int y_dimension, boolean zeroCentered ) {
 		int centerX = (int)getCenterX() + (zeroCentered ? x_dimension / 2 : 0);
 		int centerY = (int)getCenterY() + (zeroCentered ? y_dimension / 2 : 0);
 		int width = (int)getWidth();
 		int height = (int)getHeight();
 		int imageLeft = centerX - width / 2;
-		int imageTop = y_dimension - centerY - height / 2;
+		int imageTop = topRasterRow(y_dimension, centerY, height);
 		int left = Math.max(0, imageLeft);
 		int top = Math.max(0, imageTop);
 		int right = Math.min(x_dimension, imageLeft + width);
@@ -120,7 +127,7 @@ public abstract class ImageFunctionTerm2D extends AnalyticFunctionTerm2D {
 		int width = (int)getWidth();
 		int height = (int)getHeight();
 		int cropLeft = centerX - width / 2;
-		int cropTop = y_dimension - centerY - height / 2;
+		int cropTop = topRasterRow(y_dimension, centerY, height);
 		int left = Math.max(0, cropLeft);
 		int top = Math.max(0, cropTop);
 		int right = Math.min(x_dimension, cropLeft + width);

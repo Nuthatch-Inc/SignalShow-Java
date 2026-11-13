@@ -28,6 +28,12 @@ Juliet's standing direction, recorded October 12, 2026:
 - Reproduce and fix a concrete normal workflow, verify its result and interactions,
   record evidence, and then choose the next scenario according to the active scope.
 
+For comparisons with Chirplet, preserve Java's established conventions. Record
+verified differences in the `chirpletDifferences` list in the audit matrix with
+the two behaviors, a concrete consequence and supporting evidence. A difference
+alone is not a defect. During authorized unattended work, proceed without
+questions and record unresolved choices for later review.
+
 The current plan and scope are in [JAVA_TEST_PLAN.md](JAVA_TEST_PLAN.md); coverage
 and evidence are maintained in [the audit matrix](docs/audit/signalshow-coverage.json).
 

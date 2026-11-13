@@ -35,7 +35,7 @@ public class PhaseUnwrapper1D {
 		
 		for( int i=startingIndex-1; i >= 0; i-- ) {
 			
-			unwrapped[i] = unwrapped[i+1] - wrapped_difference[i+1];
+			unwrapped[i] = unwrapped[i+1] - wrapped_difference[i];
 		}
 		
 		return unwrapped; 

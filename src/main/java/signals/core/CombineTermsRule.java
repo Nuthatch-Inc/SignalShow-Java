@@ -1,5 +1,6 @@
 package signals.core;
 
+import java.util.ArrayDeque;
 import java.util.Stack;
 
 
@@ -155,167 +156,48 @@ public class CombineTermsRule {
 	}
 
 
-	/**
-	 * Combines images or signals according to this combination rule
-	 * Modifies the first in the list
-	 */
-	public double[] combine( double[][] terms, int dimension ) {
+    private record Samples(double[] values, boolean owned) {}
 
-		//special case: nothing to add
-		if( postfix_rule_length == 0 ) {
+    /** Evaluate the expression without modifying sample arrays that terms may reuse. */
+    public double[] combine(double[][] terms, int dimension) {
+        if (postfix_rule_length == 1 && postfix_rule[0] == FUNCTION_TERM)
+            return terms[0]; // No arithmetic or buffer allocation for a single term.
 
-			return Zeros.zeros(dimension);
-		}
-
-		//index of the latest term to be used
-		int termIndex = 0; 
-
-		//algorithm from Wikipedia
-
-		//	    * While there are input tokens left
-		//        o Read the next token from input.
-		//        o If the token is a value
-		//              + Push it onto the stack.
-		//        o Otherwise, the token is a function. (Operators, like +, are simply functions taking two arguments.)
-		//              + It is known that the function takes n arguments.
-		//              + If there are fewer than n values on the stack
-		//                    # (Error) The user has not input sufficient values in the expression.
-		//              + Else, Pop the top n values from the stack.
-		//              + Evaluate the function, with the values as arguments.
-		//              + Push the returned results, if any, back onto the stack.
-		//  * If there is only one value in the stack
-		//        o That value is the result of the calculation.
-		//  * If there are more values in the stack
-		//        o (Error) The user input too many values.
-
-		//		stack is used in conversion process
-		Stack<double[]> stack = new Stack<double[]>();
-
-		double[] operand1 = null; 
-		double[] operand2 = null;
-
-		//for each token in the postfix rule
-		for( int idx = 0; idx < postfix_rule_length; idx++ ) {
-
-			//read the next token
-			int token = postfix_rule[idx];
-
-			switch( token ) {
-
-			case FUNCTION_TERM:
-
-				stack.push(terms[termIndex]);
-				termIndex++;
-
-				break;
-
-			case ADD:
-
-				if( !stack.empty() ) {
-
-					operand1 = stack.pop();
-				}
-
-				if( stack.empty() ) { 
-
-					return Zeros.zeros(dimension);
-
-				} else { 
-
-					if( Zeros.isZero(operand1) ) {
-
-						operand1 = new double[dimension]; 
-
-					} 
-
-					operand2 = stack.pop();
-
-					//result = operand + result
-					for( int i=0; i<dimension; ++i ) {
-
-						operand1[i] += operand2[i]; 
-					}
-
-					stack.push(operand1);
-
-
-				}
-
-				break; 
-				
-			case SUBTRACT: //not sure if the order is correct here - needs to be tested
-				
-				if( !stack.empty() ) {
-
-					operand1 = stack.pop();
-				}
-
-				if( stack.empty() ) { 
-
-					return Zeros.zeros(dimension);
-
-				} else { 
-
-					operand2 = stack.pop();
-					
-					if( Zeros.isZero(operand2) ) {
-
-						operand2 = new double[dimension]; 
-
-					} 
-
-					//result = operand - result
-					for( int i=0; i<dimension; ++i ) {
-
-						operand2[i] -= operand1[i]; 
-					}
-
-					stack.push(operand2);
-
-				}
-				
-				break; 
-
-			case MULTIPLY: 
-
-				if( !stack.empty() ) operand1 = stack.pop();
-				if( stack.empty() ) { 
-
-					return Zeros.zeros(dimension);
-
-				} else { 
-
-					if( Zeros.isZero(operand1) ) {
-
-						stack.push(operand1); //zero x operand 1 = zero
-
-					} else {
-
-						operand2 = stack.pop();
-
-						//result = operand * result
-						for( int i=0; i<dimension; ++i ) {
-
-							operand1[i] *= operand2[i]; 
-						}
-
-						stack.push(operand1);
-					}
-
-				}
-
-				break; 
-
-			}//end of switch
-
-		}//endfor
-
-		if( stack.empty() ) return Zeros.zeros(dimension);  //empty stack
-		double[] result = stack.pop(); 
-		if( !stack.empty() ) return Zeros.zeros(dimension); //too many symbols
-		return result;
-
-	}
+        ArrayDeque<Samples> stack = new ArrayDeque<>();
+        int index = 0;
+        for (int i = 0; i < postfix_rule_length; i++) {
+            int token = postfix_rule[i];
+            if (token == FUNCTION_TERM) {
+                stack.push(new Samples(terms[index++], false));
+                continue;
+            }
+            if (stack.size() < 2) return Zeros.zeros(dimension);
+            Samples right = stack.pop(), left = stack.pop();
+            if (token == MULTIPLY && Zeros.isZero(right.values)) {
+                stack.push(right);
+                continue;
+            }
+            // Only our own intermediate results are writable. Reuse one when
+            // available so extending a chain does not allocate another image.
+            Samples out = left.owned ? left : right.owned ? right : new Samples(new double[dimension], true);
+            double[] a = left.values, b = right.values, dest = out.values;
+            switch (token) {
+            case ADD:
+                for (int k = 0; k < dimension; k++) dest[k] = a[k] + b[k];
+                break;
+            case SUBTRACT:
+                for (int k = 0; k < dimension; k++) dest[k] = a[k] - b[k];
+                break;
+            case MULTIPLY:
+                for (int k = 0; k < dimension; k++) dest[k] = a[k] * b[k];
+                break;
+            default:
+                return Zeros.zeros(dimension);
+            }
+            stack.push(out);
+        }
+        return stack.size() == 1 ? stack.pop().values : Zeros.zeros(dimension);
+    }
 
 	/**
 	 * @return the infix_rule

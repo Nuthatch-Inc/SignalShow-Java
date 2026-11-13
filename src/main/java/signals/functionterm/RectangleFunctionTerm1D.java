@@ -90,6 +90,6 @@ public class RectangleFunctionTerm1D extends AnalyticFunctionTerm1D {
 	
 	@Override
 	public String getEquation(String[] variables) {
-		return amplitudeMultiplierString() + "RECT["+formattedParamString(variables[0])+"]"; 
+		return amplitudeMultiplierString() + "RECT[" + coordinateArgument(variables[0], getCenter(), 2 * getWidth()) + "]";
 	}
 }

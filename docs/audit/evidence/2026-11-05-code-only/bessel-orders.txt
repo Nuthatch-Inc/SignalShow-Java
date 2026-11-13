@@ -1,0 +1,9 @@
+order 0 maxError 1.50679025e-06 at x=-16.0 center=0.25 width=16 Java=-0.317736529 expected=-0.317735023
+order 1 maxError 3.11387940e-07 at x=-18.0 center=0.25 width=16 Java=0.102421778 expected=0.102421467
+order 2 maxError 1.68893017e-06 at x=-16.0 center=0.25 width=16 Java=0.483897976 expected=0.483896287
+order 3 maxError 1.91533904e-06 at x=31.0 center=0.25 width=32 Java=0.312395211 expected=0.312393295
+order 4 maxError 3.25300060e-07 at x=-17.0 center=0.50 width=8 Java=0.190104257 expected=0.190103932
+order 5 maxError 4.00105012e-07 at x=-17.0 center=0.00 width=8 Java=0.368995887 expected=0.368995487
+order 6 maxError 3.07861546e-07 at x=-16.0 center=0.25 width=8 Java=0.288044154 expected=0.288043846
+order 8 maxError 2.46737898e-07 at x=-25.0 center=0.25 width=8 Java=0.320631623 expected=0.320631376
+order 10 maxError 1.86069208e-07 at x=-32.0 center=0.50 width=8 Java=0.258057100 expected=0.258056913

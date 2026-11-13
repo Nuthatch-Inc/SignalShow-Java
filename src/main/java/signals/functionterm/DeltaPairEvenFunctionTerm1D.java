@@ -66,6 +66,9 @@ public class DeltaPairEvenFunctionTerm1D extends AnalyticFunctionTerm1D {
 	
 	@Override
 	public String getEquation(String[] variables) {
-		return amplitudeMultiplierString() + "(\u03B4["+formattedParamStringNeg(variables[0])+"] + \u03B4["+formattedParamString(variables[0])+"])"; 
+        String left = "δ[" + coordinateArgument(variables[0], getCenter() - getWidth(), 1) + "]";
+        if (getWidth() == 0) return amplitudeMultiplierString() + left;
+        String right = "δ[" + coordinateArgument(variables[0], getCenter() + getWidth(), 1) + "]";
+        return amplitudeMultiplierString() + "(" + left + " + " + right + ")";
 	}
 }

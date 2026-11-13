@@ -7,6 +7,55 @@ package signals.functionterm;
  */
 public class Bessel {
 
+    /** Integer order and nonnegative argument, as used by the SignalShow generator. */
+    static double nonnegativeJn(int n, double x) {
+        if (n == 0) return J0(x);
+        if (n == 1) return J1(x);
+        if (x == 0) return 0;
+        // Direct series converges rapidly here; recurrence would amplify roundoff near the center.
+        if (x < 1) {
+            double term = 1;
+            for (int k = 1; k <= n; k++) {
+                term *= x / (2 * k);
+                if (term == 0) return 0;
+            }
+            double sum = term;
+            for (int k = 1; k <= 16; k++) {
+                term *= -x * x / (4.0 * k * (n + k));
+                sum += term;
+                if (Math.abs(term) <= Math.ulp(sum)) break;
+            }
+            return sum;
+        }
+        if (x > n) {
+            double previous = J0(x), current = J1(x);
+            for (int k = 1; k < n; k++) {
+                double next = 2 * k / x * current - previous;
+                previous = current;
+                current = next;
+            }
+            return current;
+        }
+        // Miller backward recurrence, normalized with J0 + 2*(J2 + J4 + ...) = 1.
+        // As in Chirplet's besselJn, rescale the selected order and the sum together.
+        int start = 2 * (int)Math.ceil((n + Math.sqrt(40.0 * n) + 10) / 2);
+        double next = 0, current = 1, selected = 0, evenSum = 0;
+        for (int k = start; k >= 1; k--) {
+            double previous = 2 * k / x * current - next;
+            next = current;
+            current = previous;
+            if (Math.abs(current) > 1e100) {
+                current *= 1e-100;
+                next *= 1e-100;
+                selected *= 1e-100;
+                evenSum *= 1e-100;
+            }
+            if (k == n) selected = next;
+            if (k % 2 == 1) evenSum += current;
+        }
+        return selected / (2 * evenSum - current);
+    }
+
 	/**
 	 * FUNCTION J0 (x)   'Jon Smith, Scientific Analysis on the  Pocket Calculator, p.131
 	 * @param x take the J0 bessel function of this value. 

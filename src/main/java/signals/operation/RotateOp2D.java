@@ -5,6 +5,7 @@ import java.awt.image.Raster;
 import java.awt.image.renderable.ParameterBlock;
 
 import javax.media.jai.Interpolation;
+import javax.media.jai.InterpolationTable;
 import javax.media.jai.JAI;
 import javax.media.jai.PlanarImage;
 import javax.swing.SpinnerNumberModel;
@@ -87,7 +88,7 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 		pb.add(centerX);  
 		pb.add(centerY);  
 		pb.add((float)Math.toRadians(angle));  
-		pb.add(InterpolationFactory.create(interpolation));  
+		pb.add(rotationInterpolation(interpolation));
 		PlanarImage rotatedImageReal = JAI.create("rotate", pb);
 		
 		//rotate the imaginary part
@@ -102,6 +103,17 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 				"Rot{"+input.getCompactDescriptor()+"}", f2D.getDimensionX(), f2D.getDimensionY()); 
 		
 	}
+
+    private static Interpolation rotationInterpolation(int type) {
+        Interpolation kernel = InterpolationFactory.create(type);
+        if (type != Interpolation.INTERP_BICUBIC) return kernel;
+        // JAI's specialized AffineBicubic double path misweights individual pixels.
+        // Supplying the identical cubic coefficients as a table uses its general affine path.
+        InterpolationTable t = (InterpolationTable)kernel;
+        return new InterpolationTable(t.getLeftPadding(), t.getTopPadding(), t.getWidth(), t.getHeight(),
+                t.getSubsampleBitsH(), t.getSubsampleBitsV(), t.getPrecisionBits(),
+                t.getHorizontalTableDataDouble(), t.getVerticalTableDataDouble());
+    }
 
 	/** Keep the input canvas, leaving uncovered pixels zero after rotation. */
 	private static double[] copyToCanvas(PlanarImage image, int width, int height) {

@@ -1,6 +1,7 @@
 package signals.operation;
 
 import java.awt.Point;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 
 /**
@@ -52,7 +53,6 @@ public class PhaseUnwrapper2D {
 	boolean[] active; 
 
 	ArrayList<Point> residue_indices;
-	ArrayList<Integer> branchcut_indices;
 
 	//pixel indices that have been unwrapped, waiting to have their neighbors unwrapped
 	ArrayList<Point> adjoin_list; 
@@ -80,7 +80,6 @@ public class PhaseUnwrapper2D {
 		unwrapped = new double[dimension];
 		adjoin_list = new ArrayList<Point>();
 		residue_indices = new ArrayList<Point>();
-		branchcut_indices = new ArrayList<Integer>();
 	}
 
 	public double[] unwrap() {
@@ -175,7 +174,6 @@ public class PhaseUnwrapper2D {
 
 			int k = b*xsize+a;
 			branch_cut[k] = true; 
-			if( !onBorder( a, b ) ) branchcut_indices.add( k );
 			return;
 		}
 
@@ -191,7 +189,6 @@ public class PhaseUnwrapper2D {
 				int j = (int)(b + (i-a)*r + 0.5);
 				int k = j*xsize+i;
 				branch_cut[k] = true;
-				if( !onBorder( i, j ) ) branchcut_indices.add( k );
 			}
 
 		} else {
@@ -202,9 +199,6 @@ public class PhaseUnwrapper2D {
 
 				int i = (int)( a + (j-b)*r + 0.5 ); 
 				branch_cut[j*xsize+i] = true;
-				int k = j*xsize+i;
-				branch_cut[k] = true;
-				if( !onBorder( i, j ) ) branchcut_indices.add( k );
 			}
 		}
 	}
@@ -499,7 +493,7 @@ public class PhaseUnwrapper2D {
 		//1. it has not already been unwrapped (!balanced[k])
 		//2. it is not in the adjoin list already (!active[k])
 		//3. it is not a branch cut (!branch_cut[k])
-		//4. it is inside the image and not on the border TODO: include border pixels
+		//4. it is inside the uncut interior; the perimeter is filled after integration
 
 		if( !balanced[k] && !active[k] && !branch_cut[k] && 
 				a > 0 && a < xsize - 1 && b > 0 && b < ysize - 1 ) {
@@ -560,21 +554,43 @@ public class PhaseUnwrapper2D {
 			}
 		}
 
-		//
-		//update the branch cut pixels
-		//
+        finishBoundaryAndCuts();
+    }
 
-		for( Integer k : branchcut_indices ) {
+    // The integration above stays inside each uncut region. Only after those
+    // regions are fixed may their phase extend to the rim and the cuts. Every
+    // output must still represent the measured phasor, even at a branch cut.
+    private void finishBoundaryAndCuts() {
+        ArrayDeque<Integer> frontier = new ArrayDeque<>();
+        for (int k = 0; k < dimension; k++) {
+            if (balanced[k]) continue;
+            int col = k % xsize;
+            int neighbor = -1;
+            if (col > 0 && balanced[k - 1]) neighbor = k - 1;
+            else if (k >= xsize && balanced[k - xsize]) neighbor = k - xsize;
+            else if (col + 1 < xsize && balanced[k + 1]) neighbor = k + 1;
+            else if (k + xsize < dimension && balanced[k + xsize]) neighbor = k + xsize;
+            if (neighbor >= 0) extendFrom(neighbor, k, frontier);
+        }
+        // An image without any uncut interior has no assigned phase reference.
+        if (frontier.isEmpty() && dimension > 0 && !balanced[0]) {
+            balanced[0] = true;
+            unwrapped[0] = phase[0];
+            frontier.add(0);
+        }
+        while (!frontier.isEmpty()) {
+            int k = frontier.removeFirst(), col = k % xsize;
+            if (col > 0) extendFrom(k, k - 1, frontier);
+            if (col + 1 < xsize) extendFrom(k, k + 1, frontier);
+            if (k >= xsize) extendFrom(k, k - xsize, frontier);
+            if (k + xsize < dimension) extendFrom(k, k + xsize, frontier);
+        }
+    }
 
-			//if the pixel to the side is not a branch cut, use that pixel to unwrap this pixel
-			if( !branch_cut[k-1] )
-				unwrapped[k] = unwrapped[k-1] + gradient( phase[k], phase[k-1] ); 
-
-			//if the pixel above is not a branch cut, use that pixel to unwrap this pixel
-			else if ( !branch_cut[k-xsize] )
-				unwrapped[k] = unwrapped[k-xsize] + gradient( phase[k], phase[k-xsize] );
-		}
-
-	}
-
+    private void extendFrom(int from, int to, ArrayDeque<Integer> frontier) {
+        if (balanced[to]) return;
+        unwrapped[to] = unwrapped[from] + gradient(phase[to], phase[from]);
+        balanced[to] = true;
+        frontier.addLast(to);
+    }
 }

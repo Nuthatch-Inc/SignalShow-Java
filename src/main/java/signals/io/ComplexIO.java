@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Scanner;
 
 import signals.core.Function;
@@ -29,7 +30,8 @@ public class ComplexIO {
 	
 	public static Function read( File file ) {
 		
-		try (Scanner scan = new Scanner(file)) {
+		// Samples are written by Double.toString with a dot in every locale.
+		try (Scanner scan = new Scanner(file).useLocale(Locale.ROOT)) {
 			
 			if( scan.next().equals("1D")) { 
 				

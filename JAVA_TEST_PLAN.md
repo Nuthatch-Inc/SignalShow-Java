@@ -2,6 +2,22 @@
 
 ## Active scope
 
+November 5: Juliet requested a **code-only mathematical audit**, using audited
+Chirplet code for comparison where the contracts match. Use synthetic signals
+and images, analytic expectations, actual production operators and headless tests.
+Do not launch a desktop app. After the mathematical pass, continue with other
+code-only or synthetic-data checks. No new publication requested. This audit
+starts from clean main at `081b04d`; preserve the released 1.2.7 checkpoint.
+Keep Java conventions, including array-slot alignment when input origins differ.
+Maintain a [running list of differences](docs/audit/index.html#chirplet-differences)
+in the canonical matrix. Proceed without questions while Juliet is asleep.
+November 5 checkpoint: **1,324 tests pass** in the clean local package. See the
+[code-only audit and next action](docs/audit/evidence/2026-11-05-code-math.md#checkpoint-and-reproduction).
+The 14 comparison notes link to pinned Chirplet source. Exact transformed-edge
+clipping, additional displayed equations and native acceptance remain separate.
+`check_usage: true`; weekly 78% remaining at resumption, 76% at handoff.
+
+
 October 15 publication complete: **1.2.7** is the latest GitHub release from main,
 including BUG-060–070. The clean local package passes 1,256 tests; both platform
 CI builds and extracted installer payloads pass. All four public assets, hashes
@@ -125,7 +141,7 @@ checked rows remain bounded evidence, not certification of every combination.
 
 - [Read-only report](docs/audit/index.html)
 - [Coverage data](docs/audit/signalshow-coverage.json)
-- [Current evidence and handoff](docs/audit/evidence/2026-10-14-checkpoint.md)
+- [Current evidence and handoff](docs/audit/evidence/2026-11-05-code-math.md#checkpoint-and-reproduction)
 
 The JSON owns statuses, evidence, limitations and the ordered queue. The report
 is generated from it. Its 130 initial mathematical entries come from the actual
@@ -191,7 +207,7 @@ unary operators (BUG-056–058), plus rectangular creation defaults and cross-
 dimension origin settings (BUG-059). All **1,130 tests pass**, including 133 new
 cases relative to the published 997-test baseline. Native Mac follow-up verifies
 these fixes through real controls and 12 saved complex-data outcomes. See the
-[current checkpoint](docs/audit/evidence/2026-10-14-checkpoint.md).
+[October release checkpoint](docs/audit/evidence/2026-10-14-checkpoint.md).
 
 No confirmed crash or major wrong-result defect from this follow-up remains
 unfixed. The targeted source/creation/calculator queue is complete. Broader

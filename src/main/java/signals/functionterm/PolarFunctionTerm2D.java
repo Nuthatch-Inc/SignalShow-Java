@@ -102,7 +102,7 @@ public class PolarFunctionTerm2D extends SeparableFunctionTerm2D {
 		String[] polarVariables = { "r" }; 
 		String[] thetaVariables = { "\u03B8" }; 
 		
-		return( functionTerm1DA.getEquation(polarVariables) + 
+		return( functionTerm1DA.getEquation(polarVariables) + " × " +
 					functionTerm1DB.getEquation(thetaVariables) ); 
 	}
 

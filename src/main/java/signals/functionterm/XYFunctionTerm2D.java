@@ -88,7 +88,7 @@ public class XYFunctionTerm2D extends SeparableFunctionTerm2D {
 		String[] xVariables = { "x" }; 
 		String[] yVariables = { "y" }; 
 		
-		return( functionTerm1DA.getEquation(xVariables) + 
+		return( functionTerm1DA.getEquation(xVariables) + " × " +
 					functionTerm1DB.getEquation(yVariables) ); 
 	}
 	

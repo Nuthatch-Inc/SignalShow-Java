@@ -7,6 +7,7 @@ import java.awt.image.renderable.ParameterBlock;
 
 import javax.swing.SpinnerNumberModel;
 
+import signals.core.Core;
 import signals.core.DataGeneratorTypeModel;
 
 /**
@@ -130,6 +131,9 @@ public class DoubleSlitFunctionTerm1D extends AnalyticFunctionTerm1D {
 	
 	@Override
 	public String getEquation(String[] variables) {
-		return amplitudeMultiplierString() + "(RECT["+formattedParamStringNeg(variables[0])+"] + RECT["+formattedParamString(variables[0])+"])"; 
+        String left = coordinateArgument(variables[0], getCenter() - getWidth(), 1);
+        String right = coordinateArgument(variables[0], getCenter() + getWidth(), 1);
+        String radius = Core.getDisplayOptions().getFormat().format(getSlitWidth() / 2);
+        return amplitudeMultiplierString() + "1[min(|" + left + "|, |" + right + "|) ≤ " + radius + "]";
 	}
 }

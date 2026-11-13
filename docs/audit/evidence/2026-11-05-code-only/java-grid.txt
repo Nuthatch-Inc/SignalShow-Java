@@ -1,0 +1,2 @@
+centered=true radiusZero=(col 32,row 15) angleAtRadiusZero=90 topLeft=[35.341,154.885] bottomLeft=[35.777,-153.435]
+centered=false radiusZero=(col 0,row 31) angleAtRadiusZero=90 topLeft=[31.000,90.000] bottomLeft=[0.000,90.000]
