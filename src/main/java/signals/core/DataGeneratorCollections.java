@@ -247,7 +247,8 @@ public class DataGeneratorCollections {
 		unary1DList.add( InvertOp.class );
 		unary1DList.add( CepstrumOp.class );
 		unary1DList.add( ComplementFilterOp.class );
-		unary1DList.add( RealOp.class );
+		unary1DList.add(RealOp.class);
+		unary1DList.add(ImaginaryOp.class);
 
 		
 		unary1DMap = createMap( unary1DList );
@@ -295,7 +296,8 @@ public class DataGeneratorCollections {
 		unary2DList.add( PhaseDetourHologramOp.class );
 		unary2DList.add( HologramEncoderOp.class );
 		unary2DList.add( ComplementFilterOp.class );
-		unary2DList.add( RealOp.class );
+		unary2DList.add(RealOp.class);
+		unary2DList.add(ImaginaryOp.class);
 		
 		unary2DMap = createMap( unary2DList );
 		

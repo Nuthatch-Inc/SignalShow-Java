@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Checked expression navigation, convolution and correlation in the packaged editor. Next review finite differences and sums, including small rounding errors that move a threshold.",
+    "state": "Verified complex coefficients, plot names, signed results and Help in both editors. Next check cumulative sums at threshold crossings and finite differences at boundaries.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 04:56 Pacific, 71% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 05:07 Pacific, 71% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -46,16 +46,19 @@
       "source": "src/main/java/signals/operation/SignumOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
+      ],
+      "notApplicable": "The operation has no adjustable parameters.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:AutoCorrelateOp",
@@ -170,16 +173,19 @@
       "source": "src/main/java/signals/operation/AbsoluteValueOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
+      ],
+      "notApplicable": "The operation has no adjustable parameters.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:NegateOp",
@@ -208,16 +214,19 @@
       "source": "src/main/java/signals/operation/ConjugateOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
+      ],
+      "notApplicable": "The operation has no adjustable parameters.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:DerivativeOp1D",
@@ -346,18 +355,20 @@
       "source": "src/main/java/signals/operation/MagnitudeOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics. Scaled 3–4–5 samples preserve representable magnitudes across 10⁻³⁰⁰ to 10³⁰⁰.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
         "math-complex-2026-10-14",
-        "scaled-complex-2026-12-17"
+        "scaled-complex-2026-12-17",
+        "complex-components-2026-12-18"
       ],
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18",
+      "notApplicable": "The operation has no adjustable parameters."
     },
     {
       "id": "unary1DList:SquaredMagnitudeOp",
@@ -367,16 +378,19 @@
       "source": "src/main/java/signals/operation/SquaredMagnitudeOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
+      ],
+      "notApplicable": "The operation has no adjustable parameters.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:PhaseOp",
@@ -386,16 +400,19 @@
       "source": "src/main/java/signals/operation/PhaseOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
+      ],
+      "notApplicable": "The operation has no adjustable parameters.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:TranslateOp1D",
@@ -484,21 +501,45 @@
     {
       "id": "unary1DList:RealOp",
       "class": "RealOp",
-      "title": "Phase",
+      "title": "Real",
       "area": "1D unary operations",
       "source": "src/main/java/signals/operation/RealOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help. Both origins, clones and saved calculations.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
+      ],
+      "notApplicable": "The operation has no adjustable parameters.",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "unary1DList:ImaginaryOp",
+      "class": "ImaginaryOp",
+      "title": "Imaginary",
+      "area": "1D unary operations",
+      "source": "src/main/java/signals/operation/ImaginaryOp.java",
+      "checks": {
+        "definition": "verified",
+        "equations": "verified",
+        "numerics": "verified",
+        "parameters": "not-applicable",
+        "handbook": "verified"
+      },
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help. Both origins, clones and saved calculations.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
+      "evidence": [
+        "complex-components-2026-12-18"
+      ],
+      "notApplicable": "The operation has no adjustable parameters.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "binary1DList:PlusOp",
@@ -676,18 +717,20 @@
       "source": "src/main/java/signals/operation/SignumOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
         "windowed-chain-2026-10-13",
-        "math-complex-2026-10-14"
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18",
+      "notApplicable": "The operation has no adjustable parameters."
     },
     {
       "id": "unary2DList:AutoCorrelateOp",
@@ -840,17 +883,20 @@
       "source": "src/main/java/signals/operation/AbsoluteValueOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
         "signed-chain-2026-10-13",
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
+      ],
+      "notApplicable": "The operation has no adjustable parameters.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:NegateOp",
@@ -880,19 +926,21 @@
       "source": "src/main/java/signals/operation/ConjugateOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
         "chirp-aperture-2026-10-13",
-        "math-complex-2026-10-14"
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
       ],
       "executiveSummary": "The named Mac chirp/aperture chain returned the expected results before and after source edits. Both channels were compared independently. This does not certify other creation callers or the handbook.",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18",
+      "notApplicable": "The operation has no adjustable parameters."
     },
     {
       "id": "unary2DList:DerivativeOp2D",
@@ -1037,22 +1085,24 @@
       "source": "src/main/java/signals/operation/MagnitudeOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics. Scaled 3–4–5 samples preserve representable magnitudes across 10⁻³⁰⁰ to 10³⁰⁰.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
         "rectangular-rotation-2026-10-13",
         "basis-chain-2026-10-13",
         "windowed-chain-2026-10-13",
         "resize-transform-2026-10-13",
         "math-complex-2026-10-14",
-        "scaled-complex-2026-12-17"
+        "scaled-complex-2026-12-17",
+        "complex-components-2026-12-18"
       ],
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18",
+      "notApplicable": "The operation has no adjustable parameters."
     },
     {
       "id": "unary2DList:SquaredMagnitudeOp",
@@ -1062,21 +1112,23 @@
       "source": "src/main/java/signals/operation/SquaredMagnitudeOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
         "chirp-aperture-2026-10-13",
         "noise-chain-2026-10-13",
         "annular-chain-2026-10-13",
-        "math-complex-2026-10-14"
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
       ],
       "executiveSummary": "The named Mac chirp/aperture chain returned the expected results before and after source edits. Both channels were compared independently. This does not certify other creation callers or the handbook.",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18",
+      "notApplicable": "The operation has no adjustable parameters."
     },
     {
       "id": "unary2DList:PhaseOp",
@@ -1086,17 +1138,20 @@
       "source": "src/main/java/signals/operation/PhaseOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
         "phase-chain-2026-10-13",
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
+      ],
+      "notApplicable": "The operation has no adjustable parameters.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:TranslateOp2D",
@@ -1230,26 +1285,49 @@
     {
       "id": "unary2DList:RealOp",
       "class": "RealOp",
-      "title": "Phase",
+      "title": "Real",
       "area": "2D unary operations",
       "source": "src/main/java/signals/operation/RealOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
-      "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help. Both origins, clones and saved calculations.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
         "roger-rotation-2026-10-12",
         "channels-2026-10-13",
         "phase-chain-2026-10-13",
         "autocorrelation-chain-2026-10-13",
-        "math-complex-2026-10-14"
+        "math-complex-2026-10-14",
+        "complex-components-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18",
+      "notApplicable": "The operation has no adjustable parameters."
+    },
+    {
+      "id": "unary2DList:ImaginaryOp",
+      "class": "ImaginaryOp",
+      "title": "Imaginary",
+      "area": "2D unary operations",
+      "source": "src/main/java/signals/operation/ImaginaryOp.java",
+      "checks": {
+        "definition": "verified",
+        "equations": "verified",
+        "numerics": "verified",
+        "parameters": "not-applicable",
+        "handbook": "verified"
+      },
+      "scope": "Signs, quadrants, axes, zero, output channels, unchanged source, expression, plot descriptor and Help. Both origins, clones and saved calculations.",
+      "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
+      "evidence": [
+        "complex-components-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18",
+      "notApplicable": "The operation has no adjustable parameters."
     },
     {
       "id": "binary2DList:PlusOp",
@@ -6536,6 +6614,26 @@
         "circular-products-2026-12-18",
         "operation-revisits-2026-12-18"
       ]
+    },
+    {
+      "id": "usage-complex-channels",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Compare the real and imaginary coefficients with magnitude and phase",
+      "steps": [
+        "Choose Real and then Imaginary on −3 + 4i and 3 − 4i.",
+        "Compare Magnitude with Absolute Value and Signum. Check the phase and the conjugate.",
+        "Plot the imaginary coefficient, save the system, reopen it and return to Edit."
+      ],
+      "expected": "Imaginary yields 4 and −4 on the real plot. Magnitude gives 5 in either case. The signed coefficients return after saving.",
+      "scope": "Packaged selectors, Help, plot descriptor and saved Imaginary calculation in 1D and 2D.",
+      "summary": "Checked eight choices on each source. Reopened all 160 signed coefficients and inspected Help for the restored operator.",
+      "environment": "M4 Pro, JDK 25, isolated 800 by 600 packaged editors.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "complex-components-2026-12-18"
+      ]
     }
   ],
   "evidence": {
@@ -9232,6 +9330,25 @@
         "scripts/RotationDesktopCheck.java",
         "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java"
       ]
+    },
+    "complex-components-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, isolated 800 by 600 packaged editors.",
+      "summary": "Compared eight operations on complex samples, opened Help in both editors, saved and reopened 160 signed coefficients and checked Chirplet on all quadrants and axes.",
+      "limits": "Direct 1D Chirplet calculation. Java desktop check uses programmatic Swing events.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-complex-components.md",
+        "scripts/ComponentsDesktopCheck.java",
+        "src/test/java/signals/core/ComplexReadoutTest.java",
+        "src/main/resources/operationdoc/real.html",
+        "src/main/resources/operationdoc/imaginary.html",
+        "src/main/resources/operationdoc/absolutevalue.html",
+        "src/main/resources/operationdoc/conjugate.html",
+        "src/main/resources/operationdoc/magnitude.html",
+        "src/main/resources/operationdoc/squaredmagnitude.html",
+        "src/main/resources/operationdoc/phase.html",
+        "src/main/resources/operationdoc/sgn.html"
+      ]
     }
   },
   "limitations": [
@@ -9649,6 +9766,23 @@
       ],
       "reviewedOn": "2026-12-18",
       "chirpletRevision": "8433d55cdddc289e0f4b0a6a5c2e451088a1991b"
+    },
+    {
+      "id": "phase-component-cutoff",
+      "title": "Phase for faint signals and the negative real axis",
+      "signalshow": "Phase rounds components below 10⁻¹⁰ in absolute value to zero. It shows −π on the negative real axis.",
+      "chirplet": "The 1D Phase operation keeps small nonzero components. It shows π or −π on the negative real axis according to the sign of zero.",
+      "effect": "The two endpoints describe the same angle. At 10⁻¹¹ + 10⁻¹¹i Java shows 0 while Chirplet shows π/4. Scale faint input up before inspecting its phase in Java.",
+      "chirpletSource": "src/lib/signals/complexRepresentations.js",
+      "mathIds": [
+        "unary1DList:PhaseOp",
+        "unary2DList:PhaseOp"
+      ],
+      "evidence": [
+        "complex-components-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "effabbf32e56bb4bc8294a39318b5f3402f0471b"
     }
   ]
 }

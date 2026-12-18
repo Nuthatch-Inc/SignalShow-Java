@@ -1,16 +1,18 @@
 <html>
-
- <body>
- <h1>Phase</h1>
-
- <p>Computes the phase of a complex function and places the result in the
- real part of the result.</p>
- 
-    <p>Read more about the phase of a complex number at:</p>
-<ul type="square">
-<li><a href="http://mathworld.wolfram.com/ComplexArgument.html" target="_blank">Wolfram MathWorld</a></li> 
-<li><a href="http://en.wikipedia.org/wiki/Complex_number" target="_blank">Wikipedia</a></li> 
+<body>
+<h1>Phase</h1>
+<p>The phase is the angle in radians from the positive real axis.
+Counterclockwise angles are positive. The result appears on the real
+plot. For &#8722;3 + 4i the angle is about 2.214 radians.</p>
+<p>SignalShow uses &#8722;&#960; on the negative real axis. It sets
+each component smaller in absolute value than 0.0000000001 to zero
+before finding the angle. If both are zero, the plot shows 0 for
+the undefined angle. A very faint signal can lose its phase here.
+Scale the input up before measuring it.</p>
+<p>Further reading</p>
+<ul>
+<li><a href="https://mathworld.wolfram.com/ComplexArgument.html" target="_blank">Wolfram MathWorld</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Complex_number" target="_blank">Wikipedia</a></li>
 </ul>
-
- </body>
- </html>
+</body>
+</html>
