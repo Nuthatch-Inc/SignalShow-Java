@@ -1,5 +1,6 @@
 package signals.gui.datagenerator;
 
+import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
@@ -103,7 +104,8 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 		broadcaster.addGUIEventListener(this);
 
 		//name box
-		nameTextField = new JTextField(function.getDescriptor());
+		nameTextField = new JTextField(function.getDescriptor(), 8);
+		nameTextField.setMinimumSize(new Dimension(60, nameTextField.getPreferredSize().height));
 
 		nameTextField.getDocument().addDocumentListener(new DocumentListener() {
 
@@ -170,19 +172,19 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 		nameLabel.setLabelFor(nameTextField);
 		globalOptionsPanel.add(nameLabel);
 		globalOptionsPanel.add( nameTextField );
-		globalOptionsPanel.add( Box.createHorizontalStrut( 20 ) );
+		globalOptionsPanel.add( optionGap() );
 		JLabel widthLabel = new JLabel(" Width: ");
 		widthLabel.setLabelFor(widthSelector);
 		globalOptionsPanel.add(widthLabel);
 		globalOptionsPanel.add( widthSelector ); 
-		globalOptionsPanel.add( Box.createHorizontalStrut( 20 ) );
+		globalOptionsPanel.add( optionGap() );
 		JLabel heightLabel = new JLabel(" Height: ");
 		heightLabel.setLabelFor(heightSelector);
 		globalOptionsPanel.add(heightLabel);
 		globalOptionsPanel.add( heightSelector ); 
-		globalOptionsPanel.add( Box.createHorizontalStrut( 20 ) );
+		globalOptionsPanel.add( optionGap() );
 		globalOptionsPanel.add( zeroCenteredCheckBox );
-		globalOptionsPanel.add( Box.createHorizontalStrut( 20 ) );
+		globalOptionsPanel.add( optionGap() );
 		globalOptionsPanel.setBorder( Core.getBorders().getEmptyBorder() );
 
 		zeroCenteredCheckBox.addActionListener( listener ); 
@@ -270,4 +272,8 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 		function.setDescriptor(name); 
 	}
 
+
+	private static Box.Filler optionGap() {
+		return new Box.Filler(new Dimension(2, 0), new Dimension(20, 0), new Dimension(20, 0));
+	}
 }

@@ -3,11 +3,13 @@ package signals.gui.datagenerator;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.SpinnerNumberModel;
 
 import signals.core.Constants;
 import signals.core.DataGenerator;
 import signals.functionterm.AnalyticFunctionTerm;
 import signals.functionterm.DataFunctionTerm1D;
+import signals.functionterm.BinomialNoiseFunctionTerm1D;
 import signals.functionterm.CombFunctionTerm1D;
 import signals.functionterm.DeltaFunctionTerm1D;
 import signals.functionterm.DeltaPairEvenFunctionTerm1D;
@@ -35,7 +37,8 @@ public class EditAnalyticFunctionTerm1DPanel extends EditAnalyticFunctionTermPan
 		
 		modeSelector = new ModeSelector(this);
 		modeSelector.addItem("scale by factor");
-		constructorLayout(); 
+		constructorLayout();
+		FunctionEditingPane.fitPlot(plotPanel);
 	}
 
 	public void setFunctionTerm(DataGenerator newTerm) {
@@ -115,6 +118,38 @@ public class EditAnalyticFunctionTerm1DPanel extends EditAnalyticFunctionTermPan
 	public void updateDependents() {
 		refreshCount();
 		super.updateDependents();
+	}
+
+	private boolean updatingBinomial;
+
+	@Override protected void refreshParameters() {
+		super.refreshParameters();
+		if (currentFunction instanceof BinomialNoiseFunctionTerm1D) {
+			// A partial entry such as the first 2 in 250 must not reduce a mean of 50.
+			textFields[BinomialNoiseFunctionTerm1D.TRIALS].updateOnCommit();
+		}
+	}
+
+	@Override public void parameterChanged(int index, String text) {
+		if (updatingBinomial) return;
+		if (currentFunction instanceof BinomialNoiseFunctionTerm1D binomial
+				&& index == BinomialNoiseFunctionTerm1D.TRIALS) {
+			int trials = Integer.parseInt(text);
+			double mean = Math.min(binomial.getCenter(), trials);
+			binomial.setParameter(trials, index);
+			binomial.setCenter(mean);
+			updatingBinomial = true;
+			try {
+				var field = textFields[binomial.getCenterIndex()];
+				field.setNumber(mean);
+				((SpinnerNumberModel)field.getModel()).setMaximum((double)trials);
+			} finally {
+				updatingBinomial = false;
+			}
+			updateDependents();
+			return;
+		}
+		super.parameterChanged(index, text);
 	}
 
 	private boolean deltaPair() {

@@ -252,14 +252,14 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 			xAxis.setTicksLocations(ticksXLocations);
 			yAxis.setTicksLocations(ticksYLocations);
 
-			xAxis.setTickMarks(PlottingGraphics.createTicksX( ticksXLocations, displayDimension.height+X_AXIS_LOCATION ) );
-			yAxis.setTickMarks(PlottingGraphics.createTicksY( ticksYLocations, displayDimension.width+Y_AXIS_LOCATION ) );	
+			xAxis.setTickMarks(PlottingGraphics.createTicksX( ticksXLocations, plottingMath.getHeight()+X_AXIS_LOCATION ) );
+			yAxis.setTickMarks(PlottingGraphics.createTicksY( ticksYLocations, plottingMath.getWidth()+Y_AXIS_LOCATION ) );
 
 			xAxis.setTicksLabels(plottingMath.getTicksXLabels()); 
 			yAxis.setTicksLabels(plottingMath.getTicksYLabels()); 
 
-			xAxis.setAxis( PlottingGraphics.xAxis(displayDimension.width, displayDimension.height+X_AXIS_LOCATION, 0));
-			yAxis.setAxis( PlottingGraphics.yAxis(displayDimension.height, displayDimension.width+Y_AXIS_LOCATION, 0));
+			xAxis.setAxis( PlottingGraphics.xAxis(plottingMath.getWidth(), plottingMath.getHeight()+X_AXIS_LOCATION, 0));
+			yAxis.setAxis( PlottingGraphics.yAxis(plottingMath.getHeight(), plottingMath.getWidth()+Y_AXIS_LOCATION, 0));
 
 		}
 	}
@@ -272,7 +272,19 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 			super.paintComponent(g);
 
 			//paint the image
-			imagePanel.paintComponent(g);
+			if (plottingMath.getWidth() == displayDimension.width && plottingMath.getHeight() == displayDimension.height) {
+				imagePanel.paintComponent(g);
+			} else {
+				// The preview may shrink. Keep the source pixels and grayscale range intact.
+				Graphics2D scaled = (Graphics2D)g.create();
+				try {
+					scaled.scale((double)plottingMath.getWidth() / displayDimension.width,
+							(double)plottingMath.getHeight() / displayDimension.height);
+					imagePanel.paintComponent(scaled);
+				} finally {
+					scaled.dispose();
+				}
+			}
 
 			if( hasAxes ) {
 
@@ -312,22 +324,32 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 
 			if( vertical ) {
 
-				int offset = displayDimension.width + Y_AXIS_LOCATION + 10; 
+				int offset = plottingMath.getWidth() + Y_AXIS_LOCATION + 10;
 
 				for( int i = 0; i < ticksLabels.size(); i++ ) { 
 
-					g2.drawString(ticksLabels.get( i ), offset, ticksLocations.get( i ));
+					int baseline = Math.max(g2.getFontMetrics().getAscent(), ticksLocations.get(i));
+					g2.drawString(ticksLabels.get(i), offset, baseline);
 
 				}
 
 			} else {
 
-				for( int i = 0; i < ticksLabels.size(); i++ ) { 
-
-					int offset = displayDimension.height + X_AXIS_LOCATION + 20; 
-
-					g2.drawString( ticksLabels.get( i ), ticksLocations.get( i ), offset );
-
+				int baseline = plottingMath.getHeight() + X_AXIS_LOCATION + 18;
+				// A compact image can fit all ticks, but not every four-digit label.
+				var font = g2.getFontMetrics();
+				int widest = 0;
+				for (String label : ticksLabels) widest = Math.max(widest, font.stringWidth(label));
+				int spacing = plottingMath.getWidth();
+				for (int i = 1; i < ticksLocations.size(); i++) {
+					spacing = Math.min(spacing, Math.abs(ticksLocations.get(i) - ticksLocations.get(0)));
+				}
+				int stride = Math.max(1, (int)Math.ceil((widest + 4.0) / Math.max(1, spacing)));
+				for (int i = 0; i < ticksLabels.size(); i++) {
+					// Keep zero and thin the labels equally on each side of it.
+					int x = ticksLocations.get(i);
+					int index = Math.round((float)(x - ticksLocations.get(0)) / Math.max(1, spacing));
+					if (index % stride == 0) g2.drawString(ticksLabels.get(i), x, baseline);
 				}
 			}
 		}

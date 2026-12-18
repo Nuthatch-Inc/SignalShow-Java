@@ -68,7 +68,7 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 		graphic = new AnalyticInteractivePlotGraphic( null, null );
 		setPreferredSize( ThumbnailGraphic.getLargeDimension() );
 		setMaximumSize( ThumbnailGraphic.getLargeDimension() );
-		setMinimumSize( ThumbnailGraphic.getLargeDimension() );
+		setMinimumSize(new Dimension(260, 170));
 		addMouseMotionListener( new LineMouseMotionListener() );
 		addMouseListener( new LineMouseListener() );
 		setBorder();
@@ -142,7 +142,7 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 	public void paintComponent( Graphics g ) {
 
 		super.paintComponent(g);
-		graphic.paintLargeGraphic((Graphics2D)g);
+		graphic.paintLargeGraphic((Graphics2D)g, getWidth(), getHeight());
 	}
 	
 	public void dragWidth( MouseEvent e ) {
@@ -350,8 +350,8 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 
 		public void setLines() {
 
-			int plotWidth = getLargeDimension().width;
-			int plotHeight = getLargeDimension().height;
+			int plotWidth = largePlottingMath.getWidth() + 2 * OFFSET;
+			int plotHeight = largePlottingMath.getHeight() + 2 * OFFSET;
 			
 			if( hasAmplitude ) {
 				double plotAmplitude = largePlottingMath.mathToPlotY(amplitude);
@@ -398,15 +398,27 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 			ArrayList<Integer> ticksXLocations = largePlottingMath.getTicksXLocations();
 			double[] origin = largePlottingMath.getOrigin();
 			
-			for( int i = 0; i < ticksYLabels.size(); i++ ) { 
-				
-				g2.drawString(ticksYLabels.get( i ), (int)origin[0] + 10, ticksYLocations.get( i ));
-				
+			// A displaced or strictly positive signal may put zero outside
+			// the graph. Keep labels on the nearest edge, within the panel.
+			var font = g2.getFontMetrics();
+			int width = largePlottingMath.getWidth() + 2 * OFFSET;
+			int height = largePlottingMath.getHeight() + 2 * OFFSET;
+			int baseline = (int)Math.clamp(origin[1] - 7, font.getAscent(), height - font.getDescent());
+			for (int i = 0; i < ticksYLabels.size(); i++) {
+				String text = ticksYLabels.get(i);
+				int y = ticksYLocations.get(i);
+				if (y < 0 || y >= height || text.equals("0") && ticksXLabels.contains("0")) continue;
+				int x = (int)Math.clamp(origin[0] + 10, 1, Math.max(1, width - font.stringWidth(text) - 1));
+				g2.drawString(text, x, Math.clamp(y, font.getAscent(), height - font.getDescent()));
 			}
-			for( int i = 0; i < ticksXLabels.size(); i++ ) { 
-				
-				g2.drawString( ticksXLabels.get( i ), ticksXLocations.get( i ), (int)origin[1] - 7 );
-				
+			for (int i = 0; i < ticksXLabels.size(); i++) {
+				String text = ticksXLabels.get(i);
+				int x = ticksXLocations.get(i);
+				if (x < OFFSET || x >= width - OFFSET) continue;
+				int size = font.stringWidth(text);
+				int anchor = text.equals("0") ? x + 4 : x - size / 2;
+				int left = Math.clamp(anchor, 1, Math.max(1, width - size - 1));
+				g2.drawString(text, left, baseline);
 			}
 
 			g2.setStroke( new BasicStroke( HALF_LINE_WIDTH ) );

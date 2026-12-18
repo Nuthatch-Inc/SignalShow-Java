@@ -62,4 +62,32 @@ class PlotTickTest {
         plot.createTicksY(true);
         assertEquals(List.of(0), plot.getTicksYLocations());
     }
+
+    @ParameterizedTest @ValueSource(ints = {1, 3, 127, 128, 255, 256, 512, 1024})
+    void sampleLabelsRespectBothEndpointsAndIgnorePanelPadding(int samples) {
+        for (int padding : new int[]{0, 10}) {
+            for (int side : new int[]{215, 256, 400}) {
+                var p = new PlottingMath(side, side, padding);
+                p.formatter = NumberFormat.getNumberInstance(Locale.ROOT);
+                for (int start : new int[]{-samples / 2, 0}) {
+                    double[] bounds = samples == 1 ? new double[]{-.5,.5} : new double[]{start,start + samples - 1};
+                    p.setWindow(bounds, bounds);
+                    p.createTicksX(bounds);
+                    p.createTicksY(bounds);
+                    int step = (int)Math.ceil(Math.max(Math.abs(bounds[0]), Math.abs(bounds[1])) / 4);
+                    var expected = new java.util.HashSet<String>();
+                    for (int i = start; i < start + samples; i++) {
+                        if (i % step == 0) expected.add(Integer.toString(i));
+                    }
+                    assertEquals(expected, new java.util.HashSet<>(p.getTicksXLabels()));
+                    assertEquals(expected, new java.util.HashSet<>(p.getTicksYLabels()));
+                    for (var locations : List.of(p.getTicksXLocations(), p.getTicksYLocations())) {
+                        assertEquals(expected.size(), locations.size());
+                        for (int location : locations)
+                            assertTrue(location >= padding && location < side - padding);
+                    }
+                }
+            }
+        }
+    }
 }

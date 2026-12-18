@@ -1,6 +1,7 @@
 package signals.gui.datagenerator;
 
 import java.awt.event.MouseEvent;
+import signals.functionterm.BinomialNoiseFunctionTerm1D;
 import signals.functionterm.PoissonNoiseFunctionTerm1D;
 import signals.gui.plot.PlottingMath;
 
@@ -52,6 +53,8 @@ abstract class NoiseInteractivePlot extends AnalyticInteractivePlot {
         double value = pointerValue(e);
         if (currentFunction instanceof PoissonNoiseFunctionTerm1D)
             value = Math.clamp(value, 0, PoissonNoiseFunctionTerm1D.MAX_MEAN);
+        if (currentFunction instanceof BinomialNoiseFunctionTerm1D binomial)
+            value = Math.clamp(value, 0, binomial.getN());
         editor.setCenter(value);
     }
 

@@ -90,7 +90,7 @@ public class HistogramInteractivePlot extends NoiseInteractivePlot {
 
 		public void setLines() {
 
-			int plotHeight = getLargeDimension().height;
+			int plotHeight = largePlottingMath.getHeight() + 2 * OFFSET;
 			
 			if( hasAmplitude ) {
 				double plotAmplitude = largePlottingMath.mathToPlotX(center+amplitude);

@@ -10,6 +10,9 @@ import static signals.core.ProjectStream.require;
 
 /** Restores only built-in menu items and the internal terms used by complex editors. */
 final class ProjectGenerators {
+    // A different generator key prevents an older reader from silently
+    // changing the seeded sample sequence. The parameter schema is unchanged.
+    private static final String BINOMIAL_CDF = "BinomialNoiseFunctionTerm1D.cdf";
     private static final int MAX_GENERATORS = 4096;
     private final ProjectStream io;
     private static final Map<String, Class<? extends DataGenerator>> catalog = new HashMap<>();
@@ -24,6 +27,7 @@ final class ProjectGenerators {
 
     static {
         var menu = new DataGeneratorCollections();
+        catalog.put(BINOMIAL_CDF, BinomialNoiseFunctionTerm1D.class);
         one.addAll(menu.getFunctionTerm1DList());
         one.add(SineChirpFunctionTerm1D.class);
         one.addAll(menu.getUnary1DList());
@@ -49,7 +53,9 @@ final class ProjectGenerators {
             return expected.cast(previous);
         }
         require(index < MAX_GENERATORS, "Too many terms or operations in this project.");
-        String key = io.text(io.reading() ? "" : source.getClass().getSimpleName());
+        String key = io.text(io.reading() ? "" :
+                source instanceof BinomialNoiseFunctionTerm1D binomial && binomial.usesInverseCdf()
+                        ? BINOMIAL_CDF : source.getClass().getSimpleName());
         Class<? extends DataGenerator> type = catalog.get(key);
         require(type != null && expected.isAssignableFrom(type) && (image ? two : one).contains(type)
                 && (io.reading() || type == source.getClass()), "Unrecognized term or operation.");
@@ -68,6 +74,10 @@ final class ProjectGenerators {
                 settings(op);
             } else {
                 parameters(result);
+                if (io.reading() && result instanceof BinomialNoiseFunctionTerm1D binomial
+                        && !BINOMIAL_CDF.equals(key) && binomial.usesInverseCdf()) {
+                    binomial.useLegacySequence();
+                }
             }
         }
         restored.set(index, result);
@@ -116,6 +126,10 @@ final class ProjectGenerators {
         DataGenerator parameters = term instanceof NoiseFunctionTerm2D noise ? noise.getFunctionTerm1D() : term;
         if (parameters instanceof PoissonNoiseFunctionTerm1D poisson) {
             require(poisson.hasValidMean(), "Poisson Noise needs a mean from 0 to 100000.");
+        }
+        if (term instanceof BinomialNoiseFunctionTerm1D binomial) {
+            require(binomial.hasValidParameters(),
+                    "Binomial Noise needs 1 to 100000 trials and a mean between zero and the trial count.");
         }
         if (io.hasExtendedOptions() && term instanceof PoissonProcessFunctionTerm1D process) {
             String sampling = io.text(process.getSampling().name());

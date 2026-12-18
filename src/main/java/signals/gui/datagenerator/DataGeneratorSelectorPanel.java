@@ -55,7 +55,26 @@ public class DataGeneratorSelectorPanel extends JPanel {
 	JTextField textField; 
 
 	//pane with help documents
-	JEditorPane docPane; 
+	JEditorPane docPane;
+	private JPanel typePanel, docWrapperPanel;
+	private boolean stackedHelp;
+
+	void allowStackedHelp() { stackedHelp = true; }
+	int listWidth() { return typePanel.getPreferredSize().width; }
+
+	@Override public void doLayout() {
+		if (!stackedHelp || getWidth() >= listWidth() + 240) {
+			super.doLayout();
+			return;
+		}
+		// Keep the same controls and keyboard focus as the window narrows.
+		var insets = getInsets();
+		int width = getWidth() - insets.left - insets.right;
+		int height = getHeight() - insets.top - insets.bottom;
+		int middle = height / 2;
+		typePanel.setBounds(insets.left, insets.top, width, middle);
+		docWrapperPanel.setBounds(insets.left, insets.top + middle, width, height - middle);
+	}
 
 	//list displaying the available classes
 	TextList list; 
@@ -208,7 +227,7 @@ public class DataGeneratorSelectorPanel extends JPanel {
 		editorScrollPane.setBackground( new Color( 0, 0, 0, 0) );
 		
 		// Wrap scroll pane in fixed-width panel to prevent width changes when scrollbar appears
-		JPanel docWrapperPanel = new JPanel(new BorderLayout()) {
+		docWrapperPanel = new JPanel(new BorderLayout()) {
 			@Override
 			public Dimension getPreferredSize() {
 				Dimension d = super.getPreferredSize();
@@ -249,7 +268,7 @@ public class DataGeneratorSelectorPanel extends JPanel {
 				ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS, 
 				ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER  );
 
-		JPanel typePanel = new JPanel(); 
+		typePanel = new JPanel();
 		typePanel.setLayout( new BorderLayout() ); 
 		typePanel.add(scrollPane, BorderLayout.CENTER);
 		typePanel.add(textPanel, BorderLayout.NORTH); 

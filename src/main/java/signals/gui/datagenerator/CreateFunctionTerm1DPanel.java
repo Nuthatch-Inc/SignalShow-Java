@@ -6,14 +6,11 @@ import java.util.HashMap;
 
 import javax.swing.JComponent;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.SpringLayout;
 
 import signals.core.Core;
 import signals.core.DataGenerator;
 import signals.core.FunctionTerm1D;
 import signals.functionterm.AnalyticFunctionTerm1D;
-import signals.gui.SpringUtilities;
 
 /**
  * 
@@ -84,20 +81,10 @@ public class CreateFunctionTerm1DPanel extends CreateDataGeneratorPanel {
 		setLayout( layout );
 
 		JPanel blankPanel = new JPanel(); 
-		contentPanel = new JPanel(); 
-
-		add( blankPanel, BLANK_PANEL );
-
-
-		contentPanel.setLayout( new SpringLayout() ); 
-		contentPanel.add( editable ? selector : docWrapperPanel );
-		contentPanel.add( getEditor() );
-		SpringUtilities.makeCompactGrid(contentPanel, //parent
-				1, 2,
-				0, 0,  //initX, initY
-				0, 10); //xPad, yPad
-
-		add( contentPanel, CONTENT_PANEL );
+		contentPanel = new JPanel(new java.awt.BorderLayout());
+		contentPanel.add(new FunctionEditingPane(editable ? selector : docWrapperPanel, getEditor()));
+		add(blankPanel, BLANK_PANEL);
+		add(contentPanel, CONTENT_PANEL);
 
 
 

@@ -1,32 +1,24 @@
 <html>
-
- <body>
- <h1>Binomial Noise</h1>
-
- <p>Each element in the array is created by summing 
- the results of n Bernoulli trials, where the outcome of 
- each Bernoilli trial is either a 1 (occurring with 
- probability p) or a 0 (occuring with probability 1-p).
- The binomial distribution can be thought of as the 
- discrete approximation to the Gaussian distribution.</p>
- 
-  <p align="center"><img src="binomialnoise.png"></p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>n, number of Bernoulli trials</li>
-<li>p, probability of the outcome "1" occurring in a single Bernoulli trial.</li>
-<li>seed, the seed used for the pseudorandom number generator.</li>
+<body>
+<h1>Binomial Noise</h1>
+<p>Each sample counts successes in a fixed number of independent trials.
+Try eight coin tosses per sample. Set <b>Trials</b> to 8 and <b>Mean</b>
+to 4, then open Histogram. Four heads is the most likely count for a
+fair coin, but the samples can range from zero through eight.</p>
+<p>Keep eight trials and set the mean to 2. SignalShow calculates the
+chance of success on each trial as p = 2/8 = 0.25. The equation shows
+the trial count and this probability. The variance is now
+8 &#215; 0.25 &#215; 0.75 = 1.5.</p>
+<p align="center"><img src="binomialnoise.png" alt="Probability of n successes in N trials equals N choose n times p to the power n times (1 minus p) to the power N minus n."></p>
+<ul>
+<li><b>Trials</b> sets the whole number of attempts per sample, from
+1 to 100000. Press Enter to apply an edit.</li>
+<li><b>Mean</b> is the expected count, from zero through the number
+of trials. Reducing Trials below the mean lowers the mean to match.</li>
+<li><b>Seed</b> lets you repeat the same sequence. A saved project
+keeps its sampling method.</li>
 </ul>
- 
- <p>Mean: np </p>
- <p>Variance: np(1-p) </p>
- 
-   <p>Read more about the binomial distribution at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Binomial_distribution" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/BinomialDistribution.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
-
- </body>
- </html>
+<p>For N trials the mean is Np and the variance is Np(1 &#8722; p).</p>
+<p><a href="https://mathworld.wolfram.com/BinomialDistribution.html">Binomial distribution at MathWorld</a></p>
+</body>
+</html>

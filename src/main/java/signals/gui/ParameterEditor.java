@@ -40,6 +40,15 @@ public class ParameterEditor extends JSpinner implements DocumentListener, Focus
 		oldVal = textField.getText();
 	}
 
+	/** Use for a value that also changes another field's legal range. */
+	public void updateOnCommit() {
+		textField.getDocument().removeDocumentListener(this);
+		addChangeListener(event -> {
+			oldVal = textField.getText();
+			dependent.parameterChanged(index, getValue().toString());
+		});
+	}
+
 	/** Use the same numeric validation for live previews and commit-only spinners. */
 	public static JFormattedTextField configureNumberField(JSpinner spinner, int cols) {
 		var model = (SpinnerNumberModel) spinner.getModel();
@@ -185,7 +194,7 @@ public class ParameterEditor extends JSpinner implements DocumentListener, Focus
 	}
 
 	public void focusGained(FocusEvent e) {
-
+		scrollRectToVisible(new java.awt.Rectangle(getSize()));
 	}
 
 	public void focusLost(FocusEvent e) {

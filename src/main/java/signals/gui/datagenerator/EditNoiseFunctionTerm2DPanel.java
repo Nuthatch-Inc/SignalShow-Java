@@ -21,7 +21,8 @@ public class EditNoiseFunctionTerm2DPanel extends EditAnalyticFunctionTermPanel 
 	public EditNoiseFunctionTerm2DPanel( GUIEventBroadcaster broadcaster, GUIEvent.Descriptor modifiedDescriptor ) {
 
 		super( broadcaster, modifiedDescriptor );
-		constructorLayout(); 
+		constructorLayout();
+		FunctionEditingPane.fitPlot(plotPanel);
 	}
 	
 	public void setFunctionTerm(DataGenerator newTerm) {

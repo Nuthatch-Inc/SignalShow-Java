@@ -355,100 +355,35 @@ public class PlottingMath {
 		return gap >= 1 && Double.isFinite(gap) && origin + gap > origin && origin - gap < origin;
 	}
 
-	/**
-	 * Finds the locations for the tick marks along the X-axis. Initializes ticksXLocations and ticksXLabels
-	 * @param indexExtrema ticks are placed at natural locations given the indices
-	 */
-	public void createTicksX( double[] indexExtrema ) {
-
-		ticksXLocations = new ArrayList<Integer>();
-		ticksXLabels = new ArrayList<String>();
-
-		double max = Math.max( Math.abs( indexExtrema[0] ), Math.abs( indexExtrema[1] ) ); 
-		double size = Math.max(1, Math.ceil(max / 4.0));
-
-		double gap = size * xScaleFactor;
-		int maxX = width + 2 * offset;
-		double label = size; 
-
-		double markX = origin[0] + gap; 
-
-		//draw tick mark at origin
-		ticksXLocations.add( (int)origin[0] ); 
-		ticksXLabels.add( "0" );
-		if (!validGap(gap, origin[0])) return;
-
-		//draw positive x tick marks
-		while( markX <= maxX ) {
-
-			ticksXLocations.add( (int)markX );
-			ticksXLabels.add( formatter.format( label ) ); 
-
-			markX += gap;
-			label+=size;
-
-		}
-
-		//draw negative x tick marks
-		markX = origin[0] - gap; 
-		label = -size;
-		while( markX >= offset ) {
-
-			ticksXLocations.add( (int)markX ); 
-			ticksXLabels.add( formatter.format( label ) ); 
-
-			markX -= gap;
-			label -= size;
-		}
-
+	/** Sample ticks are bounded by the data. Padding and fractional pixels are not samples. */
+	public void createTicksX(double[] indexExtrema) {
+		ticksXLocations = new ArrayList<>();
+		ticksXLabels = new ArrayList<>();
+		indexTicks(indexExtrema, false, ticksXLocations, ticksXLabels);
 	}
 
+	public void createTicksY(double[] indexExtrema) {
+		ticksYLocations = new ArrayList<>();
+		ticksYLabels = new ArrayList<>();
+		indexTicks(indexExtrema, true, ticksYLocations, ticksYLabels);
+	}
 
-	/**
-	 * Finds the locations for the tick marks along the X-axis. Initializes ticksXLocations and ticksXLabels
-	 * @param indexExtrema ticks are placed at natural locations given the indices
-	 */
-	public void createTicksY( double[] indexExtrema ) {
-
-		ticksYLocations = new ArrayList<Integer>();
-		ticksYLabels = new ArrayList<String>();
-
-		double max = Math.max( Math.abs( indexExtrema[0] ), Math.abs( indexExtrema[1] ) ); 
-		double size = Math.max(1, Math.ceil(max / 4.0));
-
-		double gap = size * yScaleFactor;
-		int maxY = height + 2 * offset; 
-
-		//draw tick mark at origin
-		ticksYLocations.add( (int)origin[1] ); 
-		ticksYLabels.add( "0" );
-		if (!validGap(gap, origin[1])) return;
-
-		//draw negative y tick marks
-		double label = -size; 
-		double markY = origin[1] + gap;
-		while( markY <= maxY ) {
-
-			ticksYLocations.add( (int)markY );
-			ticksYLabels.add( formatter.format( label ) ); 
-
-			markY += gap;
-			label -=size;
-
+	private void indexTicks(double[] bounds, boolean vertical, ArrayList<Integer> pixels, ArrayList<String> labels) {
+		double largest = Math.max(Math.abs(bounds[0]), Math.abs(bounds[1]));
+		double step = Math.max(1, Math.ceil(largest / 4));
+		double gap = step * (vertical ? yScaleFactor : xScaleFactor);
+		int lastPixel = offset + (vertical ? height : width) - 1;
+		int limit = validGap(gap, origin[vertical ? 1 : 0]) ? 4 : 0;
+		for (int tick = -limit; tick <= limit; tick++) {
+			double value = tick == 0 ? 0 : (vertical ? tick : -tick) * step;
+			if (value < bounds[0] || value > bounds[1]) continue;
+			int pixel = (int)Math.round(vertical ? mathToPlotY(value) : mathToPlotX(value));
+			if (pixel < offset || pixel > lastPixel) continue;
+			// Preserve the origin as the first tick for plots that share axis labels.
+			int index = tick <= 0 ? 0 : labels.size();
+			pixels.add(index, pixel);
+			labels.add(index, formatter.format(value));
 		}
-
-		//draw positive y tick marks
-		markY = origin[1] - gap; 
-		label = size;
-		while( markY >= offset ) {
-
-			ticksYLocations.add( (int)markY ); 
-			ticksYLabels.add( formatter.format( label ) ); 
-
-			markY -= gap;
-			label += size;
-		}
-
 	}
 
 	/**

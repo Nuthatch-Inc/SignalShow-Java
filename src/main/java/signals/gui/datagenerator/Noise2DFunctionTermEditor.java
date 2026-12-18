@@ -1,6 +1,7 @@
 package signals.gui.datagenerator;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.util.ArrayList;
 
 import javax.swing.JTabbedPane;
@@ -36,7 +37,10 @@ public class Noise2DFunctionTermEditor extends AnalyticFunctionTermEditor {
 		tabbedPane.setTabPlacement(JTabbedPane.LEFT);
 		tabbedPane.addTab("Data", display ); 
 		tabbedPane.addTab("Histogram", histogramPlot );
-		add( tabbedPane, BorderLayout.CENTER );
+		display.fitPreviewToEditor();
+		setLayout(new BorderLayout());
+		add(tabbedPane, BorderLayout.CENTER);
+		setMinimumSize(new Dimension(380, 224));
 		
 	}
 	

@@ -4,11 +4,14 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.LayoutManager2;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 
 import javax.swing.AbstractAction;
+import javax.swing.Action;
+import javax.swing.Icon;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JToggleButton;
@@ -91,6 +94,32 @@ public abstract class DataGeneratorToolBar extends JToolBar implements Deconstru
 			add( button ); 
 		}
 		
+	}
+
+	// If the last action would be clipped, give the text priority over
+	// its decorative icon. Keep button order, shortcuts and actions intact.
+	private int widthWithIcons;
+
+	@Override public void doLayout() {
+		boolean hadIcons = widthWithIcons == 0;
+		if (getWidth() > 0 && buttons != null) {
+			if (widthWithIcons == 0 && getPreferredSize().width > getWidth()) {
+				widthWithIcons = getPreferredSize().width;
+				for (var button : buttons) {
+					if (button.getText() != null && !button.getText().isBlank()) button.setIcon(null);
+				}
+			} else if (widthWithIcons > 0 && getWidth() >= widthWithIcons) {
+				widthWithIcons = 0;
+				for (var button : buttons) {
+					if (button.getAction() != null) button.setIcon((Icon)button.getAction().getValue(Action.SMALL_ICON));
+				}
+			}
+		}
+		// BoxLayout caches child dimensions until the next validation.
+		if (hadIcons != (widthWithIcons == 0) && getLayout() instanceof LayoutManager2 layout) {
+			layout.invalidateLayout(this);
+		}
+		super.doLayout();
 	}
 
 	public void selectButton(String buttonCode) {

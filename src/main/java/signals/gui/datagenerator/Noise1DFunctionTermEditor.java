@@ -1,6 +1,7 @@
 package signals.gui.datagenerator;
 
 import java.awt.geom.Rectangle2D;
+import java.awt.BorderLayout;
 
 import javax.swing.JTabbedPane;
 
@@ -29,7 +30,8 @@ public class Noise1DFunctionTermEditor extends AnalyticFunctionTerm1DEditor {
 		tabbedPane.setTabPlacement(JTabbedPane.LEFT);
 		tabbedPane.addTab("Data" ,dataPlot ); 
 		tabbedPane.addTab("Histogram", histogramPlot );
-		add( tabbedPane );
+		setLayout(new BorderLayout());
+		add(tabbedPane, BorderLayout.CENTER);
 	}
 	
 	@Override
@@ -73,7 +75,7 @@ public class Noise1DFunctionTermEditor extends AnalyticFunctionTerm1DEditor {
 
 			public void setLines() {
 
-				int plotWidth = getLargeDimension().width;
+				int plotWidth = largePlottingMath.getWidth() + 2 * OFFSET;
 				
 				if( hasAmplitude ) {
 					double plotAmplitude = largePlottingMath.mathToPlotY(center+amplitude);

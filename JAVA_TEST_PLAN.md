@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 03:39 Pacific December 18 the weekly allowance had
-77% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 04:05 Pacific December 18 the weekly allowance had
+75% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -52,8 +52,10 @@ passed in both window sizes, with 2,164 tests and three native checks.
 The [Poisson Noise checks](docs/audit/evidence/2026-12-18-poisson-noise.md)
 covered zero counts, bright exposures, repeatability and both noise tabs.
 All 2,188 tests and the noise, cursor and image desktop checks passed.
-The current inventory covers 170 of 172 scenarios.
-Next check how the Binomial mean and trial count change together.
+[Binomial Noise and compact editors](docs/audit/evidence/2026-12-18-binomial-and-compact.md)
+passed with 2,220 tests, five earlier projects and five native checks.
+The current inventory covers 172 of 174 scenarios.
+Next check image handles, the last point of a drag and stored coordinates.
 Physical keyboard, VoiceOver and Windows remain separate.
 
 ## Earlier scopes

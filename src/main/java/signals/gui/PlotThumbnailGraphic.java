@@ -86,22 +86,28 @@ public abstract class PlotThumbnailGraphic extends ThumbnailGraphic {
 
 	@Override
 	public void paintLargeGraphic(Graphics2D g) {
-		
 		Dimension d = getLargeDimension();
-		
-		//if the large graphic is "dirty", create it
-		if( dirtyLargeGraphic ) {
-			
-			createData();
-			if( largePlottingMath == null ) largePlottingMath = 
-				new PlottingMath( d.width, d.height, OFFSET );
-			largeShapeList = createShapeList( d.width, d.height, OFFSET, largePlottingMath ); 
-			dirtyLargeGraphic = false; 
+		paintLargeGraphic(g, d.width, d.height);
+	}
+
+	/** Resizing changes the drawing and hit targets, not the sampled function. */
+	public void paintLargeGraphic(Graphics2D g, int width, int height) {
+		if (width <= 2 * OFFSET + 1 || height <= 2 * OFFSET + 1) return;
+		boolean resized = largePlottingMath == null
+				|| largePlottingMath.getWidth() != width - 2 * OFFSET
+				|| largePlottingMath.getHeight() != height - 2 * OFFSET;
+		if (dirtyLargeGraphic || resized) {
+			if (dirtyLargeGraphic || largePlottingMath == null) createData();
+			if (largePlottingMath == null) {
+				largePlottingMath = new PlottingMath(width, height, OFFSET);
+			} else if (resized) {
+				largePlottingMath.setWidth(width);
+				largePlottingMath.setHeight(height);
+			}
+			largeShapeList = createShapeList(width, height, OFFSET, largePlottingMath);
+			dirtyLargeGraphic = false;
 		}
-		
-		//paint the graphic
-		paintGraphic( g, largeShapeList ); 
-		
+		paintGraphic(g, largeShapeList);
 	}
 
 	@Override

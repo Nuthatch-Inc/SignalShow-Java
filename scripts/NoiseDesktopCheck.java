@@ -5,6 +5,8 @@ import java.util.Arrays;
 import javax.swing.*;
 import signals.core.*;
 import signals.functionterm.PoissonNoiseFunctionTerm1D;
+import signals.functionterm.BinomialNoiseFunctionTerm1D;
+import signals.gui.ParameterEditor;
 import signals.gui.datagenerator.*;
 
 /** Drives the two noise tabs in one isolated window. Uses only component-local events. */
@@ -71,12 +73,138 @@ public class NoiseDesktopCheck extends WaveDesktopCheck {
         check(Arrays.equals(f.getReal(),term.create(128)),"linked preview after drag");
     }
 
+    static ParameterEditor control(String name) {
+        Core.getFrame().validate();
+        var field=visible(Core.getFrame(),ParameterEditor.class,
+                p -> p.getAccessibleContext().getAccessibleName().startsWith(name));
+        check(field!=null,name+" present");
+        check(field.getWidth()>32 && field.getVisibleRect().equals(new Rectangle(field.getSize())),name+" clipped");
+        return field;
+    }
+
+    static void full(JComponent c,String name) {
+        check(c!=null && c.isShowing() && c.getWidth()>0 && c.getHeight()>0 &&
+                c.getVisibleRect().equals(new Rectangle(c.getSize())),name+" clipped");
+    }
+
+    static void imageNoise() throws Exception {
+        var frame=Core.getFrame();
+        frame.setSize(800,600);
+        action("New 2D Function from Real and Imaginary Parts").doClick(0);
+        ImageDesktopCheck.click("Noise");
+        frame.validate();
+        var function=(Function2D)Core.getFunctionList().getSelectedItem();
+        var before=function.getReal().clone();
+        var panel=visible(frame,EditNoiseFunctionTerm2DPanel.class,p->true);
+        var data=visible(panel,signals.gui.plot.FunctionTerm2DDisplayPanel.class,p->true);
+        ParameterEditor min=ImageDesktopCheck.field(data,"minEditor");
+        ParameterEditor max=ImageDesktopCheck.field(data,"maxEditor");
+        JPanel key=ImageDesktopCheck.field(data,"key");
+        JPanel image=ImageDesktopCheck.field(data,"imageAxesPanel");
+        signals.gui.plot.PlottingMath axes=ImageDesktopCheck.field(data,"plottingMath");
+        min.setText("-3");
+        min.commitEdit();
+        max.setText("3");
+        max.commitEdit();
+        for(int width:new int[]{800,1024,1280,800}) {
+            frame.setSize(width,width==800?600:800);
+            frame.validate();
+            JLabel label=visible(frame,JLabel.class,c->c.getText()!=null && c.getText().contains("Function Name"));
+            var name=(JTextField)label.getLabelFor();
+            full(name,"Function Name");
+            check(name.getWidth()>=54 && name.getText().equals(function.getDescriptor()),"readable name");
+            full(data,"Data");
+            full(image,"both axes");
+            full(key,"grayscale");
+            full(min,"lower bound");
+            full(max,"upper bound");
+            control("μ");
+            control("σ");
+            control("Seed");
+            check(axes.getWidth()==axes.getHeight() && axes.getWidth()>=144,"preview size");
+            check(width==800?axes.getWidth()<256:axes.getWidth()==256,"fit and restore");
+            check(axes.getTicksXLabels().contains("0") && axes.getTicksYLabels().contains("0"),"axis labels");
+            check((double)ImageDesktopCheck.field(key,"minValue")==-3 &&
+                    (double)ImageDesktopCheck.field(key,"maxValue")==3,"manual range");
+            check(Arrays.equals(before,function.getReal()),"window changed the data");
+            full(plot("Histogram"),"Histogram");
+            tabs().setSelectedIndex(tabs().indexOfTab("Data"));
+            frame.validate();
+            System.out.println("PASS "+width+"px 2D preview, controls, histogram, range and "+before.length+" samples");
+        }
+        Core.removeSelectedFromMainList();
+    }
+
+    static void binomial(int width) throws Exception {
+        Core.getFrame().setSize(width,width==800?600:800);
+        action("New 1D Function from Real and Imaginary Parts").doClick(0);
+        Core.getFrame().validate();
+        var list=Core.getFunctionList();
+        var f=(Function1D)list.getSelectedItem();
+        var selector=visible(Core.getFrame(),DataGeneratorSelectorPanel.class,c->true);
+        selector.displayExactMatch("Binomial Noise");
+        selector.selectFirst();
+        checkLesson(selector,"eight coin tosses");
+        var term=(BinomialNoiseFunctionTerm1D)f.getPartA().getTermsList().getFirst();
+        var trials=control("Trials");
+        var mean=control("Mean");
+        control("Seed");
+        var toolbar=visible(Core.getFrame(),DataGeneratorToolBar.class,c->true);
+        for(Component c:toolbar.getComponents()) if(c instanceof AbstractButton b)
+            full(b,b.getText());
+        var preview=plot("Data");
+        full(preview,"Data");
+        enter("Trials","8");
+        enter("Mean","4");
+        counts(f,4);
+        enter("Mean","2");
+        check(term.getP()==.25,"eight-trial example");
+        enter("Trials","100");
+        enter("Mean","50");
+        var before=f.getReal().clone();
+        var text=((JSpinner.NumberEditor)trials.getEditor()).getTextField();
+        text.selectAll();
+        for(String digit:new String[]{"2","5","0"}) {
+            text.replaceSelection(digit);
+            check(Arrays.equals(f.getReal(),before),"intermediate edit changed the live function");
+        }
+        check(text.getText().equals("250"),"three digits present");
+        var accept=text.getActionMap().get(text.getInputMap().get(KeyStroke.getKeyStroke("ENTER")));
+        check(accept!=null,"Enter binding");
+        trials.commitEdit();
+        check(term.getN()==250 && term.getCenter()==50 && term.getP()==.2,"mean survives typing");
+        counts(f,50);
+        enter("Trials","20");
+        check(term.getCenter()==20 && term.getP()==1 && mean.getValue().equals(20.0),"lowered mean");
+        check(Arrays.stream(f.getReal()).allMatch(v->v==20),"certain outcome");
+        counts(f,20);
+        trials.setValue(trials.getNextValue());
+        check(term.getN()==21 && term.getCenter()==20,"next spinner step");
+        enter("Trials","1000");
+        enter("Mean","999");
+        check(term.getEquation(null).contains("0.999"),"near-one probability");
+        counts(f,999);
+        var expected=f.getReal().clone();
+        var file="trials"+width;
+        choose(true,file,-1);
+        choose(false,file+".ssproj",-1);
+        var copy=(Function1D)list.getSelectedItem();
+        check(copy!=f && Arrays.equals(copy.getReal(),expected),"same sequence on project return");
+        System.out.println("PASS "+width+"px Binomial lesson, typing, commit, bounds, samples and reopen");
+        Core.removeSelectedFromMainList();
+        Core.removeSelectedFromMainList();
+    }
+
     public static void main(String... args) throws Exception {
         runIsolated(()->{
             Core.get().launchMainGUI();
             Core.getIOOptions().setCurrentDirectory(home.toFile());
             var options=Core.getFunctionCreationOptions();
             options.setDimensionIndex1D(Arrays.asList(options.getAvailableDimensions()).indexOf(128));
+            imageNoise();
+            binomial(800);
+            binomial(1024);
+            binomial(1280);
             action("New 1D Function from Real and Imaginary Parts").doClick(0);
             Core.getFrame().validate();
             var list=Core.getFunctionList();

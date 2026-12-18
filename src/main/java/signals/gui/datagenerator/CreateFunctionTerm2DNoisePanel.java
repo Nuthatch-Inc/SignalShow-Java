@@ -4,13 +4,11 @@ import java.util.HashMap;
 
 import javax.swing.JComponent;
 import javax.swing.JPanel;
-import javax.swing.SpringLayout;
 
 import signals.core.Core;
 import signals.core.DataGenerator;
 import signals.core.FunctionTerm2D;
 import signals.functionterm.NoiseFunctionTerm2D;
-import signals.gui.SpringUtilities;
 
 
 @SuppressWarnings("serial")
@@ -71,13 +69,8 @@ public class CreateFunctionTerm2DNoisePanel extends CreateDataGeneratorPanel imp
 
 	@Override
 	public void constructorLayout() {
-		setLayout( new SpringLayout() ); 
-		add( selector );
-		add( getEditor() );
-		SpringUtilities.makeCompactGrid(this, //parent
-                1, 2,
-                0, 0,  //initX, initY
-                0, 10); //xPad, yPad
+		setLayout(new java.awt.BorderLayout());
+		add(new FunctionEditingPane(selector, getEditor()));
 	}
 
 	public void GUIEventOccurred(GUIEvent e) {}

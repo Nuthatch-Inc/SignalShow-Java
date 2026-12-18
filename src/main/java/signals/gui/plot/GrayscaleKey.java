@@ -51,6 +51,13 @@ public class GrayscaleKey extends JPanel {
 	
 	}
 	
+	void setBarHeight(int h) {
+		height = h;
+		plottingMath.setHeight(h);
+		setPreferredSize(new Dimension(60, height + 2 * OFFSET));
+		if (initialized) setScale(minValue, maxValue);
+	}
+
 	public void setPiScaling( boolean piScaling ) {
 		
 		this.piScaling = piScaling; 
@@ -64,7 +71,7 @@ public class GrayscaleKey extends JPanel {
 	
 	public void setScale( double minValue, double maxValue ) {
 		
-		this.maxValue = minValue; 
+		this.minValue = minValue;
 		this.maxValue = maxValue;
 		
 		plottingMath.setWindow(0, 50, minValue, maxValue);

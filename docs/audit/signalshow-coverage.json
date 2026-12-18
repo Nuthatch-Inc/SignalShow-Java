@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Checked Poisson counts, a one-bar histogram and the two noise tabs. Next verify the relationship between the Binomial controls and the generated samples.",
+    "state": "Checked coupled Binomial edits, older files, visible fields and coordinates at compact window sizes. Next verify the last point of an image drag and reopening a changed aperture.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 03:39 Pacific, 77% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 04:05 Pacific, 75% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -1986,15 +1986,16 @@
       "source": "src/main/java/signals/functionterm/BinomialNoiseFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Count distribution, boundary means, variance, equation, Help and the eight-trial example. Committed trial counts, clamps, spinner arrows, linked updates, performance and five earlier files.",
+      "remaining": "Statistical checks at high counts. Native checks cover macOS, with physical input and screen readers pending.",
       "evidence": [
-        "math-noise-2026-10-14"
+        "math-noise-2026-10-14",
+        "binomial-and-compact-2026-12-18"
       ]
     },
     {
@@ -2999,11 +3000,12 @@
       "evidence": [
         "two-term-2026-10-12",
         "import-edit-2026-10-13",
-        "replacement-2026-10-13"
+        "replacement-2026-10-13",
+        "binomial-and-compact-2026-12-18"
       ],
       "summary": "Representative parameter edits and family replacement pass, including negative values, unchanged imaginary samples and live Squared Magnitude → Threshold results. Eighteen exports match the scoped checks.",
       "environment": "macOS arm64/JDK25; 484-test executable",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-composition",
@@ -4198,10 +4200,11 @@
       "scope": "Centered128×64 Gaussian real/Uniform imaginary, mean/spread/seed edits and Plot/Histogram/editor visits.",
       "summary": "All12 exports/98,304 complex samples pass. Live operations use current channels; views preserve samples and seed restoration is repeatable. Clean native log.",
       "evidence": [
-        "noise-chain-2026-10-13"
+        "noise-chain-2026-10-13",
+        "binomial-and-compact-2026-12-18"
       ],
       "environment": "Native Mac arm64/JDK25, unchanged584-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-polar-division-chain",
@@ -4546,7 +4549,8 @@
       "scope": "Automated mathematical checks; Chirplet is a comparison, not the only oracle.",
       "evidence": [
         "math-noise-2026-10-14",
-        "poisson-noise-2026-12-18"
+        "poisson-noise-2026-12-18",
+        "binomial-and-compact-2026-12-18"
       ],
       "summary": "37 noise cases and 11 regressions pass after fixing Poisson Seed editing; ordinary distributions pass independent properties.",
       "environment": "macOS arm64; JDK 25; headless Maven",
@@ -5149,7 +5153,8 @@
         "histogram-restore-2026-10-14",
         "cursor-readings-2026-12-18",
         "overview-lifecycle-2026-12-18",
-        "poisson-noise-2026-12-18"
+        "poisson-noise-2026-12-18",
+        "binomial-and-compact-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -5748,7 +5753,8 @@
         "square-wave-2026-12-18",
         "impulses-2026-12-18",
         "peak-editor-2026-12-18",
-        "poisson-noise-2026-12-18"
+        "poisson-noise-2026-12-18",
+        "binomial-and-compact-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6275,6 +6281,45 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "poisson-noise-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-binomial-trials",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Change the number of trials without losing the mean",
+      "steps": [
+        "Choose Binomial Noise with eight trials and mean four. Change the mean to two.",
+        "Use 100 trials with mean 50. Replace 100 with 250 one digit at a time and commit. Reduce Trials to 20.",
+        "Inspect the equation, histogram and counts. Save a high-trial example, open and duplicate an older one."
+      ],
+      "expected": "The mean stays at 50 during typing and becomes 20 only when the new limit requires it. Saved counts repeat.",
+      "scope": "Two sampling methods, shared bounds, Help, linked output and project checks.",
+      "summary": "All 128 samples survived five earlier files. Generating 65536 new counts at 1000 trials fell from 542 to 1.88 ms.",
+      "environment": "macOS arm64, JDK 25, generated data.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "binomial-and-compact-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-compact-noise",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "See both noise tabs in a small window",
+      "steps": [
+        "At 800 × 600 inspect the name, toolbar, plot and fields in Binomial Noise and Gaussian image noise.",
+        "Set the image display limits to −3 and 3. Try Histogram, enlarge the window and return."
+      ],
+      "expected": "The active controls and plot remain reachable, with no label beyond the last sample. Resizing preserves limits and data.",
+      "scope": "800, 1024 and 1280 pixels wide on Mac. Independent coordinate checks from one to 1024 samples.",
+      "summary": "All 65536 samples survived each resize. The 256-point centered axis ends at 127.",
+      "environment": "macOS arm64, JDK 25, generated data.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "binomial-and-compact-2026-12-18"
       ]
     }
   ],
@@ -8857,6 +8902,19 @@
         "scripts/NoiseDesktopCheck.java",
         "src/test/java/signals/core/PoissonNoiseWorkflowTest.java",
         "src/main/resources/functiondoc/poissonnoise.html"
+      ]
+    },
+    "binomial-and-compact-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, macOS, offline Maven and isolated desktop checks.",
+      "summary": "Binomial keeps the chosen mean during a multi-digit edit, limits it on commit and restores the seeded counts. The compact image editor shows its coordinate axes, grayscale controls and parameters.",
+      "limits": "New high-trial projects need this or a newer reader. Old high-trial projects retain the earlier sampling cost. Windows and physical key delivery are untested.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-binomial-and-compact.md",
+        "scripts/NoiseDesktopCheck.java",
+        "src/test/java/signals/core/BinomialNoiseWorkflowTest.java",
+        "src/test/java/signals/gui/plot/PlotTickTest.java",
+        "src/main/resources/functiondoc/binomialnoise.html"
       ]
     }
   },
