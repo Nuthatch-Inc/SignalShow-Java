@@ -1,6 +1,7 @@
 package signals.gui;
 
 import java.awt.Dimension;
+import java.awt.KeyboardFocusManager;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
@@ -28,13 +29,17 @@ public class HorizontalThumbnailList extends JTable {
 	public HorizontalThumbnailList( Dimension size ) {
 	
 		super( 1, 0 );
-		setPreferredSize( size );
+		getAccessibleContext().setAccessibleName("Expression");
+		// This read-only row uses arrows for terms. Let Tab leave the expression.
+		setFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS, null);
+		setFocusTraversalKeys(KeyboardFocusManager.BACKWARD_TRAVERSAL_KEYS, null);
 		setRowHeight(size.height); 
 		model = new MyDefaultTableModel();
 		setModel( model );
 		setDefaultRenderer( Object.class, new ThumbnailListRenderer() );
 		setShowGrid( false );
 		getSelectionModel().setSelectionMode( ListSelectionModel.SINGLE_SELECTION );
+		getColumnModel().getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		setColumnSelectionAllowed(true);
 		setRowSelectionAllowed(false);
 		setTableHeader(null);
@@ -112,8 +117,8 @@ public class HorizontalThumbnailList extends JTable {
 		Object[] data = { newEntry }; 	
 		addColumn(new TableColumn(model.getColumnCount()));
 		model.addColumn( null, data );
-		setSelected( getColumnCount()-1 );
 		setColumnWidths();
+		setSelected( getColumnCount()-1 );
 	}
 
 	
@@ -164,8 +169,8 @@ public class HorizontalThumbnailList extends JTable {
             }
         }
         model.fireTableStructureChanged();
-		setSelected( Math.max( selectedIndex-1, 0) );
 		setColumnWidths();
+		setSelected( Math.max( selectedIndex-1, 0) );
 		
 	}
 	
@@ -230,8 +235,8 @@ public class HorizontalThumbnailList extends JTable {
 		addColumn(new TableColumn(model.getColumnCount()));
 		model.addColumn( null, data );
 		moveColumn( getColumnCount()-1, index );
-		setSelected( index );
 		setColumnWidths();
+		setSelected( index );
 	}
 	
 	 // This subclass adds a method to retrieve the columnIdentifiers
@@ -248,7 +253,11 @@ public class HorizontalThumbnailList extends JTable {
 		
 		for( int i = 0; i < getColumnCount(); i++ ) {
 			ThumbnailProducer item = (ThumbnailProducer) getValueAt( 0, i );
-			getColumnModel().getColumn(i).setMaxWidth(item.getSmallThumbnailSize().width);
+			int width = item.getSmallThumbnailSize().width;
+			TableColumn column = getColumnModel().getColumn(i);
+			column.setMaxWidth(width);
+			column.setPreferredWidth(width);
+			column.setWidth(width);
 		}
 	}
 	

@@ -5,7 +5,8 @@ public class Constants {
 	public static final int CROP_MODE = 0, 
 	SCALE_AND_PAD_MODE = 1, 
 	SCALE_AND_MIRROR_MODE = 2, 
-	SCALE_AND_WRAP_MODE = 3;
+	SCALE_AND_WRAP_MODE = 3,
+	SCALE_BY_FACTOR_MODE = 4;
 	
 	public enum PlotStyle {
 		

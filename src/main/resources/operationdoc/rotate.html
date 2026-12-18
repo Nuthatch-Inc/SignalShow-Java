@@ -1,20 +1,26 @@
 <html>
+<body>
+<h1>Rotate</h1>
+<p>Enter an angle in degrees. <b>Positive angles</b> sets the direction.
+A negative angle reverses it. <b>Pivot</b> chooses the point that stays
+fixed when the image turns. Changing Zero-Centered keeps the same pivot.</p>
+<ul>
+<li><b>Image midpoint</b> lies halfway between opposite corner samples.
+On even axes this is between the middle two samples. SignalShow starts
+here with clockwise rotation.</li>
+<li><b>Center sample</b> lies at the middle column and row. On even
+axes use the right or lower of the two middle samples. This pivot and
+counterclockwise rotation match Chirplet's Rotate controls.</li>
+</ul>
 
- <body>
- <h1>Rotate</h1>
+<p><b>Try it.</b> On a 64 by 32 image, count positions from (0, 0) at
+the top left. Turn the point (35, 16) by 90 degrees. The default settings
+move it to (31, 19). Counterclockwise around the center sample moves
+it to (32, 13).</p>
 
- <p>Enter an angle in degrees. Positive angles turn the image clockwise
- and negative angles turn it counterclockwise.</p>
-
- <p>The image rotates around the midpoint between opposite corner samples.
- For example, on a 64 by 32 image the pivot lies halfway between the
- middle two columns and halfway between the middle two rows. Changing
- <b>Zero-Centered</b> leaves that pivot in place.</p>
-
- <p>The canvas keeps its size. Pixels outside it disappear and uncovered
- areas become zero. SignalShow uses the selected interpolation when a
- sample falls between pixels. This happens even on a quarter turn when
- one dimension is odd and the other is even.</p>
-
- </body>
- </html>
+<p>The canvas keeps its size. Pixels outside it disappear and uncovered
+areas become zero. SignalShow interpolates when samples fall between
+pixels. This happens even on a quarter turn around the image midpoint
+when one dimension is odd and the other is even.</p>
+</body>
+</html>

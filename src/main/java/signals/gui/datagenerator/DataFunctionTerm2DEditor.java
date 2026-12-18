@@ -1,157 +1,59 @@
 package signals.gui.datagenerator;
 
 import java.awt.CardLayout;
-import java.awt.event.ActionEvent;
-import java.awt.image.renderable.ParameterBlock;
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.util.ArrayList;
-import java.util.Scanner;
-
-import javax.swing.AbstractAction;
-import javax.swing.JButton;
-import javax.swing.JFileChooser;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-
-import signals.core.Core;
 import signals.functionterm.AnalyticFunctionTerm2D;
 import signals.functionterm.DataFunctionTerm2D;
-import signals.operation.ArrayUtilities;
 import signals.io.ImageImport;
+import signals.io.TextImport;
 
 @SuppressWarnings("serial")
 public class DataFunctionTerm2DEditor extends JPanel implements AnalyticFunctionTerm2DEditor {
+    final SampleLoadPanel<ImageImport.Samples> loadFilePanel;
+    final InteractiveFunctionTerm2DDisplay display;
+    private final CardLayout layout = new CardLayout();
+    private final EditImageFunctionTermPanel editor;
+    private DataFunctionTerm2D currentFunction;
 
-	JPanel loadFilePanel;
-	InteractiveFunctionTerm2DDisplay display; 
-	CardLayout layout;
-	EditImageFunctionTermPanel editor; 
-	int x_dimension; 
-	int y_dimension; 
-	boolean zeroCentered; 
+    public DataFunctionTerm2DEditor(EditImageFunctionTermPanel editor) {
+        this.editor = editor;
+        display = new InteractiveFunctionTerm2DDisplay(editor);
+        loadFilePanel = new SampleLoadPanel<>(this::emptyTerm, this::attach);
+        loadFilePanel.addSource("Load Text File", TextImport::read2D);
+        loadFilePanel.addSource("Load Image", ImageImport::readSamples);
+        setLayout(layout);
+        add(loadFilePanel, "file");
+        add(display, "plot");
+    }
 
-	public DataFunctionTerm2DEditor( EditImageFunctionTermPanel editor ) {
+    private DataFunctionTerm2D emptyTerm() {
+        return editor.getEditor() == this && editor.currentFunction == currentFunction
+                && currentFunction != null && !currentFunction.hasData() ? currentFunction : null;
+    }
 
-		this.editor = editor;
-		display = new InteractiveFunctionTerm2DDisplay( editor );
+    private void attach(File file, ImageImport.Samples samples) {
+        samples.attach(currentFunction);
+        setFunctionTerm(currentFunction);
+        editor.updateDependents();
+    }
 
-		loadFilePanel = new JPanel(); 
-		loadFilePanel.add( new JButton( new LoadFileAction() ));
-		loadFilePanel.add( new JButton( new LoadImageAction() ));
+    public void showPlot() {
+        layout.show(this, "plot");
+    }
 
-		layout = new CardLayout(); 
-		setLayout( layout );  
-		add( loadFilePanel, "file"); 
-		add( display, "plot"); 
-		layout.show(this, "file"); 
-	}
+    @Override public void setFunctionTerm(AnalyticFunctionTerm2D term) {
+        if (term != currentFunction) loadFilePanel.cancel();
+        currentFunction = term instanceof DataFunctionTerm2D data ? data : null;
+        if (currentFunction != null && currentFunction.hasData()) {
+            display.setFunctionTerm(currentFunction);
+            showPlot();
+        } else {
+            layout.show(this, "file");
+        }
+    }
 
-	public void showPlot() {
-
-		layout.show(this, "plot"); 
-	}
-
-	public void setFunctionTerm(AnalyticFunctionTerm2D term) {
-
-		if( term instanceof DataFunctionTerm2D && ((DataFunctionTerm2D)term).hasData() ) {
-
-			display.setFunctionTerm(term);
-			showPlot();
-		} else {
-			layout.show(this, "file");
-		}
-
-	}
-
-	public void setIndices(int x_dimension, int y_dimension,
-			boolean zeroCentered) {
-		this.x_dimension = x_dimension; 
-		this.y_dimension = y_dimension; 
-		this.zeroCentered = zeroCentered;
-		display.setIndices(x_dimension, y_dimension, zeroCentered);
-	}
-
-	public class LoadImageAction extends AbstractAction {
-
-		public LoadImageAction() {
-
-			super( "Load Image" ); 
-		}
-
-		public void actionPerformed(ActionEvent e) {
-
-			//show a file chooser
-			File cd = Core.getIOOptions().getCurrentDirectory(); 
-			JFileChooser fc = ( cd == null ) ? new JFileChooser(): new JFileChooser( cd );
-			int returnVal = fc.showOpenDialog(null);
-			if (returnVal == JFileChooser.APPROVE_OPTION) {
-
-				try { 
-
-					File file = fc.getSelectedFile();
-					cd = file.getParentFile(); 
-					if( cd != null ) Core.getIOOptions().setCurrentDirectory( cd );
-					DataFunctionTerm2D term = ImageImport.read(file);
-
-					editor.setFunctionTerm(term);
-					editor.updateDependents();
-					showPlot();
-
-				} catch (Exception er) {
-					JOptionPane.showMessageDialog(Core.getFrame(),
-							"Image was not loaded. Make sure that image is square and grayscale.",
-							"File I/O Error",
-							JOptionPane.ERROR_MESSAGE);
-				} 
-			}
-		}
-	}
-
-	public class LoadFileAction extends AbstractAction {
-
-		public LoadFileAction() {
-
-			super( "Load Text File"); 
-		}
-
-		public void actionPerformed(ActionEvent e) {
-
-			//show a file chooser
-			JFileChooser fc = new JFileChooser();
-			int returnVal = fc.showOpenDialog(Core.getFrame());
-			if (returnVal == JFileChooser.APPROVE_OPTION) {
-				File file = fc.getSelectedFile();
-				ArrayList<Double> values = new ArrayList<Double>();
-				try {
-					Scanner scan = new Scanner( file );
-					int width = scan.nextInt(); 
-					int height = scan.nextInt();
-					while( scan.hasNext()) {
-						values.add( scan.nextDouble() );
-					}
-					scan.close();
-					double[] data = ArrayUtilities.centerAndPad2D(width, height, values);
-
-					DataFunctionTerm2D dataTerm = new DataFunctionTerm2D( null ); 
-					ParameterBlock pb = dataTerm.getDefaultParamBlock(); 
-					pb.addSource( data ); 
-					int squareDimension = ArrayUtilities.getSquareDimension(width, height);
-					pb.addSource( new Integer( squareDimension ) ); 
-					pb.addSource( new Integer( squareDimension ) ); 
-					DataFunctionTerm2D term = new DataFunctionTerm2D( pb ); 
-
-					editor.setFunctionTerm(term);
-					editor.updateDependents();
-					showPlot();
-
-				} catch (FileNotFoundException e1) {} //TODO: error handling
-			}
-
-		}
-
-
-	}
-
-
+    @Override public void setIndices(int width, int height, boolean zeroCentered) {
+        display.setIndices(width, height, zeroCentered);
+    }
 }

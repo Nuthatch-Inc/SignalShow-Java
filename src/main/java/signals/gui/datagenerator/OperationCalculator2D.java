@@ -97,9 +97,7 @@ public class OperationCalculator2D extends OperationCalculator {
 	}
 
 	@Override
-	public void createNewFunction() { 
-		
-		FunctionProducer selected = (FunctionProducer) getLibrary().getFunction2DList(system).getSelectedItem();
+	protected void insertInput(FunctionProducer selected) {
 		Function2DThumbnailGraphic graphic = 
 			new Function2DThumbnailGraphic( (Function2D) selected.getFunction() );
 		

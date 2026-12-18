@@ -18,7 +18,7 @@ import signals.core.FunctionFactory;
 import signals.core.UnaryOperation;
 import signals.gui.operation.InterpolationOptionsPanel;
 import signals.gui.operation.OperationOptionsPanel;
-import signals.gui.operation.ParameterOptionsPanel;
+import signals.gui.operation.RotationOptionsPanel;
 import signals.gui.plot.ImageDisplayMath;
 
 /*
@@ -27,7 +27,8 @@ import signals.gui.plot.ImageDisplayMath;
 public class RotateOp2D extends UnaryOperation implements InterpolationUser, ParametricOperation {
 	
 	int interpolation; 
-	public double angle; 
+	public double angle;
+	private boolean counterclockwise, samplePivot;
 	
 	public RotateOp2D() {
 		super();
@@ -47,7 +48,7 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 		
 		OperationOptionsPanel compoundPanel = new OperationOptionsPanel( this ); 
 		compoundPanel.add( new InterpolationOptionsPanel( this )); 
-		compoundPanel.add( new ParameterOptionsPanel(this)); 
+		compoundPanel.add(new RotationOptionsPanel(this));
 		return compoundPanel;
 	}
 
@@ -71,66 +72,66 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 		this.interpolation = interpolation;
 	}
 	
+	public boolean isCounterclockwise() { return counterclockwise; }
+	public void setCounterclockwise(boolean enabled) { counterclockwise = enabled; }
+	public boolean isSamplePivot() { return samplePivot; }
+	public void setSamplePivot(boolean enabled) { samplePivot = enabled; }
+
 	@Override
 	public Function create(Function input) {
-		
-		Function2D f2D = (Function2D)input; 
-		
- 	    float centerX = f2D.getDimensionX()/2f; 
- 	    float centerY = f2D.getDimensionY()/2f;  
- 	    
- 	   double[] inputReal = input.getReal(); 
- 	   double[] inputImag = input.getImaginary(); 
- 	    
-		// JAI approximates rotations about half-integer image coordinates.
-		// Copy samples directly when the rotated lattice hits pixel centers.
-		int width = f2D.getDimensionX(), height = f2D.getDimensionY();
-		double turn = Math.IEEEremainder(angle, 360);
-		if (turn == 0 || Math.abs(turn) == 180 || (Math.abs(turn) == 90 && (width & 1) == (height & 1))) {
-			return FunctionFactory.createFunction2D(
-					exactTurn(inputReal, width, height, turn), exactTurn(inputImag, width, height, turn),
-					input.isZeroCentered(), "Rot{" + input.getCompactDescriptor() + "}", width, height);
+		Function2D image = (Function2D)input;
+		int width = image.getDimensionX(), height = image.getDimensionY();
+		// Twice the pivot in zero-based screen pixels, independent of axis labels.
+		int px = samplePivot ? 2 * (width / 2) : width - 1;
+		int py = samplePivot ? 2 * (height / 2) : height - 1;
+		double degrees = counterclockwise ? -angle : angle;
+		double turn = Math.IEEEremainder(degrees, 360);
+		double[] real, imaginary;
+		if (turn == 0 || Math.abs(turn) == 180 || (Math.abs(turn) == 90 && (px & 1) == (py & 1))) {
+			real = exactTurn(input.getReal(), width, height, px, py, turn);
+			imaginary = exactTurn(input.getImaginary(), width, height, px, py, turn);
+		} else {
+			// JAI measures positions from the outer edges of pixels.
+			ParameterBlock pb = new ParameterBlock();
+			pb.add((px + 1) / 2f);
+			pb.add((py + 1) / 2f);
+			pb.add((float)Math.toRadians(degrees));
+			pb.add(rotationInterpolation(interpolation));
+			pb.addSource(ImageDisplayMath.data2Image(input.getReal(), width, height));
+			real = copyToCanvas(JAI.create("rotate", pb), width, height);
+			pb.setSource(ImageDisplayMath.data2Image(input.getImaginary(), width, height), 0);
+			imaginary = copyToCanvas(JAI.create("rotate", pb), width, height);
 		}
-
- 	    //rotate the real part
- 	    ParameterBlock pb = new ParameterBlock();
-		pb.addSource( ImageDisplayMath.data2Image(inputReal, f2D.getDimensionX(), f2D.getDimensionY()));  
-		pb.add(centerX);  
-		pb.add(centerY);  
-		pb.add((float)Math.toRadians(angle));  
-		pb.add(rotationInterpolation(interpolation));
-		PlanarImage rotatedImageReal = JAI.create("rotate", pb);
-		
-		//rotate the imaginary part
-		pb.setSource(ImageDisplayMath.data2Image(inputImag, 
-				f2D.getDimensionX(), f2D.getDimensionY()), 0); 
-		PlanarImage rotatedImageImag = JAI.create("rotate", pb);
-		
-		double[] realData = copyToCanvas(rotatedImageReal, f2D.getDimensionX(), f2D.getDimensionY());
-		double[] imagData = copyToCanvas(rotatedImageImag, f2D.getDimensionX(), f2D.getDimensionY());
-		
-		return FunctionFactory.createFunction2D(realData, imagData, input.isZeroCentered(), 
-				"Rot{"+input.getCompactDescriptor()+"}", f2D.getDimensionX(), f2D.getDimensionY()); 
-		
+		return FunctionFactory.createFunction2D(real, imaginary, input.isZeroCentered(),
+				"Rot{" + input.getCompactDescriptor() + "}", width, height);
 	}
 
-	private static double[] exactTurn(double[] source, int width, int height, double turn) {
+	private static double[] exactTurn(double[] source, int width, int height, int px, int py, double turn) {
 		if (turn == 0) return source.clone();
 		double[] result = new double[source.length];
 		if (Math.abs(turn) == 180) {
-			for (int i = 0; i < source.length; i++) result[i] = source[source.length - 1 - i];
+			// An even axis drops its first sample when pivoting about the center sample.
+			int left = px - width + 1, top = py - height + 1;
+			for (int y = top; y < height; y++) {
+				int from = (py - y) * width + px;
+				for (int x = left; x < width; x++) result[y * width + x] = source[from - x];
+			}
 			return result;
 		}
-		// The overlap of the rotated image and its original canvas is a
-		// centered square. Positive angles are clockwise in screen order.
-		int side = Math.min(width, height);
-		int left = (width - side) / 2, top = (height - side) / 2;
-		for (int y = 0; y < side; y++) {
-			for (int x = 0; x < side; x++) {
-				int fromX = turn > 0 ? y : side - 1 - y;
-				int fromY = turn > 0 ? side - 1 - x : x;
-				result[(top + y) * width + left + x] = source[(top + fromY) * width + left + fromX];
-			}
+
+		// The turned rectangle has height columns and width rows. Intersect
+		// its new position with the fixed canvas before walking each row.
+		boolean clockwise = turn > 0;
+		int difference = (px - py) / 2, sum = (px + py) / 2;
+		int left = clockwise ? sum - height + 1 : difference;
+		int top = clockwise ? -difference : sum - width + 1;
+		int first = Math.max(0, left), last = Math.min(width, left + height);
+		int step = clockwise ? -width : width;
+		int firstRow = clockwise ? height - 1 - (first - left) : first - left;
+		for (int y = Math.max(0, top); y < Math.min(height, top + width); y++) {
+			int column = clockwise ? y - top : width - 1 - (y - top);
+			int from = firstRow * width + column;
+			for (int x = first; x < last; x++, from += step) result[y * width + x] = source[from];
 		}
 		return result;
 	}
@@ -179,7 +180,7 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 		model.setParamClasses( param_classes );
 		
 		//default paramNames
-		String[] param_names = { "Clockwise (°)" };
+		String[] param_names = { "Angle (°)" };
 		model.setParamNames( param_names );
 		
 		Object[] param_defaults = { new Double(90) }; 
@@ -205,12 +206,13 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 	}
 
 	public String getParamDescriptor() {
-		return "Rotate around the image center";
+		return (counterclockwise ? "Counterclockwise" : "Clockwise")
+				+ (samplePivot ? " around the center sample" : " around the image midpoint");
 	}
 
 	public String getParamName(int index) {
 	
-		return "Clockwise (°)";
+		return "Angle (°)";
 	}
 
 	public double getValue(int index) {

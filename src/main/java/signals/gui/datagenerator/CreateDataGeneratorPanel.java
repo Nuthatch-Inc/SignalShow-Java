@@ -75,11 +75,13 @@ public abstract class CreateDataGeneratorPanel extends JPanel implements GUIEven
 
 					int newIndex = selector.getList().getSelectedIndex();
 
-					if( newIndex != selector.getActiveIndex() ) { 
+					if (newIndex >= 0 && newIndex != selector.getActiveIndex()) {
 
 						selector.setActiveIndex( newIndex );
 						DataGenerator generator = selector.getSelectedItem(); 
 
+						if (generator == null || currentDataGenerator != null
+								&& currentDataGenerator.getClass() == generator.getClass()) return;
 						//create a default function and send to the calculator
 						setDataGenerator( generator.getDefaultInstance() );
 						setDefaultWidth( true ); 

@@ -53,7 +53,7 @@ public abstract class DataGeneratorCalculator extends JPanel implements ListSele
 		adjusting = true; 
 
 		//create the list
-		Dimension listSize = new Dimension( 5000, getListHeight() );
+		Dimension listSize = new Dimension(getListWidth(), getListHeight());
 		list = new HorizontalThumbnailList( listSize );
 		list.getColumnModel().getSelectionModel().addListSelectionListener(this);
 		
@@ -70,7 +70,15 @@ public abstract class DataGeneratorCalculator extends JPanel implements ListSele
 			
 		listScrollPane.setPreferredSize( new Dimension( getListWidth(), getListHeight() + GUI.getScrollBarWidth() + 10 ) );
 		
-		if( hasButtons ) add( getButtonPanel(), BorderLayout.EAST );
+		if (hasButtons) {
+			JPanel controls = getButtonPanel();
+			for (var component : controls.getComponents()) {
+				if (component instanceof JButton button && button.getToolTipText() != null) {
+					button.getAccessibleContext().setAccessibleName(button.getToolTipText());
+				}
+			}
+			add(controls, BorderLayout.EAST);
+		}
 		add( listScrollPane, BorderLayout.CENTER );
 		setBorder( BorderFactory.createEmptyBorder(5, 10, 5, 10) ); 
 		

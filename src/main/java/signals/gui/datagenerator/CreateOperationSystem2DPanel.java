@@ -1,13 +1,6 @@
 package signals.gui.datagenerator;
 
-import java.util.ArrayList;
-
-import signals.core.CombineOpsRule;
-import signals.core.Function;
-import signals.core.FunctionProducer;
-import signals.core.Operation;
 import signals.core.OperatorSystem;
-import signals.core.OperatorSystem2D;
 
 
 @SuppressWarnings("serial")
@@ -41,19 +34,6 @@ public class CreateOperationSystem2DPanel extends CreateOperationSystemPanel {
 	@Override
 	public void createFunctionSelectorPanel() {
 		functionSelectorPanel = new Function2DSelectorPanel(broadcaster, system); 
-	}
-
-	@Override
-	public Function getFunction() {
-		
-		ArrayList<FunctionProducer> inputList = calculator.getFunctionList();
-		ArrayList<Operation> opList = calculator.getOperationList(); 
-		int[] rule = calculator.getCodeList();
-		CombineOpsRule combineRule = new CombineOpsRule( rule, opList );
-		OperatorSystem system = new OperatorSystem2D(combineRule, inputList, opList );
-		Function output = system.getFunction();
-	
-		return output;
 	}
 
 }

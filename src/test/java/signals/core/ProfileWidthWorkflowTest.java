@@ -34,6 +34,123 @@ class ProfileWidthWorkflowTest extends MathAuditSupport {
         Core.get().dataGeneratorCollections = generators;
     }
 
+    @Test void dataCanBeTheFirstSelectionWithoutChangingTheModel() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var panel = new EditAnalyticFunctionTerm1DPanel(new GUIEventBroadcaster(), GUIEvent.Descriptor.MODIFIED);
+            panel.setIndices(Indices.indices1D(95,true));
+            var term = (DataFunctionTerm1D) new DataFunctionTerm1D(null).getDefaultInstance();
+            panel.setFunctionTerm(term);
+            assertInstanceOf(DataFunctionTerm1DEditor.class,panel.getEditor());
+            assertFalse(term.hasData());
+        });
+    }
+
+    @Test void interpolationUsesOnlyContributingValues() {
+        var block = new DataFunctionTerm1D().getDefaultParamBlock();
+        block.addSource(new double[]{1,Double.NaN,2,-1e308,1e308});
+        var term = new DataFunctionTerm1D(block);
+        term.setMode(Constants.SCALE_AND_PAD_MODE);
+        term.setWidth(4.5);
+        var expected = new double[]{1,Double.NaN,Double.NaN,Double.NaN,2,-5e307,-1e308,0,1e308};
+        var actual = term.create(Indices.indices1D(9,true),9,true);
+        assertArrayEquals(expected,actual);
+        assertArrayEquals(expected,term.create(9,true));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"5,15,true,0","4,15,false,1","11,7,true,-2","5,4,false,-1","1,5,true,0","5,1,true,0"})
+    void factorChangesSpacingWithoutLosingTheAbsoluteWidth(int stored,int n,boolean centered,int offset,
+            @org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        double[] values = java.util.stream.IntStream.rangeClosed(1,stored).asDoubleStream().toArray();
+        var term = new DataFunctionTerm1D(new DataFunctionTerm1D().getDefaultParamBlock().addSource(values));
+        term.setCenter(offset);
+        term.setWidth(2.5);
+        SwingUtilities.invokeAndWait(() -> {
+            var panel = new EditAnalyticFunctionTerm1DPanel(new GUIEventBroadcaster(), GUIEvent.Descriptor.MODIFIED);
+            panel.setIndices(Indices.indices1D(n,centered));
+            panel.setFunctionTerm(term);
+            var modes = collect(panel,ModeSelector.class).getFirst();
+            modes.setSelectedItem("scale by factor");
+            assertTrue(term.usesFactor());
+            var scale = collect(panel,ParameterEditor.class).get(2);
+            assertTrue(scale.getAccessibleContext().getAccessibleName().startsWith("Scale"));
+            assertEquals(1.0,term.getScaleFactor());
+            for (double factor : new double[]{1, .5, 1.5, 2}) {
+                scale.setText(Double.toString(factor));
+                assertEquals(factor,term.getScaleFactor());
+                double[] expected = new double[n];
+                for (int i = 0; i < n; i++) {
+                    // Interpolated samples are a sum of triangular unit pulses.
+                    double x = x(i,n,centered) - offset;
+                    for (int j=0; j<stored; j++) {
+                        double delta = x / factor - x(j,stored,centered);
+                        expected[i] += values[j] * Math.max(0,1-Math.abs(delta));
+                    }
+                }
+                int count = (int)java.util.Arrays.stream(expected).filter(v -> v>0).count();
+                assertEquals(count,term.positionsOnGrid(n,centered));
+                if (n > 1) {
+                    String caption = count + (count == 1 ? " sample" : " samples");
+                    assertTrue(collect(panel,javax.swing.JLabel.class).stream().anyMatch(l -> caption.equals(l.getText())));
+                }
+                assertArrayEquals(expected,term.create(n,centered),1e-12);
+                assertArrayEquals(expected,term.create(Indices.indices1D(n,centered),n,centered),1e-12);
+            }
+            panel.setWidth(term.unitHandleDistance()*3);
+            assertEquals(3,term.getScaleFactor());
+            modes.setSelectedIndex(Constants.SCALE_AND_PAD_MODE);
+            assertFalse(term.usesFactor());
+            assertEquals(2.5,term.getWidth());
+            var width = collect(panel,ParameterEditor.class).get(2);
+            assertTrue(width.getAccessibleContext().getAccessibleName().startsWith("Width"));
+            width.setText("7");
+            assertEquals(3.5,term.getWidth());
+            modes.setSelectedItem("scale by factor");
+            assertEquals(3,term.getScaleFactor());
+        });
+        var source = (RealImagFunction1D) FunctionFactory.createFunction1D(term,n,centered,"data");
+        var file = dir.resolve("profile.ssproj").toFile();
+        ProjectIO.output(file,source).save();
+        var opened = (Function1D)ProjectIO.open(file).getFirst();
+        for (Function1D copy : List.of(source.clone(),opened)) {
+            var data = (DataFunctionTerm1D)copy.getPartA().getTermsList().getFirst();
+            assertTrue(data.usesFactor());
+            assertEquals(3,data.getScaleFactor());
+            assertEquals(3.5,data.getWidth());
+            assertArrayEquals(source.getReal(),copy.getReal());
+            assertNotSame(term.getOriginalData(),data.getOriginalData());
+            data.setScaleFactor(1);
+            assertEquals(3,term.getScaleFactor());
+        }
+    }
+
+    @Test void explicitCoordinatesAndResizingShareLinearInterpolation() {
+        double[] in = {1, 3, 5};
+        var positions = new double[]{-1, -.5, 0, .5, 1, 1.5, 2, 2.5, 3};
+        assertArrayEquals(new double[]{0,.5,1,2,3,4,5,2.5,0},
+                signals.operation.Interpolator.linearInterpolate(in,positions));
+        assertArrayEquals(new double[]{1,2,3,4,5},signals.operation.Interpolator.linearInterpolate(in,5));
+        assertArrayEquals(new double[]{3,2,1},signals.operation.Interpolator.linearInterpolate(in,1,0,3));
+        assertArrayEquals(new double[]{1},signals.operation.Interpolator.linearInterpolate(in,1));
+        assertArrayEquals(new double[]{3,3,3},signals.operation.Interpolator.linearInterpolate(new double[]{3},3));
+        assertArrayEquals(new double[]{1,3,5},in);
+    }
+
+    @Test void countIncludesBothCropEndpointsAndClipsAtTheGridEdge() {
+        var term = new DataFunctionTerm1D(new DataFunctionTerm1D().getDefaultParamBlock()
+                .addSource(new double[]{1, 2, 3, 4, 5}));
+        term.setWidth(2);
+        assertEquals(5,term.positionsOnGrid(9,true));
+        assertEquals(3,term.positionsOnGrid(9,false));
+        term.setMode(Constants.SCALE_AND_PAD_MODE);
+        assertEquals(4,term.positionsOnGrid(9,true));
+        assertEquals(2,term.positionsOnGrid(9,false));
+        term.setCenter(30);
+        assertEquals(0,term.positionsOnGrid(9,true));
+        assertThrows(IllegalArgumentException.class, () -> term.setScaleFactor(0));
+        assertThrows(IllegalArgumentException.class, () -> term.setScaleFactor(Double.NaN));
+    }
+
     @Test
     void changingTheGridEvaluatesThePreviewOnce() throws Exception {
         SwingUtilities.invokeAndWait(() -> {

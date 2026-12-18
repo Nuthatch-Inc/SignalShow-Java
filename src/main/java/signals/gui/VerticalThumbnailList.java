@@ -2,18 +2,18 @@ package signals.gui;
 
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.event.ComponentEvent;
-import java.awt.event.ComponentListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 
 import javax.swing.DefaultListModel;
 import javax.swing.JList;
+import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
 import signals.core.Core;
+import signals.core.Function;
 import signals.core.Function1D;
 import signals.core.Function2D;
 import signals.core.FunctionProducer;
@@ -40,6 +40,8 @@ public class VerticalThumbnailList extends JList {
 		setModel( model );
 		setCellRenderer( new ThumbnailListRenderer() );
 		setFixedCellHeight(-1);
+		setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		getAccessibleContext().setAccessibleName("Signals and operations");
 		selecting = true;  
 
 		//code from http://www.digitalredemption.net/2006/01/adding-rollovers-to-jlist-comp.html
@@ -74,43 +76,18 @@ public class VerticalThumbnailList extends JList {
 		}); 
 
 		
-		addComponentListener(new ComponentListener(){
-	        public void valueChanged(ComponentEvent e){
-	          //if(lse.getValueIsAdjusting() == false) list.setCellRenderer(new MyRenderer());}});//reset
-	          //this block comes from this recent post, and would be better
-	            //http://saloon.javaranch.com/cgi-bin/ubb/ultimatebb.cgi?ubb=get_topic&f=2&t=006729
-	            //comment out the above reset line, and uncomment this block
-	          //if(e. == false)  {
-	        	
-	        	DefaultListModel listModel = (DefaultListModel)getModel(); 
-	            for(int x = 0; x < listModel.size(); x++)
-	            {
-	              listModel.setElementAt(listModel.getElementAt(x),x);
-	            }
-	          }//}
+	}
 
-			public void componentHidden(ComponentEvent e) {
-			
-				valueChanged(e); 
-			}
+	@Override public boolean getScrollableTracksViewportWidth() {
+		return true;
+	}
 
-			public void componentMoved(ComponentEvent e) {
-				
-				valueChanged(e); 
-			}
-
-			public void componentResized(ComponentEvent e) {
-				
-				//TODO: resize/repaint all elements in list
-				
-				valueChanged(e); 
-			}
-
-			public void componentShown(ComponentEvent e) {
-				
-				valueChanged(e); 
-			}});
-	} 
+	@Override public void setBounds(int x, int y, int width, int height) {
+		super.setBounds(x, y, width, height);
+		// Row height depends on the available width. A scroll changes only
+		// the position and should never publish edits to each stored signal.
+		if (width > 0 && width != getFixedCellWidth()) setFixedCellWidth(width);
+	}
 
 	/** Show one editor and release the unused results. Leave collection to the JVM. */
 	public void select(int index) {
@@ -152,10 +129,31 @@ public class VerticalThumbnailList extends JList {
 		return newList; 
 	}
 
-	private boolean isEligibleInput(Object item, FunctionProducer exclude) {
+	/** Count source signals without computing any operation results. */
+	public int countSignals(Class<? extends Function> type) {
+		int count = 0;
+		for (int i = 0; i < model.size(); i++)
+			if (type.isInstance(model.get(i))) count++;
+		return count;
+	}
+
+	private boolean isEligibleInput(Object item, FunctionProducer exclude, Class<?> type, Class<?> operationType) {
 		if (item == exclude) return false;
-		return exclude == null || !(item instanceof OperatorSystem)
-				|| !((OperatorSystem) item).dependsOn(exclude);
+		if (type.isInstance(item)) return true;
+		if (!operationType.isInstance(item)) return false;
+		var candidate = (OperatorSystem) item;
+		return (exclude == null || !candidate.dependsOn(exclude)) && candidate.getFunction() != null;
+	}
+
+	/** Same default as the input picker, without constructing and measuring a second list. */
+	public FunctionProducer lastInput(OperatorSystem system) {
+		boolean image = system instanceof OperatorSystem2D;
+		for (int i = model.size() - 1; i >= 0; --i) {
+			Object candidate = model.get(i);
+			if (isEligibleInput(candidate, system, image ? Function2D.class : Function1D.class,
+					image ? OperatorSystem2D.class : OperatorSystem1D.class)) return (FunctionProducer)candidate;
+		}
+		return null;
 	}
 
 	public VerticalThumbnailList getFunction1DList() {
@@ -164,81 +162,36 @@ public class VerticalThumbnailList extends JList {
 
 	}
 
-	public VerticalThumbnailList getFunction1DList( FunctionProducer exclude ) {
-
-		VerticalThumbnailList newList = new VerticalThumbnailList(); 
-		newList.setSelecting(false); 
-
-		for( int i = 0; i < model.getSize(); i++ ) {
-
-			Object item = model.get(i); 
-
-			if (isEligibleInput(item, exclude)) {
-
-				if( item instanceof Function1D) {
-
-					newList.addItem(item);
-
-				} else if (item instanceof OperatorSystem1D) {
-
-					if( ((OperatorSystem1D) item).getFunction() != null ) {
-
-						newList.addItem(item);
-					}
-				}
-			} 
-
-		}
-
-		return newList; 
-
+	public VerticalThumbnailList getFunction1DList(FunctionProducer exclude) {
+		return inputs(exclude, Function1D.class, OperatorSystem1D.class);
 	}
 
 	public VerticalThumbnailList getFunction2DList() {
-
-		return getFunction2DList( null ); 
+		return getFunction2DList(null);
 	}
 
-	public VerticalThumbnailList getFunction2DList( FunctionProducer exclude ) {
+	public VerticalThumbnailList getFunction2DList(FunctionProducer exclude) {
+		return inputs(exclude, Function2D.class, OperatorSystem2D.class);
+	}
 
-		VerticalThumbnailList newList = new VerticalThumbnailList(); 
-		newList.setSelecting(false); 
-
-		for( int i = 0; i < model.getSize(); i++ ) {
-
-			Object item = model.get(i); 
-
-			if (isEligibleInput(item, exclude)) {
-
-				if( item instanceof Function2D) {
-
-					newList.addItem(item);
-
-				} else if (item instanceof OperatorSystem2D) {
-
-					if( ((OperatorSystem2D) item).getFunction() != null ) {
-
-						newList.addItem(item);
-					}
-				}
-			} 
-
+	private VerticalThumbnailList inputs(FunctionProducer exclude, Class<?> type, Class<?> operationType) {
+		var result = new VerticalThumbnailList();
+		result.setSelecting(false);
+		for (int i = 0; i < model.getSize(); i++) {
+			Object item = model.get(i);
+			if (isEligibleInput(item, exclude, type, operationType)) {
+				result.model.addElement(item);
+			}
 		}
-
-		return newList;  
-
+		// Select once. Scrolling after each addition remeasures every previous row.
+		if (!result.model.isEmpty()) result.setSelectedIndex(result.model.size() - 1);
+		return result;
 	}
 
-
-	/**
-	 * Removes all Objects from this list
-	 */
-	 public void removeAllItems() {
-
-		 model = new DefaultListModel();
-		 setModel( model );
-		 repaint();
-	 }
+	public void removeAllItems() {
+		if (getCellRenderer() instanceof ThumbnailListRenderer renderer) renderer.clearThumbnail();
+		model.clear();
+	}
 
 	 public void setSelectedIndex( int index ) {
 

@@ -3,12 +3,29 @@
  <body>
  <h1>1D Data</h1>
 
- <p>Load data from a text file.</p>
+ <p>Choose <b>Load Text File</b> to read finite numbers from a UTF-8 text
+ file. Separate readings with spaces, tabs or line breaks.</p>
 
- <p>Data elements should be saved in a human-readable text file, 
- delimited by white space.</p>
+ <p>SignalShow centers your readings on the smallest power-of-two grid
+ that holds them and fills empty positions with zeros. Five readings
+ <code>1 2 3 4 5</code> become eight stored samples
+ <code>0 1 2 3 4 5 0 0</code>. When padding is uneven, the extra zero
+ goes on the right. The scale factor applies to all eight stored samples.</p>
 
- <p>Width sets the full span around the center x<sub>0</sub>.
+ <p><b>Cancel import</b> stops the load and keeps your settings.</p>
+
+ <p><b>On grid</b> counts the positions on the current grid covered by
+ the profile. It includes zero-valued samples and interpolated edges.
+ Positions beyond the visible grid do not count.</p>
+
+ <p>Choose <b>scale by factor</b> to set the spacing between stored
+ samples. A scale of 1 keeps them one unit apart. A scale of 2 puts
+ one interpolated value between neighbors. A scale of 0.5 takes every
+ other sample. SignalShow interpolates linearly with zeros beyond the
+ stored values. With <b>Zero-Centered</b> on, the middle sample falls
+ at x<sub>0</sub>. With it off, the first sample falls there.</p>
+
+ <p>In the other two modes, <b>Width</b> sets the full span around the center x<sub>0</sub>.
  Choose a whole number of samples for the width.</p>
 
  <p>In <b>scale and zero-pad</b>, SignalShow fits the data to that many

@@ -2,6 +2,9 @@ package signals.gui;
 
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import signals.core.CombineOpsRule;
+import signals.core.CombineTermsRule;
+import signals.core.DataGenerator;
 
 public class CalculatorListItem implements ThumbnailProducer {
 	
@@ -99,13 +102,21 @@ public class CalculatorListItem implements ThumbnailProducer {
 	}
 
 	public String getCompactDescriptor() {
-		// TODO Auto-generated method stub
-		return null;
+		if (value instanceof DataGenerator generator) return generator.getTypeModel().getName();
+		if (value instanceof ThumbnailProducer input) return input.getCompactDescriptor();
+		return switch (code) {
+			case CombineTermsRule.END_OF_LIST -> "Equals";
+			case CombineTermsRule.ADD -> "Add";
+			case CombineTermsRule.SUBTRACT -> "Subtract";
+			case CombineTermsRule.MULTIPLY -> "Multiply";
+			case CombineTermsRule.LEFT_PAREN, CombineOpsRule.LEFT_PAREN -> "Open parenthesis";
+			case CombineTermsRule.RIGHT_PAREN, CombineOpsRule.RIGHT_PAREN -> "Close parenthesis";
+			default -> "Term";
+		};
 	}
 
 	public String getLongDescriptor() {
-		// TODO Auto-generated method stub
-		return null;
+		return getCompactDescriptor();
 	}
 
 	public void paintGraphic(Graphics2D g, int width, int height) {

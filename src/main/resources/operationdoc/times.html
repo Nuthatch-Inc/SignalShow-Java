@@ -3,10 +3,13 @@
  <body>
  <h1>Complex Multiplication</h1>
 
- <p>Choose inputs with matching dimensions. SignalShow pairs the first
- sample of each input, then the second, and so on. The result uses
- the first input's coordinates. Match both <b>Zero-Centered</b> settings
- to line up the two origins.</p>
+ <p>By default, SignalShow pairs samples in order. Use matching sizes
+ and the same <b>Zero-Centered</b> setting to line up the origins.</p>
+
+ <p>Choose <b>Align coordinates</b> to pair samples at the same X
+ (and Y for images). The result uses the first input's grid.
+ The second input may have a different size or origin. Samples outside
+ the first grid drop out and missing positions receive zero.</p>
 
  <p>Multiplies two complex functions together.</p>
  

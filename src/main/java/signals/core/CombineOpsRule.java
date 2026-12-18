@@ -67,6 +67,19 @@ public class CombineOpsRule {
 
 	ArrayList<Operation> postfixOps;
 
+	/** The incompatible shapes encountered in the most recent evaluation, if any. */
+	private String sizeMismatch;
+
+	public String getSizeMismatch() {
+		return sizeMismatch;
+	}
+
+	private static String shape(Function f) {
+		if (f instanceof Function2D image) return image.getDimensionX() + " × " + image.getDimensionY();
+		int length = ((Function1D)f).getDimension();
+		return length + (length == 1 ? " sample" : " samples");
+	}
+
 	public CombineOpsRule(int[] infix, ArrayList<Operation> infixOps) {
 
 		infix_rule = infix;
@@ -176,6 +189,7 @@ public class CombineOpsRule {
 	 * Modifies the first in the list
 	 */
 	public Function combine(ArrayList<FunctionProducer> terms) {
+		sizeMismatch = null;
 
 		if (postfix_rule_length == 0)
 			return null;
@@ -245,7 +259,10 @@ public class CombineOpsRule {
 
 						BinaryOperation operator = (BinaryOperation) opsIter.next();
 						operand1 = stack.pop();
-						if (!operator.acceptsDimensions(operand1, operand2)) return null;
+						if (!operator.acceptsDimensions(operand1, operand2)) {
+							sizeMismatch = shape(operand1) + " and " + shape(operand2);
+							return null;
+						}
 						operand1 = operator.create(operand1, operand2);
 						stack.push(operand1);
 					}

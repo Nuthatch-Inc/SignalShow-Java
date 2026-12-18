@@ -3,6 +3,7 @@ package signals.gui.datagenerator;
 import java.util.ArrayList;
 
 import javax.swing.Box;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.SpinnerNumberModel;
@@ -10,6 +11,7 @@ import javax.swing.SpinnerNumberModel;
 import signals.core.DataGenerator;
 import signals.core.DataGeneratorTypeModel;
 import signals.functionterm.AnalyticFunctionTerm2D;
+import signals.functionterm.RectApertureFunctionTerm2D;
 import signals.gui.ParameterEditor;
 import signals.gui.SpringUtilities;
 
@@ -116,6 +118,10 @@ public class EditAnalyticFunctionTermPanel2D extends EditAnalyticFunctionTermPan
 			paramPanel.add(textFields[i]);
 		}
 	
+		if (currentFunction instanceof RectApertureFunctionTerm2D rectangle) {
+			addEdgeSelector(rectangle);
+			numPairs++;
+		}
 		int numBlank = ROWS*COLS - 2*numPairs;
 	
 		for (int i = 0; i < numBlank; i++) {
@@ -132,6 +138,25 @@ public class EditAnalyticFunctionTermPanel2D extends EditAnalyticFunctionTermPan
 		paramPanel.repaint();
 		
 		setupEditor();
+	}
+
+	private void addEdgeSelector(RectApertureFunctionTerm2D rectangle) {
+		JLabel label = new JLabel("Edge weight", JLabel.TRAILING);
+		var edges = new JComboBox<>(new String[]{"Full", "Half"});
+		label.setLabelFor(edges);
+		edges.getAccessibleContext().setAccessibleName(label.getText());
+		String detail = "Half gives edge samples half amplitude and corners one quarter.";
+		edges.setToolTipText(detail);
+		edges.getAccessibleContext().setAccessibleDescription(detail);
+		edges.setSelectedIndex(rectangle.isWeightedEdges() ? 1 : 0);
+		edges.addActionListener(event -> {
+			if (currentFunction != rectangle) return;
+			rectangle.setWeightedEdges(edges.getSelectedIndex() == 1);
+			editor.setFunctionTerm(rectangle);
+			updateDependents();
+		});
+		paramPanel.add(label);
+		paramPanel.add(edges);
 	}
 
 	public void setupEditor() {

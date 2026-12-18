@@ -84,10 +84,12 @@ final class ProjectStream {
 
     boolean hasExtendedOptions() { return version >= 2; }
 
+    boolean hasGridOptions() { return version >= 3; }
+
     void header() throws IOException {
         require(number(0x5353504a) == 0x5353504a, "Choose a SignalShow project (.ssproj).");
-        version = number(2);
-        require(version == 1 || version == 2, "This project needs a different version of SignalShow.");
+        version = number(3);
+        require(version >= 1 && version <= 3, "This project needs a different version of SignalShow.");
     }
 
     void finish() throws IOException {

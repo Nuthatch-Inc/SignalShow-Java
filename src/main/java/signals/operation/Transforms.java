@@ -155,6 +155,20 @@ public class Transforms {
 		
 	}//IDCT
 	
+	/** Circular convolution, or correlation with the conjugate of B's spectrum.
+	 * Both arrays have already been placed on A's grid by BinaryOperation. */
+	static double[][] circularProduct(double[] ar, double[] ai, double[] br, double[] bi,
+			int width, int height, boolean centered, boolean correlate) {
+		double[][] a = computeFFT2D(ar, ai, centered, false, width, height, NORMALIZE_NONE);
+		double[][] b = computeFFT2D(br, bi, centered, false, width, height, NORMALIZE_NONE);
+		for (int k = 0; k < ar.length; k++) {
+			double r = a[0][k], j = a[1][k], u = b[0][k], v = correlate ? -b[1][k] : b[1][k];
+			a[0][k] = r * u - j * v;
+			a[1][k] = r * v + j * u;
+		}
+		return inverseInPlace(a[0], a[1], centered, width, height);
+	}
+
 	/** Magnitude cepstrum or its zero-phase inverse. */
 	public static double[][] cepstrum1D(double[] real, double[] imaginary, boolean zeroCentered, boolean inverse) {
 		return Cepstrum.compute(real, imaginary, zeroCentered, real.length, 1, inverse, CepstrumOp.Mode.MAGNITUDE);

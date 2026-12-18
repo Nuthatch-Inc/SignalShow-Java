@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import signals.core.Core;
 import signals.core.FunctionTerm1D;
 import signals.functionterm.AnalyticFunctionTerm;
+import signals.functionterm.DataFunctionTerm1D;
 import signals.gui.plot.FunctionTerm1DThumbnailGraphic;
 import signals.gui.plot.PlottingGraphics;
 import signals.gui.plot.PlottingMath; 
@@ -124,7 +125,8 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 	public void updateWidth() {
 		
 		if( currentFunction.hasWidth() ) { 
-			width = currentFunction.getWidth();
+			width = currentFunction instanceof DataFunctionTerm1D data && data.usesFactor()
+					? data.getScaleFactor() * data.unitHandleDistance() : currentFunction.getWidth();
 			hasWidth = true; 
 		} else {
 
@@ -434,4 +436,3 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 	}
 
 }
-

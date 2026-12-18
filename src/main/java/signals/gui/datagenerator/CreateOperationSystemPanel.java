@@ -3,12 +3,15 @@ package signals.gui.datagenerator;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
@@ -18,6 +21,8 @@ import signals.core.Core;
 import signals.core.Deconstructable;
 import signals.core.Function;
 import signals.core.FunctionProducer;
+import signals.core.Function2D;
+import signals.core.FunctionFactory;
 import signals.core.Operation;
 import signals.core.OperatorSystem;
 import signals.core.Savable;
@@ -50,6 +55,8 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 	// Preview panel for showing operation output
 	OperationPreviewPanel systemPreviewPanel;
 	JButton saveButton;
+	private final JLabel sizeHint = new JLabel();
+	private final JPanel startChoices = new JPanel(new GridLayout(0, 1, 0, 8));
 
 	public CreateOperationSystemPanel(OperatorSystem system) {
 		this(system, false); // Default to 1D mode
@@ -67,7 +74,8 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 		layout = new CardLayout();
 		contentPanel.setLayout(layout);
 
-		JPanel blankPanel = new JPanel();
+		JPanel blankPanel = new JPanel(new GridBagLayout());
+		blankPanel.add(startChoices);
 		createUnaryPanel();
 		createBinaryPanel();
 		createFunctionSelectorPanel();
@@ -97,15 +105,11 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 		contentPanel.add((JComponent) binaryOperationPanel, BINARY_PANEL);
 		contentPanel.add(functionPanelWrapper, FUNCTION_PANEL);
 
-		saveButton = new JButton("Export Result as Data");
-		saveButton.addActionListener(new ActionListener() {
-
-			public void actionPerformed(ActionEvent e) {
-
-				Function result = getFunction();
-				if (result != null) Core.getFunctionList().addItem(result);
-			}
-
+		saveButton = new JButton("Copy Result to Library");
+		saveButton.setToolTipText("Keep a separate copy of the current samples.");
+		saveButton.addActionListener(event -> {
+			Function result = getFunction();
+			if (result != null) calculator.getLibrary().addItem(copySamples(result));
 		});
 
 		JButton clearButton = new JButton("Clear");
@@ -120,6 +124,36 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 		});
 
 		createCalculator();
+		// Present the same two starting actions as the calculator icons.
+		var input = new JButton("Choose an input");
+		input.addActionListener(event -> {
+			calculator.getActionMap().get("new").actionPerformed(event);
+			if (functionSelectorPanel.selectedButton != null)
+				functionSelectorPanel.selectedButton.requestFocusInWindow();
+		});
+		var unary = new JButton("Choose a unary operation");
+		unary.setToolTipText("Start with an operation on one input, such as FFT.");
+		unary.addActionListener(event -> {
+			calculator.getActionMap().get("newUnary").actionPerformed(event);
+			unaryOperationPanel.selector.textField.requestFocusInWindow();
+		});
+		boolean hasInput = !functionSelectorPanel.buttons.isEmpty();
+		calculator.setInputsAvailable(hasInput);
+		if (!hasInput) {
+			input.setEnabled(false);
+			unary.setEnabled(false);
+			String menu = is2D ? "2D" : "1D";
+			String hint = "Create a signal in the " + menu + " menu, then return to this calculation.";
+			// The input card can also appear for a retained link whose original
+			// library entry has been removed. Its result can still be copied.
+			for (var panel : new JPanel[]{startChoices, functionSelectorPanel}) {
+				var message = new JLabel("<html><body width='180'>" + hint + "</body></html>");
+				message.getAccessibleContext().setAccessibleName(hint);
+				panel.add(message);
+			}
+		}
+		startChoices.add(input);
+		startChoices.add(unary);
 
 		JPanel buttonPanel = new JPanel();
 		buttonPanel.add(saveButton);
@@ -141,7 +175,11 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 
 		// Right column: parameter editor on top, preview plots below
 		JPanel rightColumn = new JPanel(new BorderLayout());
-		rightColumn.add(sharedEditorHolder, BorderLayout.NORTH);
+		var settings = new JPanel(new BorderLayout());
+		settings.add(sharedEditorHolder, BorderLayout.NORTH);
+		sizeHint.setVisible(false);
+		settings.add(sizeHint, BorderLayout.SOUTH);
+		rightColumn.add(settings, BorderLayout.NORTH);
 		if (is2D) {
 			// Keep the parameter editor visible while allowing access to both full
 			// image previews when the window is too short to show them together.
@@ -188,7 +226,21 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 		calculator.setList(functionList, operationList, rule);
 	}
 
-	public abstract Function getFunction();
+	/** The editor publishes every change to its library system before previewing it. */
+	public Function getFunction() {
+		return system == null ? null : system.getFunction();
+	}
+
+	/** A one-input calculation can return its source directly. A new library
+	 * entry must not share that source or the cached calculation's arrays. */
+	private static Function copySamples(Function result) {
+		double[] real = result.getReal().clone(), imaginary = result.getImaginary().clone();
+		String label = result.getCompactDescriptor();
+		return result instanceof Function2D image
+				? FunctionFactory.createFunction2D(real, imaginary, image.isZeroCentered(), label,
+						image.getDimensionX(), image.getDimensionY())
+				: FunctionFactory.createFunction1D(real, imaginary, result.isZeroCentered(), label);
+	}
 
 	public abstract void createUnaryPanel();
 
@@ -247,6 +299,9 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 		ArrayList<Operation> opList = calculator.getOperationList();
 		system.setOpList(opList);
 		int[] rule = calculator.getCodeList();
+		startChoices.setVisible(rule.length == 0);
+		if (rule.length == 0) layout.show(contentPanel, BLANK_PANEL);
+		unaryOperationPanel.editorHolder.setVisible(unaryOperationPanel.isVisible() || binaryOperationPanel.isVisible());
 		system.setCombineOpsRule(new CombineOpsRule(rule, opList));
 		refreshLibrary();
 
@@ -264,9 +319,18 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 	 */
 	protected void updateSystemPreview() {
 		if (systemPreviewPanel != null) {
+			sizeHint.setVisible(false);
 			try {
 				Function output = getFunction();
 				systemPreviewPanel.updatePreview(output);
+				String mismatch = system.getCombineOpsRule().getSizeMismatch();
+				if (output == null && mismatch != null) {
+					String advice = "Choose Align coordinates or match the sizes.";
+					sizeHint.setText("<html><body width='212'>Input sizes differ (" + mismatch + ").<br>"
+							+ advice + "</body></html>");
+					sizeHint.getAccessibleContext().setAccessibleName("Input sizes differ (" + mismatch + "). " + advice);
+					sizeHint.setVisible(true);
+				}
 				saveButton.setEnabled(output != null);
 			} catch (Exception e) {
 				// If we can't generate output, clear the preview

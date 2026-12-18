@@ -1,117 +1,60 @@
 package signals.gui.datagenerator;
 
 import java.awt.CardLayout;
-import java.awt.event.ActionEvent;
-import java.awt.image.renderable.ParameterBlock;
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.util.ArrayList;
-import java.util.Scanner;
-
-import javax.swing.AbstractAction;
-import javax.swing.JButton;
-import javax.swing.JFileChooser;
-import javax.swing.JPanel;
-
-import signals.core.Core;
 import signals.functionterm.AnalyticFunctionTerm;
 import signals.functionterm.DataFunctionTerm1D;
-import signals.operation.ArrayUtilities;
+import signals.io.TextImport;
 
 @SuppressWarnings("serial")
 public class DataFunctionTerm1DEditor extends AnalyticFunctionTerm1DEditor {
+    final SampleLoadPanel<double[]> loadFilePanel;
+    final AnalyticInteractivePlot plot;
+    private final CardLayout layout = new CardLayout();
+    private final EditAnalyticFunctionTerm1DPanel editor;
 
-	JPanel loadFilePanel;
-	AnalyticInteractivePlot plot; 
-	CardLayout layout;
-	EditAnalyticFunctionTerm1DPanel editor; 
-	double[] indices; 
-	
-	public DataFunctionTerm1DEditor( GUIEventBroadcaster broadcaster,
-			GUIEvent.Descriptor modifiedDescriptor, EditAnalyticFunctionTerm1DPanel editAnalyticFunctionTerm1DPanel ) {
-		
-		super(broadcaster, modifiedDescriptor); 
-		
-		this.editor = editAnalyticFunctionTerm1DPanel;
-		plot = new AnalyticInteractivePlot( broadcaster, modifiedDescriptor, editAnalyticFunctionTerm1DPanel );
-		
-		loadFilePanel = new JPanel(); 
-		loadFilePanel.add( new JButton( new LoadFileAction() ));
-		
-		layout = new CardLayout(); 
-		setLayout( layout );  
-		add( loadFilePanel, "file"); 
-		add( plot, "plot"); 
-		layout.show(this, "file"); 
-	}
-	
-	public void setFunctionTerm( AnalyticFunctionTerm term ) {
-		
-		if( term instanceof DataFunctionTerm1D ) { 
-		
-			if( ((DataFunctionTerm1D)term).hasData() ) {
-				
-				plot.setFunctionTerm(term);
-				showPlot();  
-			}
-		}
-	}
-	
-	public void showPlot() {
-		
-		layout.show(this, "plot"); 
-	}
-	
-	public void setIndices( double[] indices ) {
-		
-		this.indices = indices;
-		plot.setIndices(indices);
-	}
-	
-	public class LoadFileAction extends AbstractAction {
-		
-		public LoadFileAction() {
-			
-			super( "Load Text File"); 
-		}
+    public DataFunctionTerm1DEditor(GUIEventBroadcaster broadcaster,
+            GUIEvent.Descriptor modifiedDescriptor, EditAnalyticFunctionTerm1DPanel editor) {
+        super(broadcaster, modifiedDescriptor);
+        this.editor = editor;
+        plot = new AnalyticInteractivePlot(broadcaster, modifiedDescriptor, editor);
+        loadFilePanel = new SampleLoadPanel<>(this::emptyTerm, this::attach);
+        loadFilePanel.addSource("Load Text File", TextImport::read1D);
+        setLayout(layout);
+        add(loadFilePanel, "file");
+        add(plot, "plot");
+    }
 
-		public void actionPerformed(ActionEvent e) {
-			
-			//show a file chooser
-			File cd = Core.getIOOptions().getCurrentDirectory(); 
-			JFileChooser fc = ( cd == null ) ? new JFileChooser(): new JFileChooser( cd );
-			int returnVal = fc.showOpenDialog(Core.getFrame());
-			if (returnVal == JFileChooser.APPROVE_OPTION) {
-				
-	            File file = fc.getSelectedFile();
-	            cd = file.getParentFile(); 
-	            if( cd != null ) Core.getIOOptions().setCurrentDirectory( cd );
-	            ArrayList<Double> values = new ArrayList<Double>();
-	            try {
-					Scanner scan = new Scanner( file );
-					while( scan.hasNext()) {
-						values.add( scan.nextDouble() );
-					}
-					scan.close();
-					double[] data = ArrayUtilities.centerAndPad1D(values);
-					
-					DataFunctionTerm1D dataTerm = new DataFunctionTerm1D( null ); 
-					ParameterBlock pb = dataTerm.getDefaultParamBlock(); 
-					pb.addSource( data ); 
-					DataFunctionTerm1D term = new DataFunctionTerm1D( pb ); 
-					term.setDescriptor(file.getName()); 
-					
-					setFunctionTerm( term ); 
-					
-					editor.setFunctionTerm(term);
-					editor.updateDependents();
-					showPlot();
-					
-				} catch (FileNotFoundException e1) {} //TODO: error handling
-	        }
-			
-		}
-		
-		
-	}
+    private DataFunctionTerm1D emptyTerm() {
+        return editor.getEditor() == this && editor.currentFunction == currentFunction
+                && currentFunction instanceof DataFunctionTerm1D data && !data.hasData() ? data : null;
+    }
+
+    private void attach(File file, double[] samples) {
+        DataFunctionTerm1D data = emptyTerm();
+        data.getParamBlock().addSource(samples);
+        data.setDescriptor(file.getName());
+        editor.updateDependents();
+    }
+
+    @Override public void setFunctionTerm(AnalyticFunctionTerm term) {
+        if (currentFunction != term) loadFilePanel.cancel();
+        if (!(term instanceof DataFunctionTerm1D data)) return;
+        super.setFunctionTerm(data);
+        if (data.hasData()) {
+            plot.setFunctionTerm(data);
+            showPlot();
+        } else {
+            layout.show(this, "file");
+        }
+    }
+
+    public void showPlot() {
+        layout.show(this, "plot");
+    }
+
+    @Override public void setIndices(double[] indices) {
+        super.setIndices(indices);
+        plot.setIndices(indices);
+    }
 }

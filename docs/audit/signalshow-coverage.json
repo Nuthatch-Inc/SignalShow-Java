@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Local release audit with 1,930 tests and the packaged Swing check passing. Next check keyboard navigation, alignment, aperture weighting, scaling and rotations",
+    "state": "Local build passed 2,053 tests and the packaged Swing check. Next check image display, copies, imports and memory cost on the Mac",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 00:45 Pacific, 91% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 01:16 Pacific, 89% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -502,15 +502,17 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic.",
-      "remaining": "Broader expression compositions and native UI checks remain separate.",
+      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "workflow-regressions-2026-10-12",
-        "math-precedence-2026-10-14"
-      ]
+        "math-precedence-2026-10-14",
+        "alignment-and-samples-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "binary1DList:MinusOp",
@@ -522,15 +524,17 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic.",
-      "remaining": "Broader expression compositions and native UI checks remain separate.",
+      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "workflow-regressions-2026-10-12",
-        "math-precedence-2026-10-14"
-      ]
+        "math-precedence-2026-10-14",
+        "alignment-and-samples-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "binary1DList:TimesOp",
@@ -542,15 +546,17 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic.",
-      "remaining": "Broader expression compositions and native UI checks remain separate.",
+      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "workflow-regressions-2026-10-12",
-        "math-precedence-2026-10-14"
-      ]
+        "math-precedence-2026-10-14",
+        "alignment-and-samples-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "binary1DList:DivideOp",
@@ -565,14 +571,15 @@
         "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Shared-zero fallback checked on analytic complex sinusoids with source edits and linked Intensity. Common scale cancels through 10⁻³⁰⁰ to 10³⁰⁰. Tiny nonzero divisors and intermediate overflow checked separately. Measured-data regularization, poles, shared zeros along each axis and file options checked.",
-      "remaining": "Broader compositions and physical keyboard use remain separate.",
+      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Shared-zero fallback checked on analytic complex sinusoids with source edits and linked Intensity. Common scale cancels through 10⁻³⁰⁰ to 10³⁰⁰. Tiny nonzero divisors and intermediate overflow checked separately. Measured-data regularization, poles, shared zeros along each axis and file options checked. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "workflow-regressions-2026-10-12",
         "math-precedence-2026-10-14",
         "math-division-zeros-2026-10-14",
         "scaled-complex-2026-12-17",
-        "division-cepstrum-2026-12-18"
+        "division-cepstrum-2026-12-18",
+        "alignment-and-samples-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -586,15 +593,17 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons.",
-      "remaining": "Broader input combinations, equations and handbook review; no new GUI evidence.",
+      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "math-generators-final-2026-10-14",
-        "arbitrary-fft-2026-12-17"
-      ]
+        "arbitrary-fft-2026-12-17",
+        "alignment-and-samples-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "binary1DList:CorrelateOp",
@@ -606,15 +615,17 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons.",
-      "remaining": "Broader input combinations, equations and handbook review; no new GUI evidence.",
+      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "math-generators-final-2026-10-14",
-        "arbitrary-fft-2026-12-17"
-      ]
+        "arbitrary-fft-2026-12-17",
+        "alignment-and-samples-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:FourierTransformOp",
@@ -700,7 +711,7 @@
         "parameters": "partial",
         "handbook": "unreviewed"
       },
-      "scope": "Java image-center clockwise convention; independent ordinary 30/-45/135-degree geometry, nearest/bilinear interiors and complex Intensity; existing quarter-turn checks cover all kernels. Both cubic kernels now pass an independent 4×4 weighted interpolation and Intensity check on rectangular images with both origins. Quarter turns copy coincident samples exactly. Mixed parity and all interpolation choices checked separately.",
+      "scope": "Java image-center clockwise convention; independent ordinary 30/-45/135-degree geometry, nearest/bilinear interiors and complex Intensity; existing quarter-turn checks cover all kernels. Both cubic kernels now pass an independent 4×4 weighted interpolation and Intensity check on rectangular images with both origins. Quarter turns copy coincident samples exactly. Mixed parity and all interpolation choices checked separately. Both direction and pivot choices, all four interpolation methods on exact turns, coordinate ramps and all option combinations tested through project I/O.",
       "remaining": "Exact clipping within the narrow transformed perimeter remains partial; GUI/GPU parity is not implied.",
       "evidence": [
         "roger-rotation-2026-10-12",
@@ -708,7 +719,8 @@
         "rectangular-rotation-2026-10-13",
         "math-rotation-2026-10-14",
         "cubic-rotation-2026-11-05",
-        "grid-controls-2026-12-18"
+        "grid-controls-2026-12-18",
+        "grid-options-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1229,19 +1241,20 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic.",
-      "remaining": "Broader expression compositions and native UI checks remain separate.",
+      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "workflow-regressions-2026-10-12",
         "roger-rotation-2026-10-12",
         "arithmetic-2026-10-13",
         "shift-scale-2026-10-13",
-        "math-precedence-2026-10-14"
+        "math-precedence-2026-10-14",
+        "alignment-and-samples-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "binary2DList:MinusOp",
@@ -1253,19 +1266,20 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic.",
-      "remaining": "Broader expression compositions and native UI checks remain separate.",
+      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "workflow-regressions-2026-10-12",
         "arithmetic-2026-10-13",
         "polar-chain-2026-10-13",
         "math-complex-2026-10-14",
-        "math-precedence-2026-10-14"
+        "math-precedence-2026-10-14",
+        "alignment-and-samples-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "binary2DList:TimesOp",
@@ -1277,20 +1291,21 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic.",
-      "remaining": "Broader expression compositions and native UI checks remain separate.",
+      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "workflow-regressions-2026-10-12",
         "roger-rotation-2026-10-12",
         "arithmetic-2026-10-13",
         "chirp-aperture-2026-10-13",
         "annular-chain-2026-10-13",
-        "math-precedence-2026-10-14"
+        "math-precedence-2026-10-14",
+        "alignment-and-samples-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13",
+      "reviewedOn": "2026-12-18",
       "executiveSummary": "The named Mac chirp/aperture chain returned the expected results before and after source edits. Both channels were compared independently. This does not certify other creation callers or the handbook."
     },
     {
@@ -1306,8 +1321,8 @@
         "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Shared-zero fallback checked on analytic complex sinusoids with source edits and linked Intensity. Common scale cancels through 10⁻³⁰⁰ to 10³⁰⁰. Tiny nonzero divisors and intermediate overflow checked separately. Measured-data regularization, poles, shared zeros along each axis and file options checked.",
-      "remaining": "Broader compositions and physical keyboard use remain separate.",
+      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Shared-zero fallback checked on analytic complex sinusoids with source edits and linked Intensity. Common scale cancels through 10⁻³⁰⁰ to 10³⁰⁰. Tiny nonzero divisors and intermediate overflow checked separately. Measured-data regularization, poles, shared zeros along each axis and file options checked. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "workflow-regressions-2026-10-12",
         "arithmetic-2026-10-13",
@@ -1316,7 +1331,8 @@
         "math-precedence-2026-10-14",
         "math-division-zeros-2026-10-14",
         "scaled-complex-2026-12-17",
-        "division-cepstrum-2026-12-18"
+        "division-cepstrum-2026-12-18",
+        "alignment-and-samples-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1330,18 +1346,19 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons.",
-      "remaining": "Further parameter combinations, generated equations and handbook review remain separate; native GUI was not exercised in this round.",
+      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "filtering-2026-10-13",
         "spatial-filtering-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
-        "arbitrary-fft-2026-12-17"
+        "arbitrary-fft-2026-12-17",
+        "alignment-and-samples-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "binary2DList:CorrelateOp",
@@ -1353,18 +1370,19 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons.",
-      "remaining": "Further parameter combinations, generated equations and handbook review remain separate; native GUI was not exercised in this round.",
+      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked.",
+      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "filtering-2026-10-13",
         "spatial-filtering-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
-        "arbitrary-fft-2026-12-17"
+        "arbitrary-fft-2026-12-17",
+        "alignment-and-samples-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "noise2DList:GaussianNoiseFunctionTerm2D",
@@ -1747,9 +1765,9 @@
         "equations": "unreviewed",
         "numerics": "verified",
         "parameters": "partial",
-        "handbook": "unreviewed"
+        "handbook": "verified"
       },
-      "scope": "Independent decoded packaged-image pixels or nonconstant affine sampled-data scaling; both complex channels/origins, edits and Intensity. Phase images also verified as radians in magnitude/phase chains. Odd-height crop/pad centers, independent bilinear complex peaks during enlargement/reduction, and repeated addition, subtraction and multiplication preserve original pixels. Changing the origin preserved imported dimensions and linked names. Sample data retained its editor mode on reopening.",
+      "scope": "Independent decoded packaged-image pixels or nonconstant affine sampled-data scaling; both complex channels/origins, edits and Intensity. Phase images also verified as radians in magnitude/phase chains. Odd-height crop/pad centers, independent bilinear complex peaks during enlargement/reduction, and repeated addition, subtraction and multiplication preserve original pixels. Changing the origin preserved imported dimensions and linked names. Sample data retained its editor mode on reopening. File validation, cancellation, retry, plot refresh and preservation of edits checked.",
       "remaining": "Other interpolation settings, UI interaction and large-image memory remain outside this pass.",
       "evidence": [
         "image-import-2026-10-13",
@@ -1758,9 +1776,10 @@
         "math-sampled-images-2026-10-14",
         "sampled-compositions-2026-11-05",
         "import-editors-2026-12-17",
-        "editable-projects-2026-12-18"
+        "editable-projects-2026-12-18",
+        "sample-import-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "analytic2DList:CassegrainFunctionTerm2D",
@@ -1878,11 +1897,12 @@
         "parameters": "partial",
         "handbook": "verified"
       },
-      "scope": "Independent physical geometry for ordinary 64x32/32x64 apertures, both origins/channels, center edits and Intensity chains. Java half-extents retained. Verified half-extent handles after grid changes.",
+      "scope": "Independent physical geometry for ordinary 64x32/32x64 apertures, both origins/channels, center edits and Intensity chains. Java half-extents retained. Verified half-extent handles after grid changes. Full and Half edge controls, exact and near-edge coordinates, cropped support, independent copies and linked project edits tested.",
       "remaining": "Broader parameters and generated-equation review; no new native UI acceptance.",
       "evidence": [
         "math-apertures-2026-10-14",
-        "grid-controls-2026-12-18"
+        "grid-controls-2026-12-18",
+        "grid-options-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -2717,17 +2737,19 @@
         "equations": "unreviewed",
         "numerics": "verified",
         "parameters": "partial",
-        "handbook": "unreviewed"
+        "handbook": "verified"
       },
-      "scope": "Independent nonconstant ramp interpolation, crop/pad and ordinary center/half-width/amplitude edits in 32/64-sample complex signals with both origins and Intensity. Sampled radial/angular images now use physical coordinates and explicit crop domains; complex Scale/Intensity, edits and Swing previews/reopening checked on both rectangular shapes/origins. Fully off-grid crops return zero; partial clipping and independent real/imaginary peaks verify ordinary linear resizing in both directions. Changing the origin preserved imported dimensions and linked names. Sample data retained its editor mode on reopening. Checked odd widths, explicit positions and clipping.",
-      "remaining": "Different domain/periodicity choices in polar profiles, file-picker interaction, equations and handbook remain separate.",
+      "scope": "Independent nonconstant ramp interpolation, crop/pad and ordinary center/half-width/amplitude edits in 32/64-sample complex signals with both origins and Intensity. Sampled radial/angular images now use physical coordinates and explicit crop domains; complex Scale/Intensity, edits and Swing previews/reopening checked on both rectangular shapes/origins. Fully off-grid crops return zero; partial clipping and independent real/imaginary peaks verify ordinary linear resizing in both directions. Changing the origin preserved imported dimensions and linked names. Sample data retained its editor mode on reopening. Checked odd widths, explicit positions and clipping. File validation, cancellation, retry, plot refresh and preservation of edits checked. Linear sample spacing and independent support counts at both origins. Combined with the chooser and saved project.",
+      "remaining": "Polar profile periodicity and native file-picker interaction require separate checks.",
       "evidence": [
         "math-data-scaling-2026-10-14",
         "sampled-polar-2026-10-14",
         "sampled-compositions-2026-11-05",
         "import-editors-2026-12-17",
         "editable-projects-2026-12-18",
-        "grid-controls-2026-12-18"
+        "grid-controls-2026-12-18",
+        "sample-import-2026-12-18",
+        "alignment-and-samples-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -5874,6 +5896,206 @@
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, packaged Swing integration and CPU probes.",
       "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-rotate-direction-pivot",
+      "area": "usage",
+      "title": "Choose rotation direction and pivot independently",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Rotate a marker on a 64 by 32 image by 90 degrees.",
+        "Choose Counterclockwise and Center sample.",
+        "Copy the operation and reopen the saved project."
+      ],
+      "expected": "The point at (35, 16) moves to (31, 19) by default or (32, 13) with both choices, counting from the top.",
+      "scope": "Local math, headless Swing and isolated version 3 projects. Native layout, browser GPU presentation and Windows remain open.",
+      "summary": "Both choices survive independent edits. Exact integer turns passed all four interpolation modes and 10 canvas sizes.",
+      "evidence": [
+        "grid-options-2026-12-18"
+      ],
+      "environment": "macOS arm64, Java 25.0.1, headless Swing, Node 25.3.0, packaged OpenCV",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-rectangle-edge-weights",
+      "area": "usage",
+      "title": "Choose full or half amplitude at aperture edges",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Create a unit rectangle with half-width 4 and half-height 2.",
+        "Switch Edge weight between Full and Half, change the origin and edit the term.",
+        "Reopen the saved aperture and change its weight again."
+      ],
+      "expected": "Full preserves the 45 unit samples. Half gives corners one quarter and single edges one half.",
+      "scope": "Local math, headless Swing and isolated version 3 projects. Native layout, browser GPU presentation and Windows remain open.",
+      "summary": "Energy 45 and 26.25 verified. Edge classification is invariant to the storage offset. The editor restores the correct choice when replacing terms.",
+      "evidence": [
+        "grid-options-2026-12-18"
+      ],
+      "environment": "macOS arm64, Java 25.0.1, headless Swing, Node 25.3.0, packaged OpenCV",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "files-curve-text-editor",
+      "area": "files",
+      "title": "Retry a text curve, edit and reopen",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Select Data in a centered 16-point signal.",
+        "Load a file with a word at sample three, then retry with readings 1 through 5.",
+        "Set center 1 and scale by factor 1.5 during the read. Save and reopen."
+      ],
+      "expected": "The error identifies sample 3. Eight stored samples give 13 visible positions. The edited term reopens.",
+      "scope": "Headless Swing from file selection through project reopening. Native dialogs, keyboard focus and Windows remain open.",
+      "summary": "Blank and nonfinite inputs, localized numbers, edited width, factor, plot selection and project restoration passed.",
+      "evidence": [
+        "sample-import-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "files-image-text-editor",
+      "area": "files",
+      "title": "Load a rectangular grid or image without losing edits",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Try a 2 by 2 text grid with three values.",
+        "Retry with a 3 by 2 numeric image or a matching red channel.",
+        "Edit the amplitude and reopen the project."
+      ],
+      "expected": "The editor reports a short grid and leaves both load actions available. Both valid files produce the same padded 4 by 4 grid.",
+      "scope": "Headless Swing from file selection through project reopening. Native dialogs, keyboard focus and Windows remain open.",
+      "summary": "Exact pixel counts, size limits, channels, orientation, retained settings and project samples passed.",
+      "evidence": [
+        "sample-import-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "files-cancel-sample-read",
+      "area": "files",
+      "title": "Cancel a pending sample import or change terms",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Begin a delayed read in an empty Data term.",
+        "Cancel or select another empty term.",
+        "Finish the old read after interruption and import a different set of samples."
+      ],
+      "expected": "The editor stays responsive. The old result never appears and the new samples load.",
+      "scope": "Headless Swing from file selection through project reopening. Native dialogs, keyboard focus and Windows remain open.",
+      "summary": "A controlled worker interruption and late result exercised the shared panel on the Swing event thread.",
+      "evidence": [
+        "sample-import-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-first-calculation",
+      "area": "usage",
+      "title": "Start a mathematical system and choose a source without a mouse",
+      "priority": "P1",
+      "status": "checked",
+      "steps": [
+        "Create five source curves or images and an empty calculation.",
+        "Choose an input, activate different thumbnails by Enter, Space and an accessible action, and compare both channels.",
+        "Clear and start with a unary operation. Filter for Conjugate, enter an unmatched search and clear it."
+      ],
+      "expected": "Both starting actions fit. Exactly one input remains selected and both channels match. Clearing search preserves the selected operation and parameters.",
+      "scope": "640 × 480 and 960 × 620 editor areas in 1D and 2D with five inputs, plus Scale parameter and Bessel alias tests.",
+      "summary": "The selected source scrolls into view on focus. Clearing a filter preserves active values. Clearing the whole calculation restores both entry points.",
+      "evidence": [
+        "first-calculation-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-expression-navigation",
+      "area": "usage",
+      "title": "Navigate a long formula and a resized library",
+      "priority": "P1",
+      "status": "checked",
+      "steps": [
+        "Inspect control and cell names and the Tab and Shift-Tab bindings.",
+        "Scroll to the end of a 37-term sum in a 300-pixel viewport.",
+        "Resize a 32-curve library, select its last row and count notifications while scrolling."
+      ],
+      "expected": "All cells have accessible names. Tab can leave the expression. Every row and column is reachable and moving the list does not edit the model.",
+      "scope": "Formula and library components, both signal dimensions, 96, 128 and 160 pixel library widths and a separate 64-input collection probe.",
+      "summary": "The library no longer clips the last seven curves. A hundred move events yielded no spurious model edits. Collecting 64 eligible inputs marked 64 thumbnails for redraw, down from 2,080.",
+      "evidence": [
+        "first-calculation-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-align-inputs",
+      "area": "usage",
+      "title": "Combine two grids and correct incompatible sizes",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Choose two signals or images of different sizes.",
+        "Enable Align coordinates. Use an impulse at zero for a convolution.",
+        "Save and reopen the calculation."
+      ],
+      "expected": "Both sizes appear with the recovery choice. The impulse leaves the first signal in place.",
+      "scope": "Twelve dimension and operation pairs, both origins, complex channels, independently calculated results.",
+      "summary": "Both editor types recovered, 54 pairs of saved inputs and operations retained their alignment, and a direct comparison matched 50,688 components.",
+      "evidence": [
+        "alignment-and-samples-2026-12-18"
+      ],
+      "environment": "Apple silicon Mac, JDK 25, offline Maven, packaged Swing and JavaScript CPU checks.",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-scale-profile",
+      "area": "usage",
+      "title": "Change the spacing of stored samples",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Select Data, then load a short sequence.",
+        "Change scale by factor, center and grid size.",
+        "Switch to an absolute width, return to the factor and reopen the project."
+      ],
+      "expected": "The covered count follows the grid. Both modes keep their own settings.",
+      "scope": "Five stored lengths and six factors at three offsets, with the two origins.",
+      "summary": "The Java and JavaScript profiles differed by at most 1.12 × 10⁻¹⁶. Exact sample positions ignore invalid neighbors.",
+      "evidence": [
+        "alignment-and-samples-2026-12-18"
+      ],
+      "environment": "Apple silicon Mac, JDK 25, offline Maven, packaged Swing and JavaScript CPU checks.",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-copy-result",
+      "area": "usage",
+      "title": "Copy a result and remove the last available input",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Copy the result into the library, then remove the copy.",
+        "Remove the original signal and return to the linked calculation.",
+        "Clear the expression. Create a new signal and return."
+      ],
+      "expected": "Copies preserve samples independently. The linked result remains available. Insertion waits for a suitable input.",
+      "scope": "A packaged desktop check of additions, copies, menu state and removal. Editor tests also remove the last compatible input and reopen both dimensions.",
+      "summary": "Direct additions enabled their menus. Removing a copy left the calculation usable. Neither editor inserted incomplete terms without a source.",
+      "evidence": [
+        "alignment-and-samples-2026-12-18"
+      ],
+      "environment": "Apple silicon Mac, JDK 25, offline Maven, packaged Swing and JavaScript CPU checks.",
+      "reviewedOn": "2026-12-18"
     }
   ],
   "evidence": {
@@ -8233,6 +8455,59 @@
         "src/test/java/signals/core/CepstrumRangeTest.java",
         "scripts/ProjectDesktopCheck.java"
       ]
+    },
+    "grid-options-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS arm64, Java 25.0.1, headless Swing, Node 25.3.0, packaged OpenCV",
+      "limits": "Local math, headless Swing and isolated version 3 projects. Native layout, browser GPU presentation and Windows remain open.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-grid-options.md",
+        "src/test/java/signals/core/GridOptionsWorkflowTest.java",
+        "src/test/java/signals/core/MathGridOptionsTest.java",
+        "docs/audit/evidence/2026-12-18-grid-controls.mjs"
+      ],
+      "summary": "282 relevant Java checks passed. All eight combinations of rotation and edge settings survived cloning and reopening. Chirplet matched 451,616 integer-turn channel samples and all 36 weighted rectangles. Physical edge comparisons also fix the previous full-edge offset rounding."
+    },
+    "sample-import-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
+      "limits": "Headless Swing from file selection through project reopening. Native dialogs, keyboard focus and Windows remain open.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-sample-import.md",
+        "src/test/java/signals/io/TextImportTest.java",
+        "src/test/java/signals/gui/datagenerator/SampleLoadWorkflowTest.java"
+      ],
+      "summary": "All 390 focused tests passed. A 131,071-value curve took 6.23 ms median to read and pad, down from 83.90 ms. Invalid, cancelled and superseded reads left the current term intact."
+    },
+    "first-calculation-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
+      "summary": "BUG-108 through BUG-111. Both ways to start a calculation, named keyboard input choices, safe filtering, formula navigation and scrolling passed for ordinary curves and images. The 117-case focused build includes version 3 project reopening.",
+      "limits": "Headless Swing and local timing. Desktop keystroke delivery, native layout and screen reader output remain separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-first-calculation.md",
+        "src/test/java/signals/core/LibraryNavigationWorkflowTest.java",
+        "src/test/java/signals/core/DataGeneratorSelectionTest.java",
+        "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java"
+      ]
+    },
+    "alignment-and-samples-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "Apple silicon Mac, JDK 25, offline Maven, packaged Swing and JavaScript CPU checks.",
+      "summary": "The coordinate option matched 50,688 aligned components exactly. The spacing option matched 10,800 profile samples within 1.12 × 10⁻¹⁶. Filtering a 512 × 256 image used about half the temporary space on matching grids. The package passed 2,053 tests and a desktop menu, save and reopen check.",
+      "limits": "The two image conventions can differ by a row at even heights. No Windows, physical keyboard or VoiceOver acceptance in this check.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-alignment-and-samples.md",
+        "src/main/java/signals/core/BinaryOperation.java",
+        "src/main/java/signals/operation/Transforms.java",
+        "src/main/java/signals/functionterm/DataFunctionTerm1D.java",
+        "src/main/java/signals/core/ProjectGenerators.java",
+        "src/test/java/signals/core/CoordinateAlignmentTest.java",
+        "src/test/java/signals/core/ProfileWidthWorkflowTest.java",
+        "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java",
+        "src/test/java/signals/core/LibraryNavigationWorkflowTest.java",
+        "scripts/ProjectDesktopCheck.java"
+      ]
     }
   },
   "limitations": [
@@ -8266,25 +8541,27 @@
       "title": "Sample interchange and project boundaries",
       "basis": "source",
       "impact": "Only a project retains editable definitions. Opening a complex text file restores samples. A project covers the selected calculation and linked inputs, leaving demos, layout and other library entries outside the file.",
-      "scope": "Project version 1, sampled text, real and complex channels, independent graph edits, malformed documents, default operations and a packaged Swing menu check.",
+      "scope": "Project versions 1–3, sampled text, real and complex channels, independent graph edits, malformed documents, default and selected operations and a packaged Swing menu check.",
       "next": "Check large projects on target machines and verify the file choosers with keyboard and screen reader on both platforms.",
       "evidence": [
         "complex-insertion-2026-10-12",
         "persistence-capabilities-2026-10-13",
         "regional-files-2026-11-05",
         "chirplet-comparisons-2026-11-05",
-        "editable-projects-2026-12-18"
+        "editable-projects-2026-12-18",
+        "alignment-and-samples-2026-12-18"
       ]
     },
     {
       "id": "binary-matching-dimensions",
-      "title": "Binary operations require matching signal/image dimensions",
+      "title": "Combining signals on different grids",
       "basis": "source",
-      "impact": "Different image grids produce no result until compatible inputs are supplied. Automatic resampling/alignment and explanatory mismatch feedback are not implemented.",
-      "scope": "Native resize failure reproduced and handled; production 1D/2D dimension checks and recovery verified.",
-      "next": "Keep explicit dimension checks; plan alignment behavior and any explanatory UI with Juliet after ordinary operation stabilization.",
+      "impact": "By default inputs must have equal dimensions. The editor reports both sizes. Align coordinates crops or adds zeros without changing the spacing. Each pair must still have the same number of axes.",
+      "scope": "Six binary operations on signal and image pairs, both origins, direct calculations, editor correction and editable project checks.",
+      "next": "For an image with even height verify the physical origin in each program. Rescale a sampled signal separately when its spacing differs.",
       "evidence": [
-        "resize-linked-2026-10-12"
+        "resize-linked-2026-10-12",
+        "alignment-and-samples-2026-12-18"
       ]
     },
     {
@@ -8349,9 +8626,9 @@
     {
       "id": "mixed-origins",
       "title": "Combining different origins",
-      "signalshow": "Combines equal-sized arrays by storage slot and keeps the first input’s origin. Match both Zero-Centered settings to align origins.",
+      "signalshow": "Default pairs equal arrays by position. Align coordinates places the second input on the first grid, cropping or filling with zeros, including unequal sizes.",
       "chirplet": "New operations preserve physical coordinates by default, cropping and zero-filling on the output grid. Explicit array alignment is also available.",
-      "effect": "A corner-origin unit impulse used as a filter on a centered 32-sample signal shifts Java’s output by 16 samples.",
+      "effect": "With different origins a corner impulse shifts a centered 32-point signal by 16 places under the default. Align coordinates keeps the samples in place. For even image heights check the vertical origin convention.",
       "chirpletSource": "src/lib/signals/inputAlignment.js",
       "mathIds": [
         "binary1DList:PlusOp",
@@ -8369,10 +8646,11 @@
       ],
       "evidence": [
         "code-math-2026-11-05",
-        "grid-controls-2026-12-18"
+        "grid-controls-2026-12-18",
+        "alignment-and-samples-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
-      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
+      "chirpletRevision": "59edec8908ff7492d85272052e2ca93b4b7dcfc9"
     },
     {
       "id": "complex-square-root",
@@ -8436,9 +8714,9 @@
     {
       "id": "rotate",
       "title": "Image rotation",
-      "signalshow": "Positive angles rotate clockwise around the midpoint of the outer pixel centers. Matching-parity quarter turns and all half turns copy samples exactly.",
+      "signalshow": "Clockwise around the image midpoint by default. Direction and pivot can be changed independently.",
       "chirplet": "Arbitrary-angle Rotate uses positive counterclockwise angles about the central screen sample (floor(width/2), floor(height/2), counted from the top). The sample stays fixed when the axis labels switch between centered and corner indexing.",
-      "effect": "At +90° on a 64 × 32 image, a point at (35, 16) moves to (31, 19) in Java or (32, 13) in Chirplet, counting from the top left.",
+      "effect": "Counterclockwise and Center sample match Chirplet. At +90° on a 64 × 32 raster a point at (35, 16) moves to (32, 13), compared with (31, 19) under Java defaults.",
       "chirpletSource": "system-rom/Operation2D.app/lib/operations2d/unary/Rotate2DOp.js",
       "mathIds": [
         "unary2DList:RotateOp2D"
@@ -8447,7 +8725,8 @@
         "math-rotation-2026-10-14",
         "code-math-2026-11-05",
         "chirplet-comparisons-2026-11-05",
-        "grid-controls-2026-12-18"
+        "grid-controls-2026-12-18",
+        "grid-options-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
@@ -8455,9 +8734,9 @@
     {
       "id": "rect-aperture",
       "title": "2D rectangular aperture",
-      "signalshow": "Rectangle and E use Half-width and Half-height. Included edges carry full amplitude.",
+      "signalshow": "Both Rectangle and E use half-extents. Rectangle defaults to Full edge amplitude. Half uses half amplitude at edges and one quarter at corners.",
       "chirplet": "Both use full widths and heights. The rectangle has half amplitude on a single edge and quarter amplitude at a corner. The E uses binary edges.",
-      "effect": "At unit amplitude, half-width 4 and half-height 2 give Java rectangle energy 45. Chirplet width 8 and height 4 give 26.25.",
+      "effect": "With amplitude 1 and half-extents 4 and 2, Java Full gives energy 45. Java Half and Chirplet width 8 and height 4 agree at 26.25.",
       "chirpletSource": "src/lib/signals/generators2d/apertures.js",
       "mathIds": [
         "analytic2DList:EApertureFunctionTerm2D",
@@ -8466,7 +8745,8 @@
       "evidence": [
         "math-apertures-2026-10-14",
         "code-math-2026-11-05",
-        "grid-controls-2026-12-18"
+        "grid-controls-2026-12-18",
+        "grid-options-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
@@ -8548,9 +8828,9 @@
     {
       "id": "sampled-width",
       "title": "Sampled 1D profile width",
-      "signalshow": "The editor displays a full width and stores half of it. Scale and zero-pad uses that many samples. Crop includes both endpoints.",
+      "signalshow": "Scale by factor sets the spacing between stored samples. On grid counts the covered positions. Scale and zero-pad uses a full width in samples. Crop keeps both endpoints.",
       "chirplet": "Width scales sample spacing about the middle when fitting and about coordinate zero otherwise.",
-      "effect": "For five readings on nine positions, Java scale and zero-pad width 5 matches Chirplet width 1 with fitting off when centered.",
+      "effect": "Use scale by factor with linear interpolation and fitting off in Chirplet. Compare the stored array, including any zeros added by text import.",
       "chirpletSource": "src/lib/signals/generators/data.js",
       "mathIds": [
         "functionTerm1DList:DataFunctionTerm1D"
@@ -8558,10 +8838,11 @@
       "evidence": [
         "sampled-polar-2026-10-14",
         "code-math-2026-11-05",
-        "grid-controls-2026-12-18"
+        "grid-controls-2026-12-18",
+        "alignment-and-samples-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
-      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
+      "chirpletRevision": "59edec8908ff7492d85272052e2ca93b4b7dcfc9"
     },
     {
       "id": "bessel-argument",
@@ -8617,10 +8898,11 @@
         "regional-files-2026-11-05",
         "persistence-capabilities-2026-10-13",
         "editable-projects-2026-12-18",
-        "division-cepstrum-2026-12-18"
+        "division-cepstrum-2026-12-18",
+        "alignment-and-samples-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
-      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
+      "chirpletRevision": "59edec8908ff7492d85272052e2ca93b4b7dcfc9"
     }
   ]
 }

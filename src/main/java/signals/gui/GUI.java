@@ -25,10 +25,14 @@ import javax.swing.JSplitPane;
 import javax.swing.JToolBar;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.UIManager;
+import javax.swing.event.ListDataEvent;
+import javax.swing.event.ListDataListener;
 
 import signals.action.*;
 import signals.core.Core;
 import signals.core.Deconstructable;
+import signals.core.Function1D;
+import signals.core.Function2D;
 import signals.core.FunctionProducer;
 import signals.core.Savable;
 import signals.io.ResourceLoader;
@@ -222,6 +226,17 @@ public class GUI {
 		int height = screenres.height - 180;
 
 		functionList = new VerticalThumbnailList();
+		// Copies, profiles, demos and project loads all update this model. A
+		// selection change alone says nothing about the kinds of signals it holds.
+		functionList.getModel().addListDataListener(new ListDataListener() {
+			private void refresh() {
+				setHasFunctions1D(functionList.countSignals(Function1D.class) > 0);
+				setHasFunctions2D(functionList.countSignals(Function2D.class) > 0);
+			}
+			@Override public void intervalAdded(ListDataEvent e) { refresh(); }
+			@Override public void intervalRemoved(ListDataEvent e) { refresh(); }
+			@Override public void contentsChanged(ListDataEvent e) { refresh(); }
+		});
 		functionList.addListSelectionListener(event -> {
 			if (!event.getValueIsAdjusting()) refreshLibraryActions();
 		});
@@ -231,7 +246,6 @@ public class GUI {
 				ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
 		scroll.setPreferredSize(new Dimension(GUIDimensions.LIST_WIDTH + getScrollBarWidth() + 30, height));
-		functionList.setPreferredSize(new Dimension(GUIDimensions.LIST_WIDTH, 5 * height));
 
 		JPanel panel = new JPanel(new BorderLayout());
 		panel.setBorder(Core.getBorders().getBuffer());
@@ -393,7 +407,7 @@ public class GUI {
 		saveComplexAction.setEnabled(signal);
 	}
 
-	public void setHasFunctions1D(boolean tf) {
+	private void setHasFunctions1D(boolean tf) {
 
 		operate1DAction.setEnabled(tf);
 		convolve1DDemoAction.setEnabled(tf);
@@ -401,7 +415,7 @@ public class GUI {
 		sampling1DDemoAction.setEnabled(tf);
 	}
 
-	public void setHasFunctions2D(boolean tf) {
+	private void setHasFunctions2D(boolean tf) {
 
 		operate2DAction.setEnabled(tf);
 		convolve2DDemoAction.setEnabled(tf);

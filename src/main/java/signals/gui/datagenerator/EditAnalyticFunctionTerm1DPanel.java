@@ -4,6 +4,7 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 
+import signals.core.Constants;
 import signals.core.DataGenerator;
 import signals.functionterm.AnalyticFunctionTerm;
 import signals.functionterm.DataFunctionTerm1D;
@@ -21,12 +22,15 @@ public class EditAnalyticFunctionTerm1DPanel extends EditAnalyticFunctionTermPan
 	ModeSelector modeSelector; 
 	protected AnalyticFunctionTerm1DEditor editor;
 	private Integer explicitWidthDimension;
+	private final JLabel positions = new JLabel();
+	private static final int FACTOR_CHOICE = 2;
 
 	public EditAnalyticFunctionTerm1DPanel( GUIEventBroadcaster broadcaster, GUIEvent.Descriptor modifiedDescriptor ) {
 
 		super( broadcaster, modifiedDescriptor );
 		
 		modeSelector = new ModeSelector(this);
+		modeSelector.addItem("scale by factor");
 		constructorLayout(); 
 	}
 
@@ -41,6 +45,7 @@ public class EditAnalyticFunctionTerm1DPanel extends EditAnalyticFunctionTermPan
 
 		this.indices = indices;
 		editor.setIndices( indices );
+		refreshCount();
 	}
 	
 	/**
@@ -77,15 +82,43 @@ public class EditAnalyticFunctionTerm1DPanel extends EditAnalyticFunctionTermPan
 			}
 		}
 
-		if( currentFunction instanceof DataFunctionTerm1D ) {
-
-			//add mode selector
-			JLabel modeLabel = new JLabel("mode: ", JLabel.TRAILING);
-			paramPanel.add(modeLabel);
+		if (currentFunction instanceof DataFunctionTerm1D data) {
+			var modeLabel = new JLabel("Mode", JLabel.TRAILING);
 			modeLabel.setLabelFor(modeSelector);
+			modeSelector.setSelectedIndex(data.usesFactor() ? FACTOR_CHOICE : data.getMode());
+			paramPanel.add(modeLabel);
 			paramPanel.add(modeSelector);
-			modeSelector.setSelectedIndex(((DataFunctionTerm1D)currentFunction).getMode());
+			var countLabel = new JLabel("On grid", JLabel.TRAILING);
+			countLabel.setLabelFor(positions);
+			paramPanel.add(countLabel);
+			paramPanel.add(positions);
+			refreshCount();
+		}
+	}
 
+	private void refreshCount() {
+		if (!(currentFunction instanceof DataFunctionTerm1D data)) return;
+		if (indices == null || indices.length == 0 || !data.hasData()) {
+			positions.setText("—");
+			return;
+		}
+		boolean centered = indices[0] < 0 || indices[indices.length - 1] < 0;
+		int count = data.positionsOnGrid(indices.length, centered);
+		positions.setText(count == 1 ? "1 sample" : count + " samples");
+	}
+
+	@Override
+	public void updateDependents() {
+		refreshCount();
+		super.updateDependents();
+	}
+
+	@Override
+	public void setWidth(double distance) {
+		if (currentFunction instanceof DataFunctionTerm1D data && data.usesFactor()) {
+			textFields[data.getWidthIndex()].setText(formatter.format(distance / data.unitHandleDistance()));
+		} else {
+			super.setWidth(distance);
 		}
 	}
 
@@ -111,13 +144,15 @@ public class EditAnalyticFunctionTerm1DPanel extends EditAnalyticFunctionTermPan
 
 	}
 
-	public void setMode(int mode) {
-		if( currentFunction instanceof DataFunctionTerm1D ) {
-			((DataFunctionTerm1D)currentFunction).setMode( mode ); 
-			editor.setFunctionTerm( currentFunction );
-			updateDependents();
-		}
-
+	public void setMode(int choice) {
+		if (!(currentFunction instanceof DataFunctionTerm1D data)) return;
+		int mode = choice == FACTOR_CHOICE ? Constants.SCALE_BY_FACTOR_MODE : choice;
+		if (mode == data.getMode()) return;
+		boolean changeUnits = data.usesFactor() != (choice == FACTOR_CHOICE);
+		data.setMode(mode);
+		if (changeUnits) refreshParameters();
+		editor.setFunctionTerm(data);
+		updateDependents();
 	}
 
 	public void setDefaultWidth( boolean on ) {

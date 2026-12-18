@@ -11,9 +11,9 @@ including 1.2.7, predate editable projects.
 
 1. In **1D**, open **New 1D Predefined Complex Function** and choose
    **New 1D Complex Exponential**. Inspect the real and imaginary curves.
-2. Choose **New 1D Mathematical System** in **1D**. Use **New Unary
-   Operation** to insert **FFT**. Select the exponential as its input.
-   Inspect which frequency has the peak.
+2. Choose **New 1D Mathematical System** in **1D**. Click **Choose a
+   unary operation**. Select **FFT**, then choose the exponential as
+   its input. Inspect which frequency has the peak.
 3. Select the original signal in the library on the left and change its
    period, X₀. Return to the calculation and see how the peak moved.
 4. With the calculation selected, choose **File → Save Project…**. Open the
@@ -35,6 +35,10 @@ saving to keep its entire chain. Saving only the source leaves out downstream
 calculations. Demo windows support screenshots. To save the signals behind
 a demo, select their library entries.
 
+To keep a separate set of samples in the current session, click **Copy
+Result to Library** below the calculation. Changing the source later
+updates the linked calculation and leaves the copy alone.
+
 Square Root now gives the principal complex root. For example,
 the root of 3 + 4i is 2 + i. Power with exponent ½ gives the same answer.
 Choose **Componentwise Square Root** to work on each channel separately.
@@ -55,9 +59,20 @@ Choose **Componentwise Square Root** to work on each channel separately.
   when you resize a centered signal. **New 1D Complex Poisson Process**
   gives each event a phase. In **Phase Detour**, select **Random Phase**
   and try **Reroll**. Return to a seed to reproduce the same pattern.
+- When inputs have different origins or sizes, select **Align
+  coordinates** in the operation. The second input lines up with the
+  first by coordinate. Uncovered positions receive zeros. The default
+  pairs equal-sized inputs by storage position.
+- Choose **Data** to load your own readings. In 1D, **scale by factor**
+  sets the sample spacing. A factor of 2 interpolates one extra value
+  between neighboring readings. **On grid** counts the positions covered.
+- For **Rotate**, positive angles start clockwise around the image
+  midpoint. Choose **Counterclockwise** and **Center sample** to use
+  Chirplet’s rotation convention. In **Rectangular Aperture**, **Half**
+  gives samples on a single edge half the amplitude and corners a quarter.
 
-Projects written by this build store these choices and open files from
-the first project build. Use the newer build when reopening a new file.
+This build saves version 3 projects and opens versions 1 through 3.
+Use the newer build when reopening a new file.
 
 ## Build and test
 

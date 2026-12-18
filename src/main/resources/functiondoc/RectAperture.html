@@ -1,11 +1,22 @@
 <html>
 <body>
 <h1>Rectangular Aperture</h1>
-<p>Creates a filled rectangle centered at X-Center and Y-Center. Half-width and Half-height
-are the distances from the center to each edge.
-A sample has the selected Amplitude when its x and y coordinates lie within
-these bounds, including the boundary. Other samples are zero.</p>
-<p>For example, set both centers to 0 on a zero-centered grid. A half-width
-of 4 and a half-height of 2 cover 9 columns and 5 rows, including both edges.</p>
+<p>Set the X-Center and Y-Center. <b>Half-width</b> and <b>Half-height</b>
+measure the distance from the center to each edge. Samples inside the
+rectangle receive the selected amplitude. Samples outside receive zero.</p>
+
+<p>Use <b>Edge weight</b> to choose what happens when a sample lies
+exactly on a boundary.</p>
+<ul>
+<li><b>Full</b> gives every boundary sample the full amplitude.
+This is the default.</li>
+<li><b>Half</b> gives samples on a single edge half amplitude.
+A corner lies on two edges, so it receives one quarter.</li>
+</ul>
+
+<p><b>Try it.</b> On a zero-centered grid, set both centers to 0,
+amplitude to 1, half-width to 4 and half-height to 2. The rectangle
+covers 9 columns and 5 rows, including both edges. The samples sum to
+45 with Full and 32 with Half.</p>
 </body>
 </html>

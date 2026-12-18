@@ -15,6 +15,7 @@ import signals.core.DataGenerator;
 import signals.core.DataGeneratorTypeModel;
 import signals.functionterm.AnalyticFunctionTerm;
 import signals.functionterm.DataFunctionTerm1D;
+import signals.functionterm.NoiseFunctionTerm1D;
 import signals.gui.ParameterEditor;
 import signals.gui.ParameterUser;
 import signals.gui.SpringUtilities;
@@ -113,6 +114,7 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 		
 		this.defaultWidth = defaultWidth; 
 		setDefaultWidth = true; 
+		if (currentFunction instanceof DataFunctionTerm1D data && data.usesFactor()) return;
 		if( currentFunction != null && currentFunction.hasWidth() ) {
 			
 			if( defaultWidth == 360 || defaultWidth == 90 ) setWidth( 30 ); 
@@ -137,14 +139,14 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 
 	public void setFunctionTerm(DataGenerator newTerm) {
 		
-		boolean needsetup = ( currentFunction != null && currentFunction.getClass() != newTerm.getClass() ); 
+		boolean needsetup = currentFunction == null
+				? newTerm instanceof DataFunctionTerm1D || newTerm instanceof NoiseFunctionTerm1D
+				: currentFunction.getClass() != newTerm.getClass();
 		
 		currentFunction = (AnalyticFunctionTerm)newTerm;
-		paramPanel.removeAll();
 		
-		addSelectors(); 
-		
-		if( setDefaultWidth && currentFunction.hasWidth() ) {
+		if (setDefaultWidth && currentFunction.hasWidth()
+				&& !(currentFunction instanceof DataFunctionTerm1D d && d.usesFactor())) {
 			
 			//a halfwidth-defined function stores a width value of default width / 2, 
 			if( currentFunction instanceof DataFunctionTerm1D ) currentFunction.setWidth( defaultWidth / 2.0 );
@@ -152,25 +154,32 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 			else currentFunction.setWidth( Math.sqrt(defaultWidth) );
 		}
 		
+		refreshParameters();
+		if (needsetup) setupEditor();
+	}
+
+	protected void refreshParameters() {
+		paramPanel.removeAll();
+		addSelectors();
 		String[] labels = currentFunction.getTypeModel().getParamNames();
 		SpinnerNumberModel[] spinnerModels = currentFunction.getSpinnerModels();
 		int numPairs = labels.length;
 		textFields = new ParameterEditor[numPairs];
 	
 		for (int i = 0; i < numPairs; i++) {
-			JLabel l = new JLabel(labels[i]+": ", JLabel.TRAILING);
-			paramPanel.add(l);
+			String name = labels[i];
 			SpinnerNumberModel model = spinnerModels[i];
 			
-			if( currentFunction.isHalfWidthDefined() && i == currentFunction.getWidthIndex() ) {
-				
-				//for a halfwidth-defined function, the value in the spinner is twice the stored width
-				//get the value in the model and multiply it by 2 for display
-				Double newVal = new Double( model.getNumber().doubleValue() * 2  );
-				model.setValue(newVal);
-		
+			if (currentFunction instanceof DataFunctionTerm1D data && data.usesFactor() && i == data.getWidthIndex()) {
+				name = "Scale";
+				model = new SpinnerNumberModel(data.getScaleFactor(), Double.MIN_VALUE, Double.MAX_VALUE, 0.1);
+			} else if (currentFunction.isHalfWidthDefined() && i == currentFunction.getWidthIndex()) {
+				// The model stores the half-width. The editor displays the full span.
+				model.setValue(model.getNumber().doubleValue() * 2);
+				if (currentFunction instanceof DataFunctionTerm1D) model.setMinimum(1.0);
 			}
-			
+			JLabel l = new JLabel(name + ": ", JLabel.TRAILING);
+			paramPanel.add(l);
 			textFields[i] = new ParameterEditor( 3, model, i, this ); //3 columns 
 			textFields[i].setLabel(l);
 			paramPanel.add(textFields[i]);
@@ -191,7 +200,6 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 		paramPanel.revalidate();
 		paramPanel.repaint();
 		
-		if( needsetup ) setupEditor();
 	}
 	
 	public abstract void setupEditor();
@@ -213,7 +221,12 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 			//get the value in the spinner and divide it by 2 before storing. 
 			if( currentFunction.hasWidth() && index == currentFunction.getWidthIndex() ) {
 				
-				if( value <= 0 ) return; 
+				if (value <= 0) return;
+				if (currentFunction instanceof DataFunctionTerm1D data && data.usesFactor()) {
+					data.setScaleFactor(value);
+					updateDependents();
+					return;
+				}
 				if( currentFunction.isHalfWidthDefined() ) value /= 2;
 			}
 			

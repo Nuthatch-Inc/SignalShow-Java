@@ -45,9 +45,6 @@ public class Core {
 	// Data Generators
 	DataGeneratorCollections dataGeneratorCollections;
 
-	// number of 1D and 2D functions that the user can interact with
-	public static int num1DFunctions, num2DFunctions;
-
 	/**
 	 * Private constructor suppresses generation of a (public) default constructor
 	 */
@@ -159,73 +156,23 @@ public class Core {
 	}
 
 	public static void addToMainList(Object item) {
-
 		getFunctionList().addItem(item);
-		if (item instanceof Function1D)
-			incrementNum1DFunctions();
-		else if (item instanceof Function2D)
-			incrementNum2DFunctions();
 	}
 
 	public static void addProjectToMainList(java.util.List<FunctionProducer> project) {
-		for (var item : project) {
-			if (item instanceof Function1D) incrementNum1DFunctions();
-			else if (item instanceof Function2D) incrementNum2DFunctions();
-		}
 		getFunctionList().addProject(project);
 	}
 
 	public static void removeSelectedFromMainList() {
-
-		Object item = getFunctionList().getSelectedItem();
-
-		if (item instanceof Function1D) {
-
-			Core.decrementNum1DFunctions();
-
-		} else if (item instanceof Function2D) {
-
-			Core.decrementNum2DFunctions();
-		}
-
 		getFunctionList().removeSelected();
-
 	}
 
 	public static int getNum1DFunctions() {
-		return num1DFunctions;
-	}
-
-	public static void incrementNum1DFunctions() {
-		num1DFunctions++;
-		if (num1DFunctions == 1) {
-			Core.getGUI().setHasFunctions1D(true);
-		}
-	}
-
-	public static void decrementNum1DFunctions() {
-		num1DFunctions--;
-		if (num1DFunctions == 0) {
-			Core.getGUI().setHasFunctions1D(false);
-		}
+		return getFunctionList().countSignals(Function1D.class);
 	}
 
 	public static int getNum2DFunctions() {
-		return num2DFunctions;
-	}
-
-	public static void incrementNum2DFunctions() {
-		num2DFunctions++;
-		if (num2DFunctions == 1) {
-			Core.getGUI().setHasFunctions2D(true);
-		}
-	}
-
-	public static void decrementNum2DFunctions() {
-		num2DFunctions--;
-		if (num2DFunctions == 0) {
-			Core.getGUI().setHasFunctions2D(false);
-		}
+		return getFunctionList().countSignals(Function2D.class);
 	}
 
 	/**
@@ -233,7 +180,6 @@ public class Core {
 	 */
 	public void launchMainGUI() {
 
-		num1DFunctions = num2DFunctions = 0;
 		config = new Config(); // Load user preferences
 		dataGeneratorCollections = new DataGeneratorCollections();
 		functionCreationOptions = new FunctionCreationOptions();

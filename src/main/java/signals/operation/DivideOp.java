@@ -1,13 +1,9 @@
 package signals.operation;
 
 import java.awt.image.renderable.ParameterBlock;
-
 import signals.core.BinaryOperation;
 import signals.core.CombineOpsRule;
 import signals.core.DataGeneratorTypeModel;
-import signals.core.Function;
-import signals.core.Function2D;
-import signals.core.FunctionFactory;
 import signals.gui.operation.CheckBoxOptionsPanel;
 import signals.gui.operation.OperationOptionsPanel;
 
@@ -38,38 +34,30 @@ public class DivideOp extends BinaryOperation implements BooleanOperation {
 
 	@Override
 	public OperationOptionsPanel getOptionsInterface() {
-		return new CheckBoxOptionsPanel(this, "Regularize small divisors");
+		var panel = new CheckBoxOptionsPanel(this, "Regularize small divisors");
+		panel.add(super.getOptionsInterface());
+		return panel;
 	}
 
 	@Override
-	public Function create(Function inputA, Function inputB) {
-		double[] a = inputA.getReal();
-		int width = inputA instanceof Function2D f ? f.getDimensionX() : a.length;
-		double[][] output = ArrayMath.divide(a, inputA.getImaginary(), inputB.getReal(),
-				inputB.getImaginary(), width, regularized);
-		String name = inputA.getCompactDescriptor() + " / " + inputB.getCompactDescriptor();
-		if (regularized) name = "Regularized{" + name + "}";
-		if (inputA instanceof Function2D f) {
-			return FunctionFactory.createFunction2D(output[0], output[1], inputA.isZeroCentered(),
-					name, width, f.getDimensionY());
-		}
-		return FunctionFactory.createFunction1D(output[0], output[1], inputA.isZeroCentered(), name);
+	protected String describe(String left, String right) {
+		return regularized ? "Regularized{" + left + " / " + right + "}" : left + " / " + right;
+	}
+
+	@Override
+	protected double[][] combine(Samples a, Samples b) {
+		return ArrayMath.divide(a.real(), a.imag(), b.real(), b.imag(), a.width(), regularized);
 	}
 
 	@Override
 	public void initTypeModel(DataGeneratorTypeModel model) {
-		
 		super.initTypeModel(model);
 		model.setName("Divide /");
-		
 		model.setDocPath("/operationdoc/divide.html");
 	}
 
 	@Override
 	public String getOpIconPath() {
-
-		return "/operationIcons/DivideOp.png"; 
-	
+		return "/operationIcons/DivideOp.png";
 	}
-
 }

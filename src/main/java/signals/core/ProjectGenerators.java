@@ -114,8 +114,20 @@ final class ProjectGenerators {
             String sampling = io.text(process.getSampling().name());
             if (io.reading()) process.setSampling(PoissonProcessFunctionTerm1D.Sampling.valueOf(sampling));
         }
+        if (io.hasGridOptions() && term instanceof RectApertureFunctionTerm2D rectangle) {
+            boolean weighted = io.flag(rectangle.isWeightedEdges());
+            if (io.reading()) rectangle.setWeightedEdges(weighted);
+        }
         if (term instanceof DataFunctionTerm1D data) {
-            int mode = io.count(data.getMode(), Constants.SCALE_AND_PAD_MODE);
+            int mode = io.count(data.getMode(), io.hasGridOptions()
+                    ? Constants.SCALE_BY_FACTOR_MODE : Constants.SCALE_AND_PAD_MODE);
+            require(mode == Constants.CROP_MODE || mode == Constants.SCALE_AND_PAD_MODE
+                    || mode == Constants.SCALE_BY_FACTOR_MODE, "Unsupported sampled profile mode.");
+            if (io.hasGridOptions()) {
+                double scale = io.scalar(data.getScaleFactor());
+                require(Double.isFinite(scale) && scale > 0, "Sample spacing must be positive.");
+                if (io.reading()) data.setScaleFactor(scale);
+            }
             String label = data.getDescriptor();
             if (io.flag(label != null)) {
                 String value = io.text(label);
@@ -158,6 +170,10 @@ final class ProjectGenerators {
             boolean value = io.flag(option.isSelected());
             if (io.reading()) option.setSelected(value);
         }
+        if (io.hasGridOptions() && op instanceof BinaryOperation binary) {
+            boolean align = io.flag(binary.isAlignCoordinates());
+            if (io.reading()) binary.setAlignCoordinates(align);
+        }
         if (op instanceof CepstrumOp cepstrum) {
             if (io.hasExtendedOptions()) {
                 String mode = io.text(cepstrum.getMode().name());
@@ -177,6 +193,14 @@ final class ProjectGenerators {
         if (op instanceof InterpolationUser interpolation) {
             int value = io.count(interpolation.getInterpolation(), 3);
             if (io.reading()) interpolation.setInterpolation(value);
+        }
+        if (io.hasGridOptions() && op instanceof RotateOp2D rotation) {
+            boolean counterclockwise = io.flag(rotation.isCounterclockwise());
+            boolean samplePivot = io.flag(rotation.isSamplePivot());
+            if (io.reading()) {
+                rotation.setCounterclockwise(counterclockwise);
+                rotation.setSamplePivot(samplePivot);
+            }
         }
         if (op instanceof HologramEncoderOp hologram) {
             boolean random = io.flag(hologram.isRandomPhase());

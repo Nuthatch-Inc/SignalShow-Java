@@ -48,6 +48,11 @@ public class TextList extends JList {
 		repaint();
 	}
 	
+	/** Populate search results without selecting each row in turn. */
+	public void addItems(java.util.List<TextListItem> items) {
+		model.addAll(items);
+	}
+
 	public void setSelectedIndex( int index ) {
 		super.setSelectedIndex( index );
 		ensureIndexIsVisible( index );

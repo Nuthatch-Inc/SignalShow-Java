@@ -6,6 +6,11 @@ import static signals.core.CombineOpsRule.*;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.event.MouseEvent;
+import java.awt.event.ActionEvent;
+import java.awt.event.FocusEvent;
+import javax.accessibility.AccessibleRole;
+import javax.swing.KeyStroke;
+import javax.swing.JViewport;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -79,6 +84,89 @@ class OperationEditingWorkflowTest {
         for (Map.Entry<Field, Object> entry : previousServices.entrySet())
             entry.getKey().set(Core.get(), entry.getValue());
         library = null;
+    }
+
+    @ParameterizedTest @CsvSource({"false,640,480", "true,640,480", "false,960,620", "true,960,620"})
+    void startAVisibleCalculationAndChooseInputsWithKeys(boolean image, int width, int height) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var a = source(image, 1);
+            var b = source(image, 2);
+            var c = source(image, 3);
+            var d = source(image, 4);
+            var e = source(image, 5);
+            OperatorSystem system = image ? new OperatorSystem2D() : new OperatorSystem1D();
+            prepareLibrary(a,b,c,d,e,system);
+            var panel = editor(image, system);
+            try {
+                panel.setSize(width, height);
+                arrange(panel);
+                var start = button(panel, "Choose an input");
+                var unary = button(panel, "Choose a unary operation");
+                for (var choice : List.of(start, unary)) {
+                    assertTrue(choice.getParent().isVisible());
+                    assertTrue(choice.getVisibleRect().getWidth() >= choice.getPreferredSize().width, choice.getText());
+                    assertTrue(choice.getVisibleRect().getHeight() >= choice.getPreferredSize().height, choice.getText());
+                }
+                start.doClick(0);
+                assertFalse(start.getParent().isVisible());
+                assertFalse(panel.unaryOperationPanel.editorHolder.isVisible());
+                arrange(panel);
+                var choices = panel.functionSelectorPanel.buttons;
+                assertEquals(5, choices.size());
+                var first = choices.getFirst();
+                var last = choices.getLast();
+                assertEquals(AccessibleRole.TOGGLE_BUTTON, first.getAccessibleContext().getAccessibleRole());
+                assertTrue(first.getAccessibleContext().getAccessibleName().contains("source 1"));
+                assertTrue(last.isSelected());
+                activate(first, "ENTER");
+                assertChannels(system.getFunction(),a.getReal(),a.getImaginary());
+                assertTrue(first.isSelected());
+                assertFalse(last.isSelected());
+                var viewport = (JViewport) SwingUtilities.getAncestorOfClass(JViewport.class,last);
+                var focus = new FocusEvent(last, FocusEvent.FOCUS_GAINED);
+                for (var listener : last.getFocusListeners()) listener.focusGained(focus);
+                assertTrue(viewport.getViewRect().contains(last.getBounds()), "focused input must scroll into view");
+                activate(last, "SPACE");
+                activate(last, "released SPACE");
+                assertChannels(system.getFunction(),e.getReal(),e.getImaginary());
+                assertTrue(choices.get(1).getAccessibleContext().getAccessibleAction().doAccessibleAction(0));
+                assertChannels(system.getFunction(),b.getReal(),b.getImaginary());
+                assertEquals(1, choices.stream().filter(AbstractButton::isSelected).count());
+
+                button(panel,"Clear").doClick(0);
+                assertTrue(start.getParent().isVisible());
+                unary.doClick(0);
+                assertInstanceOf(FourierTransformOp.class, system.getOpList().getFirst());
+                assertTrue(panel.unaryOperationPanel.isVisible());
+                arrange(panel);
+                var search = panel.unaryOperationPanel.selector.textField;
+                assertTrue(search.getVisibleRect().width >= 80);
+                search.setText("conjugate");
+                var selected = assertInstanceOf(ConjugateOp.class, system.getOpList().getFirst());
+                search.setText("no match");
+                assertSame(selected,system.getOpList().getFirst());
+                search.setText("");
+                assertSame(selected,system.getOpList().getFirst());
+                assertFalse(start.getParent().isVisible());
+                assertTrue(panel.saveButton.isEnabled());
+                button(panel,"Clear").doClick(0);
+                assertFalse(panel.unaryOperationPanel.editorHolder.isVisible());
+                assertTrue(start.getParent().isVisible());
+            } finally { panel.deconstruct(); }
+        });
+    }
+
+    private static void arrange(Container panel) {
+        panel.doLayout();
+        for (var child : panel.getComponents()) if (child instanceof Container sub) arrange(sub);
+    }
+
+    private static void activate(AbstractButton control, String key) {
+        var command = control.getInputMap().get(KeyStroke.getKeyStroke(key));
+        assertNotNull(command,key);
+        var action = control.getActionMap().get(command);
+        assertNotNull(action,key);
+        action.actionPerformed(new ActionEvent(control,ActionEvent.ACTION_PERFORMED,command.toString()));
     }
 
     @ParameterizedTest @CsvSource({"false,false", "false,true", "true,false", "true,true"})
@@ -162,6 +250,92 @@ class OperationEditingWorkflowTest {
                 assertEquals(2, reopened.getFunction().getReal()[0]);
                 assertEquals(1, reopened.getFunction().getImaginary()[0]);
             } finally { reopened.deconstruct(); }
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void sizeMismatchExplainsHowToRecoverAndUpdatesThePreview(boolean image) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Function a = source(image,1);
+            Function b = image ? FunctionFactory.createFunction2D(new double[15],new double[15],false,"smaller",5,3)
+                    : FunctionFactory.createFunction1D(new double[15],new double[15],false,"smaller");
+            var op = new PlusOp(null);
+            var sys = chain(image,List.of(a,b),List.of(op),FUNCTION,op.getPriority(),FUNCTION);
+            prepareLibrary(a,b,sys);
+            var panel = editor(image,sys);
+            try {
+                find(panel.calculator, HorizontalThumbnailList.class).setSelected(2);
+                assertFalse(panel.saveButton.isEnabled());
+                List<javax.swing.JLabel> labels = new ArrayList<>();
+                collect(panel, javax.swing.JLabel.class, labels);
+                var help = labels.stream().filter(l -> l.isVisible() && l.getText() != null
+                        && l.getText().contains("Align coordinates")).findFirst().orElseThrow();
+                assertTrue(help.getText().contains(image ? "5 × 3" : "15"));
+                assertTrue(help.getText().contains(image ? "32 × 16" : "512"));
+                var align = option(panel,JCheckBox.class,"Align coordinates");
+                align.doClick(0);
+                assertTrue(panel.saveButton.isEnabled());
+                assertFalse(help.isVisible());
+                assertChannels(sys.getFunction(),a.getReal(),a.getImaginary());
+                align.doClick(0);
+                assertTrue(help.isVisible());
+                assertFalse(panel.saveButton.isEnabled());
+                button(panel,"Clear").doClick(0);
+                assertFalse(help.isVisible());
+            } finally {panel.deconstruct();}
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void previewAndLibraryUseOneEvaluationPerEdit(boolean image) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Function a = source(image,1), b=source(image,2);
+            var op = new PlusOp(null);
+            var sys = chain(image,List.of(a,b),List.of(op),FUNCTION,op.getPriority(),FUNCTION);
+            prepareLibrary(a,b,sys);
+            var panel = editor(image,sys);
+            try {
+                assertSame(sys.getFunction(),panel.getFunction());
+                assertSame(panel.getFunction(),panel.getFunction());
+                var first = sys.getFunction();
+                find(panel.calculator, HorizontalThumbnailList.class).setSelected(2);
+                option(panel,JCheckBox.class,"Align coordinates").doClick(0);
+                assertNotSame(first,panel.getFunction());
+                assertSame(sys.getFunction(),panel.getFunction());
+            } finally {panel.deconstruct();}
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false,true})
+    void copiedResultsAreIndependentEvenForASingleInput(boolean image) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Function source = source(image,1);
+            OperatorSystem sys = chain(image, List.of(source),List.of(), FUNCTION);
+            prepareLibrary(source,sys);
+            var panel = editor(image,sys);
+            try {
+                assertSame(source,sys.getFunction());
+                button(panel,"Copy Result to Library").doClick(0);
+                assertEquals(3,library.getListSize());
+                var data = assertInstanceOf(Function.class, library.getItemAt(2));
+                assertNotSame(source,data);
+                assertChannels(data,source.getReal(),source.getImaginary());
+                double initial = source.getReal()[0];
+                if (image) {
+                    var f = (Function2D)data;
+                    var term = (DataFunctionTerm2D)f.getPartA().getTermsList().getFirst();
+                    term.getOriginalData()[0] = 112;
+                    f.setPartA(f.getPartA());
+                } else {
+                    var f = (Function1D)data;
+                    var term = (DataFunctionTerm1D)f.getPartA().getTermsList().getFirst();
+                    term.getOriginalData()[0] = 112;
+                    f.setPartA(f.getPartA());
+                }
+                assertEquals(112,data.getReal()[0]);
+                assertEquals(initial,source.getReal()[0]);
+                assertEquals(initial,sys.getFunction().getReal()[0]);
+            } finally {panel.deconstruct();}
         });
     }
 
@@ -690,6 +864,49 @@ class OperationEditingWorkflowTest {
         }
     }
 
+    @ParameterizedTest @ValueSource(booleans={false,true})
+    void deletingTheLastSignalStopsInsertionsUntilAnotherCanBeChosen(boolean image) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var original = source(image,1);
+            var opposite = source(!image,2);
+            var sys = chain(image,List.of(original),List.of(),FUNCTION);
+            // A downstream calculation and one of the other dimension cannot be inputs.
+            var downstream = chain(image,List.of(sys),List.of(),FUNCTION);
+            prepareLibrary(original,opposite,sys,downstream);
+            library.removeItem(original);
+            var panel = editor(image,sys);
+            try {
+                assertSame(original,panel.getFunction(), "the retained link still evaluates");
+                assertTrue(panel.saveButton.isEnabled());
+                button(panel,"Clear").doClick(0);
+                for (String text : List.of("Choose an input","Choose a unary operation","New Term",
+                        "New Unary Operation","New Binary Operation")) {
+                    var control = button(panel,text);
+                    assertFalse(control.isEnabled(),text);
+                    control.doClick(0);
+                }
+                for (String key : List.of("new","newUnary","newBinary")) {
+                    var action = panel.calculator.getActionMap().get(key);
+                    assertFalse(action.isEnabled(),key);
+                    action.actionPerformed(new ActionEvent(this,0,key));
+                }
+                assertEquals(0,sys.getCombineOpsRule().getInfix().length);
+                assertNull(sys.getFunction());
+                assertFalse(panel.saveButton.isEnabled());
+                assertTrue(panel.functionSelectorPanel.buttons.isEmpty());
+            } finally { panel.deconstruct(); }
+
+            var next = source(image,3);
+            library.addItem(next);
+            var again = editor(image,sys);
+            try {
+                button(again,"Choose an input").doClick(0);
+                assertSame(next,again.getFunction());
+                assertSame(next,downstream.getFunction());
+            } finally { again.deconstruct(); }
+        });
+    }
+
     private static CreateOperationSystemPanel editor(boolean image, OperatorSystem system) {
         // Preserve the real event bus, pickers, operation editors, preview, and saveStateToModel.
         // No JFrame, desktop input, or replacement calculation/publication implementation.
@@ -750,7 +967,9 @@ class OperationEditingWorkflowTest {
     private static void pick(CreateOperationSystemPanel panel, FunctionProducer source) {
         FunctionSelectorPanel.FunctionButton target = panel.functionSelectorPanel.buttons.stream()
                 .filter(b -> b.function == source).findFirst().orElseThrow();
-        target.dispatchEvent(new MouseEvent(target, MouseEvent.MOUSE_PRESSED, 0, 0, 5, 5, 1, false, MouseEvent.BUTTON1));
+        target.setSize(target.getPreferredSize());
+        target.dispatchEvent(new MouseEvent(target, MouseEvent.MOUSE_PRESSED, 0, MouseEvent.BUTTON1_DOWN_MASK, 5, 5, 1, false, MouseEvent.BUTTON1));
+        target.dispatchEvent(new MouseEvent(target, MouseEvent.MOUSE_RELEASED, 1, 0, 5, 5, 1, false, MouseEvent.BUTTON1));
     }
 
     private static void assertChannels(Function result, double[] real, double[] imag) {

@@ -5,13 +5,17 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
+import java.awt.Rectangle;
+import java.awt.event.ActionEvent;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.util.ArrayList;
-
+import javax.swing.AbstractAction;
+import javax.swing.ButtonGroup;
 import javax.swing.JPanel;
+import javax.swing.JToggleButton;
+import javax.swing.KeyStroke;
 import javax.swing.ListModel;
-
 import signals.core.Core;
 import signals.core.Deconstructable;
 import signals.core.Function;
@@ -20,163 +24,145 @@ import signals.core.OperatorSystem;
 
 @SuppressWarnings("serial")
 public abstract class FunctionSelectorPanel extends JPanel implements Deconstructable {
+    OperationCalculator calculator;
+    final ArrayList<FunctionButton> buttons = new ArrayList<>();
+    private final ButtonGroup group = new ButtonGroup();
+    FunctionProducer selectedFunction;
+    FunctionButton selectedButton;
+    GUIEventBroadcaster broadcaster;
+    OperatorSystem excludeSystem;
 
-	OperationCalculator calculator; 
+    public FunctionSelectorPanel(GUIEventBroadcaster broadcaster, OperatorSystem excludeSystem) {
+        this.broadcaster = broadcaster;
+        this.excludeSystem = excludeSystem;
+        setLayout(new FlowLayout(FlowLayout.LEADING, 5, 5));
+        getAccessibleContext().setAccessibleName("Choose an input signal");
+        var model = getFunctionListModel();
+        for (int i = 0; i < model.getSize(); i++) addChoice((FunctionProducer) model.getElementAt(i));
+        if (!buttons.isEmpty()) setCurrentFunction(buttons.getFirst().function);
+    }
 
-	ArrayList<FunctionButton> buttons;
+    private void addChoice(FunctionProducer source) {
+        var button = new FunctionButton(source, buttons.size() + 1);
+        buttons.add(button);
+        group.add(button);
+        add(button);
+    }
 
-	FunctionProducer selectedFunction; 
+    @Override
+    public void deconstruct() {
+        for (var button : buttons) {
+            group.remove(button);
+            button.function = null;
+        }
+        buttons.clear();
+        selectedFunction = null;
+        selectedButton = null;
+        excludeSystem = null;
+        calculator = null;
+        broadcaster = null;
+        removeAll();
+    }
 
-	FunctionButton selectedButton; 
+    public void setCalculator(OperationCalculator calculator) {
+        this.calculator = calculator;
+    }
 
-	GUIEventBroadcaster broadcaster;
+    public void setCurrentFunction(FunctionProducer function) {
+        selectedFunction = function;
+        selectedButton = null;
+        for (var button : buttons) {
+            if (button.function == function) {
+                selectedButton = button;
+                button.setSelected(true);
+                button.reveal();
+                return;
+            }
+        }
+        group.clearSelection();
+    }
 
-	OperatorSystem excludeSystem; //this system should not appear in this panel. 
+    public void addNewFunction(Function function) {
+        addChoice(function);
+        revalidate();
+        repaint();
+        setCurrentFunction(function);
+        updateDependents();
+    }
 
-	public FunctionSelectorPanel( GUIEventBroadcaster broadcaster, OperatorSystem excludeSystem) {
+    public void modifySelectedFunction(Function function) {
+        selectedButton.setFunction(function);
+        selectedFunction = function;
+        selectedButton.repaint();
+        updateDependents();
+    }
 
-		this.broadcaster = broadcaster; 
-		this.excludeSystem = excludeSystem; 
-		buttons = new ArrayList<FunctionButton>(); 
+    public FunctionProducer getFunction() {
+        return selectedFunction;
+    }
 
-		ListModel model = getFunctionListModel();
+    public void updateDependents() {
+        broadcaster.broadcast(this, GUIEvent.Descriptor.MODIFIED, selectedFunction);
+    }
 
-		int numElements = model.getSize();
+    public abstract ListModel getFunctionListModel();
+    public abstract Dimension getButtonSize();
 
-		setLayout( new FlowLayout(FlowLayout.LEFT, 5, 5 ) );
+    public class FunctionButton extends JToggleButton {
+        FunctionProducer function;
+        private final int position;
 
-		for( int i = 0; i < numElements; ++i ) {
+        FunctionButton(FunctionProducer source, int position) {
+            this.position = position;
+            setFunction(source);
+            setPreferredSize(getButtonSize());
+            setContentAreaFilled(false);
+            setOpaque(true);
+            setBackground(Color.WHITE);
+            setRolloverEnabled(true);
+            updateFrame();
+            addChangeListener(e -> updateFrame());
+            addFocusListener(new FocusAdapter() {
+                @Override public void focusGained(FocusEvent event) { reveal(); }
+            });
+            getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "choose");
+            getActionMap().put("choose", new AbstractAction() {
+                @Override public void actionPerformed(ActionEvent e) { doClick(0); }
+            });
+            addActionListener(e -> {
+                if (function == null) return;
+                setCurrentFunction(function);
+                updateDependents();
+            });
+        }
 
-			FunctionButton button = new FunctionButton( (FunctionProducer)model.getElementAt(i) ); 
-			buttons.add( button );
-			add( button ); 
+        private void reveal() {
+            scrollRectToVisible(new Rectangle(getSize()));
+        }
 
-		}
+        private void updateFrame() {
+            var borders = Core.getBorders();
+            setBorder(isSelected() ? borders.getSelectedFrame()
+                    : getModel().isRollover() ? borders.getHoverFrame() : borders.getUnselectedFrameTransparent());
+        }
 
-		setCurrentFunction( (FunctionProducer)model.getElementAt(0)); 
-		selectedButton = buttons.get(0); 
+        public void setFunction(FunctionProducer source) {
+            function = source;
+            String label = source instanceof Function signal ? signal.getCompactDescriptor() : "Operation result";
+            if (label == null || label.isBlank()) label = "Untitled signal";
+            String name = "Input " + position + ", " + label;
+            getAccessibleContext().setAccessibleName(name);
+            setToolTipText(name);
+        }
 
-	}
-
-	@Override
-	public void deconstruct() {
-		for (FunctionButton button : buttons) {
-			button.removeMouseListener(button);
-			button.function = null;
-		}
-		buttons.clear();
-		selectedFunction = null;
-		selectedButton = null;
-		excludeSystem = null;
-		calculator = null;
-		removeAll();
-	}
-
-	public void setCalculator( OperationCalculator calculator ) {
-
-		this.calculator = calculator; 
-	}
-
-	public void setCurrentFunction( FunctionProducer function ) {
-
-		selectedFunction = function; 
-
-		for( FunctionButton button : buttons ) {
-
-			if( button.function.equals(function) ) {
-
-				button.setBorder( Core.getBorders().getSelectedFrame() );
-				selectedButton = button; 
-			}
-			else button.setBorder( Core.getBorders().getUnselectedFrameTransparent() );
-		}
-
-	}
-
-	public void addNewFunction( Function function ) {
-
-		FunctionButton button = new FunctionButton( function ); 
-		buttons.add( button );
-		add( button ); 
-		revalidate(); 
-		repaint(); 
-		setCurrentFunction( function ); 
-		updateDependents(); 
-	}
-
-	public void modifySelectedFunction( Function function ) {
-
-		selectedButton.setFunction(function); 
-		selectedFunction = function; 
-		selectedButton.repaint(); 
-		updateDependents(); 
-	}
-
-	public FunctionProducer getFunction() {
-		return selectedFunction;
-	}
-
-	public void updateDependents() {
-
-		broadcaster.broadcast(this, GUIEvent.Descriptor.MODIFIED, selectedFunction); 
-	}
-
-	public abstract ListModel getFunctionListModel();
-
-	public abstract Dimension getButtonSize();
-
-	public class FunctionButton extends JPanel implements MouseListener {
-
-		FunctionProducer function; 
-
-		public FunctionButton( FunctionProducer functionProducer ) {
-
-			this.function = functionProducer; 
-			setPreferredSize( getButtonSize() ); 
-			setBorder( Core.getBorders().getUnselectedFrameTransparent() );
-			addMouseListener( this ); 
-			setBackground( Color.white ); 
-		}
-
-		public void setFunction( Function function ) {
-
-			this.function = function; 
-		}
-
-		public void paintComponent( Graphics g ) {
-
-			super.paintComponent(g);
-			
-			// Use paintSmallGraphic() like the horizontal calculator does
-			if (function != null && function.getFunction() != null)
-				function.getFunction().paintSmallGraphic((Graphics2D)g);
-		}
-
-
-		public void mouseClicked(MouseEvent e) {}
-
-
-		public void mouseEntered(MouseEvent e) {
-
-			if( !function.equals(selectedFunction) ) setBorder( Core.getBorders().getHoverFrame() );
-		}
-
-
-		public void mouseExited(MouseEvent e) {
-
-			if( !function.equals(selectedFunction) ) setBorder( Core.getBorders().getUnselectedFrameTransparent() );
-		}
-
-
-		public void mousePressed(MouseEvent e) {
-
-			setCurrentFunction( function ); 
-			selectedButton = this; 
-			updateDependents(); 
-		}
-
-		public void mouseReleased(MouseEvent e) {}
-
-	}
-
+        @Override protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            var signal = function == null ? null : function.getFunction();
+            if (signal != null) signal.paintSmallGraphic((Graphics2D) g);
+            if (isFocusOwner()) {
+                g.setColor(Color.DARK_GRAY);
+                g.drawRect(5, 5, getWidth() - 11, getHeight() - 11);
+            }
+        }
+    }
 }

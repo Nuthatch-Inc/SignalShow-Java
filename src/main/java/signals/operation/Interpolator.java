@@ -1,93 +1,52 @@
 package signals.operation;
 
 public class Interpolator {
-	
-	/**
-	* "Zooms in" on the center of an array using linear interpolation
-	*/
-	public static double[] zoomCenter( double[] input, double zoomFactor ) {
-		
-		double NOver2 = input.length / 2.0; 
-		double start = NOver2 * ( 1 - 1/zoomFactor );
-		double end = NOver2 * ( 1 + 1/zoomFactor ) - 1;
-		return linearInterpolate( input, start, end, input.length ); 
-		
-	}//zoomCenter
-	//TODO: this method doesn't work.
-	public static double[] linearInterpolate( double[] input, double[] indices ) {
-		
-		double offset;
+
+	/** Zoom in on the center of an array using linear interpolation. */
+	public static double[] zoomCenter(double[] input, double zoomFactor) {
+		double half = input.length / 2.0;
+		double start = half * (1 - 1 / zoomFactor);
+		double end = half * (1 + 1 / zoomFactor) - 1;
+		return linearInterpolate(input, start, end, input.length);
+	}
+
+	/** Linear interpolation with zero extension. An exact knot must never
+	 * inspect a missing neighbor. Opposite signs can overflow a subtraction. */
+	public static double sample(double[] data, double position) {
+		if (data.length == 0 || position <= -1 || position >= data.length) return 0;
+		if (Double.isNaN(position)) return Double.NaN;
+		int left = (int)Math.floor(position);
+		double fraction = position - left;
+		double a = left < 0 ? 0 : data[left];
+		if (fraction == 0) return a;
+		double b = left + 1 < data.length ? data[left + 1] : 0;
+		if (fraction == .5 && Double.isFinite(a + b)) return (a + b) / 2;
+		if (!Double.isFinite(b - a)) return (1 - fraction) * a + fraction * b;
+		return fraction <= .5 ? Math.fma(fraction, b - a, a) : Math.fma(1 - fraction, a - b, b);
+	}
+
+	public static double[] linearInterpolate(double[] input, double[] indices) {
 		double[] output = new double[indices.length];
-		int floor, ceil;
-
-		for ( int i = 0; i < indices.length; ++i ) {
-			
-			floor = Math.max( 0 , (int) Math.floor( indices[i] ) );
-			ceil = Math.min( indices.length-1,(int) Math.ceil( indices[i] ) );
-			offset = indices[i] - floor;
-			output[i] = input[floor] + ( input[ceil] - input[floor] ) * offset;
-		}
-
-		return output;
-		
-	}
-
-	public static double[] linearInterpolate( double[] input, int samples ) {
-		
-		double current = 0;
-		double delta = (double)( input.length - 1 ) / (double)( samples - 1 );
-		double offset;
-		double[] output = new double[samples];
-		int floor, ceil;
-
-		for ( int i = 0; i < samples; ++i, current += delta ) {
-			
-			floor = (int) Math.floor( current );
-			ceil = Math.min( (int) Math.ceil( current ), input.length-1 );
-			offset = current - floor;
-			output[i] = input[floor] + ( input[ceil] - input[floor] ) * offset;
-		}
-
+		for (int i = 0; i < output.length; i++) output[i] = sample(input, indices[i]);
 		return output;
 	}
-	
-	/**
-	* Linear Interpolator written by Carl Kelso and modified by Juliet
-	 * @param input    An array of input values as doubles
-	 * @param start    The starting index for interpolated data (may be non-integral)
-	 * @param end      The ending index for interpolated data (may be non-integral) 
-	 * @param samples  The number of samples in the output
-	 * @throws IndexOutOfBoundsException Thrown when start or end exceed the bounds of input
-	 * @return		   An array with samples length containing interpolated output
-	 */
-	public static double[] linearInterpolate( double[] input, double start, double end, int samples ) {
-		
-		int dimension = input.length;
-		
-		if ( start < 0 || end < 0 || start > dimension - 1 || end > dimension - 1 ) {
-			throw new IndexOutOfBoundsException();
+
+	public static double[] linearInterpolate(double[] input, int samples) {
+		if (input.length == samples) return input.clone();
+		if (input.length == 0) return new double[samples];
+		return linearInterpolate(input, 0, input.length - 1, samples);
+	}
+
+	/** Fit both endpoints. A single destination sample takes the first position. */
+	public static double[] linearInterpolate(double[] input, double start, double end, int samples) {
+		if (!(start >= 0 && end >= 0 && start <= input.length - 1 && end <= input.length - 1)) {
+			throw new IndexOutOfBoundsException("The fitted interval must lie inside the input.");
 		}
-
-		start = start < 0 ? 0 : start;
-		start = start > (dimension - 1) ? (dimension - 1) : start; 
-
-		end = end < 0 ? 0 : end;
-		end = end > (dimension - 1) ? (dimension - 1) : end; 
-
-
-		double current = start;
-		double delta = (double)( end - start ) / (double)( samples - 1 );
-		double offset;
 		double[] output = new double[samples];
-		int floor, ceil;
-
-		for ( int i = 0; i < samples; ++i, current += delta ) {
-			floor = (int) Math.floor( current );
-			ceil = (int) Math.ceil( current );
-			offset = current - floor;
-			output[i] = input[floor] + ( input[ceil] - input[floor] ) * offset;
+		for (int i = 0; i < samples; i++) {
+			double position = i == 0 ? start : i == samples - 1 ? end : start + i * (end - start) / (samples - 1);
+			output[i] = sample(input, position);
 		}
-
 		return output;
 	}
 }

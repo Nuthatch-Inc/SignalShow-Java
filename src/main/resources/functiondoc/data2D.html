@@ -1,18 +1,32 @@
 <html>
-
  <body>
  <h1>2D Data</h1>
 
- <p>Load 2D data from a text file or an image.</p>
+ <p>Choose <b>Load Text File</b> for a grid of numbers. Start with the
+ width and height as positive whole numbers. Give one finite value per
+ pixel, reading each row from left to right and starting at the top.
+ Separate numbers with spaces, tabs or line breaks in a UTF-8 text file.</p>
 
- <p>Text file: Data elements should be saved in a human-readable text file, 
- delimited by white space.</p>
+ <p>This file gives a three-column image with two rows.</p>
+ <pre>3 2
+1 2 3
+4 5 6</pre>
 
- <p>The first element in the file must be the width of the image (integer). 
- The second element in the file must be the height of the image (integer).
- The rest of the elements are pixels in the image (double precision floating point).</p>
- 
- <p>Image: must be a grayscale image.</p>
- 
+ <p>Choose <b>Load Image</b> to open an image such as a PNG, TIFF or JPEG.
+ SignalShow reads grayscale values directly. For color images it uses
+ the red channel on a scale from 0 to 255.</p>
+
+ <p>Both commands center the pixels on the smallest square grid with a
+ power-of-two side that holds the image. SignalShow fills empty positions
+ with zeros. When padding is uneven, the extra column goes on the right
+ and the extra row goes at the bottom. The example above becomes this
+ four-by-four grid.</p>
+ <pre>0 0 0 0
+1 2 3 0
+4 5 6 0
+0 0 0 0</pre>
+
+ <p>Use <b>Cancel import</b> to return to the file choices and keep your
+ settings.</p>
  </body>
- </html>
+</html>

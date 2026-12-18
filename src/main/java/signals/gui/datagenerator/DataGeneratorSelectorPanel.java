@@ -8,6 +8,7 @@ import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Locale;
 
 import javax.swing.AbstractAction;
 import javax.swing.DefaultListCellRenderer;
@@ -19,6 +20,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
+import javax.swing.ListSelectionModel;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -29,6 +31,7 @@ import javax.swing.event.ListSelectionListener;
 
 import signals.core.Core;
 import signals.core.DataGenerator;
+import signals.core.Operation;
 import signals.core.StringProcess;
 import signals.gui.IconCache;
 import signals.gui.TextList;
@@ -44,7 +47,9 @@ import signals.io.ResourceLoader;
 @SuppressWarnings("serial")
 public class DataGeneratorSelectorPanel extends JPanel {
 
-	int activeIndex; 
+	int activeIndex;
+	private Class<? extends DataGenerator> selectedType;
+	private final JLabel noMatches = new JLabel("No matches", JLabel.CENTER);
 
 	//textbox where the user can type in a class
 	JTextField textField; 
@@ -87,28 +92,12 @@ public class DataGeneratorSelectorPanel extends JPanel {
 		textField.getDocument().addDocumentListener( new DocumentListener() {
 
 			public void update() {
-
-				if( !textFieldAdjusting ) {
-
-					programmaticAdjusting = true; 
-
-					String text = textField.getText().toLowerCase();
-					if( text.trim().length() == 0) displayAll(); 
-					else { 
-
-						ArrayList<Class< ? extends DataGenerator>> retrieved_list = map.get( text ); 
-						adjusting = true; 
-						list.removeAllItems();
-						if( retrieved_list != null ) {
-
-							addTypes( retrieved_list );
-						}
-						list.getSelectionModel().clearSelection();
-						activeIndex = -1;
-						adjusting = false; 
-						selectFirst();//select the first element in the list
-					}
-
+				if (textFieldAdjusting) return;
+				programmaticAdjusting = true;
+				try {
+					String query = textField.getText().strip().toLowerCase(Locale.ROOT);
+					displayMatches(query.isEmpty() ? datageneratorList : map.get(query));
+				} finally {
 					programmaticAdjusting = false;
 				}
 			}
@@ -148,6 +137,13 @@ public class DataGeneratorSelectorPanel extends JPanel {
 
 		});
 
+		textField.getInputMap().put(KeyStroke.getKeyStroke("ESCAPE"), "clearFilter");
+		textField.getActionMap().put("clearFilter", new AbstractAction() {
+			public void actionPerformed(ActionEvent e) {
+				textField.setText("");
+			}
+		});
+
 		textField.addFocusListener( new FocusListener() {
 
 			public void focusGained(FocusEvent e) {
@@ -163,8 +159,7 @@ public class DataGeneratorSelectorPanel extends JPanel {
 		//list
 		list = new TextList( new DefaultListCellRenderer() );   
 		addTypes( datageneratorList );
-		//selectFirst();
-		//adjusting = false;
+		list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
 		//search icon
 		JLabel searchLabel = new JLabel(IconCache.getIcon("/guiIcons/search.png")); 
@@ -172,6 +167,13 @@ public class DataGeneratorSelectorPanel extends JPanel {
 		//doc pane
 		docPane = new JEditorPane();
 		docPane.setEditable(false);
+		boolean operations = !datageneratorList.isEmpty() && Operation.class.isAssignableFrom(datageneratorList.getFirst());
+		searchLabel.setLabelFor(textField);
+		textField.getAccessibleContext().setAccessibleName(operations ? "Find an operation" : "Find a function");
+		textField.setToolTipText("Use the arrow keys to choose a match. Press Escape to clear the search.");
+		list.getAccessibleContext().setAccessibleName(operations ? "Available operations" : "Available functions");
+		docPane.getAccessibleContext().setAccessibleName(operations ? "Operation help" : "Function help");
+		noMatches.setVisible(false);
 		docPane.setBorder(Core.getBorders().getBuffer()); 
 
 		docPane.addHyperlinkListener(new HyperlinkListener() {
@@ -192,7 +194,9 @@ public class DataGeneratorSelectorPanel extends JPanel {
 
 				if( e.getValueIsAdjusting() ) return; 
 				if( list.getSelectedItem() != null && !adjusting ) {
-					ResourceLoader.loadPage( docPane, getSelectedItem().getTypeModel().getDocPath() );
+					var selected = getSelectedItem();
+					selectedType = selected.getClass();
+					ResourceLoader.loadPage(docPane, selected.getTypeModel().getDocPath());
 				}
 			}
 
@@ -236,7 +240,8 @@ public class DataGeneratorSelectorPanel extends JPanel {
 		textPanel.setBorder(textField.getBorder()); 
 		textField.setBorder(null); 
 		textPanel.add( textField, BorderLayout.CENTER ); 
-		textPanel.add( searchLabel, BorderLayout.WEST); 
+		textPanel.add(searchLabel, BorderLayout.WEST);
+		textPanel.add(noMatches, BorderLayout.SOUTH);
 		searchLabel.setBorder( Core.getBorders().getBuffer() );
 		textPanel.setBackground( Color.white );
 
@@ -290,10 +295,9 @@ public class DataGeneratorSelectorPanel extends JPanel {
 	@SuppressWarnings("unchecked")
 	public DataGenerator getSelectedItem() {
 
+		if (!(list.getSelectedItem() instanceof TextListItem item)) return null;
 		try {
-			Object[] params = new Object[1]; 
-			params[0] = null; 
-			return ((Class<? extends DataGenerator>)((TextListItem)list.getSelectedItem()).getValue()).newInstance();
+			return ((Class<? extends DataGenerator>)item.getValue()).newInstance();
 		} catch (InstantiationException e) {
 			e.printStackTrace();
 		} catch (IllegalAccessException e) {
@@ -325,106 +329,59 @@ public class DataGeneratorSelectorPanel extends JPanel {
 		return list;
 	}
 
-	public void addTypes( ArrayList<Class< ? extends DataGenerator>> classlist ) {
-
-		for ( Class< ? extends DataGenerator> generator : classlist ) {
-			
-			String name = StringProcess.classNameConvert( generator.getName() );
-			list.addItem( new TextListItem( generator, name ) );
-
-		}
-
+	public void addTypes(ArrayList<Class<? extends DataGenerator>> types) {
+		var rows = new ArrayList<TextListItem>(types.size());
+		for (var type : types) rows.add(new TextListItem(type, StringProcess.classNameConvert(type.getName())));
+		list.addItems(rows);
 	}
 
-	/**
-	 * looks up the provided text. If it exactly matches the name of an element in the list, that element is selected.
-	 * @param text
-	 */
-	public void displayExactMatch( String text ) {
-
-		textField.setText(text);
-
-		if( text.trim().length() == 0) displayAll(); 
-		else { 
-
-			text = text.toLowerCase();
-			ArrayList<Class< ? extends DataGenerator>> retrieved_list = map.get( text ); 
-			adjusting = true; 
+	// Filtering can rebuild the list several times during one edit. If the
+	// active type is still available, keep its parameters and document intact.
+	private void displayMatches(ArrayList<Class<? extends DataGenerator>> matches) {
+		boolean empty = matches == null || matches.isEmpty();
+		noMatches.setVisible(empty);
+		list.getAccessibleContext().setAccessibleDescription(empty ? "No matches" : null);
+		adjusting = true;
+		try {
 			list.removeAllItems();
-			if( retrieved_list != null ) {
-
-				if( retrieved_list.size() == 1 ) { //1 match
-
-					addTypes( retrieved_list );
-
-				} else {
-
-					ArrayList<Class< ? extends DataGenerator>> pruned_list = new ArrayList<Class< ? extends DataGenerator>>();
-					for( Class< ? extends DataGenerator> generator : retrieved_list ) {
-						
-						String name = StringProcess.classNameConvert( generator.getName() ).toLowerCase();
-						if( name.equals( text ) ) 
-							pruned_list.add( generator );
-
-					}
-					addTypes( pruned_list );
-				}
-			}
-			list.getSelectionModel().clearSelection(); 
 			activeIndex = -1;
+			if (!empty) {
+				addTypes(matches);
+				activeIndex = matches.indexOf(selectedType);
+				if (activeIndex >= 0) list.setSelectedIndex(activeIndex);
+			}
+		} finally {
 			adjusting = false;
-			selectFirst();//select the first element in the list
-		
 		}
+		if (!empty && activeIndex < 0) selectFirst();
+	}
+
+	public void displayExactMatch(String text) {
+		setText(text);
+		String query = text.strip().toLowerCase(Locale.ROOT);
+		if (query.isEmpty()) {
+			displayAll();
+			return;
+		}
+		var matches = map.get(query);
+		if (matches != null && matches.size() > 1) {
+			matches = new ArrayList<>(matches);
+			matches.removeIf(type -> !StringProcess.classNameConvert(type.getName()).equalsIgnoreCase(query));
+		}
+		displayMatches(matches);
 	}
 
 	public void displayAll() {
-
-		adjusting = true; 
-		list.removeAllItems(); 
-		addTypes( datageneratorList );  
-		list.getSelectionModel().clearSelection();
-		activeIndex = -1;
-
-		adjusting = false;
-		selectFirst();
+		displayMatches(datageneratorList);
 	}
 
-	/** 
-	 * Displays all elements in the list, but selects only the exact match
-	 * @param text
-	 */
-	public void displayAllSelectExactMatch( String text ) {
-
-		if( text.trim().length() == 0) displayAll(); 
-		else { 
- 
-			adjusting = true; 
-			list.removeAllItems();
-
-			//add all
-			addTypes( datageneratorList ); 
-
-			//search through list to find exact match, select
-			for( int i = 0; i < datageneratorList.size(); i++ ) {
-
-				if( datageneratorList.get(i).getName().equals( text  ) ) {
-				
-					list.setSelectedIndex( i );
-					activeIndex = i; 
-				}
-
-
-			}
-
-			adjusting = false;
-			ResourceLoader.loadPage( docPane, getSelectedItem().getTypeModel().getDocPath() );
-			
-			//this is a workaround for a bug in Java's ensureIndexIsVisible method. 
-			//without this hack, the selected index is not visible (it is just out of bounds) 
-			if( activeIndex == 0 ) list.scrollToTop(); 
-			else list.ensureIndexIsVisible(activeIndex-1);
-		}
+	public void displayAllSelectExactMatch(String className) {
+		setText("");
+		selectedType = datageneratorList.stream().filter(type -> type.getName().equals(className))
+				.findFirst().orElse(null);
+		displayMatches(datageneratorList);
+		DataGenerator selected = getSelectedItem();
+		if (selected != null) ResourceLoader.loadPage(docPane, selected.getTypeModel().getDocPath());
 	}
 
 	public boolean isAdjusting() {

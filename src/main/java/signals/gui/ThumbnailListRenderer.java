@@ -57,10 +57,13 @@ public class ThumbnailListRenderer extends JPanel implements ListCellRenderer, T
 	} 
 	
 	void releaseThumbnail(Object removed) {
-		if (thumbnailProducer == removed) {
-			thumbnailProducer = null;
-			setToolTipText(null);
-		}
+		if (thumbnailProducer == removed) clearThumbnail();
+	}
+
+	void clearThumbnail() {
+		thumbnailProducer = null;
+		getAccessibleContext().setAccessibleName(null);
+		setToolTipText(null);
 	}
 
 	public Component getTableCellRendererComponent(JTable table, 
@@ -80,13 +83,7 @@ public class ThumbnailListRenderer extends JPanel implements ListCellRenderer, T
 
 		repaint();
 
-		//set the tool tip text
-		String toolText = thumbnailProducer.getLongDescriptor(); 
-		if( toolText != null && !toolText.equals("") ) {
-
-			setToolTipText(toolText);
-		}
-
+		describe(column);
 		return this;
 
 	} 
@@ -104,7 +101,7 @@ public class ThumbnailListRenderer extends JPanel implements ListCellRenderer, T
 			boolean cellHasFocus ) {   // the list and the cell have the focus
 		
 
-		int preferredWidth = list.getWidth(); 
+		int preferredWidth = list.getWidth() > 0 ? list.getWidth() : GUIDimensions.LIST_WIDTH;
 		thumbnailProducer = (ThumbnailProducer)value; 
 		
 		if( value instanceof Function1D ) {
@@ -133,14 +130,17 @@ public class ThumbnailListRenderer extends JPanel implements ListCellRenderer, T
 
 		repaint();
 
-		//set the tool tip text
-		String toolText = thumbnailProducer.getLongDescriptor(); 
-		if( toolText != null && !toolText.equals("") ) {
-
-			setToolTipText(toolText);
-		}
-
+		describe(index);
 		return this;
 
 	} 
-} 
+
+	private void describe(int index) {
+		// The same renderer serves every row. Reset both values each time.
+		String name = thumbnailProducer.getCompactDescriptor();
+		getAccessibleContext().setAccessibleName((index + 1) + ", " +
+				(name == null || name.isBlank() ? "Untitled" : name));
+		String description = thumbnailProducer.getLongDescriptor();
+		setToolTipText(description == null || description.isBlank() ? null : description);
+	}
+}

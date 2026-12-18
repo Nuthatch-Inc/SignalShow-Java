@@ -30,6 +30,16 @@ public class ProjectDesktopCheck {
         }
         return null;
     }
+    static JButton button(Component c, String text) {
+        if (c instanceof JButton b && text.equals(b.getText())) return b;
+        if (c instanceof Container parent) {
+            for (Component child : parent.getComponents()) {
+                JButton found = button(child,text);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
     static JMenuItem action(String name) {
         var bar = Core.getFrame().getJMenuBar();
         for (int i = 0; i < bar.getMenuCount(); ++i) {
@@ -90,6 +100,17 @@ public class ProjectDesktopCheck {
         choose(false, null, -1);
         var list = Core.getFunctionList();
         check(list.getListSize()==0,"cancel opening");
+        for (boolean image : new boolean[]{false, true}) {
+            var menu = action(image ? "New 2D Mathematical System" : "New 1D Mathematical System");
+            check(!menu.isEnabled(), "no inputs yet");
+            // Direct additions include profile samples and the convolution demo.
+            list.addItem(image ? FunctionFactory.createFunction2D(new double[256],new double[256],true,"test",16,16)
+                    : FunctionFactory.createFunction1D(new double[256],new double[256],true,"test"));
+            check(menu.isEnabled(),"direct addition enables operations");
+            Core.removeSelectedFromMainList();
+            check(!menu.isEnabled() && Core.getNum1DFunctions()==0 && Core.getNum2DFunctions()==0,
+                    "removing last input disables operations in that dimension");
+        }
         action("New 1D Complex Exponential").doClick(0);
         Function1D one = (Function1D)list.getSelectedItem();
         double[] original = one.getReal().clone();
@@ -173,6 +194,19 @@ public class ProjectDesktopCheck {
         check(Arrays.equals(result, loaded.getFunction().getReal())
                 && Arrays.equals(resultI, loaded.getFunction().getImaginary()), "recomputed complex field");
         System.out.println("PASS seeded Poisson from menu, shared input, regularized divide and complex cepstrum");
+        int count = Core.getNum1DFunctions();
+        JButton copyButton = button(Core.getGUI().getContent(),"Copy Result to Library");
+        check(copyButton != null && copyButton.isEnabled(),"can copy evaluated result");
+        copyButton.doClick(0);
+        var samples = (Function1D) list.getSelectedItem();
+        check(Core.getNum1DFunctions() == count + 1 && !loaded.getInputList().contains(samples),
+                "copy joins the library");
+        check(Arrays.equals(result,samples.getReal()) && Arrays.equals(resultI,samples.getImaginary())
+                && samples.getReal()!=loaded.getFunction().getReal(),"independent sampled copy");
+        Core.removeSelectedFromMainList();
+        check(Core.getNum1DFunctions() == count && list.getSelectedItem() == loaded
+                && action("New 1D Mathematical System").isEnabled(), "remove only the copy");
+        System.out.println("PASS direct additions, copy result, remove, menu availability and return to linked editor");
     }
     public static void main(String[] args) throws Exception {
         home = Path.of(System.getProperty("user.home"));

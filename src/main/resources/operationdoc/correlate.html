@@ -3,12 +3,19 @@
  <body>
  <h1>Cross-Correlation</h1>
 
- <p>Choose inputs with matching dimensions. SignalShow uses the first
- input's coordinates for both inputs and wraps at the grid edges.
- Match their <b>Zero-Centered</b> settings to line up the two origins.
- For example, a centered 32-sample signal starts at &minus;16.
- If the second input starts at 0, its impulse at 0 acts at &minus;16
- and shifts the result by 16 samples.</p>
+ <p>By default, SignalShow pairs samples in order. Use matching sizes
+ and the same <b>Zero-Centered</b> setting to line up the origins.</p>
+
+ <p>Choose <b>Align coordinates</b> to pair samples at the same X
+ (and Y for images). The result uses the first input's grid.
+ The second input may have a different size or origin. Samples outside
+ the first grid drop out and missing positions receive zero.</p>
+
+ <p>The operation wraps on the first grid after alignment. Try a centered
+ 32-sample input and a second input starting at zero with a unit impulse
+ at zero. The default pairs that impulse with position &minus;16, shifting
+ the result by 16 samples. With <b>Align coordinates</b>, the impulse stays
+ at zero and the result reproduces the first signal.</p>
 
  <p>The 1D cross-correlation of f[x] with the reference function m[x] is</p>
  

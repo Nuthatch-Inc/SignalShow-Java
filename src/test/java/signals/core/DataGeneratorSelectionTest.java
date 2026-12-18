@@ -7,6 +7,9 @@ import java.awt.Container;
 import java.awt.image.renderable.ParameterBlock;
 
 import javax.swing.JTextField;
+import javax.swing.KeyStroke;
+import signals.gui.datagenerator.CreateUnaryOperation1DPanel;
+import signals.operation.ScaleOp;
 import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.AfterEach;
@@ -77,6 +80,54 @@ class DataGeneratorSelectionTest {
       search.setText("minus");
       assertEquals(1, selector.getList().getModel().getSize());
       assertInstanceOf(MinusOp.class, panel.getDataGenerator());
+    });
+  }
+
+  @Test
+  void changingOrClearingAFilterCannotSilentlyChangeTheActiveOperation() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      var panel = panel();
+      var selector = find(panel, DataGeneratorSelectorPanel.class);
+      var search = find(selector, JTextField.class);
+      assertEquals("Find an operation", search.getAccessibleContext().getAccessibleName());
+      assertEquals("Available operations", selector.getList().getAccessibleContext().getAccessibleName());
+      search.setText("  minus  ");
+      var original = assertInstanceOf(MinusOp.class, panel.getDataGenerator());
+      search.setText("missing");
+      assertNull(selector.getSelectedItem());
+      assertSame(original, panel.getDataGenerator());
+      assertEquals("No matches", selector.getList().getAccessibleContext().getAccessibleDescription());
+      var clear = search.getActionMap().get(search.getInputMap().get(KeyStroke.getKeyStroke("ESCAPE")));
+      clear.actionPerformed(null);
+      assertEquals("", search.getText());
+      assertSame(original, panel.getDataGenerator());
+      assertInstanceOf(MinusOp.class, selector.getSelectedItem());
+      selector.getList().clearSelection();
+      assertSame(original, panel.getDataGenerator());
+      search.setText("divide");
+      var divide = panel.getDataGenerator();
+      search.setText("");
+      assertSame(divide, panel.getDataGenerator());
+      assertEquals("Divide", selector.getList().getSelectedValue().toString());
+    });
+  }
+
+  @Test
+  void findingTheCurrentOperationKeepsItsExistingParameters() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      var panel = new CreateUnaryOperation1DPanel(new GUIEventBroadcaster());
+      var original = (ScaleOp) new ScaleOp().getDefaultInstance();
+      original.setValue(0, 3.5);
+      original.setValue(1, -2);
+      panel.setListExisting(original);
+      var selector = find(panel, DataGeneratorSelectorPanel.class);
+      var search = find(selector, JTextField.class);
+      for (String text : new String[]{"s", "scale", "no match", ""}) {
+        search.setText(text);
+        assertSame(original, panel.getDataGenerator());
+        assertEquals(3.5, original.getValue(0));
+        assertEquals(-2, original.getValue(1));
+      }
     });
   }
 

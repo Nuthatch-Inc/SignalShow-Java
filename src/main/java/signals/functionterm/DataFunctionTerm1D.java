@@ -7,7 +7,6 @@ import java.awt.image.renderable.ParameterBlock;
 
 import signals.core.Constants;
 import signals.core.DataGeneratorTypeModel;
-import signals.operation.ArrayUtilities;
 import signals.operation.Interpolator;
 
 /**
@@ -16,15 +15,15 @@ import signals.operation.Interpolator;
  */
 public class DataFunctionTerm1D extends AnalyticFunctionTerm1D {
 	
-	boolean hasDescriptor; 
-	String descriptor; 
+	private boolean hasDescriptor;
+	private String descriptor;
 
 	public DataFunctionTerm1D() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
-	int mode; 
+	private int mode;
+	private double scaleFactor = 1;
 
 	public DataFunctionTerm1D(ParameterBlock paramBlock) {
 		super(paramBlock);
@@ -36,6 +35,7 @@ public class DataFunctionTerm1D extends AnalyticFunctionTerm1D {
 		// Definition copies supply independent samples, but these settings live
 		// outside the parameter block and must also survive duplication.
 		result.mode = mode;
+		result.scaleFactor = scaleFactor;
 		result.hasDescriptor = hasDescriptor;
 		result.descriptor = descriptor;
 		return result;
@@ -88,135 +88,117 @@ public class DataFunctionTerm1D extends AnalyticFunctionTerm1D {
 		return sampledProfile(indices, indices.length, referenceDimension, referenceZeroCentered);
 	}
 
-	// The editor displays a full width but stores half of it. Convert to
-	// sample count after doubling so odd widths keep their last sample.
+	public double getScaleFactor() { return scaleFactor; }
+
+	public void setScaleFactor(double factor) {
+		if (!Double.isFinite(factor) || factor <= 0) throw new IllegalArgumentException("Scale must be positive.");
+		scaleFactor = factor;
+	}
+
+	public boolean usesFactor() { return mode == Constants.SCALE_BY_FACTOR_MODE; }
+
+	/** Keep the spacing handle on the positive side of a centered unit-scale profile. */
+	public double unitHandleDistance() {
+		return hasData() ? Math.max(1, (getOriginalData().length - 1) / 2) : 1;
+	}
+
+	// Width is displayed in samples, stored as a half-width. Convert only after doubling.
 	private int scaledWidth() {
 		return (int) (2 * getWidth());
 	}
 
-	private double[] sampledProfile(double[] indices, int length, int referenceDimension, boolean referenceZeroCentered) {
-		double[] output = new double[length];
-		if (!hasData()) return output;
+	/** Number of positions inside the support on a unit-spaced plot, including
+	 * interpolated edges and ignoring the amplitudes of the stored samples. */
+	public int positionsOnGrid(int length, boolean centered) {
+		if (!hasData() || length == 0 || getOriginalData().length == 0) return 0;
+		int origin = centered ? length / 2 : 0;
+		double low, high;
+		if (usesFactor()) {
+			int n = getOriginalData().length, offset = centered ? n / 2 : 0;
+			// Zero-valued taps just outside the stored samples form the boundary.
+			low = Math.floor(getCenter() - scaleFactor * (offset + 1)) + 1;
+			high = Math.ceil(getCenter() + scaleFactor * (n - offset)) - 1;
+		} else if (mode == Constants.SCALE_AND_PAD_MODE) {
+			int width = scaledWidth();
+			low = (double)(int)getCenter() - width / 2;
+			high = low + width - 1;
+		} else {
+			low = Math.ceil((int)getCenter() - getWidth());
+			high = Math.floor((int)getCenter() + getWidth());
+		}
+		return (int) Math.max(0, Math.min(high, length - 1 - origin) - Math.max(low, -origin) + 1);
+	}
+
+	@Override
+	public double[] create(int dimension, boolean zeroCentered) {
+		return sampledProfile(null, dimension, dimension, zeroCentered);
+	}
+
+	private double[] sampledProfile(double[] indices, int length, int referenceDimension, boolean centered) {
+		if (!hasData() || getOriginalData().length == 0) return new double[length];
 		double[] data = getOriginalData();
-		if (data.length == 0) return output;
+		double amplitude = getAmplitude();
+		int origin = centered ? referenceDimension / 2 : 0;
+		if (usesFactor()) {
+			double[] result = new double[length];
+			int offset = centered ? data.length / 2 : 0;
+			double center = getCenter();
+			for (int i = 0; i < length; i++) {
+				double x = indices == null ? i - origin : indices[i];
+				double position = (x - center) / scaleFactor + offset;
+				result[i] = amplitude * Interpolator.sample(data, position);
+			}
+			return result;
+		}
 
 		int center = (int)getCenter();
 		double halfWidth = getWidth();
 		double start, end;
 		if (mode == Constants.CROP_MODE) {
-			// Crop the same domain shown in the 1D editor, regardless of how many
-			// pixels request samples from it (or the order of those coordinates).
-			start = referenceZeroCentered ? -referenceDimension / 2 : 0;
+			// Crop the domain of the original 1D editor, independent of
+			// how many pixels requested it or in which order.
+			start = -origin;
 			end = start + referenceDimension - 1;
 		} else if (mode == Constants.SCALE_AND_PAD_MODE) {
 			int width = scaledWidth();
-			start = (double) center - width / 2;
+			start = (double)center - width / 2;
 			end = start + width - 1;
 		} else {
-			return create(length, referenceZeroCentered);
+			throw new IllegalArgumentException("Unsupported sampled profile mode.");
 		}
-		if (end < start) return output;
 
-		int origin = referenceZeroCentered ? referenceDimension / 2 : 0;
+		if (indices == null && data.length == length && start == -origin && end == length - 1 - origin
+				&& (mode != Constants.CROP_MODE || center - halfWidth <= start && center + halfWidth >= end)) {
+			return getScaledResizedData(length, centered);
+		}
+		double[] output = new double[length];
 		for (int i = 0; i < length; i++) {
 			double coordinate = indices == null ? i - origin : indices[i];
 			if (coordinate < start || coordinate > end) continue;
 			if (mode == Constants.CROP_MODE
 					&& (coordinate < center - halfWidth || coordinate > center + halfWidth)) continue;
 			double position = end == start ? 0 : (coordinate - start) * (data.length - 1) / (end - start);
-			int left = Math.min((int)Math.floor(position), data.length - 1);
-			int right = Math.min(left + 1, data.length - 1);
-			double fraction = position - left;
-			output[i] = getAmplitude() * (data[left] + fraction * (data[right] - data[left]));
+			output[i] = amplitude * Interpolator.sample(data, position);
 		}
 		return output;
 	}
 
 	public double[] getResizedData(int dimension, boolean zeroCentered) {
-
-		double[] data = getOriginalData(); 
-		double[] interpolated = null; 
-		if( dimension == data.length ) interpolated = ArrayUtilities.clone(data);
-		else interpolated = Interpolator.linearInterpolate( data, dimension );
-		return interpolated;
-
+		return Interpolator.linearInterpolate(getOriginalData(), dimension);
 	}
 
-	public double[] getScaledResizedData( int dimension, boolean zeroCentered ) {
-
-		double[] interpolated = getResizedData(dimension, zeroCentered); 
-		double amplitude = getAmplitude(); 
-
-		if( amplitude != 1 ) {
-
-			for( int i = 0; i < interpolated.length; ++i ) {
-
-				interpolated[i] *= amplitude;
-			}
-
+	public double[] getScaledResizedData(int dimension, boolean zeroCentered) {
+		double[] result = getResizedData(dimension, zeroCentered);
+		double amplitude = getAmplitude();
+		if (amplitude != 1) {
+			for (int i = 0; i < result.length; i++) result[i] *= amplitude;
 		}
-
-		return interpolated; 
+		return result;
 	}
 
-	/* (non-Javadoc)
-	 * @see signals.core.FunctionTerm#addTo(int, double[])
-	 */
-	@Override
-	public double[] create(int dimension, boolean zeroCentered) {
-		
-		if (!hasData() || getOriginalData().length == 0) return new double[dimension];
-
-		int center = (int)getCenter(); 
-		int width = scaledWidth();
-
-		if( !zeroCentered ) {
-
-			center -= dimension/2; 
-		}
-
-		if( dimension == width && center == 0 ) {
-
-			return getScaledResizedData(dimension, zeroCentered);
-		}
-
-		double[] output = null; 
-
-		switch( mode ) {
-
-		case Constants.CROP_MODE: 
-			output = createCropped(dimension, zeroCentered); 
-			break; 
-		case Constants.SCALE_AND_PAD_MODE: 
-			// Sample only the visible grid, even when the requested width is much larger.
-			output = sampledProfile(null, dimension, dimension, zeroCentered);
-			break; 
-		case Constants.SCALE_AND_WRAP_MODE:
-			break; 
-		case Constants.SCALE_AND_MIRROR_MODE: 
-			break; 
-		}
-
-		return output;
+	public int boundValue(int value, int min, int max) {
+		return Math.max(min, Math.min(value, max));
 	}
-
-	public int boundValue( int value, int min, int max ) {
-
-		return Math.max( min, Math.min( value, max ) );
-	}
-
-    private double[] createCropped(int dimension, boolean zeroCentered) {
-        int center = (int)getCenter() + (zeroCentered ? dimension / 2 : 0);
-        int halfWidth = (int)getWidth();
-        int left = Math.max(0, center - halfWidth);
-        int right = Math.min(dimension - 1, center + halfWidth);
-        if (right < left) return new double[dimension];
-
-        double[] output = getScaledResizedData(dimension, zeroCentered);
-        java.util.Arrays.fill(output, 0, left, 0);
-        java.util.Arrays.fill(output, right + 1, dimension, 0);
-        return output;
-    }
 
 	@SuppressWarnings("unchecked")
 	public void initTypeModel( DataGeneratorTypeModel model ) {

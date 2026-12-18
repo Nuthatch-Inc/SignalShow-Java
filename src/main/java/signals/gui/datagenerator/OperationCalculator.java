@@ -38,6 +38,12 @@ public abstract class OperationCalculator extends DataGeneratorCalculator implem
 		this.system = system;
 	}
 
+	void setInputsAvailable(boolean available) {
+		for (String name : new String[]{"new", "newUnary", "newBinary", "left", "right"}) {
+			getActionMap().get(name).setEnabled(available);
+		}
+	}
+
 	protected VerticalThumbnailList getLibrary() {
 		return Core.getFunctionList();
 	}
@@ -55,6 +61,8 @@ public abstract class OperationCalculator extends DataGeneratorCalculator implem
 		
 		NewUnaryOperationAction newUnaryOperationAction = new NewUnaryOperationAction();
 		NewBinaryOperationAction newBinaryOperationAction = new NewBinaryOperationAction();
+		getActionMap().put("newUnary", newUnaryOperationAction);
+		getActionMap().put("newBinary", newBinaryOperationAction);
 
 		buttonPanel.add( new JButton( newUnaryOperationAction ));
 		buttonPanel.add( new JButton( newBinaryOperationAction ));
@@ -115,6 +123,14 @@ public abstract class OperationCalculator extends DataGeneratorCalculator implem
 		return termList;
 	}
 
+	@Override public final void createNewFunction() {
+		if (!getActionMap().get("new").isEnabled()) return;
+		FunctionProducer input = getLibrary().lastInput(system);
+		if (input != null) insertInput(input);
+	}
+
+	protected abstract void insertInput(FunctionProducer input);
+
 	protected class NewUnaryOperationAction extends AbstractAction { 
 
 		public NewUnaryOperationAction() {
@@ -124,12 +140,15 @@ public abstract class OperationCalculator extends DataGeneratorCalculator implem
 		}
 
 		public void actionPerformed(ActionEvent e) {
+			if (!isEnabled()) return;
+			FunctionProducer input = getLibrary().lastInput(system);
+			if (input == null) return;
 
 			if( list.isLastElementSelected() ) { 
 				adjusting = true; 
 				createNewUnaryOperation(); 
 				addLeftParenSymbol(); 
-				createNewFunction();
+				insertInput(input);
 				addRightParenSymbol(); 
 				list.selectPrev();
 				list.selectPrev();
@@ -155,16 +174,19 @@ public abstract class OperationCalculator extends DataGeneratorCalculator implem
 		}
 
 		public void actionPerformed(ActionEvent e) {
+			if (!isEnabled()) return;
+			FunctionProducer input = getLibrary().lastInput(system);
+			if (input == null) return;
 
 			if( list.isLastElementSelected() ) {
 
 				if( list.getModel().getColumnCount() == 1 ) { //only cursor in list
 
 					adjusting = true; 
-					createNewFunction(); 
+					insertInput(input);
 					createNewBinaryOperation(); 
 					adjusting = false; 
-					createNewFunction(); 
+					insertInput(input);
 					list.selectPrev();
 
 				} else {
@@ -172,7 +194,7 @@ public abstract class OperationCalculator extends DataGeneratorCalculator implem
 					adjusting = true; 
 					createNewBinaryOperation(); 
 					adjusting = false; 
-					createNewFunction(); 
+					insertInput(input);
 					list.selectPrev();
 
 				}
