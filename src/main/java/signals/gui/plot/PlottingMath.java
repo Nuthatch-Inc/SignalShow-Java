@@ -1,5 +1,6 @@
 package signals.gui.plot;
 
+import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 
@@ -232,6 +233,11 @@ public class PlottingMath {
 		double minVal = input_extrema[0];
 		double maxVal = input_extrema[1];
 
+		// Padding in whole units can hide a nonzero curve in a single pixel.
+		// Scale the margins with the signal and keep a finite conversion for
+		// subnormal spans. A flat zero signal retains its usual unit window.
+		double peak = Math.max(Math.abs(minVal), Math.abs(maxVal));
+		if (peak > 0 && peak < adjustment) adjustment = Math.max(peak, 1e-290);
 		double threshold = adjustment / 100;
 		if ( (maxVal - minVal) < threshold ) {
 			minVal -= adjustment;
@@ -539,6 +545,8 @@ public class PlottingMath {
 
 		formatter.setMaximumFractionDigits( power >= 0 ? 0 : (int)Math.abs( power ) );
 
+		NumberFormat labels = power < -5 && formatter instanceof DecimalFormat decimal
+				? new DecimalFormat("0.##E0", decimal.getDecimalFormatSymbols()) : formatter;
 		if( size < sizeThreshold ) size *= 2;
 		double gap = size * yScaleFactor;
 		if( piScaling ) gap *= Math.PI;
@@ -559,11 +567,11 @@ public class PlottingMath {
 
 			if( piScaling ) {
 
-				ticksYLabels.add( formatter.format( label ) + '\u03C0' );
+				ticksYLabels.add( labels.format( label ) + '\u03C0' );
 
 			} else {
 
-				ticksYLabels.add( formatter.format( label ) );
+				ticksYLabels.add( labels.format( label ) );
 			}
 
 
@@ -580,11 +588,11 @@ public class PlottingMath {
 			ticksYLocations.add( (int)markY ); 
 			if( piScaling ) {
 
-				ticksYLabels.add( formatter.format( label ) + '\u03C0' );
+				ticksYLabels.add( labels.format( label ) + '\u03C0' );
 
 			} else {
 
-				ticksYLabels.add( formatter.format( label ) );
+				ticksYLabels.add( labels.format( label ) );
 			}
 
 

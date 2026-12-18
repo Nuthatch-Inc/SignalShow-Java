@@ -1,38 +1,33 @@
 <html>
+<body>
+<h1>Gaussian</h1>
+<p>Try a centered signal with 128 samples. Set amplitude A<sub>0</sub>
+to 0.001, center x<sub>0</sub> to 0, width b to 16 and exponent n to 2.
+The peak at zero is 0.001. At both -16 and 16, the value is about
+0.0000432. Drag the peak down to change its height. The plot fits the
+new amplitude when you release the mouse.</p>
 
- <body>
- <h1>Gaussian</h1>
+<h2>Width and center</h2>
+<p>The standard Gaussian is symmetric about zero. Its continuous integral
+is one. The tails extend in both directions beyond any finite grid.</p>
+<p align="center"><img src="gaus.png" alt="exp(-pi times x squared)"></p>
+<p>Shifting the center moves the peak. At a distance b from the center
+the curve has about 4.32 percent of its peak value. For n = 2 and a
+positive b, the continuous integral is A<sub>0</sub> times b. A finite
+sum of samples can give a different value.</p>
+<p align="center"><img src="gaus2.png" alt="exp(-pi times the square of (x minus center) divided by b squared)"></p>
 
- <p>The Gaussian function is a bell-shaped curve.</p>
+<h2>Change the shape</h2>
+<p>With n = 1 the top comes to a point. Increasing n beyond 2 flattens
+the top and steepens the sides. For positive n the distance from the
+center enters as an absolute value, so odd exponents also give symmetric
+curves. With n = 0 SignalShow uses the constant A<sub>0</sub> times
+exp(-pi), including at the center.</p>
+<p align="center"><img src="gaus3.png" alt="exp(-pi times the absolute value of x raised to n)"></p>
 
- <p align="center"><img src="gaus.png"></p>
- 
-  <p>The Gaussian function may be shifted and scaled:</p>
-
- <p align="center"><img src="gaus2.png"></p>
-
- <p>A more general form of the Gaussian function has exponent n:</p>
-
- <p align="center"><img src="gaus3.png"></p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>Amplitude, A<sub>0</sub></li>
-<li>Center, x<sub>0</sub></li> 
-<li>Width, b</li> 
-<li>Exponent, n</li>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Gaussian_function">Gaussian function on Wikipedia</a></li>
+<li><a href="https://mathworld.wolfram.com/GaussianFunction.html">Gaussian function on Wolfram MathWorld</a></li>
 </ul>
- 
- <p>Support: infinite </p>
- <p>Area: the standard Gaussian has an area of 1. 
- The area of higher orders of the Gaussian approaches 2 as the exponent increases.</p>
-  <p>Symmetry: even </p>
-  
- <p>Read more about the Gaussian function at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Gaussian_function" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/GaussianFunction.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
-  
- </body>
- </html>
+</body>
+</html>

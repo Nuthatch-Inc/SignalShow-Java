@@ -42,8 +42,10 @@ now have names and fit the tested compact windows. The package passed
 now returns zero at a transition. The package passed 2,128 tests and
 the waveform and image desktop checks. The [impulse checks](docs/audit/evidence/2026-12-18-impulses.md)
 covered the four generators through Help, pointer edits and project reopen.
-The local package passed 2,136 tests. Next compare small values during a
-plot drag with typed values and the reopened samples.
+The local package passed 2,136 tests. [Small plots](docs/audit/evidence/2026-12-18-plot-precision.md)
+now preserve the position of a dragged peak. The package passed 2,148
+tests. Next compare cursor readings with the samples and try the padded
+sides of a rectangular image.
 Physical keyboard, VoiceOver and Windows remain separate.
 
 ## Earlier scopes

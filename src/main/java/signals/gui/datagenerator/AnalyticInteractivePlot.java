@@ -16,6 +16,7 @@ import java.awt.geom.GeneralPath;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.function.Consumer;
 
 import signals.core.Core;
 import signals.core.FunctionTerm1D;
@@ -52,7 +53,9 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 	Color amplitudeLineColorDark, amplitudeLineColorBright, centerLineColorDark, centerLineColorBright, 
 			widthLineColorDark, widthLineColorBright, amplitudeLineColor, centerLineColor, widthLineColor;
 	
-	boolean draggingAmplitude, draggingCenter, draggingWidth;
+	private Consumer<MouseEvent> drag;
+	private boolean horizontalLine, moved;
+	private int lastPixel;
 	
 	public AnalyticInteractivePlot(GUIEventBroadcaster broadcaster,
 			GUIEvent.Descriptor modifiedDescriptor, EditAnalyticFunctionTermPanel editor) {
@@ -70,8 +73,6 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 		addMouseListener( new LineMouseListener() );
 		setBorder();
 		linesOn = false;
-		
-		draggingAmplitude = draggingCenter = draggingWidth = false; 
 		
 		amplitudeLineColor = amplitudeLineColorDark = new Color( 187, 0, 34); 
 		amplitudeLineColorBright = Color.red;
@@ -153,27 +154,21 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 		}
 	}
 	
-	public void dragAmplitude( MouseEvent e ) {
-		
-		
-		PlottingMath plottingMath = graphic.getPlottingMath();
-		double newAmplitude = plottingMath.plotToMathY( e.getY() );
-		if ( newAmplitude >= plottingMath.getYWindowMax() ){
-
-			double oldAmplitude = currentFunction.getAmplitude();
-			newAmplitude = oldAmplitude + PlottingMath.windowNudgeScalar*(1+Math.abs(oldAmplitude));
-			plottingMath.setYWindowMax( newAmplitude );
-
-		} else if(  newAmplitude <= plottingMath.getYWindowMin()) {
-
-			double oldAmplitude = currentFunction.getAmplitude();
-			newAmplitude = oldAmplitude - PlottingMath.windowNudgeScalar*(1+Math.abs(oldAmplitude));
-			plottingMath.setYWindowMin( newAmplitude );
+	public void dragAmplitude(MouseEvent e) {
+		PlottingMath math = graphic.getPlottingMath();
+		double value = math.plotToMathY(e.getY());
+		double min = math.getYWindowMin(), max = math.getYWindowMax();
+		double nudge = PlottingMath.windowNudgeScalar * (max - min);
+		if (e.getY() < Math.round(math.mathToPlotY(max))) {
+			value = max + nudge;
+			math.setYWindowMax(value);
+		} else if (e.getY() > Math.round(math.mathToPlotY(min))) {
+			value = min - nudge;
+			math.setYWindowMin(value);
 		}
-		
-		editor.setAmplitude( newAmplitude );
+		editor.setAmplitude(value);
 	}
-	
+
 	public void dragCenter( MouseEvent e ) {
 		
 		PlottingMath plottingMath = graphic.getPlottingMath();
@@ -242,54 +237,55 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 				
 		}
 		
-		 public void mouseDragged(MouseEvent e) {
-			 
-			 if( draggingAmplitude ) { 
-				 
-				dragAmplitude(e); 
-		          
-			 } else if( draggingCenter ) { 
-				 
-				dragCenter(e);
-				         
-			 } else if( draggingWidth ) {
-				
-				 dragWidth(e);
-			 }
-		 }
-
-	}
-	
-	public class LineMouseListener extends MouseAdapter {
-		
-		public void mousePressed(MouseEvent e) {
-			if (e.getButton() != MouseEvent.BUTTON1 || e.isPopupTrigger()) return;
-			
-			if (hasAmplitude && amplitudeBox != null && amplitudeBox.contains(e.getPoint())) {
-				
-				draggingAmplitude = true;
-				
-			} else if (hasCenter && centerBox != null && centerBox.contains(e.getPoint())) {
-				
-				draggingCenter = true;
-				
-			} else if (hasWidth && widthBox != null && widthBox.contains(e.getPoint())) {
-				
-				draggingWidth = true;
-			}
-			
-			graphic.setAutofit( false );
+		@Override public void mouseDragged(MouseEvent e) {
+			if ((e.getModifiersEx() & MouseEvent.BUTTON1_DOWN_MASK) != 0) dragTo(e);
 		}
-		
-		 public void mouseReleased(MouseEvent e) {
-			if (e.getButton() != MouseEvent.BUTTON1) return;
-		        	
-		      draggingAmplitude = false; 
-		      draggingCenter = false;
-		      draggingWidth = false; 
-		      
-		      graphic.setAutofit( true );
-		 }
+	}
+
+	// Histogram guides use the opposite axis to the corresponding data guide.
+	private void beginDrag(MouseEvent e, Rectangle2D line, Consumer<MouseEvent> action) {
+		drag = action;
+		horizontalLine = line.getWidth() > line.getHeight();
+		lastPixel = horizontalLine ? e.getY() : e.getX();
+		moved = false;
+		graphic.setAutofit(false);
+	}
+
+	private void dragTo(MouseEvent e) {
+		if (drag == null) return;
+		int pixel = horizontalLine ? e.getY() : e.getX();
+		if (pixel == lastPixel) return;
+		lastPixel = pixel;
+		moved = true;
+		drag.accept(e);
+	}
+
+	public class LineMouseListener extends MouseAdapter {
+		@Override public void mousePressed(MouseEvent e) {
+			if (e.getButton() != MouseEvent.BUTTON1 || e.isPopupTrigger()) return;
+			if (hasAmplitude && amplitudeBox != null && amplitudeBox.contains(e.getPoint())) {
+				beginDrag(e, amplitudeBox, AnalyticInteractivePlot.this::dragAmplitude);
+			} else if (hasCenter && centerBox != null && centerBox.contains(e.getPoint())) {
+				beginDrag(e, centerBox, AnalyticInteractivePlot.this::dragCenter);
+			} else if (hasWidth && widthBox != null && widthBox.contains(e.getPoint())) {
+				beginDrag(e, widthBox, AnalyticInteractivePlot.this::dragWidth);
+			}
+		}
+
+		@Override public void mouseReleased(MouseEvent e) {
+			if (e.getButton() != MouseEvent.BUTTON1 || drag == null) return;
+			try {
+				// Swing can coalesce the last movement into the release event.
+				dragTo(e);
+			} finally {
+				drag = null;
+				graphic.setAutofit(true);
+				if (moved) {
+					graphic.setDirty();
+					repaint();
+				}
+			}
+		}
 
 		/* (non-Javadoc)
 		 * @see java.awt.event.MouseAdapter#mouseEntered(java.awt.event.MouseEvent)

@@ -144,7 +144,7 @@ public class EditAnalyticFunctionTerm1DPanel extends EditAnalyticFunctionTermPan
 			distance = Math.max(1, Math.round(distance));
 		}
 		if (currentFunction instanceof DataFunctionTerm1D data && data.usesFactor()) {
-			textFields[data.getWidthIndex()].setText(formatter.format(distance / data.unitHandleDistance()));
+			textFields[data.getWidthIndex()].setNumber(distance / data.unitHandleDistance());
 		} else {
 			super.setWidth(distance);
 		}

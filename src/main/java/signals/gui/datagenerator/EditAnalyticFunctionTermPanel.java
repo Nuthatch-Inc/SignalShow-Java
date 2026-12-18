@@ -1,7 +1,6 @@
 package signals.gui.datagenerator;
 
 import java.awt.BorderLayout;
-import java.text.NumberFormat;
 
 import javax.swing.Box;
 import javax.swing.JComponent;
@@ -10,7 +9,6 @@ import javax.swing.JPanel;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SpringLayout;
 
-import signals.core.Core;
 import signals.core.DataGenerator;
 import signals.core.DataGeneratorTypeModel;
 import signals.functionterm.AnalyticFunctionTerm;
@@ -39,7 +37,6 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 	protected JPanel plotPanel;
 	ParameterEditor[] textFields;
 	AnalyticFunctionTerm currentFunction;
-	protected NumberFormat formatter;
 	
 	GUIEventBroadcaster broadcaster; 
 
@@ -55,8 +52,6 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 		broadcaster.addGUIEventListener(this); 
 		
 		paramPanel = new JPanel( new SpringLayout() );
-		
-		formatter = Core.getDisplayOptions().getFormat(); 
 		
 		this.modifiedDescriptor = modifiedDescriptor; 
 		
@@ -89,12 +84,12 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 
 	public void setAmplitude(double newAmplitude) {
 		
-		textFields[currentFunction.getAmplitudeIndex()].setText( formatter.format( newAmplitude ) );
+		textFields[currentFunction.getAmplitudeIndex()].setNumber(newAmplitude);
 	}
 
 	public void setCenter(double newCenter) {
 	
-		textFields[currentFunction.getCenterIndex()].setText( formatter.format( newCenter ) );
+		textFields[currentFunction.getCenterIndex()].setNumber(newCenter);
 	}
 
 	public void setWidth(double newWidth) {
@@ -102,7 +97,7 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 		//for a halfwidth-defined function, the value in the spinner is twice the stored width
 		//get the value in the model and multiply it by 2 for display
 		if( currentFunction.isHalfWidthDefined() ) newWidth *= 2.0;
-		textFields[currentFunction.getWidthIndex()].setText( formatter.format( newWidth ) );
+		textFields[currentFunction.getWidthIndex()].setNumber(newWidth);
 	}
 	
 	public void setDefaultWidthOff() {

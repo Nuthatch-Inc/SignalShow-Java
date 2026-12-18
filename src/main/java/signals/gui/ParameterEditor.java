@@ -118,6 +118,19 @@ public class ParameterEditor extends JSpinner implements DocumentListener, Focus
 		textField.setText(text);
 	}
 
+	/** Keep plot gestures, the on-screen value and the next spinner step in sync. */
+	public void setNumber(double value) {
+		var model = (SpinnerNumberModel) getModel();
+		if (!inRange(value, model)) return;
+		// The text may still hold an uncommitted keyboard edit, even if the
+		// spinner model already has the requested value.
+		if (model.getNumber() instanceof Integer) {
+			if (value == (int) value) textField.setValue((int) value);
+		} else {
+			textField.setValue(value);
+		}
+	}
+
 	public void changeDependent() {
 		String text = textField.getText();
 		String trimmed = text.trim();

@@ -49,7 +49,7 @@ public class EditImageFunctionTermPanel extends EditAnalyticFunctionTermPanel im
 	 */
 	public void setAmplitude(double newAmplitude) {
 
-		textFields[currentFunction.getAmplitudeIndex()].setText( formatter.format( newAmplitude ) );
+		textFields[currentFunction.getAmplitudeIndex()].setNumber(newAmplitude);
 	}
 
 	/* (non-Javadoc)
@@ -57,7 +57,7 @@ public class EditImageFunctionTermPanel extends EditAnalyticFunctionTermPanel im
 	 */
 	public void setCenterX(double newCenter) {
 
-		textFields[currentFunction.getXCenterIndex()].setText( formatter.format( newCenter ) );
+		textFields[currentFunction.getXCenterIndex()].setNumber(newCenter);
 	}
 
 	/* (non-Javadoc)
@@ -65,7 +65,7 @@ public class EditImageFunctionTermPanel extends EditAnalyticFunctionTermPanel im
 	 */
 	public void setCenterY(double newCenter) {
 
-		textFields[currentFunction.getYCenterIndex()].setText( formatter.format( newCenter ) );
+		textFields[currentFunction.getYCenterIndex()].setNumber(newCenter);
 	}
 
 	/* (non-Javadoc)
@@ -73,7 +73,7 @@ public class EditImageFunctionTermPanel extends EditAnalyticFunctionTermPanel im
 	 */
 	public void setWidth(double newWidth) {
 
-		textFields[currentFunction.getWidthIndex()].setText( formatter.format( newWidth ) );
+		textFields[currentFunction.getWidthIndex()].setNumber(newWidth);
 	}
 
 	/* (non-Javadoc)
@@ -81,7 +81,7 @@ public class EditImageFunctionTermPanel extends EditAnalyticFunctionTermPanel im
 	 */
 	public void setHeight(double newHeight) {
 
-		textFields[currentFunction.getHeightIndex()].setText( formatter.format( newHeight ) );
+		textFields[currentFunction.getHeightIndex()].setNumber(newHeight);
 	}
 
 	public void setDefaultWidthOff() {

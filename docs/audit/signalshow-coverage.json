@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified sampled impulses, guides, Help and saved definitions. Next compare small plot movements with exact field entries.",
+    "state": "Checked small Gaussian peaks through dragging, FFT and project save. Next verify cursor readouts and rectangular image padding.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 02:57 Pacific, 81% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 03:07 Pacific, 80% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -1905,12 +1905,13 @@
         "parameters": "partial",
         "handbook": "verified"
       },
-      "scope": "Independent physical geometry for ordinary 64x32/32x64 apertures, both origins/channels, center edits and Intensity chains. Java half-extents retained. Verified half-extent handles after grid changes. Full and Half edge controls, exact and near-edge coordinates, cropped support, independent copies and linked project edits tested.",
+      "scope": "Independent physical geometry for ordinary 64x32/32x64 apertures, both origins/channels, center edits and Intensity chains. Java half-extents retained. Verified half-extent handles after grid changes. Full and Half edge controls, exact and near-edge coordinates, cropped support, independent copies and linked project edits tested. Verified a 0.0004 amplitude and fractional centers and half-extents through the Swing controls.",
       "remaining": "Broader parameters and generated-equation review; no new native UI acceptance.",
       "evidence": [
         "math-apertures-2026-10-14",
         "grid-controls-2026-12-18",
-        "grid-options-2026-12-18"
+        "grid-options-2026-12-18",
+        "peak-editor-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -2199,22 +2200,23 @@
       "source": "src/main/java/signals/functionterm/GaussianFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Independent formulas through ordinary 128×64 and 64×128 real/imaginary image creation, both origins and distinct centers/amplitudes. Cartesian 1D components are checked through the 2D caller; circular apertures include ordinary center edits. Specific configurations are in the October 14 evidence.",
-      "remaining": "Further generators/parameter combinations, generated equations and handbook remain separate. This automated pass does not add native GUI acceptance.",
+      "scope": "Independent formulas through ordinary 128×64 and 64×128 real/imaginary image creation, both origins and distinct centers/amplitudes. Cartesian 1D components are checked through the 2D caller; circular apertures include ordinary center edits. Specific configurations are in the October 14 evidence. Tested n = 0, 1, 2 and 5 and exact equation parameters. Five 128-sample peaks went through Help, dragging, direct FFT comparison and project reopen.",
+      "remaining": "The desktop peak checks use exponent 2. Other exponents and configurations have component or numerical checks only.",
       "evidence": [
         "channels-2026-10-13",
         "intensity-chain-2026-10-13",
         "polar-chain-2026-10-13",
         "signed-chain-2026-10-13",
         "composite-chain-2026-10-13",
-        "math-generators-final-2026-10-14"
+        "math-generators-final-2026-10-14",
+        "peak-editor-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13",
+      "reviewedOn": "2026-12-18",
       "executiveSummary": "The named tall-image intensity chain returned correct saved results after source and parameter edits. Duplicated clipping settings remained independent. Square root was checked componentwise on nonnegative channels, consistent with its help; full handbook review is pending."
     },
     {
@@ -3163,7 +3165,8 @@
       "evidence": [
         "usage1d-2026-10-13",
         "square-wave-2026-12-18",
-        "impulses-2026-12-18"
+        "impulses-2026-12-18",
+        "peak-editor-2026-12-18"
       ],
       "summary": "Native sine and rectangle parameters, multiplication/threshold/Real chain, result plots and source edits pass; all samples verified.",
       "environment": "macOS arm64/JDK 25; 497-test package",
@@ -4611,7 +4614,8 @@
       "evidence": [
         "math-analytic-2026-10-14",
         "square-wave-2026-12-18",
-        "impulses-2026-12-18"
+        "impulses-2026-12-18",
+        "peak-editor-2026-12-18"
       ],
       "summary": "72 ordinary profile/channel/chain cases pass at stated tolerances; minor Bessel order-5 approximation left unchanged. Square Wave now gives zero at exact transitions. A separate sweep matched 80,000 reference signs.",
       "environment": "macOS arm64; JDK 25; headless Maven",
@@ -5368,7 +5372,8 @@
       "evidence": [
         "generator-equations-2026-11-05",
         "square-wave-2026-12-18",
-        "impulses-2026-12-18"
+        "impulses-2026-12-18",
+        "peak-editor-2026-12-18"
       ],
       "summary": "Also checked Bessel, squared sinc and separable products.",
       "environment": "macOS; Java 25, headless",
@@ -5731,7 +5736,8 @@
       "evidence": [
         "editable-projects-2026-12-18",
         "square-wave-2026-12-18",
-        "impulses-2026-12-18"
+        "impulses-2026-12-18",
+        "peak-editor-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -8733,6 +8739,18 @@
         "src/main/resources/functiondoc/odddelta.html",
         "src/main/resources/functiondoc/delta.html",
         "src/main/resources/functiondoc/comb.html"
+      ]
+    },
+    "peak-editor-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25 and packaged Swing checks in disposable homes.",
+      "summary": "Dragging 0.001 to about 40 percent now gives 0.0004007 instead of −0.003. All five peaks and FFTs agreed before and after reopening.",
+      "limits": "128 sample desktop cases. Fractional aperture parameters tested at component level. No physical pointer, Windows or screen reader.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-plot-precision.md",
+        "src/test/java/signals/core/PlotPrecisionWorkflowTest.java",
+        "scripts/PeakDesktopCheck.java",
+        "src/main/resources/functiondoc/gaus.html"
       ]
     }
   },
