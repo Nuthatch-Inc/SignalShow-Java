@@ -13,6 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import signals.functionterm.AnalyticFunctionTerm1D;
 import signals.functionterm.BesselFunctionTerm1D;
 import signals.functionterm.HanningWindowFunctionTerm1D;
+import signals.functionterm.SquareWaveFunctionTerm1D;
 import signals.functionterm.SignedBesselFunctionTerm1D;
 import signals.gui.Borders;
 import signals.gui.ParameterEditor;
@@ -128,6 +129,23 @@ class MathBesselControlsTest extends MathAuditSupport {
                     order.setText("1.5");
                     assertEquals(5, term.getOrder());
                 }
+                selector.displayExactMatch("Square Wave");
+                selector.selectFirst();
+                var square = (SquareWaveFunctionTerm1D)selector.getSelectedItem().getDefaultInstance();
+                editor.setFunctionTerm(square);
+                var period = control(editor, "X₀");
+                assertNotNull(period);
+                period.setText("4");
+                assertDoesNotThrow(period::commitEdit);
+                for (String invalid : new String[]{"0", "-4"}) {
+                    period.setText(invalid);
+                    assertThrows(java.text.ParseException.class, period::commitEdit);
+                    assertEquals(4, square.getWidth());
+                }
+                period.setText("0.5");
+                assertDoesNotThrow(period::commitEdit);
+                assertEquals(.5, square.getWidth());
+
                 selector.displayExactMatch("Hanning Window");
                 selector.selectFirst();
                 var hann = (HanningWindowFunctionTerm1D)selector.getSelectedItem().getDefaultInstance();

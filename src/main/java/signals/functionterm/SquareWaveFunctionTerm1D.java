@@ -4,6 +4,7 @@
 package signals.functionterm;
 
 import java.awt.image.renderable.ParameterBlock;
+import java.math.BigDecimal;
 
 import javax.swing.SpinnerNumberModel;
 
@@ -61,37 +62,49 @@ public class SquareWaveFunctionTerm1D extends AnalyticFunctionTerm1D {
 	 */
 	@Override
 	public double[] create(double[] indices) {
-		
-		int dimension = indices.length; 
-		double[] squareWave = new double[ dimension ];		
-		
-		double width = getWidth(); 
-		double center = getCenter();
-		double amplitude = getAmplitude();
-		double initialPhase = getInitialPhase();
-		
-		double twoPiOverPeriod = 2 * Math.PI / width;					
-		for ( int i = 0; i < dimension; ++i )  { 
-			
-			double argument = Math.cos( twoPiOverPeriod * (indices[i] - center) + Math.toRadians(initialPhase) );  
-			
-			if( argument > 0 ) { 
-				
-				squareWave[i] = amplitude; 
-				
-			} else if( argument < 0 ) { 
-				
-				squareWave[i] = -amplitude; 
-				
-			} else { //equal
-				
-				squareWave[i] = 0;
+		double width = getWidth(), center = getCenter(), amplitude = getAmplitude();
+		double phase = getInitialPhase() % 360;
+		if (width == 0 || !Double.isFinite(width) || !Double.isFinite(center) || !Double.isFinite(phase))
+			throw new IllegalArgumentException("Square Wave requires a finite, nonzero period and finite center and phase.");
+
+		// Work in degrees times period. A rounded cosine can have either sign
+		// at an exact quarter turn, changing a zero into a full-height sample.
+		double turn = 360 * Math.abs(width);
+		double offset = width * phase - center * 360;
+		boolean grid = onExactGrid(width) && onExactGrid(center) && onExactGrid(phase);
+		double[] samples = new double[indices.length];
+		for (int i = 0; i < samples.length; i++) {
+			double x = indices[i];
+			double position = Math.fma(360, x, offset);
+			double turns = Math.rint(position / turn);
+			double distance = Math.abs(Math.fma(-turns, turn, position));
+			double margin = turn / 4 - distance;
+			// The common sample grid is exact. For fractional parameters,
+			// recompute uncertain signs rather than declaring a band of zeros.
+			if (!(grid && onExactGrid(x))) {
+				double scale = Math.abs(x) * 360 + Math.abs(center) * 360 + turn;
+				if (!(Math.abs(margin) > 16 * Math.ulp(scale)))
+					margin = exactSign(x, center, width, phase);
 			}
-			
-		}	
-		
-		return squareWave;
-		
+			samples[i] = margin > 0 ? amplitude : margin < 0 ? -amplitude : 0;
+		}
+		return samples;
+	}
+
+	// Up to 20 fractional bits in width × phase, plus 21 whole bits,
+	// leave enough of the 53-bit significand for the factor 360 and sums.
+	private static boolean onExactGrid(double value) {
+		return Math.abs(value) < 0x1p21 && value * 1024 == Math.rint(value * 1024);
+	}
+
+	private static int exactSign(double x, double center, double width, double phase) {
+		var period = new BigDecimal(width);
+		var degrees = BigDecimal.valueOf(360);
+		var turn = period.abs().multiply(degrees);
+		var position = new BigDecimal(x).subtract(new BigDecimal(center)).multiply(degrees)
+				.add(period.multiply(new BigDecimal(phase)));
+		var remainder = position.remainder(turn).abs();
+		return turn.compareTo(remainder.min(turn.subtract(remainder)).multiply(BigDecimal.valueOf(4)));
 	}
 
 	/* (non-Javadoc)

@@ -1,9 +1,8 @@
 package signals.functionterm;
 
 import java.awt.image.renderable.ParameterBlock;
-import java.text.NumberFormat;
 
-import signals.core.Core;
+import signals.core.StringConversions;
 import signals.core.FunctionTerm2D;
 
 public abstract class AnalyticFunctionTerm2D extends FunctionTerm2D {
@@ -29,8 +28,7 @@ public abstract class AnalyticFunctionTerm2D extends FunctionTerm2D {
 	 */
 	public String amplitudeMultiplierString() {
 		if( getAmplitude() == 1) return ""; 
-		NumberFormat formatter = Core.getDisplayOptions().getFormat();
-		return formatter.format(getAmplitude())+" \u00D7 ";
+		return StringConversions.parameter(getAmplitude())+" \u00D7 ";
 	}
 	
 	/**

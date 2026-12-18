@@ -1,34 +1,40 @@
 <html>
+<body>
+<h1>Square Wave</h1>
 
- <body>
- <h1>Square Wave</h1>
+<p>Choose a period of 4, an amplitude of 1, a center of 0 and a phase
+of 0 degrees. Starting at sample zero, the pattern is
+<b>1, 0, &minus;1, 0</b>. The zeros fall exactly on the two transitions.
+With a period of 32, the transitions occur 8 and 24 samples after each peak.</p>
 
- <p>The square wave is the result of thresholding a sinusoid.</p>
-
- <p align="center"><img src="squarewave.png"></p>
- 
- <p>For a square wave, the bias b is set to 0.</p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>Amplitude, A<sub>0</sub></li>
-<li>Period, X<sub>0</sub></li>
-<li>Initial Phase, &#632;<sub>0</sub></li>
-<li>Center, x<sub>0</sub>*</li> 
-</ul>
-*the center parameter has been added to SignalShow for convenience
- 
- <p>Support: infinite </p>
- <p>Area: zero for non-zero frequencies. 
- If the frequency is zero, the sinusoid 
- is equivalent to the constant function, and the area is infinite. </p>
-  <p>Symmetry: may be even (like cos[x]), odd (like sin[x]) or neither, depending on initial phase. </p>
-  
-    <p>Read more about the square wave at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Square_wave" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/SquareWave.html" target="_blank">Wolfram MathWorld</a></li> 
+<p>SignalShow takes the sign of a cosine and multiplies it by the
+amplitude. The sign is +1 above zero, &minus;1 below zero and 0 at zero.
+The bias is zero.</p>
+<p>A<sub>0</sub> &times; sgn(cos(2&pi; (x &minus; x<sub>0</sub>) / X<sub>0</sub>
++ &pi; &phi;<sub>0</sub> / 180))</p>
+<ul>
+<li>Amplitude A<sub>0</sub> sets the level at the cosine peak.</li>
+<li>Center x<sub>0</sub> locates a peak when the phase is zero.</li>
+<li>Period X<sub>0</sub> gives the distance between peaks. Enter a positive number.</li>
+<li>Initial phase &phi;<sub>0</sub> is in degrees. Adding 90 degrees
+moves the pattern left by one quarter of the period.</li>
 </ul>
 
- </body> 
- </html>
+<h2>Try a complex signal</h2>
+<p>Use 32 samples and the four-sample pattern above for the real part.
+For the imaginary part use the same settings with a phase of &minus;90
+degrees. The four values now visit 1, i, &minus;1 and &minus;i.
+Choose FFT. Look for a single peak at frequency index 8.</p>
+
+<p>The continuous square wave has zero mean over a period.
+A finite set of samples can favor one level. For example, with a
+period of 3 the samples at 0, 1 and 2 are 1, &minus;1 and &minus;1.</p>
+
+<h2>Further reading</h2>
+<ul type="square">
+<li><a href="https://en.wikipedia.org/wiki/Square_wave" target="_blank">Wikipedia</a></li>
+<li><a href="https://mathworld.wolfram.com/SquareWave.html" target="_blank">Wolfram MathWorld</a></li>
+</ul>
+
+</body>
+</html>

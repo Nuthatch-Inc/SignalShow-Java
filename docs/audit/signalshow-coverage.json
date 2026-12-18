@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "All five image family choices have names and opened the expected editor. Next compare generated equations with calculations.",
+    "state": "Verified Square Wave transitions and FFT through Help, Plot and reopening. Next compare the sampled Comb with its equation and saved settings.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 02:30 Pacific, 83% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 02:43 Pacific, 82% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -2606,16 +2606,18 @@
       "source": "src/main/java/signals/functionterm/SquareWaveFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary 1D and rectangular complex Cartesian images, both origins, signed amplitude edits and Intensity chains; independent formulas/Bessel integral. Java conventions preserved.",
-      "remaining": "Other ranges, polar combinations, equations and native UI; Bessel order 5 small approximation error is deliberately deferred.",
+      "scope": "Both origins, signed and fractional widths, degree shifts, shifted centers, exact quarter turns and neighboring samples. The packaged Help example reproduced a single FFT peak at index 8. The equation, selector, period controls and reopened linked operators were checked.",
+      "remaining": "Polar sampling of biased waves and other systems are outside this test. Existing analytic projects can give different values at formerly misclassified transitions.",
       "evidence": [
-        "math-analytic-2026-10-14"
-      ]
+        "math-analytic-2026-10-14",
+        "square-wave-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:StairstepFunctionTerm1D",
@@ -3153,11 +3155,12 @@
       "expected": "Shared fixes preserve ordinary 1D workflows.",
       "scope": "Native 1D smoke test.",
       "evidence": [
-        "usage1d-2026-10-13"
+        "usage1d-2026-10-13",
+        "square-wave-2026-12-18"
       ],
       "summary": "Native sine and rectangle parameters, multiplication/threshold/Real chain, result plots and source edits pass; all samples verified.",
       "environment": "macOS arm64/JDK 25; 497-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-demos",
@@ -4599,11 +4602,12 @@
       "expected": "Correct physical coordinates, parameter meanings and major computed results.",
       "scope": "Automated ordinary-input math; do not pursue numerical minutiae or unlikely inputs.",
       "evidence": [
-        "math-analytic-2026-10-14"
+        "math-analytic-2026-10-14",
+        "square-wave-2026-12-18"
       ],
-      "summary": "72 ordinary profile/channel/chain cases pass at stated tolerances; minor Bessel order-5 approximation left unchanged.",
+      "summary": "72 ordinary profile/channel/chain cases pass at stated tolerances; minor Bessel order-5 approximation left unchanged. Square Wave now gives zero at exact transitions. A separate sweep matched 80,000 reference signs.",
       "environment": "macOS arm64; JDK 25; headless Maven",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "math-aperture-geometry",
@@ -5354,11 +5358,12 @@
       "expected": "The expression describes the same geometry, including half-widths, signs and overlap.",
       "scope": "Production math or file/model path with synthetic data; headless only.",
       "evidence": [
-        "generator-equations-2026-11-05"
+        "generator-equations-2026-11-05",
+        "square-wave-2026-12-18"
       ],
       "summary": "Also checked Bessel, squared sinc and separable products.",
       "environment": "macOS; Java 25, headless",
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-polar-bessel-intensity",
@@ -5715,7 +5720,8 @@
       "scope": "Headless model and library checks. Additional 1D and 2D round trips cover all menu operations and both origins.",
       "summary": "The edited pixel changed in both branches. All 260 operation round trips matched both sample arrays and the compact label.",
       "evidence": [
-        "editable-projects-2026-12-18"
+        "editable-projects-2026-12-18",
+        "square-wave-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -8687,6 +8693,20 @@
         "docs/audit/evidence/2026-12-18-image-choices.md",
         "scripts/ImageDesktopCheck.java",
         "src/test/java/signals/core/CreationDefaultsWorkflowTest.java"
+      ]
+    },
+    "square-wave-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "Mac M4 Pro, JDK 25, packaged Swing actions and generated profiles.",
+      "summary": "A period of four with phases of 0 and −90 degrees produced exactly the four complex unit axes and an FFT peak only at bin 8. Project, displayed equation and Help checks passed.",
+      "limits": "Both origins with 32 samples. The UI exercise used the centered grid. No physical speech, Windows or general timing guarantee.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-square-wave.md",
+        "docs/audit/evidence/SquareProbe.java",
+        "scripts/WaveDesktopCheck.java",
+        "src/test/java/signals/core/SquareWaveWorkflowTest.java",
+        "src/test/java/signals/core/MathBesselControlsTest.java",
+        "src/main/resources/functiondoc/squarewave.html"
       ]
     }
   },

@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 02:30 Pacific December 18 the weekly allowance had
-83% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 02:43 Pacific December 18 the weekly allowance had
+82% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -38,8 +38,10 @@ passed with 128 and 160 MiB test heaps. The package passed 2,116 tests.
 kept the same complex samples on commit and reopen. All 2,121 tests and
 the extended image desktop check passed. The five [new image choices](docs/audit/evidence/2026-12-18-image-choices.md)
 now have names and fit the tested compact windows. The package passed
-2,122 tests and the revised desktop check. Next compare displayed
-equations with the definitions used for calculation.
+2,122 tests and the revised desktop check. [Square Wave](docs/audit/evidence/2026-12-18-square-wave.md)
+now returns zero at a transition. The package passed 2,128 tests and
+the waveform and image desktop checks. Next compare the displayed
+Comb with its sampled period, center and project behavior.
 Physical keyboard, VoiceOver and Windows remain separate.
 
 ## Earlier scopes

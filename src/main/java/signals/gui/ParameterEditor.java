@@ -15,6 +15,7 @@ import javax.swing.text.NumberFormatter;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import signals.core.StringConversions;
 
 @SuppressWarnings("serial")
 public class ParameterEditor extends JSpinner implements DocumentListener, FocusListener {
@@ -45,22 +46,14 @@ public class ParameterEditor extends JSpinner implements DocumentListener, Focus
 		var editor = (JSpinner.NumberEditor) spinner.getEditor();
 		var format = editor.getFormat();
 		format.setStrict(true);
-		// Swing republishes the formatted text on commit. Rounding it like an
-		// axis label would replace the value already used by the live preview.
-		// Outside this range valueToString uses scientific notation. Within
-		// it, 17 significant digits plus leading fractional zeros suffice.
-		if (model.getNumber() instanceof Double) format.setMaximumFractionDigits(23);
 		var textField = editor.getTextField();
 		// Swing's default integer formatter truncates a fractional value on
 		// commit. Let Enter, focus changes and live previews validate identically.
 		var formatter = new NumberFormatter(format) {
 			@Override public String valueToString(Object value) throws ParseException {
-				if (value instanceof Double number && number != 0
-						&& (Math.abs(number) < 1e-6 || Math.abs(number) >= 1e12)) {
-					var compact = new DecimalFormat("0.################E0", format.getDecimalFormatSymbols());
-					return compact.format(number);
-				}
-				return super.valueToString(value);
+				// Committing republishes the formatted text to the live calculation.
+				return value instanceof Double number ? StringConversions.parameter(number, format)
+						: super.valueToString(value);
 			}
 
 			@Override public Object stringToValue(String text) throws ParseException {

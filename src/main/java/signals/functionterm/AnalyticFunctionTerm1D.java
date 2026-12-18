@@ -1,12 +1,11 @@
 package signals.functionterm;
 
 import java.awt.image.renderable.ParameterBlock;
-import java.text.NumberFormat;
 
 import javax.swing.SpinnerNumberModel;
 
 import signals.core.Constants;
-import signals.core.Core;
+import signals.core.StringConversions;
 import signals.core.DataGenerator;
 import signals.core.DataGeneratorTypeModel;
 import signals.core.FunctionTerm1D;
@@ -35,19 +34,17 @@ implements AnalyticFunctionTerm {
 	 */
 	public String amplitudeMultiplierString() {
 		if( !hasAmplitude() || getAmplitude() == 1) return ""; 
-		NumberFormat formatter = Core.getDisplayOptions().getFormat();
-		return formatter.format(getAmplitude())+" \u00D7 ";
+		return StringConversions.parameter(getAmplitude())+" \u00D7 ";
 	}
 
-    /** Format the coordinate used by the generator, using the current display precision. */
+    /** Format the coordinate used by the generator, keeping the entered center and scale. */
     protected static String coordinateArgument(String variable, double center, double scale) {
-        NumberFormat format = Core.getDisplayOptions().getFormat();
         String shifted = variable;
-        if (center > 0) shifted += " - " + format.format(center);
-        if (center < 0) shifted += " + " + format.format(-center);
+        if (center > 0) shifted += " - " + StringConversions.parameter(center);
+        if (center < 0) shifted += " + " + StringConversions.parameter(-center);
         if (scale == 1) return shifted;
-        return center == 0 ? variable + "/" + format.format(scale)
-                : "(" + shifted + ") / " + format.format(scale);
+        return center == 0 ? variable + "/" + StringConversions.parameter(scale)
+                : "(" + shifted + ") / " + StringConversions.parameter(scale);
     }
 
     public String formattedParamString(String variable) {

@@ -178,6 +178,13 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 				model.setValue(model.getNumber().doubleValue() * 2);
 				if (currentFunction instanceof DataFunctionTerm1D) model.setMinimum(1.0);
 			}
+			// The preview already ignores nonpositive widths. Reject them on
+			// commit too so the displayed period stays tied to the calculation.
+			if (currentFunction.hasWidth() && i == currentFunction.getWidthIndex()
+					&& model.getNumber() instanceof Double
+					&& model.getMinimum() instanceof Number min && min.doubleValue() <= 0) {
+				model.setMinimum(currentFunction.isHalfWidthDefined() ? 2 * Double.MIN_VALUE : Double.MIN_VALUE);
+			}
 			JLabel l = new JLabel(name + ": ", JLabel.TRAILING);
 			paramPanel.add(l);
 			textFields[i] = new ParameterEditor( 3, model, i, this ); //3 columns 
