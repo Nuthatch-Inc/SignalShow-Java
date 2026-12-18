@@ -8,6 +8,10 @@ import signals.core.Constants;
 import signals.core.DataGenerator;
 import signals.functionterm.AnalyticFunctionTerm;
 import signals.functionterm.DataFunctionTerm1D;
+import signals.functionterm.CombFunctionTerm1D;
+import signals.functionterm.DeltaFunctionTerm1D;
+import signals.functionterm.DeltaPairEvenFunctionTerm1D;
+import signals.functionterm.DeltaPairOddFunctionTerm1D;
 import signals.functionterm.NoiseFunctionTerm1D;
 import signals.functionterm.PoissonProcessFunctionTerm1D;
 import signals.functionterm.PoissonProcessFunctionTerm1D.Sampling;
@@ -113,8 +117,32 @@ public class EditAnalyticFunctionTerm1DPanel extends EditAnalyticFunctionTermPan
 		super.updateDependents();
 	}
 
+	private boolean deltaPair() {
+		return currentFunction instanceof DeltaPairEvenFunctionTerm1D
+				|| currentFunction instanceof DeltaPairOddFunctionTerm1D;
+	}
+
+	// Pointer positions fall between samples. Snap the moving impulse
+	// (the right member of a pair), leaving direct numeric edits exact.
+	@Override
+	public void setCenter(double position) {
+		if (deltaPair()) {
+			double radius = currentFunction.getWidth();
+			position = Math.round(position + radius) - radius;
+		} else if (currentFunction instanceof DeltaFunctionTerm1D || currentFunction instanceof CombFunctionTerm1D) {
+			position = Math.round(position);
+		}
+		super.setCenter(position);
+	}
+
 	@Override
 	public void setWidth(double distance) {
+		if (deltaPair()) {
+			double center = currentFunction.getCenter();
+			distance = Math.max(Math.floor(center) + 1, Math.round(center + distance)) - center;
+		} else if (currentFunction instanceof CombFunctionTerm1D) {
+			distance = Math.max(1, Math.round(distance));
+		}
 		if (currentFunction instanceof DataFunctionTerm1D data && data.usesFactor()) {
 			textFields[data.getWidthIndex()].setText(formatter.format(distance / data.unitHandleDistance()));
 		} else {

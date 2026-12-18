@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified Square Wave transitions and FFT through Help, Plot and reopening. Next compare the sampled Comb with its equation and saved settings.",
+    "state": "Verified sampled impulses, guides, Help and saved definitions. Next compare small plot movements with exact field entries.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 02:43 Pacific, 82% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 02:57 Pacific, 81% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -2026,16 +2026,18 @@
       "source": "src/main/java/signals/functionterm/CombFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary 1D and rectangular complex Cartesian images, both origins, signed amplitude edits and Intensity chains; independent formulas/Bessel integral. Java conventions preserved.",
-      "remaining": "Other ranges, polar combinations, equations and native UI; Bessel order 5 small approximation error is deliberately deferred.",
+      "scope": "Ordinary 1D and rectangular complex Cartesian images, both origins, signed amplitude edits and Intensity chains; independent formulas/Bessel integral. Java conventions preserved. The packaged list, local Help, integer drag positions and Save and reopen matched at 32 and 128 samples. Rounded center and spacing, zero spacing, signed distant centers and the predicted 32-sample FFT were checked separately.",
+      "remaining": "Physical mouse and speech, unusual nonuniform grids and general polar accuracy remain separate. Checks cover the named examples.",
       "evidence": [
-        "math-analytic-2026-10-14"
-      ]
+        "math-analytic-2026-10-14",
+        "impulses-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:ConstantFunctionTerm1D",
@@ -2092,16 +2094,18 @@
       "source": "src/main/java/signals/functionterm/DeltaFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Independent physical-coordinate expectations for 1D signals and radial/angular factors in rectangular complex polar images, both origins; downstream complex Scale.",
-      "remaining": "Other centers/separations, equations and native UI remain separate; discrete support follows sampled coordinates.",
+      "scope": "Independent physical-coordinate expectations for 1D signals and radial/angular factors in rectangular complex polar images, both origins; downstream complex Scale. The packaged list, local Help, integer drag positions and Save and reopen matched at 32 and 128 samples. Typed off-grid coordinates are preserved. The equation reports the requested location.",
+      "remaining": "Physical mouse and speech, unusual nonuniform grids and general polar accuracy remain separate. Checks cover the named examples.",
       "evidence": [
-        "math-impulses-2026-10-14"
-      ]
+        "math-impulses-2026-10-14",
+        "impulses-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:DeltaPairEvenFunctionTerm1D",
@@ -2113,16 +2117,17 @@
         "definition": "verified",
         "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Independent physical-coordinate expectations for 1D signals and radial/angular factors in rectangular complex polar images, both origins; downstream complex Scale. The two impulse arguments show their actual positions c−h and c+h.",
-      "remaining": "Other parameter combinations, handbook and native presentation remain separate.",
+      "scope": "Independent physical-coordinate expectations for 1D signals and radial/angular factors in rectangular complex polar images, both origins; downstream complex Scale. The two impulse arguments show their actual positions c−h and c+h. The packaged list, local Help, integer drag positions and Save and reopen matched at 32 and 128 samples. Typed off-grid coordinates are preserved. The equation reports the requested location.",
+      "remaining": "Physical mouse and speech, unusual nonuniform grids and general polar accuracy remain separate. Checks cover the named examples.",
       "evidence": [
         "math-impulses-2026-10-14",
-        "generator-equations-2026-11-05"
+        "generator-equations-2026-11-05",
+        "impulses-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:DeltaPairOddFunctionTerm1D",
@@ -2134,16 +2139,17 @@
         "definition": "verified",
         "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Independent physical-coordinate expectations for 1D signals and radial/angular factors in rectangular complex polar images, both origins; downstream complex Scale. The displayed positive and negative impulses are at c−h and c+h.",
-      "remaining": "Other parameter combinations, handbook and native presentation remain separate.",
+      "scope": "Independent physical-coordinate expectations for 1D signals and radial/angular factors in rectangular complex polar images, both origins; downstream complex Scale. The displayed positive and negative impulses are at c−h and c+h. The packaged list, local Help, integer drag positions and Save and reopen matched at 32 and 128 samples. Typed off-grid coordinates are preserved. The equation reports the requested location.",
+      "remaining": "Physical mouse and speech, unusual nonuniform grids and general polar accuracy remain separate. Checks cover the named examples.",
       "evidence": [
         "math-impulses-2026-10-14",
-        "generator-equations-2026-11-05"
+        "generator-equations-2026-11-05",
+        "impulses-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:DoubleSlitFunctionTerm1D",
@@ -3156,7 +3162,8 @@
       "scope": "Native 1D smoke test.",
       "evidence": [
         "usage1d-2026-10-13",
-        "square-wave-2026-12-18"
+        "square-wave-2026-12-18",
+        "impulses-2026-12-18"
       ],
       "summary": "Native sine and rectangle parameters, multiplication/threshold/Real chain, result plots and source edits pass; all samples verified.",
       "environment": "macOS arm64/JDK 25; 497-test package",
@@ -4603,7 +4610,8 @@
       "scope": "Automated ordinary-input math; do not pursue numerical minutiae or unlikely inputs.",
       "evidence": [
         "math-analytic-2026-10-14",
-        "square-wave-2026-12-18"
+        "square-wave-2026-12-18",
+        "impulses-2026-12-18"
       ],
       "summary": "72 ordinary profile/channel/chain cases pass at stated tolerances; minor Bessel order-5 approximation left unchanged. Square Wave now gives zero at exact transitions. A separate sweep matched 80,000 reference signs.",
       "environment": "macOS arm64; JDK 25; headless Maven",
@@ -5359,7 +5367,8 @@
       "scope": "Production math or file/model path with synthetic data; headless only.",
       "evidence": [
         "generator-equations-2026-11-05",
-        "square-wave-2026-12-18"
+        "square-wave-2026-12-18",
+        "impulses-2026-12-18"
       ],
       "summary": "Also checked Bessel, squared sinc and separable products.",
       "environment": "macOS; Java 25, headless",
@@ -5721,7 +5730,8 @@
       "summary": "The edited pixel changed in both branches. All 260 operation round trips matched both sample arrays and the compact label.",
       "evidence": [
         "editable-projects-2026-12-18",
-        "square-wave-2026-12-18"
+        "square-wave-2026-12-18",
+        "impulses-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -8707,6 +8717,22 @@
         "src/test/java/signals/core/SquareWaveWorkflowTest.java",
         "src/test/java/signals/core/MathBesselControlsTest.java",
         "src/main/resources/functiondoc/squarewave.html"
+      ]
+    },
+    "impulses-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, packaged desktop, temporary home and generated signals.",
+      "summary": "Eight new and reopened definitions retained all impulses. A saved comb and its linked FFT agreed with the four predicted complex bins.",
+      "limits": "Two centered lengths in Swing, four lengths in component tests, one zero-indexed linked spectrum. Physical pointer input and speech remain separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-impulses.md",
+        "src/test/java/signals/core/ImpulseEditingWorkflowTest.java",
+        "scripts/ImpulseDesktopCheck.java",
+        "scripts/WaveDesktopCheck.java",
+        "src/main/resources/functiondoc/evendelta.html",
+        "src/main/resources/functiondoc/odddelta.html",
+        "src/main/resources/functiondoc/delta.html",
+        "src/main/resources/functiondoc/comb.html"
       ]
     }
   },

@@ -4,9 +4,8 @@
 package signals.functionterm;
 
 import java.awt.image.renderable.ParameterBlock;
-import java.text.NumberFormat;
 
-import signals.core.Core;
+import signals.core.StringConversions;
 import signals.core.DataGeneratorTypeModel;
 
 /**
@@ -29,28 +28,29 @@ public class CombFunctionTerm1D extends AnalyticFunctionTerm1D {
 		
 	}
 
-	/* (non-Javadoc)
-	 * @see signals.core.FunctionTerm1D#create(double[])
-	 */
+	// Preserve the entered parameters in the project, but use the same
+	// whole-sample positions for the train, guide lines and equation.
+	private static double rounded(double v) {
+		// Above this point every finite double is integral. Avoid narrowing to long.
+		return Math.abs(v) >= 0x1p52 ? v : Math.round(v);
+	}
+	public double sampleCenter() { return rounded(getCenter()); }
+	public double sampleSpacing() { return Math.abs(rounded(getWidth())); }
+
 	@Override
 	public double[] create(double[] indices) {
-		
-		int dimension = indices.length; 
-		double[] comb = new double[ dimension ];		
-		
-		int width = (int) Math.round(getWidth()); 
-		double center = (int)Math.round(getCenter());
-		double amplitude = getAmplitude();
-									
-		for ( int i = 0; i < dimension; ++i )  { 
-			
-			double argument = indices[i] - center; 
-			comb[i] = ( ( argument )/width == (int)( ( argument )/width ) ) ? amplitude : 0;
-			
-		}	
-		
+		double spacing = sampleSpacing(), center = sampleCenter(), amplitude = getAmplitude();
+		double[] comb = new double[indices.length];
+		if (spacing == 0) return comb;
+		// Signed remainders avoid losing a small coordinate to a distant center.
+		double offset = center % spacing;
+		double opposite = offset > 0 ? offset - spacing : offset + spacing;
+		for (int i = 0; i < indices.length; i++) {
+			double x = indices[i];
+			double residue = x % spacing;
+			if (x == Math.rint(x) && (residue == offset || residue == opposite)) comb[i] = amplitude;
+		}
 		return comb;
-		
 	}
 
 	/* (non-Javadoc)
@@ -63,13 +63,16 @@ public class CombFunctionTerm1D extends AnalyticFunctionTerm1D {
 //		model.setLargeIcon("/functionIcons/Comb1DLarge.png");
 //		model.setSmallIcon("/functionIcons/Comb1DSmall.png");
 		model.setName("Comb");
+		model.setParamNames(new String[]{"A₀", "x₀", "Spacing (b)"});
 		
 		model.setDocPath("/functiondoc/comb.html");
 	}
 	
 	@Override
 	public String getEquation(String[] variables) {
-		NumberFormat format = Core.getDisplayOptions().getFormat();
-		return amplitudeMultiplierString() + "(1/" + format.format(Math.abs(getWidth())) + ")COMB["+formattedParamString(variables[0])+"]";
+		double spacing = sampleSpacing();
+		if (spacing == 0) return "0";
+		return amplitudeMultiplierString() + "(1/" + StringConversions.parameter(spacing) + ")COMB["
+				+ coordinateArgument(variables[0], sampleCenter(), spacing) + "]";
 	}
 }

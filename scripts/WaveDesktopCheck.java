@@ -44,17 +44,21 @@ public class WaveDesktopCheck extends ProjectDesktopCheck {
         selector.selectFirst();
         enter("X₀", "4");
         enter("ϕ₀", degrees);
+        checkLesson(selector, "frequency index 8");
+    }
+
+    static void checkLesson(Container selector, String expected) {
         var doc = visible(selector, JEditorPane.class, c -> true);
         check(doc != null, "help visible");
         // JEditorPane loads the local resource asynchronously on selection.
         var loop = Toolkit.getDefaultToolkit().getSystemEventQueue().createSecondaryLoop();
         long end = System.nanoTime() + 4_000_000_000L;
         var timer = new Timer(25, e -> {
-            if (doc.getText().contains("frequency index 8") || failure != null || System.nanoTime()>end) loop.exit();
+            if (doc.getText().contains(expected) || failure != null || System.nanoTime()>end) loop.exit();
         });
         timer.start();
         try { loop.enter(); } finally { timer.stop(); }
-        check(doc.getText().contains("frequency index 8"), "Square Wave lesson loaded");
+        check(doc.getText().contains(expected), "missing in Help: " + expected);
     }
 
     static void verify(Function1D f) {

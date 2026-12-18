@@ -1,47 +1,30 @@
 <html>
+<body>
+<h1>Delta</h1>
+<p>Choose the center to set the position of a single sample.
+With amplitude 2 and center -3, only the sample at -3 has value 2.
+All other samples are zero.</p>
+<p>Drag the center line to snap to a sample. A typed center keeps
+its exact value. If the grid has no sample there, the signal is zero.
+For example, -3.25 lies between samples on an integer grid.</p>
+<h2>Discrete and continuous impulses</h2>
+<p>The Kronecker delta equals one when its two indices match.</p>
+<p align="center"><img src="kdelta.png" alt="One for equal indices, zero otherwise"></p>
+<p>The continuous Dirac delta represents a unit point mass. Its
+integral over an interval containing the origin in its interior is one.</p>
+<p align="center"><img src="delta.png" alt="Zero away from the origin, with total integral one"></p>
 
- <body>
- <h1>Delta</h1>
-
- <p>The Delta models and impulse or point mass. 
- The continuous Dirac delta is defined by two properties:</p>
-
- <p align="center"><img src="delta.png"></p>
- 
- <p>The first property states that the delta is zero everywhere but the 
- origin (or the center of symmetry). This implies that the Dirac delta
- has infinitesimal support.</p>
- 
-  <p>The second property states that the Dirac delta has a finite area. </p>
-  
-   <p> In the discrete case, a different definition of the delta, 
-   called the Kronecker delta, is used. This delta is zero everywhere but the
-   center of symmetry, where it has an amplitude of 1.</p>
-   
-    <p align="center"><img src="kdelta.png"></p>
-
- 
- <p>Parameters:</p>
+<p>Read more about the Dirac delta at:</p>
 <ul type="square">
-<li>Amplitude, A<sub>0</sub></li>
-<li>Center, x<sub>0</sub></li> 
-</ul>
- 
- <p>Support: infinitesimal (Dirac delta) or a single discrete index (Kronecker delta) </p>
- <p>Area: 1 (Dirac delta) </p>
-  <p>Symmetry: even </p>
-  
-    <p>Read more about the Dirac delta at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Dirac_delta_function" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/DeltaFunction.html" target="_blank">Wolfram MathWorld</a></li> 
+<li><a href="https://en.wikipedia.org/wiki/Dirac_delta_function" target="_blank">Wikipedia</a></li>
+<li><a href="https://mathworld.wolfram.com/DeltaFunction.html" target="_blank">Wolfram MathWorld</a></li>
 </ul>
 
-    <p>Read more about the Kronecker delta at:</p>
+<p>Read more about the Kronecker delta at:</p>
 <ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Kronecker_delta" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/KroneckerDelta.html" target="_blank">Wolfram MathWorld</a></li> 
+<li><a href="https://en.wikipedia.org/wiki/Kronecker_delta" target="_blank">Wikipedia</a></li>
+<li><a href="https://mathworld.wolfram.com/KroneckerDelta.html" target="_blank">Wolfram MathWorld</a></li>
 </ul>
 
- </body> 
- </html>
+</body>
+</html>

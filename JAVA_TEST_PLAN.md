@@ -40,8 +40,10 @@ the extended image desktop check passed. The five [new image choices](docs/audit
 now have names and fit the tested compact windows. The package passed
 2,122 tests and the revised desktop check. [Square Wave](docs/audit/evidence/2026-12-18-square-wave.md)
 now returns zero at a transition. The package passed 2,128 tests and
-the waveform and image desktop checks. Next compare the displayed
-Comb with its sampled period, center and project behavior.
+the waveform and image desktop checks. The [impulse checks](docs/audit/evidence/2026-12-18-impulses.md)
+covered the four generators through Help, pointer edits and project reopen.
+The local package passed 2,136 tests. Next compare small values during a
+plot drag with typed values and the reopened samples.
 Physical keyboard, VoiceOver and Windows remain separate.
 
 ## Earlier scopes

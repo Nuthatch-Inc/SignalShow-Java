@@ -60,6 +60,7 @@ public class DeltaPairEvenFunctionTerm1D extends AnalyticFunctionTerm1D {
 //		model.setLargeIcon("/functionIcons/DeltaPairEven1DLarge.png");
 //		model.setSmallIcon("/functionIcons/DeltaPairEven1DSmall.png");
 		model.setName("Even Delta Pair");
+		model.setParamNames(new String[]{"A₀", "x₀", "Separation"});
 		
 		model.setDocPath("/functiondoc/evendelta.html");
 	}

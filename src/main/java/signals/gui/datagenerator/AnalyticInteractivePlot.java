@@ -21,6 +21,7 @@ import signals.core.Core;
 import signals.core.FunctionTerm1D;
 import signals.functionterm.AnalyticFunctionTerm;
 import signals.functionterm.DataFunctionTerm1D;
+import signals.functionterm.CombFunctionTerm1D;
 import signals.gui.plot.FunctionTerm1DThumbnailGraphic;
 import signals.gui.plot.PlottingGraphics;
 import signals.gui.plot.PlottingMath; 
@@ -115,7 +116,7 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 	public void updateCenter() {
 		
 		if( currentFunction.hasCenter() ) {
-			center = currentFunction.getCenter(); 
+			center = currentFunction instanceof CombFunctionTerm1D comb ? comb.sampleCenter() : currentFunction.getCenter();
 			hasCenter = true; 
 		} else {
 			hasCenter = false; 
@@ -125,8 +126,10 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 	public void updateWidth() {
 		
 		if( currentFunction.hasWidth() ) { 
-			width = currentFunction instanceof DataFunctionTerm1D data && data.usesFactor()
-					? data.getScaleFactor() * data.unitHandleDistance() : currentFunction.getWidth();
+			if (currentFunction instanceof CombFunctionTerm1D comb) width = comb.sampleSpacing();
+			else if (currentFunction instanceof DataFunctionTerm1D data && data.usesFactor())
+				width = data.getScaleFactor() * data.unitHandleDistance();
+			else width = currentFunction.getWidth();
 			hasWidth = true; 
 		} else {
 
@@ -144,7 +147,6 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 	public void dragWidth( MouseEvent e ) {
 
 		double initWidth = graphic.getPlottingMath().plotToMathX( e.getX() );
-		double center = currentFunction.getCenter();
 		if ( initWidth <= graphic.getPlottingMath().getXWindowMax() && initWidth > center ) {
 			double newWidth = initWidth - center; 
 			editor.setWidth( newWidth );
@@ -186,11 +188,10 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 
 		public void mouseMoved(MouseEvent e) {
 			
-			if( e== null || amplitudeBox==null ) return; 
+			if (e == null) return;
 
-			if( hasAmplitude ) {
-				
-				boolean contains = amplitudeBox.contains(e.getX(), e.getY()); 
+			if (hasAmplitude && amplitudeBox != null) {
+				boolean contains = amplitudeBox.contains(e.getX(), e.getY());
 				
 				if( contains && amplitudeLineColor == amplitudeLineColorDark ) {
 					
@@ -205,9 +206,8 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 				
 			}
 			
-			if( hasCenter ) {
-				
-				boolean contains = centerBox.contains(e.getX(), e.getY()); 
+			if (hasCenter && centerBox != null) {
+				boolean contains = centerBox.contains(e.getX(), e.getY());
 				
 				if( contains && centerLineColor == centerLineColorDark ) {
 					
@@ -222,8 +222,7 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 				
 			}
 			
-			if( hasWidth ) {
-				
+			if (hasWidth && widthBox != null) {
 				boolean contains = widthBox.contains(e.getX(), e.getY());
 				
 				if( contains && widthLineColor == widthLineColorDark ) {
@@ -263,17 +262,18 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 	
 	public class LineMouseListener extends MouseAdapter {
 		
-		public void mousePressed( MouseEvent e) {
+		public void mousePressed(MouseEvent e) {
+			if (e.getButton() != MouseEvent.BUTTON1 || e.isPopupTrigger()) return;
 			
-			if( hasAmplitude && amplitudeBox.contains(e.getX(), e.getY()) ) { 
+			if (hasAmplitude && amplitudeBox != null && amplitudeBox.contains(e.getPoint())) {
 				
 				draggingAmplitude = true;
 				
-			} else if( hasCenter && centerBox.contains(e.getX(), e.getY()) ) { 
+			} else if (hasCenter && centerBox != null && centerBox.contains(e.getPoint())) {
 				
 				draggingCenter = true;
 				
-			} else if( hasWidth && widthBox.contains(e.getX(), e.getY()) ) { 
+			} else if (hasWidth && widthBox != null && widthBox.contains(e.getPoint())) {
 				
 				draggingWidth = true;
 			}
@@ -282,6 +282,7 @@ public class AnalyticInteractivePlot extends AnalyticFunctionTerm1DEditor {
 		}
 		
 		 public void mouseReleased(MouseEvent e) {
+			if (e.getButton() != MouseEvent.BUTTON1) return;
 		        	
 		      draggingAmplitude = false; 
 		      draggingCenter = false;

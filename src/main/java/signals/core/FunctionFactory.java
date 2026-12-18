@@ -56,10 +56,7 @@ public class FunctionFactory {
 		FunctionPart1D realPart = new FunctionPart1D( realList, rule ); 
 		FunctionPart1D imagPart = new FunctionPart1D( imagList, rule ); 
 
-		FunctionCreationOptions options = Core.getFunctionCreationOptions();
-
-		return new RealImagFunction1D( realPart, imagPart, "", 
-				dimension, options.isZeroCentered1D() );
+		return new RealImagFunction1D(realPart, imagPart, name, dimension, zeroCentered);
 
 	}
 

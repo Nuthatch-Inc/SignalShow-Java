@@ -1,33 +1,27 @@
 <html>
+<body>
+<h1>Comb</h1>
+<p>Try a 32-sample signal with center -1, spacing 4 and amplitude -2.
+You will see eight impulses, each with value -2. On a centered grid
+the first is at -13 and the last is at 15. All other samples are zero.</p>
+<p>Drag the center line to move the train. Drag the right line to
+change the spacing. SignalShow rounds the center and spacing to whole
+samples, with ties going to the larger number. For example, entering
+-1.5 and 3.5 gives the same positions as -1 and 4. The project keeps
+your entries. A spacing below 0.5 rounds to zero and produces no impulses.</p>
+<h2>The continuous comb</h2>
+<p>The ideal comb extends forever in both directions. Each impulse
+has unit weight. The first formula places an impulse at every integer.</p>
+<p align="center"><img src="comb.png" alt="Sum of impulses shifted by every integer"></p>
+<p>Scaling the argument changes the spacing to b. The factor in front
+preserves the weight of each impulse.</p>
+<p align="center"><img src="comb2.png" alt="Impulses at all integer multiples of a positive spacing b"></p>
 
- <body>
- <h1>Comb</h1>
-
- <p>COMB[x] is infinite train of evenly-spaced deltas.</p>
-
- <p align="center"><img src="comb.png"></p>
- 
- <p>The comb may be scaled, which changes the spacing
- between the deltas:</p>
-
- <p align="center"><img src="comb2.png"></p>
- 
- <p>Parameters:</p>
+<p>Read more about the comb function at:</p>
 <ul type="square">
-<li>Amplitude, A<sub>0</sub></li>
-<li>Center, x<sub>0</sub></li> 
-<li>Width, b</li> 
-</ul>
- 
- <p>Support: infinite </p>
- <p>Area: infinite (Dirac deltas) </p>
-  <p>Symmetry: even </p>
-  
-    <p>Read more about the comb function at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Dirac_comb" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/ShahFunction.html" target="_blank">Wolfram MathWorld</a></li> 
+<li><a href="https://en.wikipedia.org/wiki/Dirac_comb" target="_blank">Wikipedia</a></li>
+<li><a href="https://mathworld.wolfram.com/ShahFunction.html" target="_blank">Wolfram MathWorld</a></li>
 </ul>
 
- </body> 
- </html>
+</body>
+</html>

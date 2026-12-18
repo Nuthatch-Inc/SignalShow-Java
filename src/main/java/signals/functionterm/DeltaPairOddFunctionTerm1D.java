@@ -62,6 +62,7 @@ public class DeltaPairOddFunctionTerm1D extends AnalyticFunctionTerm1D {
 //		model.setLargeIcon("/functionIcons/DeltaPairOdd1DLarge.png");
 //		model.setSmallIcon("/functionIcons/DeltaPairOdd1DSmall.png");
 		model.setName("Odd Delta Pair");
+		model.setParamNames(new String[]{"A₀", "x₀", "Separation"});
 		
 		model.setDocPath("/functiondoc/odddelta.html");
 	}
