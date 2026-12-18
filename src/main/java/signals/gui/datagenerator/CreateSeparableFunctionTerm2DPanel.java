@@ -1,10 +1,10 @@
 package signals.gui.datagenerator;
 
-import java.awt.BorderLayout;
-
 import javax.swing.ImageIcon;
-import javax.swing.JPanel;
+import javax.swing.JComponent;
+import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
+import javax.swing.KeyStroke;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -40,22 +40,17 @@ public abstract class CreateSeparableFunctionTerm2DPanel extends JTabbedPane imp
 					Core.getFunctionCreationOptions().getDefaultDimensionY2D(), 
 					Core.getFunctionCreationOptions().isZeroCentered2D() ); 
 		
-		JPanel contentPanelx = new JPanel(); 
-		contentPanelx.setLayout( new BorderLayout() ); 
-		
-		contentPanelx.add( termPanel1, BorderLayout.CENTER );
-		
-		addTab("", getTermPanelIcon1(), contentPanelx);
-		
-		JPanel contentPanely = new JPanel(); 
-		contentPanely.setLayout( new BorderLayout() ); 
-		
-		contentPanely.add( termPanel2, BorderLayout.CENTER );
-		addTab("", getTermPanelIcon2(), contentPanely);
-		
-		JPanel contentPanelxy = new JPanel(); 		
-		contentPanelxy.add( previewPanel );
-		addTab( "", getPreviewIcon(), contentPanelxy );
+		boolean radial = getDescriptor1() == GUIEvent.Descriptor.SUBPART_MODIFIED_R;
+		getAccessibleContext().setAccessibleName("Product term");
+		addNamedTab(getTermPanelIcon1(), termPanel1, getTermPanelName1()
+				+ (radial ? ", radial function" : ", horizontal function"));
+		addNamedTab(getTermPanelIcon2(), termPanel2, getTermPanelName2()
+				+ (radial ? ", angular function" : ", vertical function"));
+		var preview = new JScrollPane(previewPanel);
+		preview.setBorder(null);
+		preview.getVerticalScrollBar().setUnitIncrement(20);
+		addNamedTab(getPreviewIcon(), inTab(preview),
+				getTermPanelName1() + " × " + getTermPanelName2() + ", product preview");
 	
 		//add a listener 
 		addChangeListener( new ChangeListener() {
@@ -70,11 +65,22 @@ public abstract class CreateSeparableFunctionTerm2DPanel extends JTabbedPane imp
 			
 		});
 		
-		//add( tabbedPane, BorderLayout.CENTER );
-	
 	}
-	
-	public abstract ImageIcon getTermPanelIcon1(); 
+
+	private void addNamedTab(ImageIcon icon, JComponent component, String name) {
+		addTab("", icon, component, name);
+		getAccessibleContext().getAccessibleChild(getTabCount() - 1).getAccessibleContext().setAccessibleName(name);
+	}
+
+	static JScrollPane inTab(JScrollPane pane) {
+		// Leave Ctrl+Page Up/Down to the containing tabs when a parameter has focus.
+		var keys = pane.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+		keys.put(KeyStroke.getKeyStroke("ctrl PAGE_UP"), "none");
+		keys.put(KeyStroke.getKeyStroke("ctrl PAGE_DOWN"), "none");
+		return pane;
+	}
+
+	public abstract ImageIcon getTermPanelIcon1();
 	public abstract ImageIcon getTermPanelIcon2(); 
 	public abstract ImageIcon getPreviewIcon(); 
 	

@@ -20,6 +20,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
+import javax.accessibility.AccessibleContext;
 import javax.swing.ListSelectionModel;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.event.DocumentEvent;
@@ -191,7 +192,9 @@ public class DataGeneratorSelectorPanel extends JPanel {
 		textField.getAccessibleContext().setAccessibleName(operations ? "Find an operation" : "Find a function");
 		textField.setToolTipText("Use the arrow keys to choose a match. Press Escape to clear the search.");
 		list.getAccessibleContext().setAccessibleName(operations ? "Available operations" : "Available functions");
-		docPane.getAccessibleContext().setAccessibleName(operations ? "Operation help" : "Function help");
+		// Loading HTML can replace a JEditorPane's accessible context.
+		docPane.putClientProperty(AccessibleContext.ACCESSIBLE_NAME_PROPERTY,
+				operations ? "Operation help" : "Function help");
 		noMatches.setVisible(false);
 		docPane.setBorder(Core.getBorders().getBuffer()); 
 

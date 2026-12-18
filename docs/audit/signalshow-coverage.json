@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified input ranges and atomic rejection of nonfinite complex, paired TXT and paired CSV samples. Next check keyboard access in the 2D term editor.",
+    "state": "Verified product tab access, edits and Help names across 29 packaged desktop workflows. Next inspect complex calculation performance.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 08:39 Pacific, 54% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 08:46 Pacific, 54% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -4376,7 +4376,8 @@
       "evidence": [
         "chirp-aperture-2026-10-13",
         "complex-grating-2026-11-05",
-        "chirp-phase-2026-12-18"
+        "chirp-phase-2026-12-18",
+        "product-keyboard-2026-12-18"
       ],
       "environment": "macOS arm64/JDK25 native578-test package",
       "reviewedOn": "2026-12-18"
@@ -4601,7 +4602,8 @@
       "evidence": [
         "composite-chain-2026-10-13",
         "compound-selection-2026-12-18",
-        "calculator-keys-2026-12-18"
+        "calculator-keys-2026-12-18",
+        "product-keyboard-2026-12-18"
       ],
       "environment": "Native Mac arm64/JDK25 unchanged606-test package",
       "reviewedOn": "2026-12-18"
@@ -5440,7 +5442,8 @@
         "accessibility-2026-10-15",
         "parameter-precision-2026-12-18",
         "new-image-choices-2026-12-18",
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "product-keyboard-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -7090,7 +7093,8 @@
       "environment": "M4 Pro, JDK 25, headless editors and the isolated desktop package.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "chirp-phase-2026-12-18"
+        "chirp-phase-2026-12-18",
+        "product-keyboard-2026-12-18"
       ]
     },
     {
@@ -7309,6 +7313,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "sample-ranges-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-product-keys",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Edit both factors of a 2D term using the keyboard",
+      "steps": [
+        "Set the Gaussian width or linked complex chirp scale to 4. Use Control–Page Down for the second factor.",
+        "Set its amplitude to 2, move to the preview, focus its grayscale control and return."
+      ],
+      "expected": "Each tab and product has an accessible name. The focused control stays in view and both values are retained.",
+      "scope": "XY Gaussian and radial chirp, compact and expanded views, Help after operation selection.",
+      "summary": "The point at (1,0) matched the Gaussian and complex chirp formulas within 1e-12 after factor navigation. All three tabs and both Help panes reported names.",
+      "environment": "M4 Pro, JDK 25. Isolated 800 by 600 and 1230 by 810 desktop window, plus headless Swing.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "product-keyboard-2026-12-18"
       ]
     }
   ],
@@ -10261,6 +10284,17 @@
         "src/test/java/signals/io/TextImportTest.java",
         "src/test/java/signals/core/ComplexDataWorkflowTest.java",
         "src/test/java/signals/gui/ExportOptionsTest.java"
+      ]
+    },
+    "product-keyboard-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25. Isolated 800 by 600 and 1230 by 810 desktop window, plus headless Swing.",
+      "summary": "Keyboard focus reaches both factors and the product preview. The visible grayscale controls, names, and recomputed samples matched at both sizes.",
+      "limits": "Swing keyboard bindings and accessibility tree. Physical keys, spoken output and Windows remain separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-product-keyboard.md",
+        "scripts/ProductDesktopCheck.java",
+        "src/test/java/signals/core/ProductEditorKeyboardTest.java"
       ]
     }
   },

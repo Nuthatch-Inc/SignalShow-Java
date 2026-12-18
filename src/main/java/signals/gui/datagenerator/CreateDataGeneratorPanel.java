@@ -9,6 +9,7 @@ import javax.swing.JComponent;
 import javax.swing.JEditorPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.accessibility.AccessibleContext;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 import javax.swing.event.ListSelectionEvent;
@@ -99,6 +100,7 @@ public abstract class CreateDataGeneratorPanel extends JPanel implements GUIEven
 		if( !editable ) {
 
 			docPane = new JEditorPane();
+			docPane.putClientProperty(AccessibleContext.ACCESSIBLE_NAME_PROPERTY, "Function help");
 			docPane.setEditable(false);
 			docPane.setBorder(Core.getBorders().getBuffer()); 
 

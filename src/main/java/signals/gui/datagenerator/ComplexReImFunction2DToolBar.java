@@ -2,7 +2,6 @@ package signals.gui.datagenerator;
 
 import java.util.ArrayList;
 
-import signals.core.Core;
 import signals.core.Function;
 import signals.core.Function2D;
 import signals.core.FunctionPart2D;
@@ -85,7 +84,7 @@ public class ComplexReImFunction2DToolBar extends ReImFunction2DToolBar {
 				((Function2D)function).setPartA(real);  
 				((Function2D)function).setPartB(imag); 
 			
-				Core.getFunctionList().refresh();  
+				refreshLibrary();
 
 			} else if( openTab.equals(EDIT_B ) ){
 
@@ -116,7 +115,7 @@ public class ComplexReImFunction2DToolBar extends ReImFunction2DToolBar {
 				((Function2D)function).setPartA(real);  
 				((Function2D)function).setPartB(imag); 
 			
-				Core.getFunctionList().refresh(); 
+				refreshLibrary();
 
 			}
 

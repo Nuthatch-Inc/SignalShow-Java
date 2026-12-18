@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import signals.core.CombineOpsRule;
 import signals.core.CombineTermsRule;
 import signals.core.DataGenerator;
+import signals.functionterm.SeparableFunctionTerm2D;
 
 public class CalculatorListItem implements ThumbnailProducer {
 	
@@ -102,6 +103,10 @@ public class CalculatorListItem implements ThumbnailProducer {
 	}
 
 	public String getCompactDescriptor() {
+		if (value instanceof SeparableFunctionTerm2D product) {
+			return product.getPartAName() + " " + product.getFunctionTerm1DA().getTypeModel().getName()
+					+ ", " + product.getPartBName() + " " + product.getFunctionTerm1DB().getTypeModel().getName();
+		}
 		if (value instanceof DataGenerator generator) return generator.getTypeModel().getName();
 		if (code == CombineOpsRule.FUNCTION && graphic instanceof IconThumbnailGraphic)
 			return "Input without a result";
