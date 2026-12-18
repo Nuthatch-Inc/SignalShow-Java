@@ -27,6 +27,7 @@ import javax.swing.ListModel;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -1343,5 +1344,47 @@ class OperationEditingWorkflowTest {
             }
         }
         return null;
+    }
+
+    @Test
+    void fractionalDelayUpdatesThePlotAndDownstreamIntensityOnEachEdit(@TempDir Path folder) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            double[] real = {1, -1, 1, -1}, imag = new double[4], negated = {-1, 1, -1, 1};
+            var source = FunctionFactory.createFunction1D(real, imag, true, "alternating");
+            var system = new OperatorSystem1D();
+            Operation power = (Operation)new SquaredMagnitudeOp().getDefaultInstance();
+            var linked = chain(false, List.of(system), List.of(power), power.getPriority(), FUNCTION);
+            prepareLibrary(source, system, linked);
+            var panel = editor(false, system);
+            var file = folder.resolve("fraction.ssproj").toFile();
+            try {
+                button(panel.calculator, "New Unary Operation").doClick(0);
+                selectOperation(panel, signals.operation.FractionalDelayOp.class);
+                var field = find(panel.operationPanel.getEditor(), ParameterEditor.class);
+                assertEquals("Delay (samples)", field.getAccessibleContext().getAccessibleName());
+                assertWithIntensity(system, linked, new double[][]{imag, real});
+                editParameter(field, "1", false);
+                assertDoesNotThrow(field::commitEdit);
+                assertWithIntensity(system, linked, new double[][]{negated, imag});
+                editParameter(field, "-0.5", true);
+                assertDoesNotThrow(field::commitEdit);
+                assertWithIntensity(system, linked, new double[][]{imag, negated});
+                assertDoesNotThrow(() -> ProjectIO.output(file, linked).save());
+            } finally { panel.deconstruct(); }
+
+            var restored = (OperatorSystem)assertDoesNotThrow(() -> ProjectIO.open(file)).getLast();
+            var delay = (OperatorSystem)restored.getInputList().getFirst();
+            prepareLibrary(delay.getInputList().getFirst(), delay, restored);
+            var reopened = editor(false, delay);
+            try {
+                find(reopened.calculator, HorizontalThumbnailList.class).setSelected(1);
+                var field = find(reopened.operationPanel.getEditor(), ParameterEditor.class);
+                assertEquals(-.5, field.getValue());
+                assertWithIntensity(delay, restored, new double[][]{imag, negated});
+                editParameter(field, "0", false);
+                assertDoesNotThrow(field::commitEdit);
+                assertWithIntensity(delay, restored, new double[][]{real, imag});
+            } finally { reopened.deconstruct(); }
+        });
     }
 }

@@ -1,0 +1,24 @@
+<html>
+<body>
+<h1>Fractional Delay</h1>
+<p>Move a 1D signal by part of a sample. Enter a positive delay to move it
+right, or a negative delay to move it left. The ends wrap. For a whole
+number of samples with zeros at the exposed edge, use Translate.</p>
+
+<p><b>Try it.</b> Make a cosine of period 8 on 32 samples.
+Enter 0.5. The peak now lies halfway between its old position and the
+next sample. The two nearest readings are both about 0.924.
+Apply a second delay of 0.5 to move the peak a full sample.</p>
+
+<p>The operation treats one record as a period. It shifts the sinusoidal
+components, preserving their magnitudes. Each frequency f in cycles per
+sample gains a phase of &#8722;2&#960; f d radians for a delay of d samples.
+A whole delay simply moves the original samples.</p>
+
+<p><b>Why can a real signal become complex?</b> On an even grid the highest
+frequency has just one bin. SignalShow uses &#8722;0.5 cycles per sample
+for that bin, as Chirplet does. A delay of 0.5 turns the sequence
+1, &#8722;1, 1, &#8722;1 into i, &#8722;i, i, &#8722;i. Check the imaginary
+plot before interpreting a flat real plot.</p>
+</body>
+</html>

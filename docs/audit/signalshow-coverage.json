@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Complex chirp controls, quarter turns and reopened Signum results passed. Next check editing compound expressions and redundant recalculation.",
+    "state": "Verified Fractional Delay with periodic interpolation, Chirplet, saved edits and the desktop picker. Next check compound expressions and pending edits.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 06:41 Pacific, 63% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 06:52 Pacific, 63% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -454,7 +454,28 @@
       "remaining": "Physical input and Windows remain separate. Checks cover the stated signals and sizes.",
       "evidence": [
         "math-coordinates-1d-2026-10-14",
-        "whole-sample-translate-2026-12-18"
+        "whole-sample-translate-2026-12-18",
+        "fractional-delay-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "unary1DList:FractionalDelayOp",
+      "class": "FractionalDelayOp",
+      "title": "Fractional Delay",
+      "area": "1D unary operations",
+      "source": "src/main/java/signals/operation/FractionalDelayOp.java",
+      "checks": {
+        "definition": "verified",
+        "equations": "verified",
+        "numerics": "verified",
+        "parameters": "verified",
+        "handbook": "verified"
+      },
+      "scope": "Signed periodic delay, exact whole shifts, odd and even lengths, negative Nyquist, both origins, exposed controls, Help, downstream calculations and project copies.",
+      "remaining": "Physical keyboard, native Windows layout and phase loss from repeated floating-point transforms remain separate.",
+      "evidence": [
+        "fractional-delay-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -5984,7 +6005,8 @@
         "noise-controls-2026-12-18",
         "file-fidelity-2026-12-18",
         "sinc-crossings-2026-12-18",
-        "chirp-phase-2026-12-18"
+        "chirp-phase-2026-12-18",
+        "fractional-delay-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6008,7 +6030,8 @@
         "memory-recovery-2026-12-18",
         "parameter-precision-2026-12-18",
         "file-fidelity-2026-12-18",
-        "sinc-crossings-2026-12-18"
+        "sinc-crossings-2026-12-18",
+        "fractional-delay-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -7020,6 +7043,26 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "chirp-phase-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-periodic-delay",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Move a cosine peak between two samples",
+      "steps": [
+        "Create a real 32-sample cosine of period eight.",
+        "Choose Fractional Delay and inspect both sides of the peak at the default 0.5.",
+        "Try −2.75, save the calculation, reopen it and enter 1. Compare a half-sample shift of 1, −1, 1, −1."
+      ],
+      "expected": "Two readings near 0.92388 surround the shifted peak. A whole delay moves it to the next sample. The alternating sequence becomes i, −i, i, −i.",
+      "scope": "A circular 1D operation, direct references on both origins, a linked calculation and an independent saved copy.",
+      "summary": "The shift agreed with Chirplet and the independent time-domain kernel. Editing the copy kept the original intact.",
+      "environment": "M4 Pro, JDK 25, local Chirplet Shift, isolated 800 by 600 desktop and headless tests.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "fractional-delay-2026-12-18"
       ]
     }
   ],
@@ -9851,6 +9894,19 @@
         "scripts/ChirpDesktopCheck.java",
         "src/test/java/signals/core/ChirpEditingWorkflowTest.java"
       ]
+    },
+    "fractional-delay-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, local Chirplet Shift, isolated 800 by 600 desktop and headless tests.",
+      "summary": "Compared a half-sample shift and other delays to a direct interpolation kernel and 874,104 values from Chirplet. Checked both channels, editors, independent copies and downstream Intensity.",
+      "limits": "Periodic 1D signals only. A real Nyquist term can create an imaginary channel. Timing excludes painting.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-fractional-delay.md",
+        "scripts/DelayDesktopCheck.java",
+        "src/test/java/signals/core/FractionalDelayWorkflowTest.java",
+        "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java",
+        "src/main/resources/operationdoc/fractional-delay.html"
+      ]
     }
   },
   "limitations": [
@@ -10255,19 +10311,21 @@
     {
       "id": "translation-boundary",
       "title": "Translation and wrapping",
-      "signalshow": "Translate uses signed whole samples. New calculations fill gaps with zero until wrap around is checked.",
+      "signalshow": "Translate uses signed whole samples. New calculations fill gaps with zero until wrap around is checked. Fractional Delay in 1D shifts by a real number of samples and always wraps.",
       "chirplet": "Shift wraps. A 1D delay can also be fractional. The 2D operation requires whole pixels.",
-      "effect": "Select wrap around in Java for equivalent whole shifts. Positive X moves right and positive Y moves up. Reverse row order when comparing top-first Java arrays with framebuffer rows.",
+      "effect": "Use Fractional Delay for a periodic 1D shift. Both products keep the imaginary contribution from the Nyquist frequency. Select wrap around in Java for equivalent whole shifts. Positive X moves right and positive Y moves up. Reverse row order when comparing top-first Java arrays with framebuffer rows.",
       "chirpletSource": "src/lib/signals/operations/unary/ShiftOp.js",
       "mathIds": [
         "unary1DList:TranslateOp1D",
-        "unary2DList:TranslateOp2D"
+        "unary2DList:TranslateOp2D",
+        "unary1DList:FractionalDelayOp"
       ],
       "evidence": [
-        "whole-sample-translate-2026-12-18"
+        "whole-sample-translate-2026-12-18",
+        "fractional-delay-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
-      "chirpletRevision": "8433d55cdddc289e0f4b0a6a5c2e451088a1991b"
+      "chirpletRevision": "c716a2741495bcb267e8aeb37a291bba6be53e47"
     },
     {
       "id": "phase-component-cutoff",

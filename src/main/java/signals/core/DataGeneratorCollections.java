@@ -244,6 +244,7 @@ public class DataGeneratorCollections {
 		unary1DList.add( PhaseOp.class );
 		//unary1DList.add( new UnwrapOp.class );
 		unary1DList.add( TranslateOp1D.class );
+		unary1DList.add( FractionalDelayOp.class );
 		unary1DList.add( InvertOp.class );
 		unary1DList.add( CepstrumOp.class );
 		unary1DList.add( ComplementFilterOp.class );
