@@ -4,27 +4,21 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.Shape;
-import java.awt.geom.Area;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 
-/** Color the sampled spectrum by distance in bins from its DC sample. */
+/** Color the spectrum by the cutoff band of each visible frequency bin. */
 @SuppressWarnings("serial")
-public class ImageRadiusDisplayPanel extends InteractiveImageGraphic {
-    private static final Color HIGH = new Color(255, 0, 0, 50);
-    private static final Color MID = new Color(0, 255, 0, 50);
-    private static final Color LOW = new Color(0, 0, 255, 50);
+public class ImageRadiusDisplayPanel extends FrequencySpectrumPanel {
+    private static final int HIGH = new Color(255, 0, 0, 50).getRGB();
+    private static final int MID = new Color(0, 255, 0, 50).getRGB();
+    private static final int LOW = new Color(0, 0, 255, 50).getRGB();
 
-    private Shape innerRadiusShape, outerRadiusShape;
-    private Area lowFrequencyRegion, midFrequencyRegion, highFrequencyRegion;
-    private Rectangle2D footprint;
     private double innerRadius, outerRadius;
-    private boolean dirty = true;
+    private BufferedImage bands;
 
-    public ImageRadiusDisplayPanel(Dimension displayDimension) {
-        super(displayDimension);
+    public ImageRadiusDisplayPanel(Dimension displayDimension, double[] magnitude) {
+        super(displayDimension, magnitude, logBrightness(magnitude));
     }
 
     public double getOuterRadius() { return outerRadius; }
@@ -32,68 +26,50 @@ public class ImageRadiusDisplayPanel extends InteractiveImageGraphic {
 
     public void setOuterRadius(double outerRadius) {
         this.outerRadius = outerRadius;
-        setDirty();
+        bands = null;
         repaint();
     }
 
     public void setInnerRadius(double innerRadius) {
         this.innerRadius = innerRadius;
-        setDirty();
+        bands = null;
         repaint();
     }
 
-    @Override public void setDirty() { dirty = true; }
-    @Override protected void previewSizeChanged() { setDirty(); }
+    @Override protected void previewSizeChanged() {
+        bands = null;
+        super.previewSizeChanged();
+    }
 
     @Override public void createImageAxesPanel() {
         imageAxesPanel = new RadiusImageAxesPanel();
     }
 
-    private Shape ring(double radius) {
-        // The grid reports pixel indices. Filled Java2D shapes use pixel edges.
-        return new Ellipse2D.Double(sampleGrid.pixelX(-radius) + .5, sampleGrid.pixelY(radius) + .5,
-                2 * radius * sampleGrid.xScale(), 2 * radius * sampleGrid.yScale());
-    }
-
     public class RadiusImageAxesPanel extends ImageAxesPanel {
         @Override public void paintComponent(Graphics g) {
             super.paintComponent(g);
-            if (sampleGrid == null) return;
-            var overlay = (Graphics2D) g.create();
-            try {
-                drawRadii(overlay);
-            } finally {
-                overlay.dispose();
-            }
+            drawRadii((Graphics2D) g);
         }
 
         public void drawRadii(Graphics2D g) {
-            if (dirty) createRadii();
-            g.clip(footprint);
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setColor(HIGH);
-            g.fill(highFrequencyRegion);
-            g.setColor(MID);
-            g.fill(midFrequencyRegion);
-            g.setColor(LOW);
-            g.fill(lowFrequencyRegion);
-            g.setColor(Color.darkGray);
-            g.draw(innerRadiusShape);
-            g.draw(outerRadiusShape);
+            if (peaks == null) return;
+            if (bands == null) bands = colorBands();
+            g.drawImage(bands, peaks.left(), peaks.top(), null);
         }
 
-        public void createRadii() {
-            innerRadiusShape = ring(innerRadius);
-            outerRadiusShape = ring(outerRadius);
-            double width = sampleGrid.columns() * sampleGrid.xScale();
-            double height = sampleGrid.rows() * sampleGrid.yScale();
-            footprint = new Rectangle2D.Double(sampleGrid.left(), sampleGrid.bottom() - height, width, height);
-            lowFrequencyRegion = new Area(innerRadiusShape);
-            midFrequencyRegion = new Area(outerRadiusShape);
-            highFrequencyRegion = new Area(footprint);
-            highFrequencyRegion.subtract(midFrequencyRegion);
-            midFrequencyRegion.subtract(lowFrequencyRegion);
-            dirty = false;
+        private BufferedImage colorBands() {
+            // Match the inclusive sampled disks used in the reconstruction. A
+            // geometric outline through a peak can hide its color at a cutoff.
+            var overlay = new BufferedImage(peaks.width(), peaks.height(), BufferedImage.TYPE_INT_ARGB);
+            int[] pixels = ((DataBufferInt) overlay.getRaster().getDataBuffer()).getData();
+            for (int i = 0; i < pixels.length; i++) {
+                int bin = peaks.bins()[i];
+                double x = bin % x_dimension - x_dimension / 2;
+                double y = y_dimension - 1 - bin / x_dimension - y_dimension / 2;
+                double radius = Math.sqrt(x*x + y*y);
+                pixels[i] = radius <= innerRadius ? LOW : radius <= outerRadius ? MID : HIGH;
+            }
+            return overlay;
         }
     }
 }

@@ -12,6 +12,7 @@ import javax.swing.JRadioButton;
 
 import signals.core.Function;
 import signals.core.Function2D;
+import signals.gui.plot.FrequencySpectrumPanel;
 import signals.gui.plot.ImageDisplayPanel;
 import signals.operation.ArrayMath;
 import signals.operation.Transforms;
@@ -23,7 +24,8 @@ public class FilteringDemo2D extends FilteringDemo {
 	boolean zeroCentered; 
 	int dimensionX, dimensionY; 
 	
-	ImageDisplayPanel spatialPanel, frequencyPanel; 
+	ImageDisplayPanel spatialPanel;
+	FrequencySpectrumPanel frequencyPanel;
 	
 	double[] logMagnitudeTransform; //log magnitude scaled between 0 and 1  
 	
@@ -40,7 +42,8 @@ public class FilteringDemo2D extends FilteringDemo {
 		
 		transform = Transforms.fft2D(input, false, Transforms.NORMALIZE_ROOT_N); 
 		
-		logMagnitudeTransform = spectrumBrightness(transform);
+		double[] magnitude = ArrayMath.magnitude(transform.getReal(), transform.getImaginary());
+		logMagnitudeTransform = spectrumBrightness(magnitude);
 		
 		dimensionX = ((Function2D)input).getDimensionX();
 		dimensionY = ((Function2D)input).getDimensionY();
@@ -49,7 +52,7 @@ public class FilteringDemo2D extends FilteringDemo {
 		Dimension size = new Dimension( 256, 256 ); 
 		spatialPanel = new ImageDisplayPanel( size );
 		spatialPanel.setBorder(BorderFactory.createTitledBorder("Filtering Result (Spatial Domain)")); 
-		frequencyPanel = new ImageDisplayPanel( size );
+		frequencyPanel = new FrequencySpectrumPanel(size, magnitude, logMagnitudeTransform);
 		frequencyPanel.setBorder(BorderFactory.createTitledBorder("Fourier Transform and Filter")); 
 		spatialPanel.setIndices(dimensionX, dimensionY, zeroCentered); 
 		frequencyPanel.setIndices(dimensionX, dimensionY, zeroCentered); 
@@ -98,9 +101,8 @@ public class FilteringDemo2D extends FilteringDemo {
 		
 	}
 	
-	private static double[] spectrumBrightness(Function transform) {
-		double[] magnitude = ArrayMath.magnitude(transform.getReal(), transform.getImaginary());
-		double[] brightness = ArrayMath.log10(magnitude);
+	private static double[] spectrumBrightness(double[] magnitude) {
+		double[] brightness = FrequencySpectrumPanel.logBrightness(magnitude);
 		double min = ArrayMath.min(brightness);
 		double range = 0;
 		for (double level : brightness) range = Math.max(range, level - min);
@@ -126,7 +128,7 @@ public class FilteringDemo2D extends FilteringDemo {
 	public void display() { 
 		
 		//transform and filter
-		frequencyPanel.display(filter.getReal(), logMagnitudeTransform, logMagnitudeTransform); 
+		frequencyPanel.displayFilter(filter.getReal());
 		
 		//inverse transform 
 		if( realButton.isSelected() ) {

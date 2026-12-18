@@ -6,6 +6,17 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class SpectrumPreviewTest {
+    @ParameterizedTest @CsvSource({"true,8,56,2,1", "false,64,112,0,3"})
+    void onlyDemosPreferDcAndOnlyOnExactTies(boolean centered, int first, int dc, int x, int y) {
+        var grid = ImageSampleGrid.fitSpectrum(16, 8, centered, 4);
+        double[] magnitude = new double[16 * 8];
+        java.util.Arrays.fill(magnitude, 1);
+        assertEquals(first, new SpectrumPreview(magnitude).fit(grid).binAt(x, y));
+        assertEquals(dc, SpectrumPreview.forDemo(magnitude).fit(grid).binAt(x, y));
+        magnitude[first + 1] = Math.nextUp(1.);
+        assertEquals(first + 1, SpectrumPreview.forDemo(magnitude).fit(grid).binAt(x, y));
+    }
+
     @ParameterizedTest
     @CsvSource({"338,291,338", "146,159,159", "278,184,279", "95,1,102", "1,95,124", "8,17,175"})
     void eachBinGetsAPixelWhenAllBinsFit(int width, int height, int side) {

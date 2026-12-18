@@ -215,10 +215,28 @@ public class ImageDisplayMath {
 	}
 
 	RenderedImage getPeakImage(SpectrumPreview.Pixels preview, double[] channel, boolean autoscale) {
-		resizedImage = data2Image(preview.sample(channel), preview.width(), preview.height(), preview.left(), preview.top());
+		return getPeakImage(preview, channel, null, autoscale);
+	}
+
+	RenderedImage getPeakImage(SpectrumPreview.Pixels preview, double[] channel, double[] filter, boolean autoscale) {
+		var brightness = data2Image(preview.sample(channel), preview.width(), preview.height(), preview.left(), preview.top());
+		if (filter == null) {
+			resizedImage = brightness;
+		} else {
+			// In the filtering demo red is the gain at the same bin as the cyan spectrum.
+			var gain = data2Image(preview.sample(filter), preview.width(), preview.height(), preview.left(), preview.top());
+			resizedImage = mergeBands(gain, brightness, brightness);
+		}
 		if (autoscale) {
 			// Keep the grayscale range of the full channel, including bins hidden by stronger neighbors.
 			double[] range = PlottingMath.extrema(channel);
+			if (filter != null) {
+				range = PlottingMath.extrema(filter, range);
+				// Cyan is normalized. Keep zero black and a unit peak bright
+				// even when all three channels are flat at the same level.
+				range[0] = Math.min(0, range[0]);
+				range[1] = Math.max(1, range[1]);
+			}
 			setAutoScale(range[0], range[1]);
 		}
 		return getScaledImage();

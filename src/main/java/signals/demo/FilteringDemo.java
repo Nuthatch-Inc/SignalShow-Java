@@ -2,7 +2,6 @@ package signals.demo;
 
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
@@ -19,6 +18,7 @@ import signals.functionterm.GaussianDoubleSlitFunctionTerm1D;
 import signals.functionterm.GaussianFunctionTerm1D;
 import signals.functionterm.HighPassFunctionTerm1D;
 import signals.functionterm.RectangleFunctionTerm1D;
+import signals.gui.ParameterEditor;
 import signals.gui.datagenerator.AnalyticFunctionEditorPanel;
 import signals.operation.TimesOp;
 
@@ -91,17 +91,24 @@ public abstract class FilteringDemo extends JPanel implements Savable {
 		JRadioButton[] types = {lpFilterButton, hpFilterButton, bpFilterButton, brFilterButton};
 		types[settings.type.ordinal()].setSelected(true);
 		
-		ActionListener listener = new ActionListener() {
-
-			public void actionPerformed(ActionEvent e) {
-				
-				createFilterTerm(); 
-				calculate(); 
-				display(); 
-				
+		ActionListener listener = e -> {
+			var type = selectedType();
+			boolean sameShape = gaussianFilterButton.isSelected() == settings.gaussian;
+			if (sameShape && type == settings.type) return;
+			// Complementary filters share every control. A new shape or a switch
+			// between single and double peaks uses different width definitions.
+			boolean compatible = sameShape && isBand(type) == isBand(settings.type);
+			if (compatible) {
+				// A radio button can be activated before the field loses focus.
+				// Discard an incomplete exponent before copying the live preview.
+				for (var control : filterParamPanel.getComponents()) {
+					if (control instanceof ParameterEditor editor) editor.finishEdit();
+				}
 			}
-
-		}; 
+			createFilterTerm(compatible ? settings.parameters : null);
+			calculate();
+			display();
+		};
 		
 		idealFilterButton.addActionListener(listener); 
 		gaussianFilterButton.addActionListener(listener); 
@@ -169,8 +176,14 @@ public abstract class FilteringDemo extends JPanel implements Savable {
         createFilterTerm(settings.parameters);
     }
 
-    public void createFilterTerm() {
-        createFilterTerm(null);
+    private FilteringSettings.Type selectedType() {
+        return hpFilterButton.isSelected() ? FilteringSettings.Type.HIGH_PASS
+            : bpFilterButton.isSelected() ? FilteringSettings.Type.BAND_PASS
+            : brFilterButton.isSelected() ? FilteringSettings.Type.BAND_REJECT : FilteringSettings.Type.LOW_PASS;
+    }
+
+    private static boolean isBand(FilteringSettings.Type type) {
+        return type == FilteringSettings.Type.BAND_PASS || type == FilteringSettings.Type.BAND_REJECT;
     }
 
     private void createFilterTerm(Object[] parameters) {
@@ -218,9 +231,7 @@ public abstract class FilteringDemo extends JPanel implements Savable {
     public void saveStateToModel() {
         if (filterTerm == null) return;
         settings.gaussian = gaussianFilterButton.isSelected();
-        settings.type = hpFilterButton.isSelected() ? FilteringSettings.Type.HIGH_PASS
-            : bpFilterButton.isSelected() ? FilteringSettings.Type.BAND_PASS
-            : brFilterButton.isSelected() ? FilteringSettings.Type.BAND_REJECT : FilteringSettings.Type.LOW_PASS;
+        settings.type = selectedType();
         settings.parameters = filterTerm.getParameters().toArray();
         saveDisplayState();
     }

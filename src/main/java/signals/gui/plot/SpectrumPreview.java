@@ -5,11 +5,21 @@ import java.util.Arrays;
 /** One choice of frequency bin per display pixel, shared by all four FFT components. */
 final class SpectrumPreview {
     private final double[] magnitude;
+    private final boolean preferDcOnTie;
     private ImageSampleGrid previousGrid;
     private Pixels previous;
 
     SpectrumPreview(double[] magnitude) {
+        this(magnitude, false);
+    }
+
+    static SpectrumPreview forDemo(double[] magnitude) {
+        return new SpectrumPreview(magnitude, true);
+    }
+
+    private SpectrumPreview(double[] magnitude, boolean preferDcOnTie) {
         this.magnitude = magnitude;
+        this.preferDcOnTie = preferDcOnTie;
     }
 
     Pixels fit(ImageSampleGrid grid) {
@@ -32,6 +42,12 @@ final class SpectrumPreview {
             Arrays.fill(bins, -1);
             int[] columns = new int[grid.columns()];
             for (int x = 0; x < columns.length; x++) columns[x] = pixel(x, width, grid.columns());
+            if (preferDcOnTie) {
+                // A demo can isolate DC with a sub-bin cutoff. Seed just its
+                // pixel, so any stronger frequency will still replace it.
+                int dcX = -grid.firstX(), dcRow = grid.rows() - 1 + grid.firstY();
+                bins[pixel(dcRow, height, grid.rows()) * width + columns[dcX]] = dcRow * grid.columns() + dcX;
+            }
             for (int row = 0; row < grid.rows(); row++) {
                 int start = pixel(row, height, grid.rows()) * width;
                 for (int x = 0; x < columns.length; x++) {

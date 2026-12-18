@@ -60,10 +60,10 @@ public class FrequencyLocation2D extends JPanel implements ParameterUser, Savabl
         fdreal = fd[0];
         fdimag = fd[1];
 
-        frequencyDisplayPanel = new ImageRadiusDisplayPanel(new Dimension(256, 256));
+        frequencyDisplayPanel = new ImageRadiusDisplayPanel(new Dimension(256, 256), ArrayMath.magnitude(fdreal, fdimag));
         frequencyDisplayPanel.setBorder(BorderFactory.createTitledBorder("Frequency Domain Filtering"));
         frequencyDisplayPanel.setIndices(dimensionX, dimensionY, true);
-        frequencyDisplayPanel.display(ArrayMath.log10(ArrayMath.magnitude(fdreal, fdimag)));
+        frequencyDisplayPanel.display();
         frequencyDisplayPanel.setInnerRadius(innerRadius);
         frequencyDisplayPanel.setOuterRadius(outerRadius);
 

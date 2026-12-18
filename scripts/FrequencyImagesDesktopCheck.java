@@ -137,6 +137,65 @@ public class FrequencyImagesDesktopCheck extends ConvolutionDesktopCheck {
         System.out.println("PASS 9x7 centered=" + centered + " DC, signed mode, reopen, filter and all output controls");
     }
 
+    // Use the live menu and editors, then paint the actual spectrum component.
+    // A single spectral line must light a pixel at both window sizes.
+    private static void peak(JPanel demo, Color expected) {
+        Core.getFrame().validate();
+        var spectrum = visible(demo, signals.gui.plot.FrequencySpectrumPanel.class, c -> true);
+        check(spectrum != null, "No spectrum panel");
+        var axes = spectrum.getComponent(0);
+        int side = axes.getWidth() - ImageDisplayPanel.AXIS_BAR_WIDTH;
+        var raster = new java.awt.image.BufferedImage(side, side, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var graphics = raster.createGraphics();
+        try { axes.paint(graphics); } finally { graphics.dispose(); }
+        for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) {
+            if (raster.getRGB(x, y) == expected.getRGB()) return;
+        }
+        throw new AssertionError("No " + expected + " peak in " + demo.getClass().getSimpleName() + " at " + side);
+    }
+
+    private static void narrowPeak(int cycles, boolean centered) throws Exception {
+        int w = cycles == 0 ? 1024 : 512, h = 64;
+        double[] real = new double[w*h], imaginary = new double[w*h];
+        for (int k = 0; k < real.length; k++) {
+            double phase = 2 * Math.PI * cycles * (k % w - (centered ? w / 2 : 0)) / w;
+            real[k] = Math.cos(phase);
+            imaginary[k] = Math.sin(phase);
+        }
+        var source = FunctionFactory.createFunction2D(real, imaginary, centered, "Tone " + cycles, w, h);
+        Core.addToMainList(source);
+        var loc = open("2D Frequency Locations", FrequencyLocation2D.class, source);
+        enter("Low cutoff", "8");
+        for (int width : new int[]{800, 1230}) {
+            resize(Core.getFrame(), width, width == 800 ? 600 : 810);
+            peak(loc, new Color(205, 205, 255));
+        }
+        if (cycles == 8) {
+            enter("Low cutoff", "7.5");
+            peak(loc, new Color(205, 255, 205));
+        }
+
+        var filter = open("2D Frequency Filtering Demo", FilteringDemo2D.class, source);
+        choice(filter, "Ideal").doClick(0);
+        choice(filter, "Low Pass").doClick(0);
+        enter("Half-width", "9");
+        choice(filter, "High Pass").doClick(0);
+        for (int width : new int[]{800, 1230}) {
+            resize(Core.getFrame(), width, width == 800 ? 600 : 810);
+            peak(filter, Color.CYAN);
+        }
+        choice(filter, "Gaussian").doClick(0);
+        enter("Scale", "3.5");
+        for (String type : new String[]{"Low Pass", "Low Pass", "High Pass"}) {
+            choice(filter, type).doClick(0);
+            var scale = visible(filter, ParameterEditor.class,
+                    c -> String.valueOf(c.getAccessibleContext().getAccessibleName()).startsWith("Scale"));
+            check(scale != null && ((Number)scale.getValue()).doubleValue() == 3.5, "Scale lost on " + type);
+        }
+        System.out.printf("PASS %dx%d centered=%s, %d cycles, spectral peak, filter and retained scale%n",
+                w, h, centered, cycles);
+    }
+
     private static void curve() throws Exception {
         var real = new double[95];
         for (int k = 0; k < real.length; k++) real[k] = Math.cos(2 * Math.PI * 47 * k / real.length);
@@ -170,6 +229,9 @@ public class FrequencyImagesDesktopCheck extends ConvolutionDesktopCheck {
             curve();
             example(true);
             example(false);
+            narrowPeak(0, true);
+            narrowPeak(0, false);
+            narrowPeak(8, true);
         });
     }
 }

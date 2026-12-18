@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified portable image scales, a 16-bit color threshold and actual Chirplet TXT imports. Next check the two frequency demonstrations.",
+    "state": "Verified frequency peaks, cutoffs, display precision and retained filter settings. Next check numeric input ranges and keyboard access.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 08:11 Pacific, 56% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 08:29 Pacific, 55% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3391,7 +3391,8 @@
         "demos-2026-10-13",
         "filter-demonstrations-2026-12-18",
         "sampling-boundaries-2026-12-18",
-        "frequency-displays-2026-12-18"
+        "frequency-displays-2026-12-18",
+        "frequency-peaks-2026-12-18"
       ],
       "summary": "Convolution, frequency filtering and frequency-location views open and respond to bounded controls at 64×32. Shared animation timer cleanup fixed and verified separately from numerical accuracy.",
       "environment": "macOS arm64/JDK25; 495-test package",
@@ -4181,7 +4182,8 @@
         "demo-settings-2026-10-13",
         "filter-demonstrations-2026-12-18",
         "sampling-boundaries-2026-12-18",
-        "frequency-displays-2026-12-18"
+        "frequency-displays-2026-12-18",
+        "frequency-peaks-2026-12-18"
       ],
       "environment": "macOS arm64/JDK25",
       "reviewedOn": "2026-12-18"
@@ -4226,7 +4228,8 @@
         "frequency-2026-10-13",
         "filter-demonstrations-2026-12-18",
         "sampling-boundaries-2026-12-18",
-        "frequency-displays-2026-12-18"
+        "frequency-displays-2026-12-18",
+        "frequency-peaks-2026-12-18"
       ],
       "environment": "macOS arm64/JDK 25; final 539-test package",
       "reviewedOn": "2026-12-18"
@@ -4265,7 +4268,8 @@
       "summary": "Four EDT workflows verify known-mode results and controls; native 256-square cosine exercises nine filter/channel states with expected output scales and patterns.",
       "evidence": [
         "band-filter-2026-10-13",
-        "frequency-displays-2026-12-18"
+        "frequency-displays-2026-12-18",
+        "frequency-peaks-2026-12-18"
       ],
       "environment": "macOS arm64/JDK 25, native CUA and Swing EDT; 553-test package",
       "reviewedOn": "2026-12-18"
@@ -6819,7 +6823,8 @@
       "environment": "M4 Pro, JDK 25, 800 by 600 and 1230 by 810, isolated Swing windows.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "frequency-peaks-2026-12-18"
       ]
     },
     {
@@ -6839,7 +6844,8 @@
       "environment": "M4 Pro, JDK 25, 800 by 600 and 1230 by 810, isolated Swing windows.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "frequency-peaks-2026-12-18"
       ]
     },
     {
@@ -6998,7 +7004,8 @@
       "environment": "M4 Pro, JDK 25, isolated 800 by 600 and 1230 by 810 desktop windows.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "frequency-displays-2026-12-18"
+        "frequency-displays-2026-12-18",
+        "frequency-peaks-2026-12-18"
       ]
     },
     {
@@ -7236,7 +7243,8 @@
       "environment": "M4 Pro, JDK 25, local test patterns, headless layout and native Swing windows in disposable homes.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "spectrum-previews-2026-12-18"
+        "spectrum-previews-2026-12-18",
+        "frequency-peaks-2026-12-18"
       ]
     },
     {
@@ -7256,6 +7264,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "portable-images-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-demo-narrow-peak",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Find a single tone in both frequency demos after resizing",
+      "steps": [
+        "Open a 1024 by 64 constant with both origins and an eight-cycle 512 by 64 tone. Resize both demos.",
+        "Lower the low cutoff from 8 to 7.5. Switch between complementary filters with a scale of 3.5."
+      ],
+      "expected": "The tone stays visible, moves from blue to green and uses the same gain as the calculation. The scale stays at 3.5.",
+      "scope": "DC, signed tones, shared pixels, two native window sizes, small and large source images.",
+      "summary": "The strongest bin and its own color survived resizing. A flat spectrum leaves DC visible on an exact tie. Complementary switches kept the committed edits.",
+      "environment": "M4 Pro, JDK 25. Generated inputs, offscreen panels and one isolated Swing window.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "frequency-peaks-2026-12-18"
       ]
     }
   ],
@@ -10183,6 +10210,18 @@
         "scripts/ImageDesktopCheck.java",
         "src/test/java/signals/io/PortableImageImportTest.java",
         "src/main/resources/functiondoc/data2D.html"
+      ]
+    },
+    "frequency-peaks-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25. Generated inputs, offscreen panels and one isolated Swing window.",
+      "summary": "A narrow tone remains visible when both frequency demos shrink. Cutoff changes assign the same bin to reconstruction and tint. Compatible filter types preserve edits.",
+      "limits": "Only the two demos have a floor 240 dB below peak magnitude. More than one frequency can map to the same pixel. Timing excludes the desktop compositor.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-frequency-peaks.md",
+        "scripts/FrequencyImagesDesktopCheck.java",
+        "src/test/java/signals/demo/FrequencyPeakWorkflowTest.java",
+        "src/main/resources/operationdoc/fft.html"
       ]
     }
   },

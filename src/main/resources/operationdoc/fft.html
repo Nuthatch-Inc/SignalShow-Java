@@ -44,6 +44,20 @@ its bin. Use the arrow keys to inspect neighboring bins one at a time.
 The grayscale range covers the whole channel. Changing the view leaves
 every original sample available for calculations and export.</p>
 
+<p><b>2D frequency demos.</b> When bins share a pixel, both demos
+use the strongest bin there. If DC ties for strongest, the demos
+show DC so you can isolate the mean. In Frequency Filtering the spectrum is
+cyan and the filter is red. White shows where both are strong. Switch
+between Low Pass and High Pass or Band Pass and Band Reject to compare
+the same settings. A different filter shape starts with its defaults.</p>
+
+<p>Frequency Locations centers zero frequency. Blue includes DC and
+frequencies through the low cutoff, green reaches the mid cutoff and
+red covers higher frequencies. The DC checkbox controls reconstruction
+of the mean separately. Both demo spectra use a logarithmic scale.
+Amplitudes at or below one trillionth of the peak (240 dB down) share
+the darkest level. Filtering and export keep the full values.</p>
+
 <p><b>Plot of Result</b> shows the calculation with your choices.
 <b>FFT of Result</b> applies another forward transform with Divide by
 &#8730;N. The FFT view of an ordinary signal also uses this default.</p>

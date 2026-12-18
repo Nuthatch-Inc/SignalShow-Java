@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 08:19 Pacific December 18 the weekly allowance had
-56% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 08:29 Pacific December 18 the weekly allowance had
+55% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -127,8 +127,12 @@ passed 2,687 tests and ten packaged desktop workflows. The six portable
 formats and higher precision red channel retained the expected values.
 A separate Swing check opened six Chirplet downloads and saved and
 reopened three of them as Java projects.
-The inventory covers 204 of 206 scenarios and all 136 numerical entries
-within the stated scopes. Next check the frequency demonstrations.
+[Frequency demo peaks](docs/audit/evidence/2026-12-18-frequency-peaks.md)
+passed 2,711 tests and all 28 desktop checks. The same bin now supplies
+the peak, red gain and band tint. Choosing a complementary filter keeps
+the current settings. The inventory covers 205 of 207 scenarios and all
+136 numerical entries within the stated scopes. Next check sample files
+with out-of-range measurements and the keyboard path into the editor.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then
