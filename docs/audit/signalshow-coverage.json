@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Local build passed 2,053 tests and the packaged Swing check. Next check image display, copies, imports and memory cost on the Mac",
+    "state": "Mac image, import and project checks passed. Next check expression grouping and the memory required by image operations",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 01:16 Pacific, 89% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 01:26 Pacific, 88% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -4933,20 +4933,22 @@
       "area": "platform",
       "title": "Mac follow-up: post-release math, views, copies and imports",
       "priority": "P1",
-      "status": "pending",
+      "status": "checked",
       "steps": [
         "Run the freshly packaged local main build in one isolated test instance.",
         "Check the fixed computations and negative-image display through the visible app.",
         "Verify any saved samples independently and close the owned process."
       ],
       "expected": "The corrected results survive native creation/operations/export; negative values retain the correct display range.",
-      "scope": "Bounded Mac follow-up for BUG-060–065; broader and Windows interaction remain separate. BUG-066 profile marker and BUG-067 cursor refresh/resize also need native follow-up. BUG-068 corner-origin Phase Detour also needs native follow-up. BUG-069 Histogram restoration also needs native follow-up.",
+      "scope": "BUG-060–069 in one visible packaged Mac application. Known inputs added to the library, in-process Swing controls, real chooser and export. Direct OS input and Windows remain separate.",
       "evidence": [
         "accessibility-2026-10-15",
-        "native-input-2026-10-15"
+        "native-input-2026-10-15",
+        "mac-image-desktop-2026-12-18"
       ],
-      "summary": "Full 1,256-test package and clean executable pass. Focused native keyboard/paste works across the scoped creation/Threshold/Real workflow; controlled restart recovery is checked separately. Broader BUG-060–069 native acceptance remains pending. App closed and exit verified.",
-      "environment": "macOS arm64, JDK 25"
+      "summary": "Both negative display ranges, all 60 histogram bins, marker, larger cursor, duplicated radial data and three operation references passed. Re-read all 32,768 exported values after loading a floating-point image. The test process exited.",
+      "environment": "macOS arm64, JDK 25",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-sampled-polar-profiles",
@@ -8506,6 +8508,17 @@
         "src/test/java/signals/core/ProfileWidthWorkflowTest.java",
         "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java",
         "src/test/java/signals/core/LibraryNavigationWorkflowTest.java",
+        "scripts/ProjectDesktopCheck.java"
+      ]
+    },
+    "mac-image-desktop-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS arm64, JDK 25, visible packaged Swing process with disposable home.",
+      "summary": "Checked BUG-060 through BUG-069 through the packaged application. Image, histogram, profile marker, duplicate, fractional TIFF, two linked operations, a complex sample export and mathematical references passed.",
+      "limits": "Programmatic in-process interaction. Native keyboard routing, VoiceOver and Windows remain separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-image-desktop.md",
+        "scripts/ImageDesktopCheck.java",
         "scripts/ProjectDesktopCheck.java"
       ]
     }

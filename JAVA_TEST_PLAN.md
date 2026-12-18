@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 01:16 Pacific December 18 the weekly allowance had
-89% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 01:26 Pacific December 18 the weekly allowance had
+88% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -20,12 +20,14 @@ passed 2,053 tests plus the desktop test. Version 3 reopened five earlier
 files. The [14 comparisons](docs/audit/index.html#chirplet-differences)
 now cover the alignment, spacing, rotation, aperture, signed Bessel,
 Poisson, phase, division and cepstrum choices. The testing matrix tracks
-133 registered entries and 166 scenarios, 161 checked.
+133 registered entries and 166 scenarios, 162 checked.
 
-Next check negative images, copies, imports and memory use through the
-packaged Mac app. Direct keyboard and VoiceOver acceptance, older native
-follow-ups and Windows still require separate evidence. The test process
-exited.
+The [packaged Mac image check](docs/audit/evidence/2026-12-18-image-desktop.md)
+passed for BUG-060–069, including the floating-point TIFF chooser and an
+independent read of the thresholded export. Both desktop tests exited.
+Next compare unfinished calculator expressions with their project and
+export behavior, then measure image memory. Physical keyboard, VoiceOver
+and Windows remain separate.
 
 ## Earlier scopes
 

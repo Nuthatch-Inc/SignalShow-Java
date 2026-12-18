@@ -209,6 +209,10 @@ public class ProjectDesktopCheck {
         System.out.println("PASS direct additions, copy result, remove, menu availability and return to linked editor");
     }
     public static void main(String[] args) throws Exception {
+        runIsolated(ProjectDesktopCheck::run);
+    }
+    interface DesktopExercise { void run() throws Exception; }
+    static void runIsolated(DesktopExercise exercise) throws Exception {
         home = Path.of(System.getProperty("user.home"));
         try (var contents = Files.list(home)) {
             if (!home.getFileName().toString().startsWith("swing-check-") || contents.findAny().isPresent())
@@ -218,7 +222,7 @@ public class ProjectDesktopCheck {
             System.err.println("Watchdog timeout"); System.exit(3);});
         Thread.setDefaultUncaughtExceptionHandler((t,e)->{failure=e;e.printStackTrace();});
         SwingUtilities.invokeAndWait(()->{
-            try {run();} catch(Throwable t){failure=t;t.printStackTrace();}
+            try {exercise.run();} catch(Throwable t){failure=t;t.printStackTrace();}
             finally {for(Window w : Window.getWindows())w.dispose();}
         });
         System.exit(failure==null ? 0 : 1);
