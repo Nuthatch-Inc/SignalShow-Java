@@ -2,9 +2,11 @@ package signals.gui.plot;
 
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.GridLayout;
 
 import javax.swing.Box;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.SpinnerNumberModel;
 
 import signals.core.Constants;
@@ -13,29 +15,27 @@ import signals.core.Function;
 import signals.gui.ParameterEditor;
 import signals.gui.ParameterUser;
 import signals.gui.ResizablePane;
-import signals.operation.ArrayMath;
 import signals.operation.Histogram;
 
 @SuppressWarnings("serial")
 public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUser, ResizablePane {
 
 	int numBins;
-	double increment; 
-	ParameterEditor numBinsEditor; 
-	double[] rawDataR, rawDataI;  
-	double[] rawExtrema; 
-	String descriptor; 
+	private Histogram.Axis axis;
+	private final JPanel statistics = new JPanel(new GridLayout(0, 2, 8, 2));
+	ParameterEditor numBinsEditor;
+	double[] rawDataR, rawDataI;
+	double[] rawExtrema;
+	String descriptor;
 
 	//means and stdevs
-	double meanR, meanI, stdevR, stdevI; 
+	boolean hasImaginary;
 
-	boolean hasImaginary; 
-
-	public static final int NUM_BINS_INDEX = 0; 
+	public static final int NUM_BINS_INDEX = 0;
 
 	public HistogramCursorPanel(Dimension plotSize) {
 		super(plotSize);
-		numBins = 30; 
+		numBins = 30;
 		graphic.setDefaultPlotStyle( Constants.PlotStyle.HISTOGRAM );
 		graphic.indexedXAxis = false; // Bins contain sample values, not array indices.
 	}
@@ -51,7 +51,7 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 		rawDataI = function.getImaginary();
 		descriptor = function.getCompactDescriptor();
 
-		double[] rawExtremaI = PlottingMath.extrema(rawDataI); 
+		double[] rawExtremaI = PlottingMath.extrema(rawDataI);
 		hasImaginary = false;
 		for (double value : rawDataI) {
 			if (value != 0) {
@@ -69,53 +69,47 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 			rawExtrema[1] = Math.min(Double.MAX_VALUE, value + pad);
 		}
 
-		refreshHistogram(); 
+		refreshHistogram();
 
-		if( hasToolBar ) { 
-			
-			Color realColor = graphic.getDataSequences().get(0).getColor(); 
-			meanR = ArrayMath.mean(rawDataR);
-			stdevR = ArrayMath.stdev(rawDataR);
-			JLabel rmlabel = new JLabel( "    \u03BC\u1D63: " + reading(meanR) );
-			rmlabel.setForeground(realColor); 
-			toolBar.add( rmlabel ); 
-			JLabel rsdlabel = new JLabel( "    \u03C3\u1D63: " + reading(stdevR) );
-			rsdlabel.setForeground(realColor); 
-			toolBar.add( rsdlabel ); 		
-			toolBar.add( Box.createHorizontalGlue()); 
-
-			if( hasImaginary ) {
-
-				Color imagColor = graphic.getDataSequences().get(1).getColor(); 
-				meanI = ArrayMath.mean(rawDataI);
-				stdevI = ArrayMath.stdev(rawDataI); 
-				JLabel imlabel = new JLabel( "    \u03BC\u1D62: " + reading(meanI) );
-				imlabel.setForeground(imagColor);
-				toolBar.add( imlabel ); 
-				JLabel isdlabel = new JLabel( "    \u03C3\u1D62: " + reading(stdevI) );
-				isdlabel.setForeground(imagColor);
-				toolBar.add( isdlabel );
-				toolBar.add( Box.createHorizontalGlue()); 
-
-			} 
+		if (hasToolBar) {
+			statistics.removeAll();
+			var real = Histogram.statistics(rawDataR);
+			addStatistics("Real", "ᵣ", real, graphic.getDataSequences().get(0).getColor());
+			if (hasImaginary) {
+				var imaginary = Histogram.statistics(rawDataI);
+				addStatistics("Imaginary", "ᵢ", imaginary, graphic.getDataSequences().get(1).getColor());
+			}
+			statistics.revalidate();
 		}
-		
-		refreshTitleBar(); 
+		refreshTitleBar();
+	}
+
+	private void addStatistics(String channel, String part, Histogram.Statistics values, Color color) {
+		addStatistic("μ" + part, channel + " mean", values.mean(), color);
+		addStatistic("σ" + part, channel + " population standard deviation", values.deviation(), color);
+	}
+
+	private void addStatistic(String symbol, String name, double value, Color color) {
+		var label = new JLabel();
+		String full = name + " " + StringConversions.parameter(value);
+		showReading(label, symbol + " " + reading(value), full);
+		label.setForeground(color);
+		label.getAccessibleContext().setAccessibleName(full);
+		statistics.add(label);
 	}
 
 	public void refreshHistogram() {
 		double previous = graphic.getCursorLocation();
 		graphic.removeAll();
 
-		indices = Histogram.binIndices(numBins, rawExtrema[0], rawExtrema[1]);		
-		increment = (rawExtrema[1]-rawExtrema[0])/(double)numBins;
-
-		double[] histDataR = Histogram.histogram( rawDataR, numBins, rawExtrema[0], rawExtrema[1] ); 
+		axis = new Histogram.Axis(numBins, rawExtrema[0], rawExtrema[1]);
+		indices = axis.lowerEdges();
+		double[] histDataR = axis.counts(rawDataR);
 		graphic.add( indices, histDataR, "Real Histogram{ " + descriptor + "}" );
-		
+
 		if( hasImaginary ) {
 
-			double[] histDataI = Histogram.histogram( rawDataI, numBins, rawExtrema[0], rawExtrema[1] );
+			double[] histDataI = axis.counts(rawDataI);
 			graphic.add( indices, histDataI, "Imaginary Histogram{ " + descriptor + "}" );
 		}
 
@@ -130,12 +124,11 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 	}
 
 	private int binAt(double value) {
-		double position = numBins * (value - rawExtrema[0]) / (rawExtrema[1] - rawExtrema[0]);
-		return Math.clamp((int)position, 0, numBins - 1);
+		return axis.index(value);
 	}
 
 	private double binCenter(int index) {
-		return indices[index] + increment / 2;
+		return axis.center(index);
 	}
 
 	@Override public void setCursorLabels() {
@@ -153,7 +146,11 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 	}
 
 	@Override public void setCursorLocation(double location) {
-		cursorIndex = binAt(location);
+		selectBin(binAt(location));
+	}
+
+	private void selectBin(int index) {
+		cursorIndex = index;
 		graphic.setCursorLocation(binCenter(cursorIndex));
 		setCursorLabels();
 	}
@@ -169,36 +166,38 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 	}
 
 	@Override public void moveLeft() {
-		if (cursorIndex > 0) setCursorLocation(binCenter(cursorIndex - 1));
+		if (cursorIndex > 0) selectBin(cursorIndex - 1);
 	}
 
 	@Override public void moveRight() {
-		if (cursorIndex + 1 < numBins) setCursorLocation(binCenter(cursorIndex + 1));
+		if (cursorIndex + 1 < numBins) selectBin(cursorIndex + 1);
 	}
 
 	public void showToolBar() {
 
-		super.showToolBar(); 
+		super.showToolBar();
 
 		//create spinner for number of bins
-		SpinnerNumberModel model = new SpinnerNumberModel( numBins, 2, 10000, 1); 
-		numBinsEditor = new ParameterEditor(3, model, NUM_BINS_INDEX, this); 
-		JLabel numBinsLabel = new JLabel( "Number of Bins: "); 
+		SpinnerNumberModel model = new SpinnerNumberModel( numBins, 2, 10000, 1);
+		numBinsEditor = new ParameterEditor(3, model, NUM_BINS_INDEX, this);
+		JLabel numBinsLabel = new JLabel( "Number of Bins: ");
 		numBinsEditor.setLabel(numBinsLabel);
+		numBinsEditor.restoreInvalidOnEnter();
 		toolBar.add(numBinsLabel);
 		toolBar.add(numBinsEditor);
-		toolBar.add( Box.createHorizontalGlue() ); 
+		toolBar.add(Box.createHorizontalGlue());
+		toolBar.add(statistics);
 
 	}
 
 	public void parameterChanged(int index, String newVal) {
 		if (rawDataR == null) return;
 
-		int newNumBins = Integer.parseInt(newVal); 
+		int newNumBins = Integer.parseInt(newVal);
 
 		if( newNumBins > 1 ) {
 
-			numBins = newNumBins; 
+			numBins = newNumBins;
 			refreshHistogram();
 		}
 

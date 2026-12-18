@@ -13,6 +13,20 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class PlotTickTest {
+    @ParameterizedTest @ValueSource(doubles={4.8e9, 4.8e-9})
+    void largeAndSmallHistogramRangesHaveReadableTickWidths(double bound) {
+        var plot = new PlottingMath(570, 360, 20);
+        plot.formatter = NumberFormat.getNumberInstance(Locale.ROOT);
+        plot.setWindow(new double[]{-bound, bound}, new double[]{0, 1});
+        plot.createTicksX();
+        assertTrue(plot.getTicksXLabels().size() >= 4);
+        for (String label : plot.getTicksXLabels()) {
+            assertTrue(label.length() <= 7, label);
+            double value = Double.parseDouble(label);
+            assertTrue(Math.abs(value) > 0 && Math.abs(value) <= bound);
+        }
+    }
+
     // Fail fast if a future zero step keeps adding labels. Never fill the test JVM's heap.
     private PlottingMath plot(int size) {
         var plot = new PlottingMath(size, size, 0);

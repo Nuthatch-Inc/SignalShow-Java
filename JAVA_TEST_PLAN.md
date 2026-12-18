@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 06:16 Pacific December 18 the weekly allowance had
-65% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 06:29 Pacific December 18 the weekly allowance had
+64% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -89,9 +89,12 @@ as 1.2340. Reopening project files preserves the original bits.
 passed with 2,463 tests and eleven packaged desktop exercises. DC is
 independent of the low band on odd images. The ideal control names its
 half-width and a Gaussian scale must be positive.
-The inventory covers 191 of 193 scenarios and all 135 numerical entries
-within the stated scopes. Next compare Histogram standard deviation
-with Chirplet and test signs at Sinc zeros in both origins.
+[Histogram readings](docs/audit/evidence/2026-12-18-histogram-readings.md)
+passed 2,469 tests and eleven packaged desktop checks. Both channels use
+the population deviation and keep their full counts when changing bins.
+The inventory covers 193 of 195 scenarios and all 135 numerical entries
+within the stated scopes. Next test Sinc crossings through Signum and
+Invert in both origins, followed by chirp phase.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then

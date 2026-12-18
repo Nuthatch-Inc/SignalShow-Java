@@ -439,9 +439,13 @@ public class PlottingMath {
 
 		formatter.setMaximumFractionDigits( power >= 0  ? 0 : (int)Math.abs( power ) );
 
+		// Wide channel ranges and very small samples otherwise make adjacent
+		// histogram labels overlap. Keep the scale explicit at both extremes.
+		NumberFormat horizontal = (power >= 5 || power < -4) && formatter instanceof DecimalFormat decimal
+				? new DecimalFormat("0.##E0", decimal.getDecimalFormatSymbols()) : formatter;
 		double gap = size * xScaleFactor;
 		if (!validGap(gap, origin[0])) return;
-		int maxX = width + 2 * offset;
+		int maxX = width + offset;
 		double label = size; 
 
 		//draw positive x tick marks: may need to go while less than something relating to windowmax.
@@ -449,7 +453,7 @@ public class PlottingMath {
 		while( markX < maxX ) {
 
 			ticksXLocations.add( (int)markX );
-			ticksXLabels.add( formatter.format( label ) ); 
+			ticksXLabels.add( horizontal.format( label ) );
 
 			markX += gap;
 			label+=size;
@@ -462,7 +466,7 @@ public class PlottingMath {
 		while( markX >= offset ) {
 
 			ticksXLocations.add( (int)markX ); 
-			ticksXLabels.add( formatter.format( label ) ); 
+			ticksXLabels.add( horizontal.format( label ) );
 
 			markX -= gap;
 			label -= size;

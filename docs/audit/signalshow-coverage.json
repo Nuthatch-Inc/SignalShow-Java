@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified DC on odd images, cutoff controls, real and imaginary reconstruction, filter settings and compact views. Next check histogram statistics and Sinc signs.",
+    "state": "Verified both histogram channels, population statistics, cursor and bin boundaries. Next verify Sinc crossings through Invert, then chirp phase.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 06:16 Pacific, 65% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 06:29 Pacific, 64% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -5358,7 +5358,8 @@
         "overview-lifecycle-2026-12-18",
         "poisson-noise-2026-12-18",
         "binomial-and-compact-2026-12-18",
-        "noise-controls-2026-12-18"
+        "noise-controls-2026-12-18",
+        "histogram-readings-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -6922,6 +6923,45 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "frequency-displays-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-histogram-population",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Compare the spread in two channels",
+      "steps": [
+        "Generate 32 alternating values of 1 − 2i and 3 + 2i.",
+        "Open Histogram and inspect the mean and standard deviation.",
+        "Change the number of bins. Try a single sample."
+      ],
+      "expected": "Means 2 and 0, deviations 1 and 2. One point has zero deviation.",
+      "scope": "Generated curves, long-valued complex images and comparisons with Chirplet.",
+      "summary": "Read all four accessible labels and full tooltips in a compact desktop window. Both channels retained their counts.",
+      "environment": "M4 Pro, JDK 25, 800 by 600 Swing checks and headless arithmetic.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "histogram-readings-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-histogram-edges",
+      "area": "usage",
+      "priority": "P1",
+      "status": "checked",
+      "title": "Place a value on a histogram boundary",
+      "steps": [
+        "Use ten bins from 0 to 1. Include 0.3 and its nearest representable neighbors.",
+        "Compare bin assignments with the plotted intervals and inspect the last endpoint."
+      ],
+      "expected": "A boundary belongs to the bar on the right. The final bar includes 1.",
+      "scope": "Decimal crossings, large finite bounds and bin edits with the cursor active.",
+      "summary": "Counts and assignments used the same edges. Bin edits preserved the total on curves and images.",
+      "environment": "M4 Pro, JDK 25, 800 by 600 Swing checks and headless arithmetic.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "histogram-readings-2026-12-18"
       ]
     }
   ],
@@ -9718,6 +9758,18 @@
         "src/test/java/signals/demo/FrequencyImageWorkflowTest.java",
         "src/test/java/signals/core/FrequencyDemoWorkflowTest.java",
         "src/test/java/signals/core/MathExtremaTest.java"
+      ]
+    },
+    "histogram-readings-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, 800 by 600 Swing checks and headless arithmetic.",
+      "summary": "Verified the population mean and deviation against Chirplet on 624 channels. Recovered single points and small spreads. Read both rows, changed bins and moved the cursor on curves and images.",
+      "limits": "Finite inputs, Mac labels and layout. Timed panel setup separately from paint.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-histogram-readings.md",
+        "scripts/HistogramDesktopCheck.java",
+        "src/test/java/signals/core/HistogramViewWorkflowTest.java",
+        "src/test/java/signals/gui/plot/PlotTickTest.java"
       ]
     }
   },

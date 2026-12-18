@@ -10,6 +10,7 @@ import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import signals.operation.Histogram;
 import signals.gui.Borders;
 import signals.gui.Colors;
 import signals.gui.ParameterEditor;
@@ -71,6 +72,43 @@ class HistogramViewWorkflowTest {
       panel.setPlot(real);
       assertEquals(1,panel.getNumberPlots());
     });
+  }
+
+  @Test void usePopulationDeviationsIncludingSingleSamples() {
+    var real = Histogram.statistics(new double[]{1,3});
+    var imaginary = Histogram.statistics(new double[]{-2,2});
+    assertEquals(2, real.mean());
+    assertEquals(1, real.deviation());
+    assertEquals(0, imaginary.mean());
+    assertEquals(2, imaginary.deviation());
+    assertEquals(0, Histogram.statistics(new double[]{-2}).deviation());
+  }
+
+  @Test void aRoundedMeanDoesNotIncreaseTheSpread() {
+    double base = 0x1p53;
+    assertEquals(1, Histogram.statistics(new double[]{base, base + 2}).deviation());
+    assertEquals(1e-200, Histogram.statistics(new double[]{-1e-200,1e-200}).deviation(), 1e-215);
+    assertEquals(1e200, Histogram.statistics(new double[]{-1e200,1e200}).deviation(), 1e185);
+  }
+
+  @Test void everyHistogramEdgeBelongsToTheBarOnItsRight() {
+    double[] edges = Histogram.binIndices(10, 0, 1);
+    assertArrayEquals(new double[]{0,.1,.2,.3,.4,.5,.6,.7,.8,.9}, edges);
+    for (int i=1; i<edges.length; i++) {
+      var input = new double[]{Math.nextDown(edges[i]), edges[i], Math.nextUp(edges[i])};
+      var expected = new double[10];
+      expected[i-1] = 1;
+      expected[i] = 2;
+      assertArrayEquals(new int[]{i-1,i,i}, Histogram.binTag(input, 10, 0, 1));
+      assertArrayEquals(expected, Histogram.histogram(input, 10, 0, 1));
+    }
+  }
+
+  @Test void aFiniteValueRangeCanExceedDoubleMax() {
+    var samples = new double[]{-1e308,-5e307,0,5e307,1e308};
+    assertArrayEquals(new double[]{-1e308,-5e307,0,5e307}, Histogram.binIndices(4, -1e308, 1e308));
+    assertArrayEquals(new double[]{1,1,1,2}, Histogram.histogram(samples, 4, -1e308, 1e308));
+    assertArrayEquals(new int[]{0,1,2,3,3}, Histogram.binTag(samples, 4, -1e308, 1e308));
   }
 
   private static Function image(boolean nonnegativeImaginary) {
