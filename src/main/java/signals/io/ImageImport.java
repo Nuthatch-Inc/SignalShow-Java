@@ -2,6 +2,8 @@ package signals.io;
 
 import java.awt.color.ColorSpace;
 import java.awt.image.BufferedImage;
+import java.awt.image.ComponentColorModel;
+import java.awt.image.DataBuffer;
 import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
@@ -41,8 +43,10 @@ public final class ImageImport {
         TextImport.checkCancelled();
         try (var stream = ImageIO.createImageInputStream(file)) {
             if (stream == null) throw new IOException("Cannot open this image.");
+            var portable = PortableImageImport.tryRead(stream);
+            if (portable != null) return portable;
             var readers = ImageIO.getImageReaders(stream);
-            if (!readers.hasNext()) throw new IOException("Unsupported image format. Try PNG, TIFF or JPEG.");
+            if (!readers.hasNext()) throw new IOException("Unsupported image format. Try PNG, TIFF, JPEG, PBM, PGM or PPM.");
             ImageReader reader = readers.next();
             try {
                 reader.setInput(stream, true, true);
@@ -53,12 +57,19 @@ public final class ImageImport {
                 int left = (side - width) / 2, top = (side - height) / 2;
                 double[] values = new double[side * side];
                 boolean gray = image.getColorModel().getColorSpace().getType() == ColorSpace.TYPE_GRAY;
+                // getRGB quantizes even a 16-bit source to eight bits. Preserve
+                // distinctions in an unassociated sRGB red channel while keeping
+                // the 0–255 range used by existing color image calculations.
+                boolean wideRed = image.getColorModel() instanceof ComponentColorModel model
+                        && model.getColorSpace().isCS_sRGB() && !model.isAlphaPremultiplied()
+                        && model.getTransferType() == DataBuffer.TYPE_USHORT && model.getComponentSize(0) == 16;
                 double[] row = new double[width];
-                int[] rgb = gray ? null : new int[width];
+                int[] rgb = gray || wideRed ? null : new int[width];
                 for (int y = 0; y < height; y++) {
                     TextImport.checkCancelled();
-                    if (gray) {
+                    if (gray || wideRed) {
                         image.getRaster().getSamples(0, y, width, 1, 0, row);
+                        if (wideRed) for (int x = 0; x < width; x++) row[x] /= 257.0;
                     } else {
                         image.getRGB(0, y, width, 1, rgb, 0, width);
                         for (int x = 0; x < width; x++) row[x] = (rgb[x] >>> 16) & 0xff;

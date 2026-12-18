@@ -12,9 +12,19 @@
 1 2 3
 4 5 6</pre>
 
- <p>Choose <b>Load Image</b> to open an image such as a PNG, TIFF or JPEG.
- SignalShow reads grayscale values directly. For color images it uses
- the red channel on a scale from 0 to 255.</p>
+ <p>Choose <b>Load Image</b> for PNG, TIFF, JPEG or one portable bitmap
+ (PBM), graymap (PGM) or pixmap (PPM). Plain and binary forms work.
+ In a bitmap, black gives 0 and white gives 1. A grayscale image
+ keeps its sample values. A 16-bit PGM can range from 0 to 65535.</p>
+
+ <p>For color images SignalShow reads the red channel on a scale from
+ 0 to 255. A 16-bit sRGB red value of 257 gives 1. A value of 258
+ gives about 1.0039. PPM uses the maximum in the file header.</p>
+
+ <p>To compare with Chirplet, choose Red Channel for a color image.
+ Multiply Chirplet's values by 255 for color or by the file's maximum
+ for a PGM. Use an opaque square image with matching dimensions to
+ avoid differences from transparency and resizing.</p>
 
  <p>Both commands center the pixels on the smallest square grid with a
  power-of-two side that holds the image. SignalShow fills empty positions

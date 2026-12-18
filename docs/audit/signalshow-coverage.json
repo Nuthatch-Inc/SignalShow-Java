@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified rectangular FFT inspection from thumbnail to exact component and project file. Next check single frequencies in the demos and high-depth image inputs.",
+    "state": "Verified portable image scales, a 16-bit color threshold and actual Chirplet TXT imports. Next check the two frequency demonstrations.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 08:10 Pacific, 56% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 08:11 Pacific, 56% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3454,7 +3454,8 @@
       "scope": "Five programmatic image cases plus rectangular text padding; native Roger JPEG/TIFF and TIFF threshold. Imported-image edits/resampling are tracked separately.",
       "evidence": [
         "image-import-2026-10-13",
-        "image-guides-2026-12-18"
+        "image-guides-2026-12-18",
+        "portable-images-2026-12-18"
       ],
       "summary": "Modern-Java JPEG decoding and undersized padding repaired. Six focused cases and the 463-test package pass; native TIFF import and threshold match every saved pixel.",
       "environment": "macOS arm64, JDK 25; programmatic and native packaged app",
@@ -4111,7 +4112,8 @@
         "image-import-2026-10-13",
         "import-edit-2026-10-13",
         "directional-reuse-2026-10-13",
-        "image-guides-2026-12-18"
+        "image-guides-2026-12-18",
+        "portable-images-2026-12-18"
       ],
       "summary": "Amplitude, translation, size and crop now affect imported samples and linked threshold results. Nine regressions and all native TIFF export pixels pass; preview refresh and committed crop across Plot/Edit are verified.",
       "environment": "macOS arm64, JDK 25",
@@ -5803,12 +5805,13 @@
       "scope": "Swing editor controls, synthetic complex samples, project restoration and plot calculations for odd, even, mixed and singleton dimensions.",
       "summary": "BUG-086 fixed. The 95 × 63 editor previously reverted to 2 × 2. Index +47 now maps to pixel 255 on a 256-pixel plot.",
       "evidence": [
-        "import-editors-2026-12-17"
+        "import-editors-2026-12-17",
+        "portable-images-2026-12-18"
       ],
       "status": "checked",
       "priority": "P0",
       "environment": "macOS arm64, Java 25, headless Swing, 160 MiB test heap",
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-rename-linked-samples",
@@ -6319,7 +6322,8 @@
       "summary": "Exact pixel counts, size limits, channels, orientation, retained settings and project samples passed.",
       "evidence": [
         "sample-import-2026-12-18",
-        "file-fidelity-2026-12-18"
+        "file-fidelity-2026-12-18",
+        "portable-images-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -6774,7 +6778,8 @@
       "evidence": [
         "complex-components-2026-12-18",
         "chirp-phase-2026-12-18",
-        "compound-selection-2026-12-18"
+        "compound-selection-2026-12-18",
+        "portable-images-2026-12-18"
       ]
     },
     {
@@ -7232,6 +7237,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "spectrum-previews-2026-12-18"
+      ]
+    },
+    {
+      "id": "files-portable-image-levels",
+      "area": "files",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Keep two neighboring levels when loading a measured image",
+      "steps": [
+        "Choose Load Image on a Data term. Load a PGM and an RGB PNG with alternating 2560 and 2561 values.",
+        "Set a threshold between the two levels on the grayscale or red scale, then export both sample channels."
+      ],
+      "expected": "The checkerboard survives. No values come from green, blue, or padded positions.",
+      "scope": "Plain and binary portable readers, generated ramps, file choosers and 128 by 64 images.",
+      "summary": "All 65,536 values survived both ramps. A full read of the exported channels agreed with all 16,384 real and imaginary positions for each test file.",
+      "environment": "M4 Pro, JDK 25. Generated ramps and actual browser exports in a disposable home.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "portable-images-2026-12-18"
       ]
     }
   ],
@@ -10147,6 +10171,18 @@
         "src/test/java/signals/core/FourierViewWorkflowTest.java",
         "src/test/java/signals/gui/plot/SpectrumPreviewTest.java",
         "src/main/resources/operationdoc/fft.html"
+      ]
+    },
+    "portable-images-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25. Generated ramps and actual browser exports in a disposable home.",
+      "summary": "Preserved adjacent codes in high-depth color images and loaded six portable formats. Threshold and channel exports agreed. Six Chirplet files matched via Import Complex Samples.",
+      "limits": "Component sRGB 16-bit, single images, generated measurements and local desktop controls. Camera calibration and hardware remain separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-portable-images.md",
+        "scripts/ImageDesktopCheck.java",
+        "src/test/java/signals/io/PortableImageImportTest.java",
+        "src/main/resources/functiondoc/data2D.html"
       ]
     }
   },

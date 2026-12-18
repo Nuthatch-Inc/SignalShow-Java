@@ -30,7 +30,10 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
             sampledProfile();
             var originalSize=Core.getFrame().getSize();
             Core.getFrame().setSize(800,600);
-            try { importTiff(); } finally { Core.getFrame().setSize(originalSize); }
+            try {
+                importTiff();
+                importAdjacentLevels();
+            } finally { Core.getFrame().setSize(originalSize); }
             phasePrecision();
             chooseImageFamily();
         });
@@ -385,11 +388,37 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
         for(int y=0;y<H;y++) for(int x=0;x<W;x++) raster.setSample(x,y,0,value(x,y));
         var path = home.resolve("fractional.tif").toFile();
         check(ImageIO.write(new BufferedImage(colors,raster,false,null),"TIFF",path),"floating-point TIFF fixture");
+        checkImage(path, "TIFF", .5, ImageDesktopCheck::value);
+    }
+
+    static void importAdjacentLevels() throws Exception {
+        var pgm = home.resolve("adjacent.pgm");
+        var png = home.resolve("red.png");
+        var colors = new ComponentColorModel(ColorSpace.getInstance(ColorSpace.CS_sRGB), false, false,
+                Transparency.OPAQUE, DataBuffer.TYPE_USHORT);
+        var rgb = Raster.createInterleavedRaster(DataBuffer.TYPE_USHORT, W, H, 3, null);
+        try (var file = new java.io.DataOutputStream(Files.newOutputStream(pgm))) {
+            file.writeBytes("P5\n" + W + " " + H + "\n65535\n");
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
+                int level = 2560 + (x + y) % 2;
+                file.writeShort(level);
+                rgb.setPixel(x, y, new int[]{level, 5000, 40000});
+            }
+        }
+        check(ImageIO.write(new BufferedImage(colors, rgb, false, null), "PNG", png.toFile()), "16-bit RGB fixture");
+        checkImage(pgm.toFile(), "PGM", 2560.5, (x, y) -> 2560 + (x + y) % 2);
+        checkImage(png.toFile(), "PNG", 2560.5 / 257, (x, y) -> (2560 + (x + y) % 2) / 257.0);
+    }
+
+    interface Sample { double at(int x, int y); }
+
+    static void checkImage(java.io.File path, String kind, double cutoff,
+            Sample sample) throws Exception {
         var term = (DataFunctionTerm2D)new DataFunctionTerm2D().getDefaultInstance();
         term.setWidth(W);
         term.setHeight(W);
         var other = (Function2D)FunctionFactory.createFunction2D(new double[W*W],new double[W*W],true,"zero",W,W);
-        var source = new RealImagFunction2D(part(term),other.getPartB(),"TIFF import",W,W,true);
+        var source = new RealImagFunction2D(part(term),other.getPartB(),kind + " import",W,W,true);
         Core.addToMainList(source);
         click("Edit Real Part");
         Core.getFrame().validate();
@@ -403,7 +432,7 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
                 var chooser = find(d,JFileChooser.class);
                 if (chooser != null) {
                     chooser.setSelectedFile(path);
-                    check(path.equals(chooser.getSelectedFile()),"selected test TIFF");
+                    check(path.equals(chooser.getSelectedFile()),"selected test " + kind);
                     approved[0] = true;
                     chooser.approveSelection();
                 }
@@ -424,23 +453,23 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
         Core.getFrame().validate();
         var panel=find(Core.getGUI().getContent(),signals.gui.datagenerator.InteractiveFunctionTerm2DDisplay.class);
         check(panel!=null && panel.isShowing() && panel.getWidth()>0 &&
-            panel.getVisibleRect().equals(new Rectangle(panel.getSize())),"compact TIFF preview");
+            panel.getVisibleRect().equals(new Rectangle(panel.getSize())),"compact " + kind + " preview");
         var axes=(JComponent)panel.getComponent(0);
-        check(axes.getVisibleRect().equals(new Rectangle(axes.getSize())),"compact TIFF axes");
+        check(axes.getVisibleRect().equals(new Rectangle(axes.getSize())),"compact " + kind + " axes");
         var raw = source.getReal().clone();
         var real = expression((RealOp)new RealOp().getDefaultInstance(),source);
         var threshold = (ThresholdOp)new ThresholdOp().getDefaultInstance();
-        threshold.setValue(2,.5);
+        threshold.setValue(2,cutoff);
         var out = expression(threshold,real).getFunction();
         for(int n=0;n<W*W;n++) {
             int x=n%W,y=n/W-(W-H)/2;
-            double expected = y<0 || y>=H ? 0 : value(x,y);
-            near(raw[n],expected,"loaded TIFF");
-            near(out.getReal()[n],expected>=.5 ? 1 : 0,"thresholded TIFF");
-            near(out.getImaginary()[n],0,"thresholded TIFF imaginary");
+            double expected = y<0 || y>=H ? 0 : sample.at(x,y);
+            near(raw[n],expected,"loaded " + kind);
+            near(out.getReal()[n],expected>=cutoff ? 1 : 0,"thresholded " + kind);
+            near(out.getImaginary()[n],0,"thresholded imaginary part of " + kind);
         }
-        System.out.println("PASS floating-point TIFF through Load Image and linked Real and Threshold, 16,384 outputs");
-        var dest = home.resolve("threshold.txt");
+        System.out.println("PASS " + kind + " through Load Image and linked Real and Threshold, 16,384 outputs");
+        var dest = home.resolve(kind + "-threshold.txt");
         var submit = new Timer(25,e -> {
             for (Window w : Window.getWindows()) if (w instanceof signals.gui.SaveComplexDialog d && d.isShowing()) {
                 ((Timer)e.getSource()).stop();
@@ -462,7 +491,7 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
             check(tokens.length==W,"row length");
             for (String token : tokens) {
                 int x=count%W, y=count/W-(W-H)/2;
-                double expected = y>=0 && y<H && value(x,y)>=.5 ? 1 : 0;
+                double expected = y>=0 && y<H && sample.at(x,y)>=cutoff ? 1 : 0;
                 near(Double.parseDouble(token),expected,"exported sample");
                 count++;
             }
