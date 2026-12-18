@@ -34,7 +34,7 @@ The [library previews and 2048 × 1024 desktop example](docs/audit/evidence/2026
 passed 2,114 tests and three packaged desktop exercises. The matrix
 at that point tracked 169 scenarios, 166 checked. [File recovery](docs/audit/evidence/2026-12-18-memory-recovery.md)
 passed with 128 and 160 MiB test heaps. The package passed 2,116 tests.
-167 of 169 scenarios now have checks. [Editable numbers](docs/audit/evidence/2026-12-18-parameter-precision.md)
+That checkpoint covered 167 of 169 scenarios. [Editable numbers](docs/audit/evidence/2026-12-18-parameter-precision.md)
 kept the same complex samples on commit and reopen. All 2,121 tests and
 the extended image desktop check passed. The five [new image choices](docs/audit/evidence/2026-12-18-image-choices.md)
 now have names and fit the tested compact windows. The package passed
@@ -44,8 +44,11 @@ the waveform and image desktop checks. The [impulse checks](docs/audit/evidence/
 covered the four generators through Help, pointer edits and project reopen.
 The local package passed 2,136 tests. [Small plots](docs/audit/evidence/2026-12-18-plot-precision.md)
 now preserve the position of a dragged peak. The package passed 2,148
-tests. Next compare cursor readings with the samples and try the padded
-sides of a rectangular image.
+tests. The [cursor and keyboard checks](docs/audit/evidence/2026-12-18-cursor-readings.md)
+cover both origins, all four panels, padded image boundaries, small
+values and changing the bin count. All 2,161 tests passed in the package.
+The current inventory covers 168 of 170 scenarios.
+Next verify long equations in the overview and inspect repeated view changes.
 Physical keyboard, VoiceOver and Windows remain separate.
 
 ## Earlier scopes

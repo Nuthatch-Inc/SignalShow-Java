@@ -6,13 +6,19 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.LayoutManager;
+import java.awt.event.ActionEvent;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 
+import javax.swing.AbstractAction;
+import javax.swing.KeyStroke;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 
+import signals.core.Constants;
 import signals.core.Core;
 import signals.core.Deconstructable;
 import signals.core.Function;
@@ -76,10 +82,17 @@ public abstract class FunctionOverviewPanel extends JPanel implements MouseListe
 			
 			plots[i].setBorder( Core.getBorders().getUnselectedFrameTransparent() );
 			plots[i].addMouseListener( this );
+			configurePlotKeys(i);
 			thumbnailPanel.add( plots[i] );
 		}
 		
-		plotPanel.add( thumbnailPanel, THUMBNAIL ); 
+		largePlotPanel.getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
+				.put(KeyStroke.getKeyStroke("ESCAPE"), "overview");
+		largePlotPanel.getActionMap().put("overview", new AbstractAction() {
+			@Override public void actionPerformed(ActionEvent event) { updatePlots(); }
+		});
+
+		plotPanel.add( thumbnailPanel, THUMBNAIL );
 		plotPanel.add( largePlotPanel, FULLSCREEN );
 		cardlayout.show( plotPanel, THUMBNAIL );
 		
@@ -90,6 +103,26 @@ public abstract class FunctionOverviewPanel extends JPanel implements MouseListe
 		
 	}
 	
+	private void configurePlotKeys(int index) {
+		var plot = plots[index];
+		plot.setFocusable(true);
+		plot.getAccessibleContext().setAccessibleName(Constants.partLabel(parts[index]) + " plot");
+		plot.getAccessibleContext().setAccessibleDescription("Press Enter to expand the plot and Escape to return.");
+		plot.addFocusListener(new FocusAdapter() {
+			@Override public void focusGained(FocusEvent e) {
+				plot.setBorder(Core.getBorders().getSelectedFrame());
+			}
+			@Override public void focusLost(FocusEvent e) {
+				plot.setBorder(Core.getBorders().getUnselectedFrameTransparent());
+			}
+		});
+		plot.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "expand");
+		plot.getInputMap().put(KeyStroke.getKeyStroke("SPACE"), "expand");
+		plot.getActionMap().put("expand", new AbstractAction() {
+			@Override public void actionPerformed(ActionEvent e) { expand(index); }
+		});
+	}
+
 	public void deconstruct() {
 		
 		cardlayout = null;
@@ -205,7 +238,8 @@ public abstract class FunctionOverviewPanel extends JPanel implements MouseListe
 	}
 
 	public void mouseExited(MouseEvent e) {
-		((JComponent) e.getSource()).setBorder( Core.getBorders().getUnselectedFrameTransparent() );
+		if (!e.getComponent().isFocusOwner())
+			((JComponent)e.getSource()).setBorder(Core.getBorders().getUnselectedFrameTransparent());
 	}
 
 	public void showThumbnails() {
@@ -217,35 +251,37 @@ public abstract class FunctionOverviewPanel extends JPanel implements MouseListe
 	public void mouseReleased(MouseEvent e) {}
 	
 	public void mousePressed(MouseEvent e) {
-		
-		//find out which plot was clicked
-		for( int i=0; i < parts.length; i++ ) {
-			
-			if( e.getSource().equals( plots[i] )) {
-				
-				//show a large plot
-				largePlotPanel.removeAll(); 
-				largeSelectedIndex = i;
-				setLargePlot( parts[i] ); 
-				largePlotPanel.setLogMagnitude(plots[i].isLogMagnitude());
-				largePlotPanel.setPhaseUnwrapped(plots[i].isPhaseUnwrapped());
-				largePlotPanel.setSquaredMagnitude(plots[i].isSquaredMagnitude());
-				cardlayout.show( plotPanel, FULLSCREEN );
-				break;
+		for (int i = 0; i < plots.length; i++) {
+			if (e.getSource() == plots[i]) {
+				expand(i);
+				return;
 			}
 		}
-		
 	}
-	
+
+	private void expand(int index) {
+		if (function == null || largeSelectedIndex != -1) return;
+		largePlotPanel.removeAll();
+		largeSelectedIndex = index;
+		setLargePlot(parts[index]);
+		largePlotPanel.setLogMagnitude(plots[index].isLogMagnitude());
+		largePlotPanel.setPhaseUnwrapped(plots[index].isPhaseUnwrapped());
+		largePlotPanel.setSquaredMagnitude(plots[index].isSquaredMagnitude());
+		cardlayout.show(plotPanel, FULLSCREEN);
+		largePlotPanel.focusCursorButton();
+	}
+
 	public abstract void setLargePlot( Part part ); 
 	
 	public abstract void refreshSmallPlots(); 
 
 	public void updatePlots() {
-		
+		if (largeSelectedIndex == -1) return;
+		var previous = plots[largeSelectedIndex];
 		plots[largeSelectedIndex].setLogMagnitude(largePlotPanel.isLogMagnitude());
 		plots[largeSelectedIndex].setSquaredMagnitude(largePlotPanel.isSquaredMagnitude());
 		plots[largeSelectedIndex].setPhaseUnwrapped(largePlotPanel.isPhaseUnwrapped());
 		showThumbnails();
+		previous.requestFocusInWindow();
 	}
 }

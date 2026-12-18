@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Checked small Gaussian peaks through dragging, FFT and project save. Next verify cursor readouts and rectangular image padding.",
+    "state": "Verified plot expansion, readouts and histogram navigation. Next inspect long equations in compact windows and memory across view changes.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 03:07 Pacific, 80% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 03:17 Pacific, 79% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3166,7 +3166,8 @@
         "usage1d-2026-10-13",
         "square-wave-2026-12-18",
         "impulses-2026-12-18",
-        "peak-editor-2026-12-18"
+        "peak-editor-2026-12-18",
+        "cursor-readings-2026-12-18"
       ],
       "summary": "Native sine and rectangle parameters, multiplication/threshold/Real chain, result plots and source edits pass; all samples verified.",
       "environment": "macOS arm64/JDK 25; 497-test package",
@@ -5077,11 +5078,12 @@
       "expected": "Cursor coordinates and values match the currently displayed image and edits.",
       "scope": "Actual overview controls, image data, cursor readout and source-result refresh; native interaction remains separate.",
       "evidence": [
-        "image-cursor-2026-10-14"
+        "image-cursor-2026-10-14",
+        "cursor-readings-2026-12-18"
       ],
       "summary": "BUG-067 fixed: stale cursor values after channel/options/source edits; four ordinary image-growth cases threw array bounds exceptions. All 43 affected checks pass.",
       "environment": "macOS arm64; JDK 25; headless actual overview/cursor/option controls",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "math-phase-detour-origins",
@@ -5139,9 +5141,10 @@
       "summary": "BUG-069 fixed: selecting a function with saved Histogram state left another document visible. Twelve original failures; all 43 affected tests pass.",
       "environment": "macOS arm64; JDK 25; saved-view dispatch and actual histogram/overview components",
       "evidence": [
-        "histogram-restore-2026-10-14"
+        "histogram-restore-2026-10-14",
+        "cursor-readings-2026-12-18"
       ],
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-accessible-image-edits",
@@ -6205,6 +6208,26 @@
       ],
       "environment": "Mac M4 Pro, JDK 25, Swing event thread in a headless JVM and a separate 1536 MiB packaged desktop run.",
       "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-overview-cursor-actions",
+      "area": "usage",
+      "priority": "P1",
+      "status": "checked",
+      "title": "Expand and read four channels, then change the histogram",
+      "steps": [
+        "Expand each plot with Enter or Space. Activate the cursor and return with Escape.",
+        "Try a small signal peak and a rectangular image with numbered pixels. Drag to the padded margin.",
+        "Move to the maximum bin and reduce the bin count."
+      ],
+      "expected": "The label and cursor identify the same sample or bin. Navigation stays within the grid.",
+      "scope": "Centered and corner origins, single and overlaid curves, images and a histogram in the native Swing application and component fixtures.",
+      "summary": "All four panels returned in 16 packaged cases. Regressions include nonzero small values, rectangular edges and a change from 30 bins to 3.",
+      "environment": "macOS arm64, JDK 25, generated inputs.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "cursor-readings-2026-12-18"
+      ]
     }
   ],
   "evidence": {
@@ -8751,6 +8774,18 @@
         "src/test/java/signals/core/PlotPrecisionWorkflowTest.java",
         "scripts/PeakDesktopCheck.java",
         "src/main/resources/functiondoc/gaus.html"
+      ]
+    },
+    "cursor-readings-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25 with Swing controls and a disposable package window.",
+      "summary": "All 2,048 test pixels, 16 expanded panels, small peaks and changing histogram bins now report the expected values.",
+      "limits": "Registered key actions, local mouse events and accessible names. No physical device, speech or Windows acceptance.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-cursor-readings.md",
+        "scripts/CursorDesktopCheck.java",
+        "src/test/java/signals/core/CursorReadingWorkflowTest.java",
+        "src/test/java/signals/core/ImageInspectionWorkflowTest.java"
       ]
     }
   },

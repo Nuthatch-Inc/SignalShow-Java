@@ -6,12 +6,10 @@ import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
-import java.text.NumberFormat;
 import java.util.ArrayList;
 
 import javax.swing.AbstractAction;
 import javax.swing.Box;
-import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -19,6 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 
 import signals.core.Core;
+import signals.core.StringConversions;
 import signals.core.Deconstructable;
 import signals.core.SourceData2D;
 import signals.core.Constants.Part;
@@ -110,19 +109,13 @@ public class ImageCursorPanel extends DisplayCursorPanel implements Deconstructa
 		yDimension =  data.getDimensionY();
 		graphic.setImage( data.getData(), xDimension, yDimension, data.isZeroCentered() ); 
 		
-		if( data.isZeroCentered() ) {
-			
-			xOffset = Math.max( 0, (yDimension - xDimension) / 2 ); 
-			yOffset = Math.max( 0, (xDimension - yDimension) / 2 ); 
-			
-		} else {
-			
-			xOffset = 0;
-			yOffset = Math.max( 0, (xDimension - yDimension) );
-		}
-		
-		
-		int dimension = Math.max( data.getDimensionX(), data.getDimensionY() );
+		// The display is square. The source occupies only its actual rows
+		// and columns, measured from the lower left in both indexing modes.
+		int dimension = Math.max(xDimension, yDimension);
+		xOffset = data.isZeroCentered() ? dimension / 2 - xDimension / 2 : 0;
+		yOffset = data.isZeroCentered() ? dimension / 2 - yDimension / 2 : 0;
+		cursorIndexX = xOffset + xDimension / 2;
+		cursorIndexY = yOffset + yDimension / 2;
 		indices = Indices.indices1D(dimension, data.isZeroCentered() );
 
 		if( hasToolBar ) { 
@@ -214,15 +207,15 @@ public class ImageCursorPanel extends DisplayCursorPanel implements Deconstructa
 		refreshTitleBar();
 	}
 
-	public void setCursorLocationX( double location ) {
-
-		cursorIndexX = (int)(Math.max( 0, Math.min(location, indices.length-1)));
+	public void setCursorLocationX(double location) {
+		cursorIndexX = Math.clamp((int)location, xOffset, xOffset + xDimension - 1);
+		graphic.setCursorLocationX(cursorIndexX);
 		setCursorLabels();
 	}
 
-	public void setCursorLocationY( double location ) {
-
-		cursorIndexY = (int)(Math.max( 0, Math.min(location, indices.length-1)));
+	public void setCursorLocationY(double location) {
+		cursorIndexY = Math.clamp((int)location, yOffset, yOffset + yDimension - 1);
+		graphic.setCursorLocationY(cursorIndexY);
 		setCursorLabels();
 	}
 
@@ -236,8 +229,8 @@ public class ImageCursorPanel extends DisplayCursorPanel implements Deconstructa
 		public void actionPerformed(ActionEvent e) {
 
 			graphic.addMouseListeners();
-			cursorIndexX = indices.length / 2; //center index
-			cursorIndexY = indices.length / 2; //center index
+			cursorIndexX = xOffset + xDimension / 2;
+			cursorIndexY = yOffset + yDimension / 2;
 			graphic.setCursorLocationX( cursorIndexX );
 			graphic.setCursorLocationY( cursorIndexY );
 			graphic.setCursorOn( true );
@@ -263,13 +256,7 @@ public class ImageCursorPanel extends DisplayCursorPanel implements Deconstructa
 
 		public void actionPerformed(ActionEvent e) {
 
-			int newCursorIndex = cursorIndexX - 1; 
-			if( (newCursorIndex - xOffset ) >= 0 ) {
-
-				cursorIndexX = newCursorIndex; 
-				graphic.setCursorLocationX( cursorIndexX );
-				setCursorLabels(); 
-			} 
+			setCursorLocationX(cursorIndexX - 1);
 
 		} 
 
@@ -285,13 +272,7 @@ public class ImageCursorPanel extends DisplayCursorPanel implements Deconstructa
 
 		public void actionPerformed(ActionEvent e) {
 
-			int newCursorIndex = cursorIndexX + 1; 
-			if( (newCursorIndex-xOffset) < indices.length ) {
-
-				cursorIndexX = newCursorIndex; 
-				graphic.setCursorLocationX( cursorIndexX );
-				setCursorLabels(); 
-			}
+			setCursorLocationX(cursorIndexX + 1);
 		} 
 
 	}
@@ -305,13 +286,7 @@ public class ImageCursorPanel extends DisplayCursorPanel implements Deconstructa
 
 		public void actionPerformed(ActionEvent e) {
 
-			int newCursorIndex = cursorIndexY + 1; 
-			if( (newCursorIndex+yOffset) < indices.length ) {
-
-				cursorIndexY = newCursorIndex; 
-				graphic.setCursorLocationY( cursorIndexY );
-				setCursorLabels(); 
-			} 
+			setCursorLocationY(cursorIndexY + 1);
 
 		} 
 
@@ -327,13 +302,7 @@ public class ImageCursorPanel extends DisplayCursorPanel implements Deconstructa
 
 		public void actionPerformed(ActionEvent e) {
 
-			int newCursorIndex = cursorIndexY - 1; 
-			if( (newCursorIndex+yOffset) >= 0 ) {
-
-				cursorIndexY = newCursorIndex; 
-				graphic.setCursorLocationY( cursorIndexY );
-				setCursorLabels(); 
-			}
+			setCursorLocationY(cursorIndexY - 1);
 		} 
 
 	}
@@ -344,37 +313,16 @@ public class ImageCursorPanel extends DisplayCursorPanel implements Deconstructa
 	}
 
 	public void setCursorLabels() {
-	
-		NumberFormat formatter = Core.getDisplayOptions().getFormat();
-	
-		if( cursorIndexX < indices.length && cursorIndexY < indices.length && 
-				cursorIndexX >= 0 && cursorIndexY >= 0) {
-		
-			int x = cursorIndexX - xOffset; 
-			int y = cursorIndexY + yOffset;
-			
-			int index = ( indices.length - 1 - y ) * xDimension + x;
-			String value = "0"; 
-			if( index < (xDimension * yDimension) && index >= 0 ) { //in bounds
-				
-				
-				// Use the same samples as the image, including current display options.
-				double[] displayedData = graphic.data;
-
-				if( sourceData.getPart() == Part.PHASE ) {
-				
-					value = formatter.format( displayedData[index]/Math.PI ) + "\u03C0)";
-					
-				} else {
-					
-					value = formatter.format( displayedData[index] );
-				}
-			}
-			
-			label.setText( sourceData.getCompactLabel() + ": (" + indices[cursorIndexX] + ", " +
-					"" + indices[cursorIndexY] + " ): " + value );
-	
-		}
+		if (sourceData == null) return;
+		int column = cursorIndexX - xOffset;
+		int row = yDimension - 1 - (cursorIndexY - yOffset);
+		boolean phase = sourceData.getPart() == Part.PHASE;
+		double sample = graphic.data[row * xDimension + column];
+		double value = phase ? sample / Math.PI : sample;
+		String unit = phase ? "π" : "";
+		String prefix = sourceData.getCompactLabel() + ": (" + indices[cursorIndexX]
+				+ ", " + indices[cursorIndexY] + " ): ";
+		showReading(label, prefix + reading(value) + unit, prefix + StringConversions.parameter(value) + unit);
 	}
 
 	public void removeAll() {
@@ -384,6 +332,7 @@ public class ImageCursorPanel extends DisplayCursorPanel implements Deconstructa
 		titlebarComponents = new ArrayList<Component>();
 		unwrapPhaseCheckBox = null;
 		logMagnitudeCheckBox = null;
+		squaredMagnitudeCheckBox = null;
 		refreshTitleBar();
 	}
 
@@ -408,11 +357,11 @@ public class ImageCursorPanel extends DisplayCursorPanel implements Deconstructa
 		upAction.setEnabled( false );
 		downAction.setEnabled( false );
 	
-		toolBar.add( new JButton( cursorAction) );
-		toolBar.add( new JButton(leftAction) ); 
-		toolBar.add( new JButton(rightAction) );
-		toolBar.add( new JButton(upAction) );
-		toolBar.add( new JButton(downAction) );
+		cursorButton = addCursorButton(cursorAction, "Show cursor");
+		addCursorButton(leftAction, "Move cursor left");
+		addCursorButton(rightAction, "Move cursor right");
+		addCursorButton(upAction, "Move cursor up");
+		addCursorButton(downAction, "Move cursor down");
 		toolBar.add( Box.createHorizontalGlue() );
 	
 		toolBar.getInputMap( JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT ).put(KeyStroke.getKeyStroke("LEFT"), "left_ar");

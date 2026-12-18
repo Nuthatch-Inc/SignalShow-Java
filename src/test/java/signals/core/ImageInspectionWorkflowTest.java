@@ -157,7 +157,7 @@ class ImageInspectionWorkflowTest extends MathAuditSupport {
         assertEquals(expected, displayed[index(x, y, width, height, centered)], 1e-8, "visible image sample");
         JLabel label = field(cursor, "label");
         NumberFormat format = Core.getDisplayOptions().getFormat();
-        String value = format.format(phase ? expected / Math.PI : expected) + (phase ? "π)" : "");
+        String value = format.format(phase ? expected / Math.PI : expected) + (phase ? "π" : "");
         assertTrue(label.getText().endsWith(": (" + (double) x + ", " + (double) y + " ): " + value),
             "Cursor should report " + value + " for visible sample at " + x + "," + y + "; was " + label.getText());
     }

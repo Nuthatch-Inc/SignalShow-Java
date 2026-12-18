@@ -5,7 +5,6 @@ import java.awt.event.ActionEvent;
 
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 
 import signals.core.Core;
 import signals.core.Function;
@@ -61,14 +60,9 @@ public class Function2DOverviewPanel extends FunctionOverviewPanel {
 		public void showToolBar() {
 
 			super.showToolBar();
-			toolBar.add( new JButton( new AbstractAction( "", IconCache.getIcon("/plotIcons/popin.png") ) {
-
-				public void actionPerformed(ActionEvent e) {
-
-					updatePlots(); 
-				} 
-
-			}));
+			addCursorButton(new AbstractAction("", IconCache.getIcon("/plotIcons/popin.png")) {
+				@Override public void actionPerformed(ActionEvent e) { updatePlots(); }
+			}, "Return to four plots");
 		}
 
 	} //end inner class popinImage

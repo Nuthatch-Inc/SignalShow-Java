@@ -7,13 +7,11 @@ import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Iterator;
 
 import javax.swing.AbstractAction;
 import javax.swing.Box;
-import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -21,6 +19,7 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 
 import signals.core.Core;
+import signals.core.StringConversions;
 import signals.core.SourceData1D;
 import signals.core.Constants.Part;
 import signals.core.Constants.PlotStyle;
@@ -273,7 +272,9 @@ public class PlotCursorPanel extends DisplayCursorPanel implements ResizablePane
 
 	public void setCursorLocation( double location ) {
 		
-		cursorIndex = (int)(location - indices[0]);
+		if (indices == null || indices.length == 0) return;
+		cursorIndex = Math.clamp(Math.round(location - indices[0]), 0, indices.length - 1);
+		graphic.setCursorLocation(indices[cursorIndex]);
 		setCursorLabels();
 	}
 	
@@ -322,38 +323,40 @@ public class PlotCursorPanel extends DisplayCursorPanel implements ResizablePane
 	}
 	
 	public void setCursorLabels() {
-		
-		NumberFormat formatter = Core.getDisplayOptions().getFormat();
-		
-		ArrayList<PlotGraphic.DataSequence> dataSequences = graphic.getDataSequences();
-		Iterator<JLabel> labelsIter = labels.iterator();
-		int i = 0; 
-		for( PlotGraphic.DataSequence sequence : dataSequences ) {
-			
-			if( sourceData.get(i++).getPart() == Part.PHASE ) {
-				
-				labelsIter.next().setText( sequence.getName() + ": (" + 
-						formatter.format(sequence.xData[cursorIndex]) + ", " + 
-						formatter.format(sequence.yData[cursorIndex]/Math.PI) + "\u03C0)" );
-				
-			} else {
-			
-				labelsIter.next().setText( sequence.getName() + ": (" + 
-						formatter.format(sequence.xData[cursorIndex]) + ", " + 
-						formatter.format(sequence.yData[cursorIndex]) + ")" );
+		int i = 0;
+		for (var sequence : graphic.getDataSequences()) {
+			var label = labels.get(i);
+			boolean phase = sourceData.get(i++).getPart() == Part.PHASE;
+			double location = graphic.getCursorLocation();
+			// Superimposed plots can use different origins or lengths.
+			int index = sequence.xData.length == 0 ? -1 : (int)Math.round(location - sequence.xData[0]);
+			if (index < 0 || index >= sequence.yData.length) {
+				String missing = sequence.getName() + ": —";
+				showReading(label, missing, missing);
+				continue;
 			}
-			
+			double value = sequence.yData[index] / (phase ? Math.PI : 1);
+			String prefix = sequence.getName() + ": (" + reading(sequence.xData[index]) + ", ";
+			String suffix = phase ? "π)" : ")";
+			showReading(label, prefix + reading(value) + suffix,
+					prefix + StringConversions.parameter(value) + suffix);
 		}
-		
 	}
 
 	public void removeAll() {
 
+		cursorModeOn = false;
+		if (hasToolBar) {
+			leftAction.setEnabled(false);
+			rightAction.setEnabled(false);
+		}
+		graphic.setPiScaledYAxis(false);
 		graphic.removeAll();
 		sourceData = new ArrayList<SourceData1D>();
 		titlebarComponents = new ArrayList<Component>();
 		unwrapPhaseCheckBox = null;
 		logMagnitudeCheckBox = null;
+		squaredMagnitudeCheckBox = null;
 		refreshTitleBar();
 	}
 
@@ -374,9 +377,9 @@ public class PlotCursorPanel extends DisplayCursorPanel implements ResizablePane
 		leftAction.setEnabled( false ); 
 		rightAction.setEnabled( false );
 		
-		toolBar.add( new JButton(cursorAction) );
-		toolBar.add( new JButton(leftAction) ); 
-		toolBar.add( new JButton(rightAction) );
+		cursorButton = addCursorButton(cursorAction, "Show cursor");
+		addCursorButton(leftAction, "Move cursor left");
+		addCursorButton(rightAction, "Move cursor right");
 		toolBar.add( Box.createHorizontalGlue() );
 		
 		toolBar.getInputMap( JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT ).put(KeyStroke.getKeyStroke("LEFT"), "left_ar");
@@ -388,6 +391,7 @@ public class PlotCursorPanel extends DisplayCursorPanel implements ResizablePane
 
 	public void cursorActionCode() {
 		
+		if (indices == null || indices.length == 0) return;
 		graphic.addMouseListeners();
 		cursorIndex = indices.length / 2; //center index
 		graphic.setCursorLocation( indices[cursorIndex] );

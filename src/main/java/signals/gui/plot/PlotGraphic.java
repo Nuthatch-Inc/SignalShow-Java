@@ -151,10 +151,9 @@ public class PlotGraphic extends JPanel {
 		double newCursorLocation = plottingMath.plotToMathX( e.getX() );
 		if ( newCursorLocation <= plottingMath.getXWindowMax() && newCursorLocation >= plottingMath.getXWindowMin()) {
 
-			if( plotPanel != null ) plotPanel.setCursorLocation( newCursorLocation );
-			cursorLocation = newCursorLocation;
-			dirtyCursor = true;
-			repaint();
+			// The panel snaps to a plotted sample or histogram bin.
+			if (plotPanel != null) plotPanel.setCursorLocation(newCursorLocation);
+			else setCursorLocation(newCursorLocation);
 		}
 	}
 
@@ -365,6 +364,7 @@ public class PlotGraphic extends JPanel {
 	 */
 	public void setCursorOn(boolean cursorOn) {
 		this.cursorOn = cursorOn;
+		if (!cursorOn) draggingCursor = false;
 		repaint();
 	}
 
@@ -879,7 +879,7 @@ public class PlotGraphic extends JPanel {
 
 			if( cursorOn ) {
 
-				boolean contains = cursorBox.contains(e.getX(), e.getY()); 
+				boolean contains = cursorBox != null && cursorBox.contains(e.getPoint());
 
 				if( contains && cursorColor == cursorColorDark ) {
 
@@ -911,7 +911,7 @@ public class PlotGraphic extends JPanel {
 
 		public void mousePressed( MouseEvent e) {
 
-			if( cursorOn && cursorBox.contains(e.getX(), e.getY()) ) { 
+			if (cursorOn && cursorBox != null && cursorBox.contains(e.getPoint())) {
 
 				draggingCursor = true;
 

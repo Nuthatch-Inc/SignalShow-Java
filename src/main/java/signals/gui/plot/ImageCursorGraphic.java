@@ -121,6 +121,7 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 	 */
 	public void setCursorOn(boolean cursorOn) {
 		this.cursorOn = cursorOn;
+		if (!cursorOn) draggingCursorX = draggingCursorY = false;
 		((CursorImageAxesPanel)imageAxesPanel).createCursorX(); 
 		((CursorImageAxesPanel)imageAxesPanel).createCursorY();
 		repaint();
@@ -132,31 +133,20 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 		dirtyCursorY = true;
 	}
 	
-	public void dragCursorX( MouseEvent e ) {
-
-		if( e.getX() < ( displayDimension.width ) && e.getX()  >= 0 ) { 
-		
-			double newCursorLocationX = plotToMathX( e.getX() );
-			if( imageCursorPanel != null ) imageCursorPanel.setCursorLocationX( newCursorLocationX );
-			cursorLocationX = newCursorLocationX;
-			dirtyCursorX = true;
-			repaint();
-		}
+	public void dragCursorX(MouseEvent e) {
+		if (e.getX() < 0 || e.getX() >= displayDimension.width) return;
+		double position = plotToMathX(e.getX());
+		if (imageCursorPanel != null) imageCursorPanel.setCursorLocationX(position);
+		else setCursorLocationX(position);
 	}
 
-	public void dragCursorY( MouseEvent e ) {
-
-		
-		if( e.getY() < displayDimension.height && e.getY() >= 0 ) { 
-			double newCursorLocationY = plotToMathY( e.getY() );
-			if( imageCursorPanel != null ) imageCursorPanel.setCursorLocationY( newCursorLocationY );
-			cursorLocationY = newCursorLocationY;
-			dirtyCursorY = true;
-			repaint();
-		}
-
+	public void dragCursorY(MouseEvent e) {
+		if (e.getY() < 0 || e.getY() >= displayDimension.height) return;
+		double position = plotToMathY(e.getY());
+		if (imageCursorPanel != null) imageCursorPanel.setCursorLocationY(position);
+		else setCursorLocationY(position);
 	}
-	
+
 	public class CursorImageAxesPanel extends ImageAxesPanel {
 		
 		
@@ -213,14 +203,14 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 		
 		public void createCursorX() { 
 
-			double plotCursorX = mathToPlotX( cursorLocationX );
+			double plotCursorX = mathToPlotX(cursorLocationX + .5) - .5;
 			cursorX = PlottingGraphics.yAxis( displayDimension.height, plotCursorX, 0 );
 			cursorBoxX = new Rectangle2D.Double( plotCursorX-3, 0, 6, displayDimension.height );
 		}
 
 		public void createCursorY() { 
 
-			double plotCursorY = mathToPlotY( cursorLocationY );
+			double plotCursorY = mathToPlotY(cursorLocationY + .5) + .5;
 			cursorY = PlottingGraphics.xAxis( displayDimension.width, plotCursorY, 0 );
 			cursorBoxY = new Rectangle2D.Double( 0, plotCursorY-3, displayDimension.width, 6 );
 		}

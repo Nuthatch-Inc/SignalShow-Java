@@ -2,16 +2,13 @@ package signals.gui.plot;
 
 import java.awt.Color;
 import java.awt.Dimension;
-import java.text.NumberFormat;
-import java.util.ArrayList;
-import java.util.Iterator;
 
 import javax.swing.Box;
 import javax.swing.JLabel;
 import javax.swing.SpinnerNumberModel;
 
 import signals.core.Constants;
-import signals.core.Core;
+import signals.core.StringConversions;
 import signals.core.Function;
 import signals.gui.ParameterEditor;
 import signals.gui.ParameterUser;
@@ -59,20 +56,25 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 		}
 		if( hasImaginary ) rawExtrema = PlottingMath.extrema(rawDataR, rawExtremaI);
 		else rawExtrema = PlottingMath.extrema(rawDataR);
+		// A constant function still needs a visible bar and a nonzero bin width.
+		if (rawExtrema[0] == rawExtrema[1]) {
+			double value = rawExtrema[0];
+			double pad = value == 0 ? .5 : Math.max(1e-290, Math.abs(value) / 2);
+			rawExtrema[0] = Math.max(-Double.MAX_VALUE, value - pad);
+			rawExtrema[1] = Math.min(Double.MAX_VALUE, value + pad);
+		}
 
 		refreshHistogram(); 
 
 		if( hasToolBar ) { 
 			
-			NumberFormat format = Core.getDisplayOptions().getFormat(); 
-
 			Color realColor = graphic.getDataSequences().get(0).getColor(); 
 			meanR = ArrayMath.mean(rawDataR);
 			stdevR = ArrayMath.stdev(rawDataR);
-			JLabel rmlabel = new JLabel( "    \u03BC\u1D63: " + format.format(meanR) );
+			JLabel rmlabel = new JLabel( "    \u03BC\u1D63: " + reading(meanR) );
 			rmlabel.setForeground(realColor); 
 			toolBar.add( rmlabel ); 
-			JLabel rsdlabel = new JLabel( "    \u03C3\u1D63: " + format.format(stdevR) ); 
+			JLabel rsdlabel = new JLabel( "    \u03C3\u1D63: " + reading(stdevR) );
 			rsdlabel.setForeground(realColor); 
 			toolBar.add( rsdlabel ); 		
 			toolBar.add( Box.createHorizontalGlue()); 
@@ -82,10 +84,10 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 				Color imagColor = graphic.getDataSequences().get(1).getColor(); 
 				meanI = ArrayMath.mean(rawDataI);
 				stdevI = ArrayMath.stdev(rawDataI); 
-				JLabel imlabel = new JLabel( "    \u03BC\u1D62: " + format.format(meanI) ); 
+				JLabel imlabel = new JLabel( "    \u03BC\u1D62: " + reading(meanI) );
 				imlabel.setForeground(imagColor);
 				toolBar.add( imlabel ); 
-				JLabel isdlabel = new JLabel( "    \u03C3\u1D62: " + format.format(stdevI) ); 
+				JLabel isdlabel = new JLabel( "    \u03C3\u1D62: " + reading(stdevI) );
 				isdlabel.setForeground(imagColor);
 				toolBar.add( isdlabel );
 				toolBar.add( Box.createHorizontalGlue()); 
@@ -97,6 +99,8 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 	}
 
 	public void refreshHistogram() {
+		double previous = graphic.getCursorLocation();
+		graphic.removeAll();
 
 		indices = Histogram.binIndices(numBins, rawExtrema[0], rawExtrema[1]);		
 		increment = (rawExtrema[1]-rawExtrema[0])/(double)numBins;
@@ -110,77 +114,61 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 			graphic.add( indices, histDataI, "Imaginary Histogram{ " + descriptor + "}" );
 		}
 
+		if (cursorModeOn) {
+			// Select the new bin containing the previous cursor, even when
+			// the old index lies beyond the end of the shorter array.
+			cursorIndex = binAt(previous);
+			graphic.setCursorLocation(binCenter(cursorIndex));
+			graphic.setCursorOn(true);
+		}
 		refreshTitleBar();
-
-		if( hasToolBar ) {
-
-			leftAction.setEnabled( false ); 
-			rightAction.setEnabled( false ); 
-		}
-
 	}
 
-	public void setCursorLabels() {
-
-		NumberFormat formatter = Core.getDisplayOptions().getFormat();
-
-		ArrayList<PlotGraphic.DataSequence> dataSequences = graphic.getDataSequences();
-		Iterator<JLabel> labelsIter = labels.iterator();
-
-		for( PlotGraphic.DataSequence sequence : dataSequences ) {
-
-			labelsIter.next().setText( sequence.getName() +": (bin[" + 
-					formatter.format(sequence.xData[cursorIndex]) + 
-					" : " + formatter.format(sequence.xData[cursorIndex]+increment)  +  "], " +
-					formatter.format(sequence.yData[cursorIndex]) + ")" );
-		}
-
-
+	private int binAt(double value) {
+		double position = numBins * (value - rawExtrema[0]) / (rawExtrema[1] - rawExtrema[0]);
+		return Math.clamp((int)position, 0, numBins - 1);
 	}
 
-	public void setCursorLocation( double location ) {
+	private double binCenter(int index) {
+		return indices[index] + increment / 2;
+	}
 
-		cursorIndex = (int)((location - indices[0])/increment);
-		graphic.setCursorLocation( indices[cursorIndex] + increment/2.0 );
+	@Override public void setCursorLabels() {
+		double low = indices[cursorIndex];
+		boolean last = cursorIndex == numBins - 1;
+		double high = last ? rawExtrema[1] : indices[cursorIndex + 1];
+		String end = last ? "]" : ")";
+		int i = 0;
+		for (var sequence : graphic.getDataSequences()) {
+			String start = sequence.getName() + ": (bin[";
+			String rest = end + ", " + reading(sequence.yData[cursorIndex]) + ")";
+			showReading(labels.get(i++), start + reading(low) + " : " + reading(high) + rest,
+					start + StringConversions.parameter(low) + " : " + StringConversions.parameter(high) + rest);
+		}
+	}
+
+	@Override public void setCursorLocation(double location) {
+		cursorIndex = binAt(location);
+		graphic.setCursorLocation(binCenter(cursorIndex));
 		setCursorLabels();
 	}
 
-	public void cursorActionCode() {
-
+	@Override public void cursorActionCode() {
+		if (indices == null || indices.length == 0) return;
 		graphic.addMouseListeners();
-		cursorIndex = indices.length / 2 - 1; //center index
-		graphic.setCursorLocation( indices[cursorIndex] + increment/2.0 );
-		graphic.setCursorOn( true );
+		graphic.setCursorOn(true);
 		cursorModeOn = true;
-
-		leftAction.setEnabled( true ); 
-		rightAction.setEnabled( true ); 
-
-		setCursorLabels();
-
+		leftAction.setEnabled(true);
+		rightAction.setEnabled(true);
+		setCursorLocation(rawExtrema[0] / 2 + rawExtrema[1] / 2);
 	}
 
-	public void moveLeft() {
-
-		int newCursorIndex = cursorIndex - 1; 
-		if( newCursorIndex >= 0 ) {
-
-			cursorIndex = newCursorIndex; 
-			graphic.setCursorLocation( indices[cursorIndex] + increment/2.0 );
-			setCursorLabels(); 
-		} 
+	@Override public void moveLeft() {
+		if (cursorIndex > 0) setCursorLocation(binCenter(cursorIndex - 1));
 	}
 
-	public void moveRight() {
-
-		int newCursorIndex = cursorIndex + 1; 
-		if( newCursorIndex < indices.length ) {
-
-			cursorIndex = newCursorIndex; 
-			graphic.setCursorLocation( indices[cursorIndex] + increment/2.0 );
-			setCursorLabels(); 
-		}
-
+	@Override public void moveRight() {
+		if (cursorIndex + 1 < numBins) setCursorLocation(binCenter(cursorIndex + 1));
 	}
 
 	public void showToolBar() {
@@ -205,7 +193,6 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 		if( newNumBins > 1 ) {
 
 			numBins = newNumBins; 
-			graphic.removeAll(); 
 			refreshHistogram();
 		}
 

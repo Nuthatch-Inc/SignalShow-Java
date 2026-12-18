@@ -4,9 +4,15 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.LayoutManager;
 import java.util.ArrayList;
+import java.text.DecimalFormat;
 
+import javax.swing.Action;
+import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+
+import signals.core.Core;
 
 @SuppressWarnings("serial")
 public abstract class DisplayCursorPanel extends JPanel {
@@ -80,6 +86,35 @@ public abstract class DisplayCursorPanel extends JPanel {
 
 	public void setSquaredMagnitude(boolean squaredMagnitude) {
 		if( squaredMagnitudeCheckBox != null ) squaredMagnitudeCheckBox.setSelected(squaredMagnitude);
+	}
+
+	protected JButton addCursorButton(Action action, String name) {
+		var button = new JButton(action);
+		button.setToolTipText(name);
+		button.getAccessibleContext().setAccessibleName(name);
+		toolBar.add(button);
+		return button;
+	}
+
+	protected JButton cursorButton;
+
+	void focusCursorButton() {
+		if (cursorButton != null) cursorButton.requestFocusInWindow();
+	}
+
+	private final DecimalFormat scientific = new DecimalFormat("0.###E0");
+
+	/** A compact three-decimal label can turn a nonzero sample into zero. */
+	protected String reading(double value) {
+		double magnitude = Math.abs(value);
+		if (magnitude > 0 && (magnitude < .01 || magnitude >= 1e6)) return scientific.format(value);
+		return Core.getDisplayOptions().getFormat().format(value);
+	}
+
+	protected void showReading(JLabel label, String compact, String full) {
+		label.setText(compact);
+		label.setToolTipText(full);
+		label.getAccessibleContext().setAccessibleDescription(full);
 	}
 
 	public abstract void setCursorLabels(); 

@@ -118,14 +118,9 @@ public class Function1DOverviewPanel extends FunctionOverviewPanel {
 		public void showToolBar() {
 
 			super.showToolBar();
-			toolBar.add( new JButton( new AbstractAction( "", IconCache.getIcon("/plotIcons/popin.png") ) {
-
-				public void actionPerformed(ActionEvent e) {
-
-					updatePlots();
-				} 
-
-			}));
+			addCursorButton(new AbstractAction("", IconCache.getIcon("/plotIcons/popin.png")) {
+				@Override public void actionPerformed(ActionEvent e) { updatePlots(); }
+			}, "Return to four plots");
 		}
 
 	} //end inner class popinPlot
