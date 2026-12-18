@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified resized complex samples, the downstream FFT and reopening an older project. Next check the display of tiny and rectangular matrices.",
+    "state": "Verified preview orientation, thumbnail edges and small matrix allocation. Next compare FFT bars with cursor readings.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 09:29 Pacific, 50% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 09:36 Pacific, 50% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -1971,7 +1971,8 @@
         "sample-import-2026-12-18",
         "image-guides-2026-12-18",
         "data-terms-2026-12-18",
-        "sample-resize-2026-12-18"
+        "sample-resize-2026-12-18",
+        "image-previews-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -3097,7 +3098,8 @@
       "scope": "Programmatic; eight samples or 4×2, no native editor.",
       "evidence": [
         "workflow-regressions-2026-10-12",
-        "sample-resize-2026-12-18"
+        "sample-resize-2026-12-18",
+        "image-previews-2026-12-18"
       ],
       "summary": "Production factories retain both channels and geometry in the tested cases.",
       "environment": "macOS arm64; Oracle JDK 25+37; Maven; headless Swing controls",
@@ -3254,7 +3256,8 @@
       "scope": "BUG-006 ordinary native 256×256 circle/Gaussian editing; component Add/Subtract/Multiply, Cartesian terms and polar resize.",
       "evidence": [
         "two-term-2026-10-12",
-        "library-repaint-2026-12-18"
+        "library-repaint-2026-12-18",
+        "image-previews-2026-12-18"
       ],
       "summary": "Reproduced and fixed shared events overwriting symbols and other terms. Five focused workflows and full 426-test package pass; native replay and independent all-sample verification pass.",
       "environment": "macOS arm64, JDK 25; Swing and native app",
@@ -5239,7 +5242,8 @@
       "scope": "128×64 and 64×128, both origins, headless Swing and rendered pixels.",
       "evidence": [
         "negative-display-2026-10-14",
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "image-previews-2026-12-18"
       ],
       "summary": "BUG-062 fixed: negative output channels retain full grayscale contrast, correct fields and histogram ranges/counts.",
       "environment": "macOS arm64; JDK 25; headless Swing",
@@ -5815,12 +5819,13 @@
       "scope": "Indexed and continuous tick builders with a bounded formatter. No native repaint or long-duration measurement.",
       "summary": "BUG-085 fixed. A zero Y step previously exhausted the heap. The new checks cover both indexed axes and one-pixel layout.",
       "evidence": [
-        "import-editors-2026-12-17"
+        "import-editors-2026-12-17",
+        "image-previews-2026-12-18"
       ],
       "status": "checked",
       "priority": "P0",
       "environment": "macOS arm64, Java 25, headless Swing, 160 MiB test heap",
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "files-import-origin-dimensions",
@@ -6359,7 +6364,8 @@
         "file-fidelity-2026-12-18",
         "portable-images-2026-12-18",
         "sample-ranges-2026-12-18",
-        "sample-resize-2026-12-18"
+        "sample-resize-2026-12-18",
+        "image-previews-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -7416,6 +7422,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "sample-resize-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-rectangular-previews",
+      "area": "usage",
+      "priority": "P1",
+      "status": "checked",
+      "title": "Compare transposed stripe patterns and enlarged thumbnail edges",
+      "steps": [
+        "Import alternating stripes and their transpose. Compare the fitted panels and the FFT peaks.",
+        "Open a 2 × 2 signed grid and inspect the four levels. Compare the library and expression views of an image with bright borders."
+      ],
+      "expected": "Transposing the signal transposes the preview. Enlarging a thumbnail preserves its perimeter and the original sample values.",
+      "scope": "Signed gray and RGB, two origins in headless checks. Plot, FFT, library and expression renderers in Swing.",
+      "summary": "The ordinary Plot rasters went from 7,482 mismatches to zero. Nyquist and DC magnitudes stayed at 128. Each corner of the enlarged image kept its contrast.",
+      "environment": "macOS, JDK 25. Isolated Swing desktop and offline tests.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "image-previews-2026-12-18"
       ]
     }
   ],
@@ -10414,6 +10439,16 @@
         "docs/audit/evidence/2026-12-18-sample-resize.md",
         "scripts/ResizeDesktopCheck.java",
         "src/test/java/signals/core/DataResizeWorkflowTest.java"
+      ]
+    },
+    "image-previews-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS, JDK 25. Isolated Swing desktop and offline tests.",
+      "summary": "Stripe and transpose agreed in Plot. Both had two expected spectral peaks. Enlarged thumbnails preserved the perimeter. Drawing 2 × 2 in a 256-pixel panel used one tile and allocated about 1.7 MB, down from 102 MB.",
+      "limits": "Generated grayscale and RGB previews. Bilinear reduction can still alias. Timing excludes the input calculation. A 32 × 16 thumbnail used about 122 KB more on rebuild.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-image-previews.md",
+        "src/test/java/signals/core/ImageOrientationWorkflowTest.java"
       ]
     }
   },

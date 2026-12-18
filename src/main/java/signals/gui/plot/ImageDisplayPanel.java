@@ -191,32 +191,25 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 
 	public void refreshView() {}; 
 
-	/**
-	 * display grayscale data
-	 * @param data
-	 */
-	public void display( double[] data ) {
-
-		//if shrinking, use bilinear interpolation. otherwise, use nearest neighbor 
-		Interpolation interpolation  = (x_dimension > displayDimension.width ) ? 
-				new InterpolationBilinear() : new InterpolationNearest(); 
-
-		image = imageMath.getScaledImage(
-						data, x_dimension, y_dimension, displayDimension, zeroCentered, interpolation);
-		display(); 
+	// Both axes shrink by the same factor when the picture fits inside
+	// the display. Either the width or the height can be the limiting axis.
+	private Interpolation interpolation() {
+		return x_dimension > displayDimension.width || y_dimension > displayDimension.height
+				? new InterpolationBilinear() : new InterpolationNearest();
 	}
 
-	public void display( double[] band1, double[] band2, double[] band3 ) {
-
-		//if shrinking, use bilinear interpolation. otherwise, use nearest neighbor 
-		Interpolation interpolation  = (x_dimension > displayDimension.width ) ? 
-				new InterpolationBilinear() : new InterpolationNearest(); 
-		image = imageMath.getScaledImage( band1, band2, band3,
-						x_dimension, y_dimension, displayDimension, zeroCentered, interpolation, true);
-		display(); 
-
+	public void display(double[] data) {
+		image = imageMath.getScaledImage(data, x_dimension, y_dimension, displayDimension,
+				zeroCentered, interpolation());
+		display();
 	}
-	
+
+	public void display(double[] band1, double[] band2, double[] band3) {
+		image = imageMath.getScaledImage(band1, band2, band3, x_dimension, y_dimension,
+				displayDimension, zeroCentered, interpolation(), true);
+		display();
+	}
+
 	public void display() {
 		
 		imagePanel.set(image); 

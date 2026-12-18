@@ -15,7 +15,9 @@ import java.awt.image.renderable.ParameterBlock;
 
 import javax.media.jai.BorderExtender;
 import javax.media.jai.DataBufferDouble;
+import javax.media.jai.ImageLayout;
 import javax.media.jai.Interpolation;
+import javax.media.jai.InterpolationBilinear;
 import javax.media.jai.JAI;
 import javax.media.jai.ParameterBlockJAI;
 import javax.media.jai.PlanarImage;
@@ -27,6 +29,9 @@ import javax.media.jai.RenderedOp;
 
 
 public class ImageDisplayMath {
+
+	// One standard preview or 512 KiB of doubles per band.
+	private static final int MAX_PREVIEW_TILE_SIDE = 256;
 
 	double minValue, maxValue;
 
@@ -375,13 +380,25 @@ public class ImageDisplayMath {
 
 		pb.add(interpolation);  
 
-		// A single-pixel strip has no second neighbor for bilinear sampling.
-		// Extend its edges so the one visible line contains the actual samples.
-		if (xDimension == 1 || yDimension == 1 || thumbDimension.width == 1 || thumbDimension.height == 1) {
-			var copy = BorderExtender.createInstance(BorderExtender.BORDER_COPY);
-			return JAI.create("scale", pb, new RenderingHints(JAI.KEY_BORDER_EXTENDER, copy));
+		boolean enlarge = thumbDimension.width > xDimension || thumbDimension.height > yDimension;
+		boolean strip = xDimension == 1 || yDimension == 1 || thumbDimension.width == 1 || thumbDimension.height == 1;
+		if (!enlarge && !strip) return JAI.create("scale", pb);
+
+		var hints = new RenderingHints(null);
+		if (strip || interpolation instanceof InterpolationBilinear) {
+			// Bilinear enlargement needs a neighbor beyond the first and last
+			// pixel centers. Otherwise JAI paints a band of zeros at the edges.
+			hints.put(JAI.KEY_BORDER_EXTENDER, BorderExtender.createInstance(BorderExtender.BORDER_COPY));
 		}
-		return JAI.create("scale", pb);
+		if (enlarge) {
+			// JAI inherits the source tile size. A 2 by 2 input would otherwise
+			// produce 16,384 tiny tiles for one 256 by 256 preview.
+			var layout = new ImageLayout()
+					.setTileWidth(Math.min(thumbDimension.width, MAX_PREVIEW_TILE_SIDE))
+					.setTileHeight(Math.min(thumbDimension.height, MAX_PREVIEW_TILE_SIDE));
+			hints.put(JAI.KEY_IMAGE_LAYOUT, layout);
+		}
+		return JAI.create("scale", pb, hints);
 	}
 
 	//code from http://www.hanhuy.com/pfn/java-image-thumbnail-comparison?page=2
