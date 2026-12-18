@@ -91,6 +91,35 @@ class FrequencyDemoWorkflowTest {
         });
     }
 
+    @ParameterizedTest @MethodSource("filters")
+    void lastPositiveBinMatchesItsNegativePartnerOnOddGrids(boolean twoD, boolean centered, boolean gaussian)
+            throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            int width = 15, height = twoD ? 11 : 1;
+            int fx = 7, fy = twoD ? 5 : 0;
+            double[] real = new double[width * height], imaginary = new double[real.length];
+            for (int p = 0; p < real.length; p++) {
+                double phase = 2 * Math.PI * (fx * (p % width) / (double)width - fy * (p / width) / (double)height);
+                real[p] = Math.cos(phase);
+            }
+            Function input = twoD ? FunctionFactory.createFunction2D(real, imaginary, centered, "Edge", width, height)
+                    : FunctionFactory.createFunction1D(real, imaginary, centered, "Edge");
+            FilteringDemo demo = twoD ? new FilteringDemo2D(input) : new FilteringDemo1D(input);
+            click(demo, gaussian ? "gaussianFilterButton" : "idealFilterButton");
+            click(demo, "lpFilterButton");
+            double radius = Math.hypot(fx, fy), cutoff = twoD ? 9 : 7.5;
+            var term = (AnalyticFunctionTerm1D)field(demo, "filterTerm");
+            var params = (JPanel)field(demo, "filterParamPanel");
+            ((ParameterEditor)params.getComponent(2 * term.getWidthIndex() + 1)).setNumber(cutoff);
+            double gain = gaussian ? Math.exp(-Math.PI * radius * radius / (cutoff * cutoff)) : 1;
+            Function result = (Function)field(demo, "reconstructed");
+            for (int p = 0; p < real.length; p++) {
+                assertEquals(0, result.getImaginary()[p], 1e-10, "real input, symmetric filter at " + p);
+                assertEquals(gain * real[p], result.getReal()[p], 1e-10, "filter gain at " + p);
+            }
+        });
+    }
+
     static Stream<Arguments> bandFilters() {
         return Stream.of(false, true).flatMap(centered ->
             Stream.of(false, true).map(gaussian -> Arguments.of(centered, gaussian)));

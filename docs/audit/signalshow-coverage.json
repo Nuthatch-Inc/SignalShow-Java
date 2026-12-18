@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified signed coefficient edits, older Clip settings and centering followed by Signum. Next check sampling boundaries and regional exports.",
+    "state": "Verified full-band sampling, filter edges, committed width and source resizing. Next verify regional exports, project streams and declining a paired export.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 05:50 Pacific, 67% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 05:59 Pacific, 67% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -34,7 +34,8 @@
       "evidence": [
         "math-generators-final-2026-10-14",
         "arbitrary-fft-2026-12-17",
-        "fft-rotate-labels-2026-12-18"
+        "fft-rotate-labels-2026-12-18",
+        "sampling-boundaries-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -728,7 +729,8 @@
         "math-coordinates-spectral-2026-10-14",
         "usage-options-2026-10-14",
         "arbitrary-fft-2026-12-17",
-        "fft-rotate-labels-2026-12-18"
+        "fft-rotate-labels-2026-12-18",
+        "sampling-boundaries-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -2656,10 +2658,11 @@
         "composite-chain-2026-10-13",
         "windowed-chain-2026-10-13",
         "math-generators-final-2026-10-14",
-        "generator-equations-2026-11-05"
+        "generator-equations-2026-11-05",
+        "sampling-boundaries-2026-12-18"
       ],
       "summary": " Native rectangle text uses stored half-width as the RECT denominator; width control/samples use the full-width convention. Defer this notation correction behind ordinary usage.",
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:SaltAndPepperNoiseFunctionTerm1D",
@@ -3354,7 +3357,8 @@
       "scope": "Native controls and switching/reopening only; settings reset and numerical coverage are explicit separate gaps.",
       "evidence": [
         "demos-2026-10-13",
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "sampling-boundaries-2026-12-18"
       ],
       "summary": "Convolution, frequency filtering and frequency-location views open and respond to bounded controls at 64×32. Shared animation timer cleanup fixed and verified separately from numerical accuracy.",
       "environment": "macOS arm64/JDK25; 495-test package",
@@ -4135,7 +4139,8 @@
         "demos-2026-10-13",
         "band-filter-2026-10-13",
         "demo-settings-2026-10-13",
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "sampling-boundaries-2026-12-18"
       ],
       "environment": "macOS arm64/JDK25",
       "reviewedOn": "2026-12-18"
@@ -4178,7 +4183,8 @@
       "summary": "Fixed wrong uncentered frequency bins, suppressed DC-only output and invalid RGB scales. Native cosine gain, imaginary result and DC-only Constant reconstructions agree with independent expectations.",
       "evidence": [
         "frequency-2026-10-13",
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "sampling-boundaries-2026-12-18"
       ],
       "environment": "macOS arm64/JDK 25; final 539-test package",
       "reviewedOn": "2026-12-18"
@@ -4235,10 +4241,11 @@
       "scope": "Eight EDT workflows on128 samples, both source/global origin settings; native256-sample cosine and complex cosine/sine with an origin edit. Windows and intentional aliasing remain separate.",
       "summary": "BUG-037/038/039 corrected: signed frequency masks, initialized default gain and retained independent settings. Seven before-failing cases now pass; full567-test package and native plots/controls verified.",
       "evidence": [
-        "sampling-2026-10-13"
+        "sampling-2026-10-13",
+        "sampling-boundaries-2026-12-18"
       ],
       "environment": "macOS arm64/JDK25; Swing EDT and native packaged app",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-spatial-convolution",
@@ -6784,6 +6791,46 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "pointwise-edits-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-sampling-width",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Sample a curve, tune the width and return to the result",
+      "steps": [
+        "Reconstruct the 32-point alternating curve with period one.",
+        "Commit period 3. Change the automatic width by one step and then enter 7. Try an invalid period.",
+        "Change channels, leave the demonstration and return."
+      ],
+      "expected": "Period one preserves the signal. Period three includes 11 bins. The next step reaches 12. An invalid period keeps the custom width.",
+      "scope": "Both origins and odd and even lengths. Native plots, input resizing and settings on the event thread.",
+      "summary": "Verified custom widths, automatic updates, selected channels and a complete view at 800 by 600.",
+      "environment": "M4 Pro, JDK 25, 800 by 600 and 1230 by 810 with isolated Swing homes.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "sampling-boundaries-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-odd-frequency-pairs",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Filter the highest signed pair in an odd grid",
+      "steps": [
+        "Use a real cosine at bin 7 on 15 points, then add vertical frequency 5 on 11 rows.",
+        "Apply an ideal low-pass filter with radius 7.5 or 9 respectively. Repeat with Gaussian.",
+        "Check the real gain and the imaginary part at each point."
+      ],
+      "expected": "Both peaks receive the same gain, keeping imaginary values within 1e-10 of zero.",
+      "scope": "Tests use the 1D and 2D demonstration panels, both origin choices, generated modes and two kernels.",
+      "summary": "Four of eight cases failed before the change. All eight passed afterwards.",
+      "environment": "M4 Pro, JDK 25, 800 by 600 and 1230 by 810 with isolated Swing homes.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "sampling-boundaries-2026-12-18"
       ]
     }
   ],
@@ -9542,6 +9589,18 @@
         "src/test/java/signals/core/PointwiseEditingWorkflowTest.java",
         "src/main/resources/operationdoc/clip.html",
         "src/main/resources/operationdoc/subtractmean.html"
+      ]
+    },
+    "sampling-boundaries-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, 800 by 600 and 1230 by 810 with isolated Swing homes.",
+      "summary": "Preserved full-band reconstruction at the last frequency, half weights at paired cutoffs, both display origins and correct filter gains on a 15 by 11 grid. Measured a period change at 32768 samples.",
+      "limits": "Nonuniform spacing at the wrap can distort reconstruction. Larger transforms can still pause Swing.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-sampling-boundaries.md",
+        "scripts/SamplingDesktopCheck.java",
+        "src/test/java/signals/core/SamplingDemoWorkflowTest.java",
+        "src/test/java/signals/core/FrequencyDemoWorkflowTest.java"
       ]
     }
   },

@@ -5,6 +5,7 @@ import signals.core.Function1D;
 import signals.core.Function2D;
 import signals.core.FunctionFactory;
 import signals.functionterm.AnalyticFunctionTerm1D;
+import signals.functionterm.RectangleFunctionTerm1D;
 
 /** Samples a filter on signed FFT frequencies, including the wrapped negative bins. */
 final class FrequencyDemoFilter {
@@ -28,8 +29,18 @@ final class FrequencyDemoFilter {
             : FunctionFactory.createFunction1D(real, imaginary, centered, "Filter");
     }
 
+    /** At full bandwidth the Nyquist sample occurs only once in the DFT.
+     *  At a narrower cutoff two distinct bins share the edge weight. */
+    static Function1D reconstructionMask(Function1D spectrum, RectangleFunctionTerm1D rectangle) {
+        int n = spectrum.getDimension();
+        if (rectangle.getWidth() < n * .5) return (Function1D)create(spectrum, rectangle);
+        double[] ones = new double[n];
+        java.util.Arrays.fill(ones, 1);
+        return (Function1D)FunctionFactory.createFunction1D(ones, new double[n], spectrum.isZeroCentered(), "Filter");
+    }
+
     private static int frequency(int index, int size, boolean centered) {
         if (centered) return index - size / 2;
-        return index < size / 2 ? index : index - size;
+        return index <= (size - 1) / 2 ? index : index - size;
     }
 }

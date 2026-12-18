@@ -3,13 +3,9 @@ package signals.gui.operation;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.event.ActionEvent;
 
-import javax.swing.AbstractAction;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JSpinner;
-import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.border.TitledBorder;
 
@@ -66,7 +62,7 @@ public class ParameterOptionsPanel extends OperationOptionsPanel implements Para
 			int columns = !wholeSamples && paramOp.getNumParams() == 2 ? 8 : 5;
 			ParameterEditor editor = new ParameterEditor(columns, scaleModel, i, this);
 			editor.setAccessibleName(paramOp.getParamName(i));
-			restoreInvalidEdit(editor);
+			editor.restoreInvalidOnEnter();
 			JPanel editorPanel = new JPanel(); 
 			editorPanel.add( editor );
 			editorPanel.setBorder( new TitledBorder( paramOp.getParamName( i )));
@@ -100,25 +96,6 @@ public class ParameterOptionsPanel extends OperationOptionsPanel implements Para
 				return index == 1 ? Math.min(getNumber().doubleValue(), Math.max(low, paramOp.getValue(0))) : low;
 			}
 		};
-	}
-
-	// A student typing "200000" sees a live preview of "20000" on the way.
-	// Keep Swing's invalid-entry feedback, then restore the last committed
-	// value on Enter just as the field already does on Escape or focus loss.
-	private static void restoreInvalidEdit(ParameterEditor editor) {
-		var field = ((JSpinner.NumberEditor)editor.getEditor()).getTextField();
-		var actions = field.getActionMap();
-		var submit = actions.get(JTextField.notifyAction);
-		actions.put(JTextField.notifyAction, new AbstractAction() {
-			@Override public boolean isEnabled() { return submit.isEnabled(); }
-			@Override public void actionPerformed(ActionEvent event) {
-				submit.actionPerformed(event);
-				if (!field.isEditValid()) {
-					field.setValue(editor.getValue());
-					field.selectAll();
-				}
-			}
-		});
 	}
 
 	public void parameterChanged(int index, String newVal) {

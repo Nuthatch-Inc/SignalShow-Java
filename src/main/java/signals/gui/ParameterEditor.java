@@ -1,5 +1,6 @@
 package signals.gui;
 
+import java.awt.event.ActionEvent;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.math.BigDecimal;
@@ -7,7 +8,9 @@ import java.text.DecimalFormat;
 import java.text.ParseException;
 import java.text.ParsePosition;
 
+import javax.swing.AbstractAction;
 import javax.swing.JLabel;
+import javax.swing.JTextField;
 import javax.swing.JSpinner;
 import javax.swing.JFormattedTextField;
 import javax.swing.text.DefaultFormatterFactory;
@@ -46,6 +49,24 @@ public class ParameterEditor extends JSpinner implements DocumentListener, Focus
 		addChangeListener(event -> {
 			oldVal = textField.getText();
 			dependent.parameterChanged(index, getValue().toString());
+		});
+	}
+
+	// A student typing "200000" sees a live preview of "20000" on the way.
+	// Keep Swing's invalid-entry feedback, then restore the last committed
+	// value on Enter just as the field already does on Escape or focus loss.
+	public void restoreInvalidOnEnter() {
+		var actions = textField.getActionMap();
+		var submit = actions.get(JTextField.notifyAction);
+		actions.put(JTextField.notifyAction, new AbstractAction() {
+			@Override public boolean isEnabled() { return submit.isEnabled(); }
+			@Override public void actionPerformed(ActionEvent event) {
+				submit.actionPerformed(event);
+				if (!textField.isEditValid()) {
+					textField.setValue(ParameterEditor.this.getValue());
+					textField.selectAll();
+				}
+			}
 		});
 	}
 

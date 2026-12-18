@@ -6,7 +6,7 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 05:50 Pacific December 18 the weekly allowance had
+`check_usage: true`. At 05:59 Pacific December 18 the weekly allowance had
 67% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
@@ -78,9 +78,12 @@ passed with 2,396 tests and fifteen packaged checks after fixing the Help test.
 passed with 2,412 tests, ten packaged checks, decimal point and comma
 entry, and 112 earlier files. Signum after centering a constant now
 returns zero. Reopening an operation can change comparisons with zero.
-The inventory covers 185 of 187 scenarios and all 135 numerical entries
-within the stated scopes. Next check Sampling at the last frequency,
-width changes and text file round trips with a decimal comma.
+[Sampling and odd filter sizes](docs/audit/evidence/2026-12-18-sampling-boundaries.md)
+passed with 2,437 tests and ten packaged desktop exercises. At period one
+the demo keeps the last frequency at its original strength.
+The inventory covers 187 of 189 scenarios and all 135 numerical entries
+within the stated scopes. Next verify text exports across languages, large
+project transfers and cancellation of a paired image export.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then
