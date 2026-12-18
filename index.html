@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Mathematical checks for Chirplet and SignalShow for Java. Explore numerical results, reproducible examples and open questions.">
+  <title>Testing the mathematics in Chirplet and SignalShow</title>
+  <link rel="stylesheet" href="./report.css">
+  
+</head>
+<body id="top">
+<a href="#content" class="skip">Skip to content</a>
+<header><nav aria-label="Audit pages">
+  <a class="home" href="./" aria-current="page">
+    <svg viewBox="0 0 52 24" width="52" height="24" aria-hidden="true"><path d="M1 12Q13 -9 26 12T51 12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="13.5" cy="1.8" r="1.8"/><circle cx="38" cy="22" r="1.8"/></svg>
+    Math audit
+  </a>
+  <a href="./chirplet/">Chirplet</a><a href="./signalshow/">SignalShow</a>
+  <a href="./#examples">Examples</a>
+</nav></header>
+<main id="content">
+  <div class="lead">
+    <p class="eyebrow">Chirplet &amp; SignalShow for Java</p>
+    <h1>Testing the mathematics</h1>
+    <p class="intro">How closely does a fast Fourier transform match a direct sum? Can a correlation recover a known shift? Explore the checks behind the two programs and try the examples below.</p>
+  </div>
+  <div class="cards"><a class="card" href="chirplet/">
+    <h2>Chirplet<span aria-hidden="true">↗</span></h2>
+    <p>266 entries · December 18, 2026</p>
+    <h3>Numerical tests</h3><div class="counts"><span class="count verified"><b>259</b> Verified</span><span class="count partial"><b>4</b> Partial</span><span class="count not-applicable"><b>3</b> Not applicable</span></div>
+    <span class="read">Explore the Chirplet matrix →</span>
+  </a><a class="card" href="signalshow/">
+    <h2>SignalShow for Java<span aria-hidden="true">↗</span></h2>
+    <p>136 entries · December 18, 2026</p>
+    <h3>Numerical tests</h3><div class="counts"><span class="count verified"><b>136</b> Verified</span></div>
+    <span class="read">Explore the SignalShow matrix →</span>
+  </a></div>
+  <div class="context">
+    <p><strong>How to read the counts.</strong> Each entry covers a function, operation or topic. “Verified” means the recorded checks passed for the inputs and methods reviewed. One entry can cover many tests. The matrices also track formulas, controls and documentation separately.</p>
+    <p><strong>Version note.</strong> These results include changes under review for the next releases. Public downloads and the live browser app may still give earlier results.</p>
+  </div>
+  <section id="examples" aria-labelledby="problems">
+  <p class="eyebrow">Worked checks</p>
+  <h2 id="problems">Four problems you can try</h2>
+  <p class="intro">Each example starts with a prediction. The comparisons use a known identity, a direct sum or a calculation made independently of the software under test.</p>
+  <article id="delay">
+    <div>
+      <p class="eyebrow">01 &nbsp; Both programs</p>
+      <h3>What happens between samples?</h3>
+      <p>Make a 32-sample cosine with amplitude 1, period 8 and a peak at sample 0. Delay it by half a sample, with periodic boundaries.</p>
+      <p><strong>Prediction.</strong> The peak moves halfway between samples 0 and 1. Both readings should equal cos(π/8), about 0.92388.</p>
+      <p><strong>Result.</strong> Both readings in SignalShow rounded to 0.92388. A separate time-domain interpolation formula checked delays in both directions.</p>
+      <p>We also compared the programs on 1,122 combinations of signals and shifts. Whole-sample shifts agreed exactly. Across all cases, the largest difference in a real or imaginary component was at most 1.99 × 10⁻¹⁵ times the largest input or reference component in that case.</p>
+      <div class="links"><a href="chirplet/#operation1d-unary-shift">Chirplet · Shift</a><a href="signalshow/#unary1dlist-fractionaldelayop">SignalShow · Fractional Delay</a></div>
+    </div>
+    <figure>
+      <svg class="plot" viewBox="0 0 360 224" aria-labelledby="plot-title plot-desc" role="img">
+        <title id="plot-title">Predicted values of the delayed cosine</title>
+        <desc id="plot-desc">The continuous curve peaks halfway between sample 0 and sample 1. The two marked values are both 0.92388.</desc>
+        <path d="M20 44H340M20 112H340M20 180H340M160 34V184" class="grid"/>
+        <path d="M180 34V180" class="midpoint"/>
+        <g class="ticks" text-anchor="middle"><text x="180" y="20">Peak at ½</text><text x="160" y="202">0</text><text x="200" y="202">1</text><text x="42" y="202">−3</text><text x="320" y="202">4</text></g>
+        <polyline points="20.00,180.00 21.00,179.99 22.00,179.95 23.00,179.88 24.00,179.79 25.00,179.67 26.00,179.53 27.00,179.36 28.00,179.16 29.00,178.94 30.00,178.69 31.00,178.42 32.00,178.12 33.00,177.80 34.00,177.45 35.00,177.07 36.00,176.67 37.00,176.25 38.00,175.80 39.00,175.32 40.00,174.82 41.00,174.30 42.00,173.75 43.00,173.18 44.00,172.59 45.00,171.97 46.00,171.33 47.00,170.67 48.00,169.98 49.00,169.27 50.00,168.54 51.00,167.79 52.00,167.01 53.00,166.22 54.00,165.40 55.00,164.56 56.00,163.71 57.00,162.83 58.00,161.93 59.00,161.02 60.00,160.08 61.00,159.13 62.00,158.16 63.00,157.17 64.00,156.16 65.00,155.14 66.00,154.10 67.00,153.04 68.00,151.97 69.00,150.88 70.00,149.78 71.00,148.66 72.00,147.53 73.00,146.38 74.00,145.23 75.00,144.05 76.00,142.87 77.00,141.68 78.00,140.47 79.00,139.25 80.00,138.02 81.00,136.78 82.00,135.54 83.00,134.28 84.00,133.01 85.00,131.74 86.00,130.46 87.00,129.17 88.00,127.87 89.00,126.57 90.00,125.27 91.00,123.95 92.00,122.64 93.00,121.32 94.00,119.99 95.00,118.67 96.00,117.34 97.00,116.00 98.00,114.67 99.00,113.34 100.00,112.00 101.00,110.66 102.00,109.33 103.00,108.00 104.00,106.66 105.00,105.33 106.00,104.01 107.00,102.68 108.00,101.36 109.00,100.05 110.00,98.73 111.00,97.43 112.00,96.13 113.00,94.83 114.00,93.54 115.00,92.26 116.00,90.99 117.00,89.72 118.00,88.46 119.00,87.22 120.00,85.98 121.00,84.75 122.00,83.53 123.00,82.32 124.00,81.13 125.00,79.95 126.00,78.77 127.00,77.62 128.00,76.47 129.00,75.34 130.00,74.22 131.00,73.12 132.00,72.03 133.00,70.96 134.00,69.90 135.00,68.86 136.00,67.84 137.00,66.83 138.00,65.84 139.00,64.87 140.00,63.92 141.00,62.98 142.00,62.07 143.00,61.17 144.00,60.29 145.00,59.44 146.00,58.60 147.00,57.78 148.00,56.99 149.00,56.21 150.00,55.46 151.00,54.73 152.00,54.02 153.00,53.33 154.00,52.67 155.00,52.03 156.00,51.41 157.00,50.82 158.00,50.25 159.00,49.70 160.00,49.18 161.00,48.68 162.00,48.20 163.00,47.75 164.00,47.33 165.00,46.93 166.00,46.55 167.00,46.20 168.00,45.88 169.00,45.58 170.00,45.31 171.00,45.06 172.00,44.84 173.00,44.64 174.00,44.47 175.00,44.33 176.00,44.21 177.00,44.12 178.00,44.05 179.00,44.01 180.00,44.00 181.00,44.01 182.00,44.05 183.00,44.12 184.00,44.21 185.00,44.33 186.00,44.47 187.00,44.64 188.00,44.84 189.00,45.06 190.00,45.31 191.00,45.58 192.00,45.88 193.00,46.20 194.00,46.55 195.00,46.93 196.00,47.33 197.00,47.75 198.00,48.20 199.00,48.68 200.00,49.18 201.00,49.70 202.00,50.25 203.00,50.82 204.00,51.41 205.00,52.03 206.00,52.67 207.00,53.33 208.00,54.02 209.00,54.73 210.00,55.46 211.00,56.21 212.00,56.99 213.00,57.78 214.00,58.60 215.00,59.44 216.00,60.29 217.00,61.17 218.00,62.07 219.00,62.98 220.00,63.92 221.00,64.87 222.00,65.84 223.00,66.83 224.00,67.84 225.00,68.86 226.00,69.90 227.00,70.96 228.00,72.03 229.00,73.12 230.00,74.22 231.00,75.34 232.00,76.47 233.00,77.62 234.00,78.77 235.00,79.95 236.00,81.13 237.00,82.32 238.00,83.53 239.00,84.75 240.00,85.98 241.00,87.22 242.00,88.46 243.00,89.72 244.00,90.99 245.00,92.26 246.00,93.54 247.00,94.83 248.00,96.13 249.00,97.43 250.00,98.73 251.00,100.05 252.00,101.36 253.00,102.68 254.00,104.01 255.00,105.33 256.00,106.66 257.00,108.00 258.00,109.33 259.00,110.66 260.00,112.00 261.00,113.34 262.00,114.67 263.00,116.00 264.00,117.34 265.00,118.67 266.00,119.99 267.00,121.32 268.00,122.64 269.00,123.95 270.00,125.27 271.00,126.57 272.00,127.87 273.00,129.17 274.00,130.46 275.00,131.74 276.00,133.01 277.00,134.28 278.00,135.54 279.00,136.78 280.00,138.02 281.00,139.25 282.00,140.47 283.00,141.68 284.00,142.87 285.00,144.05 286.00,145.23 287.00,146.38 288.00,147.53 289.00,148.66 290.00,149.78 291.00,150.88 292.00,151.97 293.00,153.04 294.00,154.10 295.00,155.14 296.00,156.16 297.00,157.17 298.00,158.16 299.00,159.13 300.00,160.08 301.00,161.02 302.00,161.93 303.00,162.83 304.00,163.71 305.00,164.56 306.00,165.40 307.00,166.22 308.00,167.01 309.00,167.79 310.00,168.54 311.00,169.27 312.00,169.98 313.00,170.67 314.00,171.33 315.00,171.97 316.00,172.59 317.00,173.18 318.00,173.75 319.00,174.30 320.00,174.82 321.00,175.32 322.00,175.80 323.00,176.25 324.00,176.67 325.00,177.07 326.00,177.45 327.00,177.80 328.00,178.12 329.00,178.42 330.00,178.69 331.00,178.94 332.00,179.16 333.00,179.36 334.00,179.53 335.00,179.67 336.00,179.79 337.00,179.88 338.00,179.95 339.00,179.99 340.00,180.00"/><circle cx="40.00" cy="174.82" r="3.8"/><circle cx="80.00" cy="138.02" r="3.8"/><circle cx="120.00" cy="85.98" r="3.8"/><circle cx="160.00" cy="49.18" r="5.6"/><circle cx="200.00" cy="49.18" r="5.6"/><circle cx="240.00" cy="85.98" r="3.8"/><circle cx="280.00" cy="138.02" r="3.8"/><circle cx="320.00" cy="174.82" r="3.8"/>
+      </svg>
+      <figcaption>Predicted cosine after the delay. The dots mark sample positions. A second half-sample delay places the peak at sample 1.</figcaption>
+    </figure>
+  </article>
+  <article id="fourier">
+    <div>
+      <p class="eyebrow">02 &nbsp; Chirplet</p>
+      <h3>Does a five-point FFT agree with the Fourier sum?</h3>
+      <p>Use the complex samples below in order, starting at index 0. Choose the unitary normalization.</p>
+      <p class="formula">−1 + 2i, &nbsp; −5 + 4i, &nbsp; 2 − 3i, &nbsp; −2 − i, &nbsp; 5 + i</p>
+      <p><strong>Prediction.</strong> At zero frequency the five terms simply add. Dividing the sum by √5 gives (−1 + 3i)/√5. At other frequencies, each term acquires a phase.</p>
+      <div class="links"><a href="chirplet/#operation1d-unary-fft">Chirplet · 1D FFT</a><a href="chirplet/#operation2d-unary-fft">Chirplet · 2D FFT</a></div>
+    </div>
+    <div class="comparison">
+      <h4>Largest absolute error</h4>
+      <p>We padded the data, saved the calculation, reopened it and restored the original dimensions. We compared every real and imaginary component with a direct Fourier sum.</p>
+      <table><caption>Upper bounds, rounded up</caption>
+        <tbody>
+          <tr><th scope="row">5 complex samples</th><td>1.34 × 10⁻¹⁵</td></tr>
+          <tr><th scope="row">6 complex samples</th><td>3.56 × 10⁻¹⁵</td></tr>
+          <tr><th scope="row">5 × 3 complex image</th><td>2.31 × 10⁻⁷</td></tr>
+          <tr><th scope="row">6 × 4 real image</th><td>2.13 × 10⁻⁷</td></tr>
+        </tbody>
+      </table>
+      <p class="small">These values describe the four inputs tested.</p>
+    </div>
+  </article>
+  <article id="root">
+    <div>
+      <p class="eyebrow">03 &nbsp; SignalShow for Java</p>
+      <h3>Which square root of 3 + 4i?</h3>
+      <p>Apply <strong>Square Root</strong> to 3 + 4i. Squaring the answer should recover the starting value. The principal root has a positive real part for this input.</p>
+      <p><strong>Result.</strong> Both Square Root and raising the input to the power ½ returned 2 + i. The earlier calculation took separate roots of the two components. That operation is now named <strong>Componentwise Square Root</strong>.</p>
+      <div class="links"><a href="signalshow/#unary1dlist-squarerootop">SignalShow · Square Root</a><a href="signalshow/#unary1dlist-componentwisesquarerootop">Componentwise Square Root</a></div>
+    </div>
+    <div class="identity">
+      <p class="eyebrow">Check by squaring</p>
+      <p class="formula">(2 + i)²<br>= 4 + 4i + i²<br>= 3 + 4i</p>
+      <p>The other root, −2 − i, squares to the same value. The principal-root convention selects 2 + i.</p>
+    </div>
+  </article>
+  <article id="correlation">
+    <div>
+      <p class="eyebrow">04 &nbsp; Chirplet</p>
+      <h3>Can a correlation recover a known displacement?</h3>
+      <p>Move a three-point pattern by −1 column and +2 rows on a 7 × 5 grid with wraparound. Each step along the two axes represents −20 µm and +12 µm respectively.</p>
+      <p><strong>Prediction.</strong> The peak should report (+20, +24) µm. Centering the map with FFT Shift changes the peak’s location on screen while preserving the measured displacement.</p>
+      <p><strong>Result.</strong> The displacement stayed correct after centering, saving and reopening. A direct correlation sum checked every sample. The largest absolute error in either component was at most 4.77 × 10⁻⁷.</p>
+      <div class="links"><a href="chirplet/#operation2d-binary-correlate">Chirplet · Correlate</a><a href="chirplet/#operation2d-unary-fftshift">FFT Shift</a></div>
+    </div>
+    <div class="comparison">
+      <h4>Reproduce the peak</h4>
+      <p>Count columns to the right and rows upward from (0, 0). Put 1 + i at (0, 0), −2i at (2, 1) and ½ at (6, 3). Set other samples to zero.</p>
+      <p>After shifting the pattern, multiply it by ½ + i. Correlate this target with the original pattern using raw output. The original energy is 2 + 4 + ¼ = 6.25.</p>
+      <p class="formula">6.25 × (½ + i) = 3.125 + 6.25i</p>
+      <p>That is the predicted complex value at the peak.</p>
+    </div>
+  </article>
+</section>
+</main>
+<footer><div><span>Chirplet &amp; SignalShow for Java · Mathematical checks</span><a href="#top">Back to top ↑</a></div></footer>
+</body></html>

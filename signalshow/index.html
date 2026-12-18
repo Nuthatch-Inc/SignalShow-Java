@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Mathematical checks for Chirplet and SignalShow for Java. Explore numerical results, reproducible examples and open questions.">
+  <title>SignalShow for Java · Mathematics audit</title>
+  <link rel="stylesheet" href="../report.css">
+  <script defer src="../filter.js"></script>
+</head>
+<body id="top">
+<a href="#content" class="skip">Skip to content</a>
+<header><nav aria-label="Audit pages">
+  <a class="home" href="../">
+    <svg viewBox="0 0 52 24" width="52" height="24" aria-hidden="true"><path d="M1 12Q13 -9 26 12T51 12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="13.5" cy="1.8" r="1.8"/><circle cx="38" cy="22" r="1.8"/></svg>
+    Math audit
+  </a>
+  <a href="../chirplet/">Chirplet</a><a href="../signalshow/" aria-current="page">SignalShow</a>
+  <a href="../#examples">Examples</a>
+</nav></header>
+<main id="content">
+    <p class="eyebrow">Mathematics audit · December 18, 2026</p>
+    <h1>SignalShow for Java</h1>
+    <p class="intro">136 entries in the pre-release review. Select an entry to see its scope.</p>
+    <div class="counts"><strong>Numerical tests</strong><span class="count verified"><b>136</b> Verified</span></div>
+    <p class="scope">The numerical checks cover the cases reviewed. Some displayed equations, controls and Help entries still need review. <a href="../#examples">See worked examples</a></p>
+    <details class="guide"><summary>What the checks mean and totals by category</summary>
+    <p><strong>Verified</strong> means the recorded checks passed within their stated scope. <strong>Partial</strong> marks evidence with gaps. <strong>Unreviewed</strong> means no review is recorded for that aspect. <strong>Issue</strong> marks an open problem. <strong>N/A</strong> means the check does not apply.</p>
+    <dl>
+      <dt>Definition</dt><dd>Mathematical rule, units, coordinates and conventions.</dd>
+      <dt>Equations</dt><dd>Formulas shown by the software and the parameters they describe.</dd>
+      <dt>Numerical tests</dt><dd>Calculated values for particular inputs, checked against expected results. The examples show how the references were obtained.</dd>
+      <dt>Parameters</dt><dd>Valid ranges, boundaries and controls.</dd>
+      <dt>Documentation</dt><dd>Help text and worked examples compared with the calculation.</dd>
+    </dl>
+    <div class="table-scroll" role="region" tabindex="0" aria-label="Totals by category">
+      <table><thead><tr><th scope="col">Check</th><th scope="col">Verified</th><th scope="col">Partial</th><th scope="col">Unreviewed</th><th scope="col">Issue</th><th scope="col">N/A</th></tr></thead><tbody><tr><th scope="row">Definition</th><td>136</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Equations</th><td>61</td><td>7</td><td>68</td><td>0</td><td>0</td></tr><tr><th scope="row">Numerical tests</th><td>136</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Parameters</th><td>43</td><td>69</td><td>0</td><td>0</td><td>24</td></tr><tr><th scope="row">Documentation</th><td>67</td><td>3</td><td>66</td><td>0</td><td>0</td></tr></tbody></table>
+    </div>
+    <p>Numerical checks can pass while a displayed equation or Help entry awaits review. These counts do not assess every computer or device.</p>
+  </details>
+    <form hidden id="filters" role="search" aria-label="Filter the matrix">
+    <label>Search<input type="search" name="query" placeholder="e.g. FFT or cosine" autocomplete="off"></label>
+    <label>Area<select name="area"><option value="">All areas</option><option value="1D binary operations">1D binary operations</option><option value="1D generators">1D generators</option><option value="1D unary operations">1D unary operations</option><option value="2D apertures">2D apertures</option><option value="2D binary operations">2D binary operations</option><option value="2D images">2D images</option><option value="2D noise">2D noise</option><option value="2D unary operations">2D unary operations</option></select></label>
+    <label>Check<select name="check"><option value="">Any check</option><option value="0">Definition</option><option value="1">Equations</option><option value="2">Numerical tests</option><option value="3">Parameters</option><option value="4">Documentation</option></select></label>
+    <label>Status<select name="status"><option value="">All statuses</option><option value="unreviewed">Unreviewed</option><option value="partial">Partial</option><option value="verified">Verified</option><option value="issue">Issue</option><option value="not-applicable">N/A</option></select></label>
+    <button type="button">Clear</button>
+  </form>
+    <p id="result" role="status" aria-live="polite"></p>
+    <section aria-label="Mathematics matrix">
+      <div class="headings" aria-hidden="true"><span>Entry</span><span>Definition</span><span>Equations</span><span>Numerical tests</span><span>Parameters</span><span>Documentation</span></div>
+      <details class="entry" id="binary1dlist-convolveop">
+  <summary><span class="item"><strong>Convolve</strong><span class="area">1D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Direct circular sums supplied the expected complex samples. Tests included shifted impulses, odd grids, both origins and saved calculations.</p>
+  
+  <a href="#binary1dlist-convolveop" aria-label="Link to Convolve, 1D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="binary1dlist-correlateop">
+  <summary><span class="item"><strong>Correlate</strong><span class="area">1D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Direct circular sums supplied the expected complex samples. Tests included shifted impulses, odd grids, both origins and saved calculations.</p>
+  
+  <a href="#binary1dlist-correlateop" aria-label="Link to Correlate, 1D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="binary1dlist-minusop">
+  <summary><span class="item"><strong>Difference -</strong><span class="area">1D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared complex expressions with independent polar arithmetic, including parentheses and operation order at both origins.</p>
+  
+  <a href="#binary1dlist-minusop" aria-label="Link to Difference -, 1D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="binary1dlist-divideop">
+  <summary><span class="item"><strong>Divide /</strong><span class="area">1D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared complex expressions with independent polar arithmetic, including parentheses and operation order at both origins.</p>
+  
+  <a href="#binary1dlist-divideop" aria-label="Link to Divide /, 1D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="binary1dlist-timesop">
+  <summary><span class="item"><strong>Multiply x</strong><span class="area">1D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared complex expressions with independent polar arithmetic, including parentheses and operation order at both origins.</p>
+  
+  <a href="#binary1dlist-timesop" aria-label="Link to Multiply x, 1D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="binary1dlist-plusop">
+  <summary><span class="item"><strong>Sum +</strong><span class="area">1D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared complex expressions with independent polar arithmetic, including parentheses and operation order at both origins.</p>
+  
+  <a href="#binary1dlist-plusop" aria-label="Link to Sum +, 1D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-absmonomialfunctionterm1d">
+  <summary><span class="item"><strong>Abs Val Monomial</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#functionterm1dlist-absmonomialfunctionterm1d" aria-label="Link to Abs Val Monomial, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-besincfunctionterm1d">
+  <summary><span class="item"><strong>Besinc Sombrero</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#functionterm1dlist-besincfunctionterm1d" aria-label="Link to Besinc Sombrero, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-besselfunctionterm1d">
+  <summary><span class="item"><strong>Bessel</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status partial" data-status="partial">Partial</span></span></summary>
+  <div class="note"><p>An independent Bessel integral provided reference values for the sampled profile.</p>
+  
+  <a href="#functionterm1dlist-besselfunctionterm1d" aria-label="Link to Bessel, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-binomialnoisefunctionterm1d">
+  <summary><span class="item"><strong>Binomial Noise</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks compared the distribution, mean and variance with their predicted values, including the endpoints of the probability range.</p>
+  
+  <a href="#functionterm1dlist-binomialnoisefunctionterm1d" aria-label="Link to Binomial Noise, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-lorentznoisefunctionterm1d">
+  <summary><span class="item"><strong>Cauchy Lorentz Noise</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#functionterm1dlist-lorentznoisefunctionterm1d" aria-label="Link to Cauchy Lorentz Noise, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-chirpfunctionterm1d">
+  <summary><span class="item"><strong>Chirp</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks varied the center and the sign of the phase and compared the resulting real and imaginary image components with independent formulas.</p>
+  
+  <a href="#functionterm1dlist-chirpfunctionterm1d" aria-label="Link to Chirp, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-combfunctionterm1d">
+  <summary><span class="item"><strong>Comb</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests covered whole and rounded center positions and spacings, zero spacing and the predicted 32-sample Fourier transform.</p>
+  
+  <a href="#functionterm1dlist-combfunctionterm1d" aria-label="Link to Comb, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-constantfunctionterm1d">
+  <summary><span class="item"><strong>Constant</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#functionterm1dlist-constantfunctionterm1d" aria-label="Link to Constant, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-cosinefunctionterm1d">
+  <summary><span class="item"><strong>Cosine</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks varied the center and the sign of the phase and compared the resulting real and imaginary image components with independent formulas.</p>
+  
+  <a href="#functionterm1dlist-cosinefunctionterm1d" aria-label="Link to Cosine, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-datafunctionterm1d">
+  <summary><span class="item"><strong>Data</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Ramp interpolation, cropping and padding were checked on 32- and 64-sample complex signals at both origins.</p>
+  
+  <a href="#functionterm1dlist-datafunctionterm1d" aria-label="Link to Data, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-deltafunctionterm1d">
+  <summary><span class="item"><strong>Delta</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Reference coordinates checked impulse positions in 1D and radial and angular factors in rectangular images at both origins.</p>
+  
+  <a href="#functionterm1dlist-deltafunctionterm1d" aria-label="Link to Delta, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-doubleslitfunctionterm1d">
+  <summary><span class="item"><strong>Double Slit</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#functionterm1dlist-doubleslitfunctionterm1d" aria-label="Link to Double Slit, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-deltapairevenfunctionterm1d">
+  <summary><span class="item"><strong>Even Delta Pair</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Reference coordinates checked impulse positions in 1D and radial and angular factors in rectangular images at both origins.</p>
+  
+  <a href="#functionterm1dlist-deltapairevenfunctionterm1d" aria-label="Link to Even Delta Pair, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-exponentialnoisefunctionterm1d">
+  <summary><span class="item"><strong>Exponential Noise</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#functionterm1dlist-exponentialnoisefunctionterm1d" aria-label="Link to Exponential Noise, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-gaussianfunctionterm1d">
+  <summary><span class="item"><strong>Gaussian</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Independent formulas checked both channels on 128 × 64 and 64 × 128 grids, including changes in amplitude and center.</p>
+  
+  <a href="#functionterm1dlist-gaussianfunctionterm1d" aria-label="Link to Gaussian, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-gaussiannoisefunctionterm1d">
+  <summary><span class="item"><strong>Gaussian Noise</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#functionterm1dlist-gaussiannoisefunctionterm1d" aria-label="Link to Gaussian Noise, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-hammingwindowfunctionterm1d">
+  <summary><span class="item"><strong>Hamming Window</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Independent window formulas were compared with 1D samples and the channels of rectangular images, including edits to the window width.</p>
+  
+  <a href="#functionterm1dlist-hammingwindowfunctionterm1d" aria-label="Link to Hamming Window, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-hanningwindowfunctionterm1d">
+  <summary><span class="item"><strong>Hanning Window</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status partial" data-status="partial">Partial</span></span></summary>
+  <div class="note"><p>Independent window formulas were compared with 1D samples and the channels of rectangular images, including edits to the window width.</p>
+  
+  <a href="#functionterm1dlist-hanningwindowfunctionterm1d" aria-label="Link to Hanning Window, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-linefunctionterm1d">
+  <summary><span class="item"><strong>Line</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Independent formulas checked both channels on 128 × 64 and 64 × 128 grids, including changes in amplitude and center.</p>
+  
+  <a href="#functionterm1dlist-linefunctionterm1d" aria-label="Link to Line, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-lorentzianfunctionterm1d">
+  <summary><span class="item"><strong>Lorentzian</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#functionterm1dlist-lorentzianfunctionterm1d" aria-label="Link to Lorentzian, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-monomialfunctionterm1d">
+  <summary><span class="item"><strong>Monomial</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#functionterm1dlist-monomialfunctionterm1d" aria-label="Link to Monomial, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-deltapairoddfunctionterm1d">
+  <summary><span class="item"><strong>Odd Delta Pair</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Reference coordinates checked impulse positions in 1D and radial and angular factors in rectangular images at both origins.</p>
+  
+  <a href="#functionterm1dlist-deltapairoddfunctionterm1d" aria-label="Link to Odd Delta Pair, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-parzenwindowfunctionterm1d">
+  <summary><span class="item"><strong>Parzen Window</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Independent window formulas were compared with 1D samples and the channels of rectangular images, including edits to the window width.</p>
+  
+  <a href="#functionterm1dlist-parzenwindowfunctionterm1d" aria-label="Link to Parzen Window, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-poissonnoisefunctionterm1d">
+  <summary><span class="item"><strong>Poisson Noise</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the sample mean, repeatable seeds and the response of linked calculations when the rate changed.</p>
+  
+  <a href="#functionterm1dlist-poissonnoisefunctionterm1d" aria-label="Link to Poisson Noise, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-poissonprocessfunctionterm1d">
+  <summary><span class="item"><strong>Poisson Process</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests examined event occupancy, independence at adjacent positions and the effect of anchoring the process to coordinates.</p>
+  
+  <a href="#functionterm1dlist-poissonprocessfunctionterm1d" aria-label="Link to Poisson Process, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-randomphasefunctionterm1d">
+  <summary><span class="item"><strong>Random Phase</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests examined the phase distribution and its effect on magnitude and intensity.</p>
+  
+  <a href="#functionterm1dlist-randomphasefunctionterm1d" aria-label="Link to Random Phase, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-rayleighnoisefunctionterm1d">
+  <summary><span class="item"><strong>Rayleigh Noise</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#functionterm1dlist-rayleighnoisefunctionterm1d" aria-label="Link to Rayleigh Noise, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-rectanglefunctionterm1d">
+  <summary><span class="item"><strong>Rectangle</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Independent formulas checked both channels on 128 × 64 and 64 × 128 grids, including changes in amplitude and center.</p>
+  
+  <a href="#functionterm1dlist-rectanglefunctionterm1d" aria-label="Link to Rectangle, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-saltandpeppernoisefunctionterm1d">
+  <summary><span class="item"><strong>Salt and Pepper Noise</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#functionterm1dlist-saltandpeppernoisefunctionterm1d" aria-label="Link to Salt and Pepper Noise, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-signedbesselfunctionterm1d">
+  <summary><span class="item"><strong>Signed Bessel</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status partial" data-status="partial">Partial</span></span></summary>
+  <div class="note"><p>An independent Bessel integral provided reference values for the sampled profile.</p>
+  
+  <a href="#functionterm1dlist-signedbesselfunctionterm1d" aria-label="Link to Signed Bessel, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-signumfunctionterm1d">
+  <summary><span class="item"><strong>Signum</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#functionterm1dlist-signumfunctionterm1d" aria-label="Link to Signum, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-sincfunctionterm1d">
+  <summary><span class="item"><strong>Sinc</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Independent formulas checked both channels on 128 × 64 and 64 × 128 grids, including changes in amplitude and center.</p>
+  
+  <a href="#functionterm1dlist-sincfunctionterm1d" aria-label="Link to Sinc, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-sincsquaredfunctionterm1d">
+  <summary><span class="item"><strong>Sinc Squared</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#functionterm1dlist-sincsquaredfunctionterm1d" aria-label="Link to Sinc Squared, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-sinefunctionterm1d">
+  <summary><span class="item"><strong>Sine</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks varied the center and the sign of the phase and compared the resulting real and imaginary image components with independent formulas.</p>
+  
+  <a href="#functionterm1dlist-sinefunctionterm1d" aria-label="Link to Sine, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-squarewavefunctionterm1d">
+  <summary><span class="item"><strong>Square Wave</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests covered signed and fractional widths, shifted centers, phases at exact quarter turns and neighboring samples.</p>
+  
+  <a href="#functionterm1dlist-squarewavefunctionterm1d" aria-label="Link to Square Wave, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-stairstepfunctionterm1d">
+  <summary><span class="item"><strong>Stairstep</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#functionterm1dlist-stairstepfunctionterm1d" aria-label="Link to Stairstep, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-stepfunctionterm1d">
+  <summary><span class="item"><strong>Step</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#functionterm1dlist-stepfunctionterm1d" aria-label="Link to Step, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-stepexponentialfunctionterm1d">
+  <summary><span class="item"><strong>Step Exponential</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#functionterm1dlist-stepexponentialfunctionterm1d" aria-label="Link to Step Exponential, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-trianglefunctionterm1d">
+  <summary><span class="item"><strong>Triangle</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Independent formulas checked both channels on 128 × 64 and 64 × 128 grids, including changes in amplitude and center.</p>
+  
+  <a href="#functionterm1dlist-trianglefunctionterm1d" aria-label="Link to Triangle, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-uniformnoisefunctionterm1d">
+  <summary><span class="item"><strong>Uniform Noise</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#functionterm1dlist-uniformnoisefunctionterm1d" aria-label="Link to Uniform Noise, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-welchwindowfunctionterm1d">
+  <summary><span class="item"><strong>Welch Window</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Independent window formulas were compared with 1D samples and the channels of rectangular images, including edits to the window width.</p>
+  
+  <a href="#functionterm1dlist-welchwindowfunctionterm1d" aria-label="Link to Welch Window, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="functionterm1dlist-zerofunctionterm1d">
+  <summary><span class="item"><strong>Zero</strong><span class="area">1D generators</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks covered zero-valued samples in both complex channels with both coordinate origins.</p>
+  
+  <a href="#functionterm1dlist-zerofunctionterm1d" aria-label="Link to Zero, 1D generators">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-absolutevalueop">
+  <summary><span class="item"><strong>Absolute Value</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-absolutevalueop" aria-label="Link to Absolute Value, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-autocorrelateop">
+  <summary><span class="item"><strong>AutoCorrelate</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Direct circular sums supplied the expected complex samples. Tests included shifted impulses, odd grids, both origins and saved calculations.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-autocorrelateop" aria-label="Link to AutoCorrelate, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-cepstrumop">
+  <summary><span class="item"><strong>Cepstrum</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Direct Fourier sums provided a reference for forward and inverse calculations on complex signals and rectangular images.</p>
+  
+  <a href="#unary1dlist-cepstrumop" aria-label="Link to Cepstrum, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-clipop">
+  <summary><span class="item"><strong>Clip</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary1dlist-clipop" aria-label="Link to Clip, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-complementfilterop">
+  <summary><span class="item"><strong>Complement Filter</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>The reference used direct Fourier sums and filter orders 1, 2 and 5.</p>
+  
+  <a href="#unary1dlist-complementfilterop" aria-label="Link to Complement Filter, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-componentwisesquarerootop">
+  <summary><span class="item"><strong>Componentwise Square Root</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks took the square root of each component separately. A negative component gives an undefined real result in that channel.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-componentwisesquarerootop" aria-label="Link to Componentwise Square Root, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-conjugateop">
+  <summary><span class="item"><strong>Conjugate</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-conjugateop" aria-label="Link to Conjugate, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-derivativeop1d">
+  <summary><span class="item"><strong>Derivative</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>The reference starts at zero and takes backward differences. Tests covered complex tones with positive and negative frequencies and the Nyquist frequency.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-derivativeop1d" aria-label="Link to Derivative, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-exponentop">
+  <summary><span class="item"><strong>Exponent</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Real and complex powers were tested on both sides of the negative real axis. The reference uses +π for an exactly negative real input.</p>
+  
+  <a href="#unary1dlist-exponentop" aria-label="Link to Exponent, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-fouriertransformop">
+  <summary><span class="item"><strong>FFT</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Forward and inverse transforms were compared with direct sums, including odd lengths, rectangular grids, both origins and each normalization.</p>
+  
+  <a href="#unary1dlist-fouriertransformop" aria-label="Link to FFT, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-fractionaldelayop">
+  <summary><span class="item"><strong>Fractional Delay</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>An independent time-domain interpolation formula checked delays in both directions, odd and even lengths, whole shifts and inverse pairs.</p>
+  
+  <a href="#unary1dlist-fractionaldelayop" aria-label="Link to Fractional Delay, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-imaginaryop">
+  <summary><span class="item"><strong>Imaginary</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-imaginaryop" aria-label="Link to Imaginary, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-integralop1d">
+  <summary><span class="item"><strong>Integral</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests used inclusive sums, signed frequencies and inputs with large terms that cancel.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-integralop1d" aria-label="Link to Integral, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-invertop">
+  <summary><span class="item"><strong>Invert</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary1dlist-invertop" aria-label="Link to Invert, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-magnitudeop">
+  <summary><span class="item"><strong>Magnitude</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-magnitudeop" aria-label="Link to Magnitude, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-negateop">
+  <summary><span class="item"><strong>Negate</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary1dlist-negateop" aria-label="Link to Negate, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-offsetop">
+  <summary><span class="item"><strong>Offset</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary1dlist-offsetop" aria-label="Link to Offset, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-phaseop">
+  <summary><span class="item"><strong>Phase</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-phaseop" aria-label="Link to Phase, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-realop">
+  <summary><span class="item"><strong>Real</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-realop" aria-label="Link to Real, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-reverseop1d">
+  <summary><span class="item"><strong>Reverse</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests reflected coordinates independently for both origin settings, including complex inputs.</p>
+  
+  <a href="#unary1dlist-reverseop1d" aria-label="Link to Reverse, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-scaleop">
+  <summary><span class="item"><strong>Scale</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary1dlist-scaleop" aria-label="Link to Scale, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-signumop">
+  <summary><span class="item"><strong>Signum</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-signumop" aria-label="Link to Signum, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-squarerootop">
+  <summary><span class="item"><strong>Square Root</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests squared the returned principal root and compared it with the input. They also compared the result with raising the input to the power ½.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-squarerootop" aria-label="Link to Square Root, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-squaredmagnitudeop">
+  <summary><span class="item"><strong>Squared Magnitude</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary1dlist-squaredmagnitudeop" aria-label="Link to Squared Magnitude, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-subtractmeanop">
+  <summary><span class="item"><strong>Subtract Mean</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary1dlist-subtractmeanop" aria-label="Link to Subtract Mean, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-thresholdop">
+  <summary><span class="item"><strong>Threshold</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary1dlist-thresholdop" aria-label="Link to Threshold, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary1dlist-translateop1d">
+  <summary><span class="item"><strong>Translate</strong><span class="area">1D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests used signed whole-sample shifts, zero fill and wraparound, both origins and linked output.</p>
+  
+  <a href="#unary1dlist-translateop1d" aria-label="Link to Translate, 1D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="analytic2dlist-cassegrainfunctionterm2d">
+  <summary><span class="item"><strong>Cassegrain</strong><span class="area">2D apertures</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Independent geometry supplied the expected aperture on rectangular grids in both orientations. Tests varied the center and the channel.</p>
+  
+  <a href="#analytic2dlist-cassegrainfunctionterm2d" aria-label="Link to Cassegrain, 2D apertures">Link to this entry</a></div>
+</details>
+<details class="entry" id="analytic2dlist-cassegrainmultiarmfunctionterm2d">
+  <summary><span class="item"><strong>Cassegrain Multiarm</strong><span class="area">2D apertures</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Independent geometry supplied the expected aperture on rectangular grids in both orientations. Tests varied the center and the channel.</p>
+  
+  <a href="#analytic2dlist-cassegrainmultiarmfunctionterm2d" aria-label="Link to Cassegrain Multiarm, 2D apertures">Link to this entry</a></div>
+</details>
+<details class="entry" id="analytic2dlist-cylinderfunctionterm2d">
+  <summary><span class="item"><strong>Cylinder</strong><span class="area">2D apertures</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Independent geometry supplied the expected aperture on rectangular grids in both orientations. Tests varied the center and the channel.</p>
+  
+  <a href="#analytic2dlist-cylinderfunctionterm2d" aria-label="Link to Cylinder, 2D apertures">Link to this entry</a></div>
+</details>
+<details class="entry" id="analytic2dlist-eaperturefunctionterm2d">
+  <summary><span class="item"><strong>E</strong><span class="area">2D apertures</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Independent geometry supplied the expected aperture on rectangular grids in both orientations. Tests varied the center and the channel.</p>
+  
+  <a href="#analytic2dlist-eaperturefunctionterm2d" aria-label="Link to E, 2D apertures">Link to this entry</a></div>
+</details>
+<details class="entry" id="analytic2dlist-multiarmfunctionterm2d">
+  <summary><span class="item"><strong>Filled Multiarm</strong><span class="area">2D apertures</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Independent geometry supplied the expected aperture on rectangular grids in both orientations. Tests varied the center and the channel.</p>
+  
+  <a href="#analytic2dlist-multiarmfunctionterm2d" aria-label="Link to Filled Multiarm, 2D apertures">Link to this entry</a></div>
+</details>
+<details class="entry" id="analytic2dlist-rectaperturefunctionterm2d">
+  <summary><span class="item"><strong>Rectangular Aperture</strong><span class="area">2D apertures</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Independent geometry supplied the expected aperture on rectangular grids in both orientations. Tests varied the center and the channel.</p>
+  
+  <a href="#analytic2dlist-rectaperturefunctionterm2d" aria-label="Link to Rectangular Aperture, 2D apertures">Link to this entry</a></div>
+</details>
+<details class="entry" id="binary2dlist-convolveop">
+  <summary><span class="item"><strong>Convolve</strong><span class="area">2D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Direct circular sums supplied the expected complex samples. Tests included shifted impulses, odd grids, both origins and saved calculations.</p>
+  
+  <a href="#binary2dlist-convolveop" aria-label="Link to Convolve, 2D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="binary2dlist-correlateop">
+  <summary><span class="item"><strong>Correlate</strong><span class="area">2D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Direct circular sums supplied the expected complex samples. Tests included shifted impulses, odd grids, both origins and saved calculations.</p>
+  
+  <a href="#binary2dlist-correlateop" aria-label="Link to Correlate, 2D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="binary2dlist-minusop">
+  <summary><span class="item"><strong>Difference -</strong><span class="area">2D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared complex expressions with independent polar arithmetic, including parentheses and operation order at both origins.</p>
+  
+  <a href="#binary2dlist-minusop" aria-label="Link to Difference -, 2D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="binary2dlist-divideop">
+  <summary><span class="item"><strong>Divide /</strong><span class="area">2D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared complex expressions with independent polar arithmetic, including parentheses and operation order at both origins.</p>
+  
+  <a href="#binary2dlist-divideop" aria-label="Link to Divide /, 2D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="binary2dlist-timesop">
+  <summary><span class="item"><strong>Multiply x</strong><span class="area">2D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared complex expressions with independent polar arithmetic, including parentheses and operation order at both origins.</p>
+  
+  <a href="#binary2dlist-timesop" aria-label="Link to Multiply x, 2D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="binary2dlist-plusop">
+  <summary><span class="item"><strong>Sum +</strong><span class="area">2D binary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared complex expressions with independent polar arithmetic, including parentheses and operation order at both origins.</p>
+  
+  <a href="#binary2dlist-plusop" aria-label="Link to Sum +, 2D binary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-afunctionterm2d">
+  <summary><span class="item"><strong>A</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests checked image samples in the real and imaginary channels, including changes of origin and the resulting intensity.</p>
+  
+  <a href="#image2dlist-afunctionterm2d" aria-label="Link to A, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-barchartfunctionterm2d">
+  <summary><span class="item"><strong>Bar Chart</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests checked image samples in the real and imaginary channels, including changes of origin and the resulting intensity.</p>
+  
+  <a href="#image2dlist-barchartfunctionterm2d" aria-label="Link to Bar Chart, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-boatfunctionterm2d">
+  <summary><span class="item"><strong>Boat</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests checked image samples in the real and imaginary channels, including changes of origin and the resulting intensity.</p>
+  
+  <a href="#image2dlist-boatfunctionterm2d" aria-label="Link to Boat, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-constantfunctionterm2d">
+  <summary><span class="item"><strong>Constant</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks compared sampled profiles with independent formulas, including changes of amplitude and placement in rectangular images.</p>
+  
+  <a href="#image2dlist-constantfunctionterm2d" aria-label="Link to Constant, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-datafunctionterm2d">
+  <summary><span class="item"><strong>Data</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests checked nonconstant image data under changes of scale, origin and channel.</p>
+  
+  <a href="#image2dlist-datafunctionterm2d" aria-label="Link to Data, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-efunctionterm2d">
+  <summary><span class="item"><strong>E</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests checked image samples in the real and imaginary channels, including changes of origin and the resulting intensity.</p>
+  
+  <a href="#image2dlist-efunctionterm2d" aria-label="Link to E, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-gradientfunctionterm2d">
+  <summary><span class="item"><strong>Gradient</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests checked image samples in the real and imaginary channels, including changes of origin and the resulting intensity.</p>
+  
+  <a href="#image2dlist-gradientfunctionterm2d" aria-label="Link to Gradient, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-lenafunctionterm2d">
+  <summary><span class="item"><strong>Lena</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests checked image samples in the real and imaginary channels, including changes of origin and the resulting intensity.</p>
+  
+  <a href="#image2dlist-lenafunctionterm2d" aria-label="Link to Lena, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-mriphase1functionterm2d">
+  <summary><span class="item"><strong>MRI Phase</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests checked image samples in the real and imaginary channels, including changes of origin and the resulting intensity.</p>
+  
+  <a href="#image2dlist-mriphase1functionterm2d" aria-label="Link to MRI Phase, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-sarphase1functionterm2d">
+  <summary><span class="item"><strong>SAR Phase</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests checked image samples in the real and imaginary channels, including changes of origin and the resulting intensity.</p>
+  
+  <a href="#image2dlist-sarphase1functionterm2d" aria-label="Link to SAR Phase, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-stepwedgefunctionterm2d">
+  <summary><span class="item"><strong>Step Wedge</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests checked image samples in the real and imaginary channels, including changes of origin and the resulting intensity.</p>
+  
+  <a href="#image2dlist-stepwedgefunctionterm2d" aria-label="Link to Step Wedge, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="image2dlist-zerofunctionterm2d">
+  <summary><span class="item"><strong>Zero</strong><span class="area">2D images</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks covered zero-valued samples in both complex channels with both coordinate origins.</p>
+  
+  <a href="#image2dlist-zerofunctionterm2d" aria-label="Link to Zero, 2D images">Link to this entry</a></div>
+</details>
+<details class="entry" id="noise2dlist-lorentznoisefunctionterm2d">
+  <summary><span class="item"><strong>Cauchy Lorentz Noise</strong><span class="area">2D noise</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#noise2dlist-lorentznoisefunctionterm2d" aria-label="Link to Cauchy Lorentz Noise, 2D noise">Link to this entry</a></div>
+</details>
+<details class="entry" id="noise2dlist-exponentialnoisefunctionterm2d">
+  <summary><span class="item"><strong>Exponential Noise</strong><span class="area">2D noise</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#noise2dlist-exponentialnoisefunctionterm2d" aria-label="Link to Exponential Noise, 2D noise">Link to this entry</a></div>
+</details>
+<details class="entry" id="noise2dlist-gaussiannoisefunctionterm2d">
+  <summary><span class="item"><strong>Gaussian Noise</strong><span class="area">2D noise</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#noise2dlist-gaussiannoisefunctionterm2d" aria-label="Link to Gaussian Noise, 2D noise">Link to this entry</a></div>
+</details>
+<details class="entry" id="noise2dlist-poissonnoisefunctionterm2d">
+  <summary><span class="item"><strong>Poisson Noise</strong><span class="area">2D noise</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the sample mean, repeatable seeds and the response of linked calculations when the rate changed.</p>
+  
+  <a href="#noise2dlist-poissonnoisefunctionterm2d" aria-label="Link to Poisson Noise, 2D noise">Link to this entry</a></div>
+</details>
+<details class="entry" id="noise2dlist-randomphasefunctionterm2d">
+  <summary><span class="item"><strong>Random Phase</strong><span class="area">2D noise</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests examined the phase distribution and its effect on magnitude and intensity.</p>
+  
+  <a href="#noise2dlist-randomphasefunctionterm2d" aria-label="Link to Random Phase, 2D noise">Link to this entry</a></div>
+</details>
+<details class="entry" id="noise2dlist-rayleighnoisefunctionterm2d">
+  <summary><span class="item"><strong>Rayleigh Noise</strong><span class="area">2D noise</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#noise2dlist-rayleighnoisefunctionterm2d" aria-label="Link to Rayleigh Noise, 2D noise">Link to this entry</a></div>
+</details>
+<details class="entry" id="noise2dlist-saltandpeppernoisefunctionterm2d">
+  <summary><span class="item"><strong>Salt and Pepper Noise</strong><span class="area">2D noise</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#noise2dlist-saltandpeppernoisefunctionterm2d" aria-label="Link to Salt and Pepper Noise, 2D noise">Link to this entry</a></div>
+</details>
+<details class="entry" id="noise2dlist-uniformnoisefunctionterm2d">
+  <summary><span class="item"><strong>Uniform Noise</strong><span class="area">2D noise</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared the generated distribution with its expected behavior and checked reproducibility with fixed random seeds.</p>
+  
+  <a href="#noise2dlist-uniformnoisefunctionterm2d" aria-label="Link to Uniform Noise, 2D noise">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-absolutevalueop">
+  <summary><span class="item"><strong>Absolute Value</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary2dlist-absolutevalueop" aria-label="Link to Absolute Value, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-autocorrelateop">
+  <summary><span class="item"><strong>AutoCorrelate</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Direct circular sums supplied the expected complex samples. Tests included shifted impulses, odd grids, both origins and saved calculations.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary2dlist-autocorrelateop" aria-label="Link to AutoCorrelate, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-cepstrumop">
+  <summary><span class="item"><strong>Cepstrum</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Direct Fourier sums provided a reference for forward and inverse calculations on complex signals and rectangular images.</p>
+  
+  <a href="#unary2dlist-cepstrumop" aria-label="Link to Cepstrum, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-clipop">
+  <summary><span class="item"><strong>Clip</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary2dlist-clipop" aria-label="Link to Clip, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-complementfilterop">
+  <summary><span class="item"><strong>Complement Filter</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>The reference used direct Fourier sums and filter orders 1, 2 and 5.</p>
+  
+  <a href="#unary2dlist-complementfilterop" aria-label="Link to Complement Filter, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-componentwisesquarerootop">
+  <summary><span class="item"><strong>Componentwise Square Root</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks took the square root of each component separately. A negative component gives an undefined real result in that channel.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary2dlist-componentwisesquarerootop" aria-label="Link to Componentwise Square Root, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-conjugateop">
+  <summary><span class="item"><strong>Conjugate</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary2dlist-conjugateop" aria-label="Link to Conjugate, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-derivativeop2d">
+  <summary><span class="item"><strong>Derivative</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>The reference starts at zero and takes backward differences. Tests covered complex tones with positive and negative frequencies and the Nyquist frequency.</p>
+  
+  <a href="#unary2dlist-derivativeop2d" aria-label="Link to Derivative, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-exponentop">
+  <summary><span class="item"><strong>Exponent</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Real and complex powers were tested on both sides of the negative real axis. The reference uses +π for an exactly negative real input.</p>
+  
+  <a href="#unary2dlist-exponentop" aria-label="Link to Exponent, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-fouriertransformop">
+  <summary><span class="item"><strong>FFT</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Forward and inverse transforms were compared with direct sums, including odd lengths, rectangular grids, both origins and each normalization.</p>
+  
+  <a href="#unary2dlist-fouriertransformop" aria-label="Link to FFT, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-hologramencoderop">
+  <summary><span class="item"><strong>Hologram Encoder</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Checks covered eight phase bins, aperture amplitudes and the effect of feeding complex residuals into later samples.</p>
+  
+  <a href="#unary2dlist-hologramencoderop" aria-label="Link to Hologram Encoder, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-imaginaryop">
+  <summary><span class="item"><strong>Imaginary</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary2dlist-imaginaryop" aria-label="Link to Imaginary, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-integralop2d">
+  <summary><span class="item"><strong>Integral</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests used inclusive sums, signed frequencies and inputs with large terms that cancel.</p>
+  
+  <a href="#unary2dlist-integralop2d" aria-label="Link to Integral, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-invertop">
+  <summary><span class="item"><strong>Invert</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary2dlist-invertop" aria-label="Link to Invert, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-magnitudeop">
+  <summary><span class="item"><strong>Magnitude</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary2dlist-magnitudeop" aria-label="Link to Magnitude, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-negateop">
+  <summary><span class="item"><strong>Negate</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary2dlist-negateop" aria-label="Link to Negate, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-offsetop">
+  <summary><span class="item"><strong>Offset</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary2dlist-offsetop" aria-label="Link to Offset, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-phaseop">
+  <summary><span class="item"><strong>Phase</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary2dlist-phaseop" aria-label="Link to Phase, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-phasedetourhologramop">
+  <summary><span class="item"><strong>Phase Detour Hologram</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>An independent inverse Fourier sum checked centered and corner origins, signed amplitudes, fixed random seeds and calculations without random phase.</p>
+  
+  <a href="#unary2dlist-phasedetourhologramop" aria-label="Link to Phase Detour Hologram, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-realop">
+  <summary><span class="item"><strong>Real</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary2dlist-realop" aria-label="Link to Real, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-reverseop2d">
+  <summary><span class="item"><strong>Reverse</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests reflected coordinates independently for both origin settings, including complex inputs.</p>
+  
+  <a href="#unary2dlist-reverseop2d" aria-label="Link to Reverse, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-rotateop2d">
+  <summary><span class="item"><strong>Rotate</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests compared each pixel in both channels for four interpolation methods, two rotation centers and both directions.</p>
+  
+  <a href="#unary2dlist-rotateop2d" aria-label="Link to Rotate, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-scaleop">
+  <summary><span class="item"><strong>Scale</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary2dlist-scaleop" aria-label="Link to Scale, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-signumop">
+  <summary><span class="item"><strong>Signum</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary2dlist-signumop" aria-label="Link to Signum, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-squarerootop">
+  <summary><span class="item"><strong>Square Root</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests squared the returned principal root and compared it with the input. They also compared the result with raising the input to the power ½.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary2dlist-squarerootop" aria-label="Link to Square Root, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-squaredmagnitudeop">
+  <summary><span class="item"><strong>Squared Magnitude</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status not-applicable" data-status="not-applicable">N/A</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Checks covered the four quadrants, points on the axes and zero. They compared the output channels and verified that the source stayed unchanged.</p><p>This operation has no separate parameter check.</p>
+  
+  <a href="#unary2dlist-squaredmagnitudeop" aria-label="Link to Squared Magnitude, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-subtractmeanop">
+  <summary><span class="item"><strong>Subtract Mean</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary2dlist-subtractmeanop" aria-label="Link to Subtract Mean, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-thresholdop">
+  <summary><span class="item"><strong>Threshold</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status partial" data-status="partial">Partial</span></span><span class="cell"><span class="field">Documentation </span><span class="status unreviewed" data-status="unreviewed">Unreviewed</span></span></summary>
+  <div class="note"><p>Tests compared calculated complex samples with independently computed values at both coordinate origins and checked that the inputs stayed unchanged.</p>
+  
+  <a href="#unary2dlist-thresholdop" aria-label="Link to Threshold, 2D unary operations">Link to this entry</a></div>
+</details>
+<details class="entry" id="unary2dlist-translateop2d">
+  <summary><span class="item"><strong>Translate</strong><span class="area">2D unary operations</span></span><span class="cell"><span class="field">Definition </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Equations </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Numerical tests </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Parameters </span><span class="status verified" data-status="verified">Verified</span></span><span class="cell"><span class="field">Documentation </span><span class="status verified" data-status="verified">Verified</span></span></summary>
+  <div class="note"><p>Tests used signed whole-sample shifts, zero fill and wraparound, both origins and linked output.</p>
+  
+  <a href="#unary2dlist-translateop2d" aria-label="Link to Translate, 2D unary operations">Link to this entry</a></div>
+</details>
+    </section></main>
+<footer><div><span>Chirplet &amp; SignalShow for Java · Mathematical checks</span><a href="#top">Back to top ↑</a></div></footer>
+</body></html>
