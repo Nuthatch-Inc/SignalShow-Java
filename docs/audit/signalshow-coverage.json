@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Mac image, import and project checks passed. Next check expression grouping and the memory required by image operations",
+    "state": "Checked grouped calculations, linked input repair and image correlation memory. Next check incomplete source signals and desktop image memory",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 01:26 Pacific, 88% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 01:44 Pacific, 86% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -68,12 +68,14 @@
         "parameters": "partial",
         "handbook": "unreviewed"
       },
-      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons.",
+      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Direct sums checked shared inputs on odd and even lengths with both origins.",
       "remaining": "Broader input combinations, equations and handbook review; no new GUI evidence.",
       "evidence": [
         "math-generators-final-2026-10-14",
-        "arbitrary-fft-2026-12-17"
-      ]
+        "arbitrary-fft-2026-12-17",
+        "image-correlation-memory-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:ScaleOp",
@@ -596,12 +598,13 @@
         "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked.",
+      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked. Direct sums checked shared inputs on odd and even lengths with both origins.",
       "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "math-generators-final-2026-10-14",
         "arbitrary-fft-2026-12-17",
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "image-correlation-memory-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -618,12 +621,13 @@
         "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked.",
+      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked. Direct sums checked shared inputs on odd and even lengths with both origins.",
       "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "math-generators-final-2026-10-14",
         "arbitrary-fft-2026-12-17",
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "image-correlation-memory-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -689,14 +693,15 @@
         "parameters": "partial",
         "handbook": "unreviewed"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons.",
+      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Direct sums checked shared inputs on odd and even lengths with both origins.",
       "remaining": "Further parameter combinations, generated equations and handbook review remain separate; native GUI was not exercised in this round.",
       "evidence": [
         "autocorrelation-chain-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
-        "arbitrary-fft-2026-12-17"
+        "arbitrary-fft-2026-12-17",
+        "image-correlation-memory-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:RotateOp2D",
@@ -1349,14 +1354,15 @@
         "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked.",
+      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked. Direct sums checked shared inputs on odd and even lengths with both origins.",
       "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "filtering-2026-10-13",
         "spatial-filtering-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
         "arbitrary-fft-2026-12-17",
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "image-correlation-memory-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1373,14 +1379,15 @@
         "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked.",
+      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked. Direct sums checked shared inputs on odd and even lengths with both origins.",
       "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
       "evidence": [
         "filtering-2026-10-13",
         "spatial-filtering-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
         "arbitrary-fft-2026-12-17",
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "image-correlation-memory-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -3420,11 +3427,12 @@
       "expected": "A bounded measured envelope distinguishes ordinary defects from capacity limits.",
       "scope": "One native macOS process per run, 6 GiB JVM limit, 256/512/1024 images, short view/export sequence. Not an exhaustion test or general capacity guarantee.",
       "evidence": [
-        "memory-usage-2026-10-13"
+        "memory-usage-2026-10-13",
+        "image-correlation-memory-2026-12-18"
       ],
       "summary": "Three images and threshold/multiplication stay responsive through 1024 square. Fixed a major Constant resize error; all exported chain samples now match. Heap/RSS measured; remaining retention is tracked separately.",
       "environment": "macOS arm64/JDK 25; 503-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "memory-lifecycle",
@@ -3461,11 +3469,13 @@
         "Capture peak memory, duration and result correctness; record supported scope and failures."
       ],
       "expected": "Capacity statements are tied to dimensions, operations, runtime, hardware and measured evidence.",
-      "scope": "Future capacity work; menu maximum is not a proven safe operating size.",
-      "evidence": [],
-      "summary": "Not yet verified in the stated scope.",
-      "environment": "Target environment to be recorded with results",
-      "reviewedOn": null,
+      "scope": "Headless autocorrelation with a direct reference for every pixel. A separate desktop sequence is pending.",
+      "evidence": [
+        "image-correlation-memory-2026-12-18"
+      ],
+      "summary": "One cold 2048 × 1024 autocorrelation allocated 32.35 MiB and took 145.44 ms. Desktop workloads remain open.",
+      "environment": "M4 Pro, JDK 25.0.1, headless G1, 384 MiB heap cap, separate processes.",
+      "reviewedOn": "2026-12-18",
       "reason": "Juliet prioritizes ordinary 2D crash fixes before larger-workload optimization."
     },
     {
@@ -5573,7 +5583,8 @@
       "scope": "Four channel getters, linked systems, shared expressions, cycle recovery, project reconstruction for 1D and 2D with both origins, and bounded temporary heap probes.",
       "summary": "A 24-step 512 × 512 negation chain completed in a 96 MiB test JVM. Linked sums no longer walk every path to the same source while the result is retained.",
       "evidence": [
-        "linked-caches-2026-12-18"
+        "linked-caches-2026-12-18",
+        "image-correlation-memory-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -6094,9 +6105,30 @@
       "scope": "A packaged desktop check of additions, copies, menu state and removal. Editor tests also remove the last compatible input and reopen both dimensions.",
       "summary": "Direct additions enabled their menus. Removing a copy left the calculation usable. Neither editor inserted incomplete terms without a source.",
       "evidence": [
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "repair-calculations-2026-12-18"
       ],
       "environment": "Apple silicon Mac, JDK 25, offline Maven, packaged Swing and JavaScript CPU checks.",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-repair-linked-expression",
+      "area": "usage",
+      "title": "Repair a missing parenthesis and a cleared linked calculation",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Delete a closing parenthesis and try to save over a good project.",
+        "Repair the expression. Use it as another calculation’s input.",
+        "Clear the first calculation, return to the second and try to copy or export. Restore the input."
+      ],
+      "expected": "Keep the edits and the link. Offer results only for complete expressions and protect the previous save.",
+      "scope": "1D and 2D components, project round trips, 1D packaged link repair and both sample export actions.",
+      "summary": "Eleven invalid expressions left the original project intact. Repair by replacing the input or editing its source restored the result.",
+      "evidence": [
+        "repair-calculations-2026-12-18"
+      ],
+      "environment": "Apple silicon Mac, JDK 25, offline Maven and packaged Swing in a disposable home.",
       "reviewedOn": "2026-12-18"
     }
   ],
@@ -8521,6 +8553,29 @@
         "scripts/ImageDesktopCheck.java",
         "scripts/ProjectDesktopCheck.java"
       ]
+    },
+    "repair-calculations-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "Apple silicon Mac, JDK 25, offline Maven and packaged Swing in a disposable home.",
+      "summary": "The editor and project writer agree on incomplete expressions. Restoring a missing input repairs downstream copy and export paths without breaking the link.",
+      "limits": "Both dimensions in component tests. The packaged linked repair used 1D. Physical keyboard and speech remain untested.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-repair-calculations.md",
+        "src/test/java/signals/core/IncompleteCalculationTest.java",
+        "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java",
+        "scripts/ProjectDesktopCheck.java"
+      ]
+    },
+    "image-correlation-memory-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25.0.1, headless G1, 384 MiB heap cap, separate processes.",
+      "summary": "Reusing private spectrum arrays reduced allocation from 48 to 16 MiB for a 1024-square autocorrelation. Same-input correlation and convolution each avoided a second transform.",
+      "limits": "Headless operation measurements. No general maximum size or desktop capacity claim.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-image-correlation-memory.md",
+        "docs/audit/evidence/ImageCorrelationMemory.java",
+        "src/test/java/signals/core/ImageCorrelationReuseTest.java"
+      ]
     }
   },
   "limitations": [
@@ -8529,13 +8584,14 @@
       "title": "Dense arrays and intermediate results require substantial memory",
       "basis": "measurement",
       "impact": "Memory scales with pixel count and the number of retained source/result/channel arrays. Doubling both image dimensions multiplies one array’s payload by four. FFTs and other operations may allocate additional buffers.",
-      "scope": "Short native three-source/two-operation workload measured through 1024 square. After-fix heap checkpoints 71.4/184.2/493.0 MiB; overall sampled RSS peak 1411.6 MiB. Not general capacity certification.",
+      "scope": "Short native three-source/two-operation workload measured through 1024 square. After-fix heap checkpoints 71.4/184.2/493.0 MiB; overall sampled RSS peak 1411.6 MiB. Not general capacity certification. A separate 1024-square autocorrelation allocated about 16 MiB per headless calculation, down from 48 MiB.",
       "next": "Observed retired-editor retention is corrected in the matched Constant/Cylinder native run. Verify additional ordinary image families, imported-data lifetimes and Windows before broader capacity claims. The obsolete 2 GiB launcher cap remains removed.",
       "evidence": [
         "memory-source-2026-10-12",
         "heap-policy-2026-10-12",
         "memory-usage-2026-10-13",
-        "preview-memory-resumed-2026-10-13"
+        "preview-memory-resumed-2026-10-13",
+        "image-correlation-memory-2026-12-18"
       ]
     },
     {

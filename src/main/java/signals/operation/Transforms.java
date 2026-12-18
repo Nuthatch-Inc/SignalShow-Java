@@ -156,15 +156,25 @@ public class Transforms {
 	}//IDCT
 	
 	/** Circular convolution, or correlation with the conjugate of B's spectrum.
-	 * Both arrays have already been placed on A's grid by BinaryOperation. */
+	 * Both inputs are already on the same grid. Reuse only our private spectrum,
+	 * and only if both sample planes refer to the same data. */
 	static double[][] circularProduct(double[] ar, double[] ai, double[] br, double[] bi,
 			int width, int height, boolean centered, boolean correlate) {
 		double[][] a = computeFFT2D(ar, ai, centered, false, width, height, NORMALIZE_NONE);
-		double[][] b = computeFFT2D(br, bi, centered, false, width, height, NORMALIZE_NONE);
-		for (int k = 0; k < ar.length; k++) {
-			double r = a[0][k], j = a[1][k], u = b[0][k], v = correlate ? -b[1][k] : b[1][k];
-			a[0][k] = r * u - j * v;
-			a[1][k] = r * v + j * u;
+		boolean shared = ar == br && ai == bi;
+		if (shared && correlate) {
+			for (int k = 0; k < ar.length; k++) {
+				double r = a[0][k], j = a[1][k];
+				a[0][k] = r * r + j * j;
+				a[1][k] = 0;
+			}
+		} else {
+			double[][] b = shared ? a : computeFFT2D(br, bi, centered, false, width, height, NORMALIZE_NONE);
+			for (int k = 0; k < ar.length; k++) {
+				double r = a[0][k], j = a[1][k], u = b[0][k], v = correlate ? -b[1][k] : b[1][k];
+				a[0][k] = r * u - j * v;
+				a[1][k] = r * v + j * u;
+			}
 		}
 		return inverseInPlace(a[0], a[1], centered, width, height);
 	}
@@ -189,7 +199,7 @@ public class Transforms {
 	}
 
 	/** Each FftPlan reads a complete row or column before writing it. The
-	 * cepstrum owns both spectrum arrays and can consume them in place. */
+	 * caller must own both spectrum arrays to consume them in place. */
 	static double[][] inverseInPlace(double[] re, double[] im, boolean centered, int width, int height) {
 		return transform(re, im, re, im, centered, true, width, height, NORMALIZE_N);
 	}

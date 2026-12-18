@@ -4,22 +4,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Stack;
 
-/**
- * Given an infix expression for a linear combination of functions,
- * Computes the order of operations to compute the linear combinations
- * (in postfix notation)
- * 
- * INPUT FORMAT: string of tokens
- * Token: 0 = end of list; Input Priority = -1. Stack Priority = -1
- * Token: 1 = next function term; Input Priority = 3. Stack Priority = 3
- * Token: 2 = +; Input Priority = 1. Stack Priority = 1
- * Token: 3 = *; Input Priority = 2. Stack Priority = 2
- * Token: 4 = (; Input Priority = 3. Stack Priority = 0
- * Token: 5 = ); Input Priority = 0. Stack Priority = 3
- * 
- * @author Juliet
- *
- */
+/** Convert a complete calculation from infix to postfix notation for evaluation. */
 public class CombineOpsRule {
 
 	// binary ops: tier 1 - addition and subtraction
@@ -46,16 +31,11 @@ public class CombineOpsRule {
 	public static final int[] input_priority = { -1, 7, 1, 2, 3, 4, 5, 6, 7, 0 };
 	public static final int[] stack_priority = { -1, 7, 1, 2, 3, 4, 5, 6, 0, 7 };
 
-	// public static final int END_OF_LIST = 0;
-	// public static final int FUNCTION = 1;
-	// public static final int BINARY_OP_TIER_1 = 2;
-	// public static final int UNARY_OP_TIER_2 = 3;
-	// public static final int LEFT_PAREN = 4;
-	// public static final int RIGHT_PAREN = 5;
-	//
-	// //lookup tables for input and stack priorities
-	// public static final int[] input_priority = { -1, 3, 1, 2, 3, 0 };
-	// public static final int[] stack_priority = { -1, 3, 1, 2, 0, 3 };
+	private final ExpressionSyntax syntax;
+
+	public String getProblem() { return syntax.problem(); }
+
+	boolean complete(int inputs) { return syntax.complete(inputs); }
 
 	// rule in infix notation
 	protected int[] infix_rule;
@@ -83,6 +63,8 @@ public class CombineOpsRule {
 	public CombineOpsRule(int[] infix, ArrayList<Operation> infixOps) {
 
 		infix_rule = infix;
+		syntax = ExpressionSyntax.inspect(infix, infixOps);
+		if (syntax.problem() != null) return;
 
 		// use Dijkstra's double priority algorithm to convert from
 		// infix notation to postfix notation
@@ -184,14 +166,11 @@ public class CombineOpsRule {
 
 	}
 
-	/**
-	 * Combines images or signals according to this combination rule
-	 * Modifies the first in the list
-	 */
+	/** An unfinished expression has no result to preview, copy or export. */
 	public Function combine(ArrayList<FunctionProducer> terms) {
 		sizeMismatch = null;
 
-		if (postfix_rule_length == 0)
+		if (!complete(terms.size()) || postfix_rule_length == 0)
 			return null;
 
 		// algorithm from wikipedia

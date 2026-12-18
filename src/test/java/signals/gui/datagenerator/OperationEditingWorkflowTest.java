@@ -907,6 +907,75 @@ class OperationEditingWorkflowTest {
         });
     }
 
+    private static javax.swing.JLabel advice(CreateOperationSystemPanel panel,String text) {
+        var labels = new ArrayList<javax.swing.JLabel>();
+        collect(panel,javax.swing.JLabel.class,labels);
+        return labels.stream().filter(label -> label.isVisible() && label.getText()!=null
+                && label.getText().contains(text)).findFirst().orElseThrow();
+    }
+
+    @ParameterizedTest @ValueSource(booleans={false,true})
+    void incompleteLinkCanBeInspectedAndRepairedWithoutLosingTheCalculation(boolean image) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Function a=source(image,1), b=source(image,3);
+            var upstream=chain(image,List.of(a),List.of(),FUNCTION);
+            var plus=new PlusOp(null);
+            var downstream=chain(image,List.of(upstream,b),List.of(plus),FUNCTION,plus.getPriority(),FUNCTION);
+            prepareLibrary(a,b,upstream,downstream);
+            var calculated = downstream.getFunction();
+            assertEquals(6.0,calculated.getReal()[0],1e-10);
+            var first=editor(image,upstream);
+            button(first,"Clear").doClick(0);
+            first.deconstruct();
+            assertNull(downstream.getFunction());
+
+            var second=editor(image,downstream);
+            try {
+                var strip = find(second.calculator,HorizontalThumbnailList.class);
+                strip.setSelected(1);
+                var item = (signals.gui.CalculatorListItem)strip.getSelectedItem();
+                var buffer = new java.awt.image.BufferedImage(256,256,2);
+                var g=buffer.createGraphics();
+                try { item.paintSmallGraphic(g); item.paintLargeGraphic(g); }
+                finally { g.dispose(); }
+                assertFalse(second.saveButton.isEnabled());
+                assertSame(upstream,downstream.getInputList().getFirst());
+                var message=advice(second,"Input 1");
+                assertTrue(message.getAccessibleContext().getAccessibleName().contains("choose another input"));
+                pick(second,b);
+                assertFalse(message.isVisible());
+                assertTrue(second.saveButton.isEnabled());
+                assertEquals(8,second.getFunction().getReal()[0],1e-10);
+                assertSame(b,downstream.getInputList().getFirst());
+            } finally { second.deconstruct(); }
+            assertNull(upstream.getFunction(),"choosing a replacement must not edit the old input");
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans={false,true})
+    void missingParenthesisHidesTheResultUntilTheGroupIsRepaired(boolean image) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var a=source(image,1);
+            var plus=new PlusOp(null);
+            var sys=chain(image,List.of(a,a),List.of(plus),LEFT_PAREN,FUNCTION,plus.getPriority(),FUNCTION,RIGHT_PAREN);
+            prepareLibrary(a,sys);
+            var panel=editor(image,sys);
+            try {
+                var strip=find(panel.calculator,HorizontalThumbnailList.class);
+                assertEquals(4,panel.getFunction().getReal()[0],1e-10);
+                strip.setSelected(5);
+                button(panel,"Delete").doClick(0);
+                assertNull(sys.getFunction());
+                assertFalse(panel.saveButton.isEnabled());
+                var message=advice(panel,"closing parenthesis");
+                panel.calculator.getActionMap().get("right").actionPerformed(new ActionEvent(this,0,"right"));
+                assertTrue(panel.saveButton.isEnabled());
+                assertFalse(message.isVisible());
+                assertEquals(4,panel.getFunction().getReal()[0],1e-10);
+            } finally { panel.deconstruct(); }
+        });
+    }
+
     private static CreateOperationSystemPanel editor(boolean image, OperatorSystem system) {
         // Preserve the real event bus, pickers, operation editors, preview, and saveStateToModel.
         // No JFrame, desktop input, or replacement calculation/publication implementation.

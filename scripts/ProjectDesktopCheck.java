@@ -31,7 +31,7 @@ public class ProjectDesktopCheck {
         return null;
     }
     static JButton button(Component c, String text) {
-        if (c instanceof JButton b && text.equals(b.getText())) return b;
+        if (c instanceof JButton b && (text.equals(b.getText()) || text.equals(b.getToolTipText()))) return b;
         if (c instanceof Container parent) {
             for (Component child : parent.getComponents()) {
                 JButton found = button(child,text);
@@ -207,6 +207,60 @@ public class ProjectDesktopCheck {
         check(Core.getNum1DFunctions() == count && list.getSelectedItem() == loaded
                 && action("New 1D Mathematical System").isEnabled(), "remove only the copy");
         System.out.println("PASS direct additions, copy result, remove, menu availability and return to linked editor");
+        int upstreamIndex = list.getListSize()-1;
+        var power = new SquaredMagnitudeOp(null);
+        var nextOps = new ArrayList<Operation>(List.of(power));
+        var nextRule = new CombineOpsRule(new int[]{power.getPriority(), 1}, nextOps);
+        var downstream = new OperatorSystem1D(nextRule, new ArrayList<>(List.of(loaded)), nextOps);
+        Core.addToMainList(downstream);
+        check(downstream.getFunction()!=null,"valid linked output");
+        list.setSelectedIndex(upstreamIndex);
+        button(Core.getGUI().getContent(),"Clear").doClick(0);
+        check(loaded.getFunction()==null,"clear published to library");
+        list.setSelectedIndex(upstreamIndex+1);
+        check(downstream.getInputList().getFirst()==loaded && downstream.getFunction()==null,"preserve link");
+        var content = Core.getGUI().getContent();
+        check(!button(content,"Copy Result to Library").isEnabled(),"disable copy of incomplete result");
+        var frame = Core.getFrame();
+        frame.validate();
+        var bitmap = new java.awt.image.BufferedImage(frame.getWidth(),frame.getHeight(),2);
+        var g = bitmap.createGraphics();
+        try { frame.paint(g); } finally { g.dispose(); }
+        check(repairHint(content),"guide to repair linked input");
+        checkBlockedExports();
+        list.setSelectedIndex(upstreamIndex);
+        button(Core.getGUI().getContent(),"New Term").doClick(0);
+        check(loaded.getFunction()!=null,"new input available in upstream editor");
+        list.setSelectedIndex(upstreamIndex+1);
+        content = Core.getGUI().getContent();
+        check(downstream.getInputList().getFirst()==loaded && downstream.getFunction()!=null,"repair preserves link");
+        check(button(content,"Copy Result to Library").isEnabled() && !repairHint(content),"restore valid copy");
+        System.out.println("PASS cleared link, paint and repair hint, blocked exports, linked result after new input");
+    }
+    static boolean repairHint(Component component) {
+        if (component instanceof JLabel label && label.isShowing()) {
+            String text = label.getAccessibleContext().getAccessibleName();
+            if (text!=null && text.contains("Input 1 has no result")) return true;
+        }
+        if (component instanceof Container parent)
+            for (Component child : parent.getComponents()) if (repairHint(child)) return true;
+        return false;
+    }
+    static void checkBlockedExports() {
+        for (String name : List.of("Export Complex Samples…", "Export Function as Data or Image…")) {
+            boolean[] warned = {false};
+            var close = new Timer(25, event -> {
+                for (Window w : Window.getWindows()) if (w instanceof JDialog d && d.isShowing()) {
+                    var pane = find(d, JOptionPane.class);
+                    if (pane==null) { d.dispose(); continue; }
+                    warned[0] = d.getTitle().equals("Cannot Export Samples");
+                    pane.setValue(JOptionPane.OK_OPTION);
+                }
+            });
+            close.start();
+            try { action(name).doClick(0); } finally { close.stop(); }
+            check(warned[0],"blocked incomplete " + name);
+        }
     }
     public static void main(String[] args) throws Exception {
         runIsolated(ProjectDesktopCheck::run);

@@ -10,11 +10,16 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 
 import signals.core.CombineOpsRule;
+import signals.core.Function1D;
+import signals.core.Function2D;
 import signals.core.FunctionProducer;
 import signals.core.Operation;
 import signals.core.Core;
 import signals.core.Deconstructable;
 import signals.core.OperatorSystem;
+import signals.gui.Function1DThumbnailGraphic;
+import signals.gui.Function2DThumbnailGraphic;
+import signals.gui.ThumbnailGraphic;
 import signals.gui.VerticalThumbnailList;
 import signals.gui.CalculatorListItem;
 import signals.gui.IconCache;
@@ -129,7 +134,28 @@ public abstract class OperationCalculator extends DataGeneratorCalculator implem
 		if (input != null) insertInput(input);
 	}
 
-	protected abstract void insertInput(FunctionProducer input);
+	private ThumbnailGraphic inputGraphic(FunctionProducer source) {
+		var result = source.getFunction();
+		if (result instanceof Function1D line) return new Function1DThumbnailGraphic(line);
+		if (result instanceof Function2D image) return new Function2DThumbnailGraphic(image);
+		// A linked calculation can be empty while it is being edited. Keep
+		// its position and reference so the user can fix or replace it.
+		return new IconThumbnailGraphic(IconCache.getIcon("/guiIcons/operator.png"),
+				ThumbnailGraphic.getSmallDimension(), ThumbnailGraphic.getLargeDimension());
+	}
+
+	private void insertInput(FunctionProducer input) {
+		list.insertAfterSelected(new CalculatorListItem(inputGraphic(input), CombineOpsRule.FUNCTION, input,
+				ThumbnailGraphic.getSmallDimension(), ThumbnailGraphic.getLargeDimension()));
+	}
+
+	public void setFunction(FunctionProducer input) {
+		var item = (CalculatorListItem) list.getSelectedItem();
+		item.setGraphic(inputGraphic(input));
+		item.setValue(input);
+		list.repaint();
+		broadcaster.broadcast(this, GUIEvent.Descriptor.NOTIFY);
+	}
 
 	protected class NewUnaryOperationAction extends AbstractAction { 
 
@@ -210,62 +236,47 @@ public abstract class OperationCalculator extends DataGeneratorCalculator implem
 
 	}
 	
-	public abstract void setList( ArrayList<FunctionProducer> functionList, ArrayList<Operation> opsList, 
-			CombineOpsRule rule );
-
-	public void createNewUnaryOperation() {
-
-		Operation fftOp = new FourierTransformOp(null);
-		ImageIcon opIcon = fftOp.getOpIcon(); 
-
-		Dimension opDimension = new Dimension( opIcon.getIconWidth()+20, getListHeight() ); 
-
-		IconThumbnailGraphic graphic = new IconThumbnailGraphic( opIcon, opDimension, opDimension );
-
-		CalculatorListItem newItem = new CalculatorListItem( graphic, 
-				fftOp.getPriority(), fftOp, opDimension, opDimension ); 
-
-		list.insertAfterSelected( newItem );
-		broadcaster.broadcast(this, GUIEvent.Descriptor.NEW_SELECTED, fftOp );
+	public void setList(ArrayList<FunctionProducer> inputs, ArrayList<Operation> operations, CombineOpsRule rule) {
+		var sources = inputs.iterator();
+		var ops = operations.iterator();
+		for (int token : rule.getInfix()) {
+			switch (token) {
+				case CombineOpsRule.FUNCTION -> insertInput(sources.next());
+				case CombineOpsRule.LEFT_PAREN -> addLeftParenSymbol();
+				case CombineOpsRule.RIGHT_PAREN -> addRightParenSymbol();
+				default -> list.insertAfterSelected(operationItem(ops.next()));
+			}
+		}
+		scrollToLeft();
+		broadcaster.broadcast(this, GUIEvent.Descriptor.NOTIFY);
 	}
 
-	public void createNewBinaryOperation() {
-
-		Operation plusOp = new PlusOp(null);
-		ImageIcon opIcon = plusOp.getOpIcon(); 
-
-		Dimension opDimension = new Dimension( opIcon.getIconWidth()+20, getListHeight() ); 
-
-		IconThumbnailGraphic graphic = new IconThumbnailGraphic( opIcon, opDimension, opDimension );
-
-		CalculatorListItem newItem = new CalculatorListItem( graphic, 
-				plusOp.getPriority(), plusOp, opDimension, opDimension ); 
-
-		list.insertAfterSelected( newItem );
-		broadcaster.broadcast(this, GUIEvent.Descriptor.NEW_SELECTED, plusOp );
+	private CalculatorListItem operationItem(Operation operation) {
+		ImageIcon icon = operation.getOpIcon();
+		Dimension size = new Dimension(icon.getIconWidth() + 20, getListHeight());
+		return new CalculatorListItem(new IconThumbnailGraphic(icon, size, size),
+				operation.getPriority(), operation, size, size);
 	}
 
-	public void setOperation( Operation operation ) {
-
-		ImageIcon opIcon = operation.getOpIcon(); 
-		Dimension opDimension = new Dimension( opIcon.getIconWidth()+20, getListHeight() ); 
-		IconThumbnailGraphic graphic = new IconThumbnailGraphic( opIcon, opDimension, opDimension );
-
-		CalculatorListItem newItem = new CalculatorListItem( graphic, 
-				operation.getPriority(), operation, opDimension, opDimension ); 
-
-		adjusting = true; 
-
-		list.removeSelected();
-		list.insertAfterSelected(newItem);
-
-		adjusting = false;
-		
-		broadcaster.broadcast(this, GUIEvent.Descriptor.NOTIFY); 
-
+	private void insertOperation(Operation operation) {
+		list.insertAfterSelected(operationItem(operation));
+		broadcaster.broadcast(this, GUIEvent.Descriptor.NEW_SELECTED, operation);
 	}
-	
-	public abstract void setFunction( FunctionProducer function ); 
+
+	public void createNewUnaryOperation() { insertOperation(new FourierTransformOp(null)); }
+
+	public void createNewBinaryOperation() { insertOperation(new PlusOp(null)); }
+
+	public void setOperation(Operation operation) {
+		adjusting = true;
+		try {
+			list.removeSelected();
+			list.insertAfterSelected(operationItem(operation));
+		} finally {
+			adjusting = false;
+		}
+		broadcaster.broadcast(this, GUIEvent.Descriptor.NOTIFY);
+	}
 	
 	protected void updateDependents() {
 		

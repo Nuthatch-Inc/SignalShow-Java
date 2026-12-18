@@ -55,7 +55,7 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 	// Preview panel for showing operation output
 	OperationPreviewPanel systemPreviewPanel;
 	JButton saveButton;
-	private final JLabel sizeHint = new JLabel();
+	private final JLabel resultHint = new JLabel();
 	private final JPanel startChoices = new JPanel(new GridLayout(0, 1, 0, 8));
 
 	public CreateOperationSystemPanel(OperatorSystem system) {
@@ -177,8 +177,8 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 		JPanel rightColumn = new JPanel(new BorderLayout());
 		var settings = new JPanel(new BorderLayout());
 		settings.add(sharedEditorHolder, BorderLayout.NORTH);
-		sizeHint.setVisible(false);
-		settings.add(sizeHint, BorderLayout.SOUTH);
+		resultHint.setVisible(false);
+		settings.add(resultHint, BorderLayout.SOUTH);
 		rightColumn.add(settings, BorderLayout.NORTH);
 		if (is2D) {
 			// Keep the parameter editor visible while allowing access to both full
@@ -319,18 +319,11 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 	 */
 	protected void updateSystemPreview() {
 		if (systemPreviewPanel != null) {
-			sizeHint.setVisible(false);
+			resultHint.setVisible(false);
 			try {
 				Function output = getFunction();
 				systemPreviewPanel.updatePreview(output);
-				String mismatch = system.getCombineOpsRule().getSizeMismatch();
-				if (output == null && mismatch != null) {
-					String advice = "Choose Align coordinates or match the sizes.";
-					sizeHint.setText("<html><body width='212'>Input sizes differ (" + mismatch + ").<br>"
-							+ advice + "</body></html>");
-					sizeHint.getAccessibleContext().setAccessibleName("Input sizes differ (" + mismatch + "). " + advice);
-					sizeHint.setVisible(true);
-				}
+				if (output == null) explainMissingResult();
 				saveButton.setEnabled(output != null);
 			} catch (Exception e) {
 				// If we can't generate output, clear the preview
@@ -338,6 +331,24 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 				saveButton.setEnabled(false);
 			}
 		}
+	}
+
+	private void explainMissingResult() {
+		var rule = system.getCombineOpsRule();
+		if (rule.getInfix().length == 0) return;
+		String text = rule.getProblem();
+		if (text == null && system.getUnavailableInput() != 0) {
+			text = "Input " + system.getUnavailableInput()
+					+ " has no result. Finish the linked calculation or choose another input.";
+		}
+		if (text == null && rule.getSizeMismatch() != null) {
+			text = "Input sizes differ (" + rule.getSizeMismatch()
+					+ "). Choose Align coordinates or match the sizes.";
+		}
+		if (text == null) return;
+		resultHint.setText("<html><body width='212'>" + text + "</body></html>");
+		resultHint.getAccessibleContext().setAccessibleName(text);
+		resultHint.setVisible(true);
 	}
 
 	@Override

@@ -216,34 +216,13 @@ public final class ProjectIO {
         require((tokensLeft -= n) >= 0, "This calculation is too long.");
         int[] tokens = io.reading() ? new int[n] : source;
         int left = ops == null ? CombineTermsRule.LEFT_PAREN : CombineOpsRule.LEFT_PAREN;
-        int depth = 0, op = 0;
-        boolean operand = false;
-        String problem = "Complete the expression and check its parentheses.";
         for (int i = 0; i < n; i++) {
-            int t = io.count(tokens[i], left + 1);
-            if (io.reading()) tokens[i] = t;
-            if (t == 1) {
-                require(!operand && --inputs >= 0, problem);
-                operand = true;
-            } else if (t == left) {
-                require(!operand, problem);
-                depth++;
-            } else if (t == left + 1) {
-                require(operand && --depth >= 0, problem);
-            } else {
-                require(t >= 2, problem);
-                boolean unary = t >= CombineOpsRule.UNARY_OP_TIER_1;
-                if (ops != null) {
-                    require(op < ops.size() && (ops.get(op++) instanceof UnaryOperation) == unary, problem);
-                }
-                if (!unary) {
-                    require(operand, problem);
-                    operand = false;
-                }
-            }
+            int token = io.count(tokens[i], left + 1);
+            if (io.reading()) tokens[i] = token;
         }
-        require((operand || (ops == null && n == 0)) && inputs == 0 && depth == 0
-                && (ops == null || op == ops.size()), problem);
+        var syntax = ExpressionSyntax.inspect(tokens, ops);
+        require(syntax.complete(inputs), syntax.problem() == null
+                ? "The number of inputs does not match the expression." : syntax.problem());
         return tokens;
     }
 }

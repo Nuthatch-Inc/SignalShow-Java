@@ -51,12 +51,7 @@ public abstract class OperatorSystem implements ThumbnailProducer, FunctionProdu
 		this.combineOpsRule = combineOpsRule;
 		this.inputList = inputList;
 		this.opList = opList;
-		inputID = new ArrayList<Long>(); 
-		for( FunctionProducer function: inputList ) {
-			
-			Function input = function.getFunction();
-			inputID.add(input == null ? null : input.getID());
-		}
+		inputID = new ArrayList<>();
 		graphic = new IconThumbnailGraphic( IconCache.getIcon("/guiIcons/operator.png"), 
 				getSmallThumbnailSize(), getLargeThumbailSize() );
 		showState = OperatorSystemToolBar.EDIT; 
@@ -185,13 +180,23 @@ public abstract class OperatorSystem implements ThumbnailProducer, FunctionProdu
 		return value;
 	}
 
+	// Zero indicates no unavailable input. Use one-based indices for the editor.
+	private int unavailableInput;
+
+	public int getUnavailableInput() { return unavailableInput; }
+
 	private Function evaluate(IdentityHashMap<FunctionProducer, SoftReference<Function>> resolved) {
+		unavailableInput = 0;
+		if (!combineOpsRule.complete(inputList.size())) return null;
 		Function cached = currentOutput(resolved);
 		if (cached != null) return cached;
 		var inputs = new ArrayList<FunctionProducer>(inputList.size());
 		for (FunctionProducer source : inputList) {
 			Function operand = resolve(source, resolved);
-			if (operand == null) return null;
+			if (operand == null) {
+				unavailableInput = inputs.size() + 1;
+				return null;
+			}
 			inputs.add(operand);
 		}
 		Function result = combineOpsRule.combine(inputs);
@@ -233,12 +238,7 @@ public abstract class OperatorSystem implements ThumbnailProducer, FunctionProdu
 
 	public void setInputList(ArrayList<FunctionProducer> inputList) {
 		this.inputList = inputList;
-		inputID = new ArrayList<Long>(); 
-		for( FunctionProducer function: inputList ) {
-			
-			Function input = function.getFunction();
-			inputID.add(input == null ? null : input.getID());
-		}
+		inputID = new ArrayList<>();
 		output = null;
 	
 	}

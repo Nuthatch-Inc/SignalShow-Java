@@ -103,6 +103,8 @@ public class CalculatorListItem implements ThumbnailProducer {
 
 	public String getCompactDescriptor() {
 		if (value instanceof DataGenerator generator) return generator.getTypeModel().getName();
+		if (code == CombineOpsRule.FUNCTION && graphic instanceof IconThumbnailGraphic)
+			return "Input without a result";
 		if (value instanceof ThumbnailProducer input) return input.getCompactDescriptor();
 		return switch (code) {
 			case CombineTermsRule.END_OF_LIST -> "Equals";
