@@ -4,7 +4,6 @@ import java.awt.*;
 import java.awt.event.*;
 import java.io.File;
 import java.io.IOException;
-import java.text.ParseException;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.*;
@@ -14,6 +13,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import signals.core.Core;
 import signals.core.FunctionProducer;
 import signals.core.ProjectIO;
+import signals.gui.PendingParameter;
 import signals.gui.datagenerator.EditAnalyticFunctionTermPanel;
 import signals.gui.operation.OperationOptionsPanel;
 import signals.io.OutputFile;
@@ -52,11 +52,7 @@ public final class ProjectAction extends AbstractAction {
         JFrame owner = Core.getFrame();
         Object selected = Core.getFunctionList().getSelectedItem();
         if (saving && !(selected instanceof FunctionProducer)) return;
-        Component view = Core.getGUI().getContent();
-        var focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getPermanentFocusOwner();
-        var field = parameter(view, focus != null ? focus : owner.getMostRecentFocusOwner());
-        BooleanSupplier current = () -> selected == Core.getFunctionList().getSelectedItem()
-                && view == Core.getGUI().getContent() && (field == null || parameter(view, field) == field);
+        var pending = pendingParameter(selected);
         JFileChooser chooser = new JFileChooser(Core.getIOOptions().getCurrentDirectory());
         chooser.setDialogTitle(saving ? "Save Selected Project and Its Inputs" : "Open Project");
         chooser.setFileFilter(new FileNameExtensionFilter("SignalShow project (*.ssproj)", EXTENSION));
@@ -65,13 +61,22 @@ public final class ProjectAction extends AbstractAction {
             if (answer != JFileChooser.APPROVE_OPTION) return;
             File path = saving ? projectName(chooser.getSelectedFile()) : chooser.getSelectedFile();
             OutputFile output = saving ? projectOutput(ProjectIO.output(path, (FunctionProducer) selected),
-                    field, current, Core.getGUI()::saveContent) : null;
+                    pending, Core.getGUI()::saveContent) : null;
             run(owner, path, output);
         } catch (RuntimeException problem) {
             report(owner, "Finish editing the current calculation and try again.");
         } finally {
-            if (field != null && current.getAsBoolean() && !field.isFocusOwner()) field.requestFocusInWindow();
+            pending.restoreFocus();
         }
+    }
+
+    static PendingParameter pendingParameter(Object selected) {
+        Component view = Core.getGUI().getContent();
+        var focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getPermanentFocusOwner();
+        var field = parameter(view, focus != null ? focus : Core.getFrame().getMostRecentFocusOwner());
+        BooleanSupplier current = () -> selected == Core.getFunctionList().getSelectedItem()
+                && view == Core.getGUI().getContent() && (field == null || parameter(view, field) == field);
+        return new PendingParameter(field, current);
     }
 
     // Plot and histogram spinners only control the display. They do not belong to a project.
@@ -90,36 +95,12 @@ public final class ProjectAction extends AbstractAction {
 
     // The chooser causes temporary focus loss, which does not commit a spinner.
     // Defer publication until the worker has approval to create or replace the file.
-    static OutputFile projectOutput(OutputFile destination, JFormattedTextField field,
-            BooleanSupplier current, Runnable publish) {
+    static OutputFile projectOutput(OutputFile destination, PendingParameter pending, Runnable publish) {
         return new OutputFile(destination.target(), temporary -> {
-            var edit = new FutureTask<Void>(() -> {
-                if (!current.getAsBoolean()) throw new IOException("Select the project again before saving.");
-                if (field != null) {
-                    try {
-                        field.commitEdit();
-                    } catch (ParseException invalid) {
-                        String name = field.getAccessibleContext().getAccessibleName();
-                        throw new IOException("Check the value in "
-                                + (name == null ? "the active field" : name.strip().replaceFirst(":$", ""))
-                                + " before saving.", invalid);
-                    }
-                }
+            pending.publish(() -> {
                 publish.run();
                 return null;
             });
-            if (SwingUtilities.isEventDispatchThread()) edit.run();
-            else SwingUtilities.invokeLater(edit);
-            try {
-                edit.get();
-            } catch (InterruptedException interrupted) {
-                edit.cancel(false);
-                Thread.currentThread().interrupt();
-                throw new IOException("Saving the project was interrupted.", interrupted);
-            } catch (ExecutionException failed) {
-                if (failed.getCause() instanceof IOException problem) throw problem;
-                throw new IOException("Finish editing the current calculation and try again.", failed.getCause());
-            }
             destination.writer().write(temporary);
         });
     }

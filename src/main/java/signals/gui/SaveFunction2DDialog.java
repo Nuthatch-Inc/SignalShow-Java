@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import signals.core.Constants.Part;
+import signals.core.Function;
 import signals.core.Function2D;
 import signals.io.ImageWriter;
 import signals.io.ImageWriter.ImageType;
@@ -18,7 +19,7 @@ public class SaveFunction2DDialog extends SaveFunctionDialog {
 	}
 
 	@Override
-	List<OutputFile> outputs() throws IOException {
+	List<OutputFile> outputs(Function function) throws IOException {
 		return outputs(options, (Function2D) function);
 	}
 

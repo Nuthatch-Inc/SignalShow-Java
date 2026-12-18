@@ -2,8 +2,11 @@ package signals.gui;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
+import java.awt.image.renderable.ParameterBlock;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -22,6 +25,7 @@ import java.util.concurrent.TimeUnit;
 
 import javax.imageio.ImageIO;
 import javax.swing.AbstractAction;
+import javax.swing.JFormattedTextField;
 import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.AfterEach;
@@ -40,7 +44,11 @@ import signals.core.FunctionCreationOptions;
 import signals.core.FunctionFactory;
 import signals.core.IOOptions;
 import signals.core.RealImagFunction2D;
+import signals.functionterm.BinomialNoiseFunctionTerm1D;
+import signals.gui.datagenerator.ReImFunction1DToolBar;
+import signals.io.ComplexIO;
 import signals.io.ImageWriter.ImageType;
+import signals.operation.PhaseDetourHologramOp;
 import signals.io.OutputFile;
 import signals.io.TextImport;
 
@@ -236,6 +244,103 @@ class ExportOptionsTest {
         }
     }
 
+    private static JFormattedTextField entry(Component root, String name) {
+        if (root instanceof JFormattedTextField input
+                && String.valueOf(input.getAccessibleContext().getAccessibleName()).startsWith(name)) return input;
+        if (root instanceof Container group) for (var child : group.getComponents()) {
+            var found = entry(child, name);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    @Test void bothChannelsReadTheApprovedPhaseSeedAndKeepThePreviousFileOnCancel() throws Exception {
+        var old = Files.writeString(directory.resolve("phase.txt"), "keep");
+        onEdt(() -> {
+            var grid = FunctionFactory.createFunction2D(new double[]{1,2,3,4}, new double[]{2,3,4,5}, true, "grid", 2, 2);
+            var phase = new PhaseDetourHologramOp(new ParameterBlock());
+            phase.setRandomPhase(true);
+            var first = phase.create(grid);
+            var seed = entry(phase.getOptionsInterface(), "Phase seed");
+            seed.setText("42");
+            var pending = new PendingParameter(seed, () -> true);
+            pending.validate();
+            var panel = new ExportOptions(preferences, "phase", false, submit, ImageType.TEXT);
+            var outputs = SaveFunctionDialog.plan(first, () -> {
+                assertTrue(SwingUtilities.isEventDispatchThread());
+                return phase.create(grid);
+            }, pending, result -> List.of(ComplexIO.output(panel.destination(null), result)));
+            assertFalse(await(panel.save(outputs, preferences, files -> false)));
+            assertEquals("keep", Files.readString(old));
+            assertEquals("42", seed.getText());
+            assertEquals(1, phase.getPhaseSeed());
+            assertTrue(await(panel.save(outputs, preferences, files -> true)));
+            assertEquals(42, phase.getPhaseSeed());
+            var expected = phase.create(grid);
+            assertFalse(Arrays.equals(first.getReal(), expected.getReal()));
+            var loaded = ComplexIO.readSamples(old.toFile()).get();
+            assertEquals(expected.getCompactDescriptor(), loaded.getCompactDescriptor());
+            assertArrayEquals(expected.getReal(), loaded.getReal());
+            assertArrayEquals(expected.getImaginary(), loaded.getImaginary());
+            return null;
+        });
+    }
+
+    @Test void sourceExportReadsTheNewTrialCountAfterConfirmation() throws Exception {
+        install("borders", new Borders());
+        install("dataGeneratorCollections", new signals.core.DataGeneratorCollections());
+        onEdt(() -> {
+            var term = (BinomialNoiseFunctionTerm1D) new BinomialNoiseFunctionTerm1D().getDefaultInstance();
+            term.setParameter(100, BinomialNoiseFunctionTerm1D.TRIALS);
+            term.setCenter(50);
+            var signal = FunctionFactory.createFunction1D(term, 95, true, "counts");
+            var toolbar = new ReImFunction1DToolBar(signal) {
+                JFormattedTextField trials;
+                @Override public void setContent(Component view, String tab) { trials = entry(view, "Trials"); }
+                @Override protected void refreshLibrary() {}
+            };
+            try {
+                toolbar.editPartA();
+                signal.getReal();
+                toolbar.trials.setText("20");
+                var panel = new ExportOptions(preferences, "counts", true, submit, ImageType.TEXT);
+                var pending = new PendingParameter(toolbar.trials, () -> true);
+                var outputs = SaveFunctionDialog.plan(signal, signal, pending,
+                        result -> SaveFunction1DDialog.outputs(panel, (Function1D) result));
+                assertEquals(100, term.getN());
+                assertTrue(await(panel.save(outputs, preferences, files -> fail())));
+                assertEquals(20, term.getN());
+                var file = panel.destination(Part.REAL_PART);
+                var written = Files.readString(file.toPath()).strip().split("\\s+");
+                assertEquals(95, written.length);
+                for (String value : written) assertEquals(20, Double.parseDouble(value));
+                // The Data editor intentionally centers plain text on a power-of-two grid.
+                var padded = new double[128];
+                Arrays.fill(padded, 16, 16 + 95, 20);
+                assertArrayEquals(padded, TextImport.read1D(file));
+            } finally { toolbar.deconstruct(); }
+            return null;
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void aNewSelectionOrChangedFilenameCannotRedirectAnApprovedWrite(boolean newSelection) throws Exception {
+        var old = Files.writeString(directory.resolve("old_REAL_PART.txt"), "keep");
+        onEdt(() -> {
+            var first = FunctionFactory.createFunction1D(new double[]{1}, new double[]{0}, false, "first");
+            var next = FunctionFactory.createFunction1D(new double[]{2}, new double[]{0}, false, "second");
+            var panel = new ExportOptions(preferences, "old", true, submit, ImageType.TEXT);
+            var pending = new PendingParameter(new JFormattedTextField(1), () -> !newSelection);
+            var outputs = SaveFunctionDialog.plan(first, () -> next, pending,
+                    result -> SaveFunction1DDialog.outputs(panel, (Function1D) result));
+            if (!newSelection) panel.path.setText("other");
+            assertThrows(IOException.class, () -> await(panel.save(outputs, preferences, files -> true)));
+            assertEquals("keep", Files.readString(old));
+            assertFalse(Files.exists(directory.resolve("other_REAL_PART.txt")));
+            return null;
+        });
+    }
+
     @Test void pairedRangeWaitsForConfirmationAndRunsOffSwing() throws Exception {
         Path prior = Files.writeString(directory.resolve("Pair_REAL_PART.png"), "prior");
         Path other = directory.resolve("Pair_IMAGINARY_PART.png");
@@ -254,12 +359,21 @@ class ExportOptionsTest {
             var panel = new ExportOptions(preferences, "Pair", true, submit, ImageType.values());
             panel.parts.get(Part.IMAGINARY_PART).setSelected(true);
             panel.format.setSelectedItem(".png");
-            var outputs = SaveFunction2DDialog.outputs(panel, image);
+            var first = FunctionFactory.createFunction2D(new double[4], new double[4], false, "old", 2, 2);
+            int[] resolutions = {0};
+            var pending = new PendingParameter(new JFormattedTextField(1), () -> true);
+            var outputs = SaveFunctionDialog.plan(first, () -> {
+                assertTrue(SwingUtilities.isEventDispatchThread());
+                resolutions[0]++;
+                return image;
+            }, pending, result -> SaveFunction2DDialog.outputs(panel, (Function2D) result));
             assertFalse(await(panel.save(outputs, preferences, files -> false)));
+            assertEquals(0, resolutions[0]);
             assertEquals("prior", Files.readString(prior));
             assertFalse(Files.exists(other));
             assertEquals(0, image.reads);
             assertTrue(await(panel.save(outputs, preferences, files -> true)));
+            assertEquals(1, resolutions[0]);
             assertFalse(image.sampledOnSwing);
             assertEquals(85, ImageIO.read(prior.toFile()).getRaster().getSample(1, 0, 0));
             assertEquals(170, ImageIO.read(other.toFile()).getRaster().getSample(0, 0, 0));

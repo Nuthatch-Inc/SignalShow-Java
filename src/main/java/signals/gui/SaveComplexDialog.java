@@ -16,7 +16,7 @@ public class SaveComplexDialog extends SaveFunctionDialog {
 	}
 
 	@Override
-	List<OutputFile> outputs() throws IOException {
+	List<OutputFile> outputs(Function function) throws IOException {
 		return List.of(ComplexIO.output(options.destination(null), function));
 	}
 }

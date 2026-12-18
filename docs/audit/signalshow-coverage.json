@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified pending parameters during project Save, operation changes and immediate plots. Next check Duplicate and sample export.",
+    "state": "Verified Duplicate and both exports from a focused field. Next inspect the image profile controls and guide alignment.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 07:27 Pacific, 60% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 07:36 Pacific, 59% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3344,11 +3344,12 @@
       "expected": "The copy opens its existing definition; its edits leave the original unchanged.",
       "scope": "Native 256×256 predefined complex chirp; production checks cover 1D/2D real/imaginary and magnitude/phase, nested terms, arrays, image modes and seeded noise.",
       "evidence": [
-        "duplicate-images-2026-10-12"
+        "duplicate-images-2026-10-12",
+        "copy-export-2026-12-18"
       ],
       "summary": "BUG-019 fixed: independent editable definitions retain complex behavior and existing controls. Eight before/after checks; native edits and 65,536 complex samples verify independence.",
       "environment": "macOS arm64, Oracle JDK 25; full package 449 tests",
-      "reviewedOn": "2026-10-12"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-1d-basic",
@@ -3474,7 +3475,8 @@
       "evidence": [
         "exports-2026-10-13",
         "github-publication-2026-10-13",
-        "file-fidelity-2026-12-18"
+        "file-fidelity-2026-12-18",
+        "copy-export-2026-12-18"
       ],
       "summary": "Native ring-mask TIFF/PNG/BMP pixels match exactly; JPEG decodes with expected lossy edges. Complex CSV/text samples pass; duplicate suffix and negative shared-scale defects fixed and verified in the rebuilt app.",
       "environment": "macOS arm64/JDK25; 491-test package",
@@ -3861,7 +3863,8 @@
       "evidence": [
         "roger-rotation-2026-10-12",
         "copy-layout-2026-10-12",
-        "pointwise-edits-2026-12-18"
+        "pointwise-edits-2026-12-18",
+        "copy-export-2026-12-18"
       ],
       "environment": "macOS/JDK 25 native 2D; production 1D/2D regressions",
       "reviewedOn": "2026-12-18"
@@ -5484,7 +5487,8 @@
       "environment": "Java 25; headless Swing and actual model publication",
       "evidence": [
         "hologram-options-2026-10-15",
-        "pending-inputs-2026-12-18"
+        "pending-inputs-2026-12-18",
+        "copy-export-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -7140,7 +7144,8 @@
       "environment": "M4 Pro, JDK 25, Swing events, real focus and modal choosers in an isolated app.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "pending-inputs-2026-12-18"
+        "pending-inputs-2026-12-18",
+        "copy-export-2026-12-18"
       ]
     },
     {
@@ -7159,7 +7164,27 @@
       "environment": "M4 Pro, JDK 25, Swing events, real focus and modal choosers in an isolated app.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "pending-inputs-2026-12-18"
+        "pending-inputs-2026-12-18",
+        "copy-export-2026-12-18"
+      ]
+    },
+    {
+      "id": "files-pending-export",
+      "area": "files",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Export a calculation with the parameter still focused",
+      "steps": [
+        "Type a new hologram seed and immediately export both channels. Change the seed again and duplicate.",
+        "Try an unfinished exponent in Scale. Repeat with a trial count in Binomial Noise, decline paired replacement, then accept a new target."
+      ],
+      "expected": "Both channels match the corrected calculation. Cancel keeps the pending text and the original file. Duplicate uses the latest seed.",
+      "scope": "Paired text, complex samples, image range, selected graph, staged replacement and invalid input.",
+      "summary": "The current trial count and phase seed reached the exported results. A separate duplicate retained the next edit.",
+      "environment": "M4 Pro, JDK 25, Swing controls, local files in disposable homes.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "copy-export-2026-12-18"
       ]
     }
   ],
@@ -10038,6 +10063,19 @@
         "src/test/java/signals/action/ProjectParameterWorkflowTest.java",
         "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java",
         "src/test/java/signals/core/PendingSourceViewWorkflowTest.java"
+      ]
+    },
+    "copy-export-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, Swing controls, local files in disposable homes.",
+      "summary": "Changed a seed and trial count immediately before copying and writing. Confirmed invalid entries, refusal, retry, independent values and both exported channels.",
+      "limits": "Generated curve and image, Swing dialogs. Physical keyboard shortcuts and external storage remain separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-copy-export.md",
+        "scripts/PendingDesktopCheck.java",
+        "scripts/ExportDesktopCheck.java",
+        "src/test/java/signals/action/ProjectParameterWorkflowTest.java",
+        "src/test/java/signals/gui/ExportOptionsTest.java"
       ]
     }
   },

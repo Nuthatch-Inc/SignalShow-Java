@@ -1,15 +1,16 @@
 package signals.action;
 
 import java.awt.event.ActionEvent;
-
+import java.io.IOException;
 import javax.swing.AbstractAction;
-
+import javax.swing.JOptionPane;
 import signals.core.Core;
+import signals.core.Function;
 import signals.core.Function1D;
 import signals.core.Function2D;
-import signals.core.Function;
 import signals.core.FunctionProducer;
-import javax.swing.JOptionPane;
+import signals.gui.SaveComplexDialog;
+import signals.gui.SaveFunctionDialog;
 import signals.gui.SaveFunction1DDialog;
 import signals.gui.SaveFunction2DDialog;
 import signals.io.ResourceLoader;
@@ -26,22 +27,30 @@ public class SaveFunctionAction extends AbstractAction {
 	
 	}
 	
-	static Function selectedOutput() {
-		var selected = Core.getFunctionList().getSelectedItem();
-		if (!(selected instanceof FunctionProducer producer)) return null;
-		Function result = producer.getFunction();
-		if (result == null) {
-			JOptionPane.showMessageDialog(Core.getFrame(),
-					selected instanceof Function ? "Finish editing the signal before exporting its samples."
-							: "Complete the calculation before exporting its samples.",
+	static void export(boolean complex) {
+		if (!(Core.getFunctionList().getSelectedItem() instanceof FunctionProducer source)) return;
+		var pending = ProjectAction.pendingParameter(source);
+		try {
+			pending.validate();
+			var result = source.getFunction();
+			if (result == null) {
+				throw new IOException(source instanceof Function
+						? "Finish editing the signal before exporting its samples."
+						: "Complete the calculation before exporting its samples.");
+			}
+			SaveFunctionDialog dialog = complex ? new SaveComplexDialog(result)
+					: result instanceof Function1D signal ? new SaveFunction1DDialog(signal)
+					: new SaveFunction2DDialog((Function2D) result);
+			dialog.display(source, pending);
+		} catch (IOException invalid) {
+			JOptionPane.showMessageDialog(Core.getFrame(), invalid.getMessage(),
 					"Cannot Export Samples", JOptionPane.INFORMATION_MESSAGE);
+		} finally {
+			pending.restoreFocus();
 		}
-		return result;
 	}
 
 	@Override public void actionPerformed(ActionEvent e) {
-		Function result = selectedOutput();
-		if (result instanceof Function1D signal) new SaveFunction1DDialog(signal).display();
-		if (result instanceof Function2D image) new SaveFunction2DDialog(image).display();
+		if (isEnabled()) export(false);
 	}
 }

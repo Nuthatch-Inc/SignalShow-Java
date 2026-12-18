@@ -24,6 +24,7 @@ import signals.core.*;
 import signals.functionterm.BinomialNoiseFunctionTerm1D;
 import signals.gui.Borders;
 import signals.gui.Colors;
+import signals.gui.PendingParameter;
 import signals.gui.datagenerator.EditAnalyticFunctionTermPanel2D;
 import signals.gui.datagenerator.GUIEvent;
 import signals.gui.datagenerator.GUIEventBroadcaster;
@@ -36,6 +37,8 @@ import signals.operation.ScaleOp;
 class ProjectParameterWorkflowTest {
     private final Map<Field, Object> previous = new LinkedHashMap<>();
     private OutputFile destination;
+    private PendingParameter pending;
+    private FunctionProducer selected;
     private JFormattedTextField field;
     private int published;
     private boolean current = true;
@@ -92,11 +95,12 @@ class ProjectParameterWorkflowTest {
         focus(false, true);
         assertEquals(value, field.getText());
         var file = folder.resolve("input.ssproj").toFile();
-        destination = ProjectAction.projectOutput(ProjectIO.output(file, source), active,
-                () -> current && ProjectAction.parameter(view, field) == active, () -> {
-                    assertTrue(SwingUtilities.isEventDispatchThread());
-                    published++;
-                });
+        selected = source;
+        pending = new PendingParameter(active, () -> current && ProjectAction.parameter(view, field) == active);
+        destination = ProjectAction.projectOutput(ProjectIO.output(file, source), pending, () -> {
+            assertTrue(SwingUtilities.isEventDispatchThread());
+            published++;
+        });
     }
 
     private void operation(boolean phase, String value) {
@@ -129,6 +133,56 @@ class ProjectParameterWorkflowTest {
             assertEquals(policy, field.getFocusLostBehavior());
             focus(false, false);
             assertEquals(value.equals("42") ? 42 : before, field.getValue());
+        });
+    }
+
+    @Test void duplicateCommitsThePendingSeedAndRetainsIndependentControls() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            operation(true, "42");
+            var original = (OperatorSystem) selected;
+            var copy = (OperatorSystem) assertDoesNotThrow(() -> DuplicateFunctionAction.duplicate(original, pending));
+            var first = (PhaseDetourHologramOp) original.getOpList().getFirst();
+            var second = (PhaseDetourHologramOp) copy.getOpList().getFirst();
+            assertNotSame(first, second);
+            assertEquals(42, first.getPhaseSeed());
+            assertEquals(42, second.getPhaseSeed());
+            first.setPhaseSeed(3);
+            assertEquals(42, second.getPhaseSeed());
+        });
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"42.5", "-4.25e", ""})
+    void duplicateAndExportCannotUseAnInvalidPrefix(String text) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            operation(text.equals("42.5"), text);
+            var error = assertThrows(IOException.class, pending::validate);
+            assertTrue(error.getMessage().contains(text.equals("42.5") ? "Phase seed" : "Imaginary (b)"));
+            assertThrows(IOException.class, () -> DuplicateFunctionAction.duplicate((Showable) selected, pending));
+            assertEquals(text, field.getText());
+        });
+    }
+
+    @Test void duplicateUpdatesTheTrialLimitBeforeCopyingBothSettings() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var term = (BinomialNoiseFunctionTerm1D) new BinomialNoiseFunctionTerm1D().getDefaultInstance();
+            term.setParameter(100, BinomialNoiseFunctionTerm1D.TRIALS);
+            term.setCenter(50);
+            var source = FunctionFactory.createFunction1D(term, 95, true, "trials");
+            var toolbar = new ReImFunction1DToolBar(source) {
+                @Override public void setContent(Component view, String tab) {
+                    choose(source, view, "Trials (n)", "20");
+                }
+                @Override protected void refreshLibrary() {}
+            };
+            try {
+                toolbar.editPartA();
+                assertDoesNotThrow(pending::validate);
+                assertEquals(100, term.getN());
+                var copy = (Function) assertDoesNotThrow(() -> DuplicateFunctionAction.duplicate(source, pending));
+                assertEquals(20, term.getN());
+                for (double value : copy.getReal()) assertEquals(20, value);
+                assertArrayEquals(source.getReal(), copy.getReal());
+            } finally { toolbar.deconstruct(); }
         });
     }
 

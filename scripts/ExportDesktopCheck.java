@@ -10,7 +10,7 @@ import signals.io.TextImport;
 
 /** Exercise both component exporters through their real dialogs in a disposable home. */
 public class ExportDesktopCheck extends WaveDesktopCheck {
-    private static void export(String name, String extension, boolean decline) {
+    static void export(String name, String extension, boolean decline) {
         boolean[] sent = {false}, asked = {false};
         var prompts = new Timer(30, event -> {
             for (var w : Window.getWindows()) if (w instanceof JDialog d && d.isShowing()) {
