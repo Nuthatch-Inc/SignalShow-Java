@@ -1,44 +1,37 @@
 <html>
+<body>
+<h1>Bessel and Signed Bessel</h1>
 
- <body>
- <h1>Bessel Functions of the First Kind</h1>
+<p>Choose <b>Bessel</b> for a radial profile. It uses the distance from
+the center, so the two sides match. It starts at order 0.</p>
 
- <p>The Bessel functions Z<sub>&#957;</sub>[x] are solutions to the a differential equation</p>
+<p>Choose <b>Signed Bessel</b> to keep the direction from the center.
+Odd orders have opposite signs on the two sides. Even orders match the
+radial profile. Signed Bessel starts at order 1.</p>
 
- <p align="center"><img src="bessel.png"></p>
- 
- where x &#8805; 0 and &#957; is a real number.
- 
- <p>There are three kinds of Bessel functions. Bessel functions 
- of the first kind have integer or half-integer order and are labeled J<sub>n</sub>[x].
- and have finite amplitude for positive x. The "Bessel functions of the second kind" (also called the Neumann
-functions) are denoted by N<sub>&#957;</sub>[x] and have indeterminate amplitude at x = 0. The
-third type of solution to Bessel's differential function is the Hankel function, 
-a complex-valued linear combination of the first two types.</p>
+<p><b>Try it.</b> Set amplitude A<sub>0</sub> to 1, center x<sub>0</sub>
+to 0, width b to 4 and order n to 1. Turn on Zero-Centered indexing.
+At x = &minus;2 and x = 2, Bessel gives about 0.567 on both sides.
+Signed Bessel gives about &minus;0.567 on the left and 0.567 on the right.
+Change n to 2 and compare again.</p>
 
- <p>For positive integer values of n, the Bessel function of the first kind
- may be written as the series</p>
- 
-  <p align="center"><img src="bessel2.png"></p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>Amplitude, A<sub>0</sub></li>
-<li>Width, b</li>
-<li>Center, x<sub>0</sub></li> 
-<li>Order, n</li>
+<p>Order n must be a whole number from 0 through 100000. Enter a positive
+width. Increasing b spreads the oscillations farther apart.</p>
+
+<p>With u = (x &minus; x<sub>0</sub>) / b, the two functions are</p>
+<ul>
+<li>Bessel &nbsp; A<sub>0</sub> J<sub>n</sub>(&pi; |u|)</li>
+<li>Signed Bessel &nbsp; A<sub>0</sub> J<sub>n</sub>(&pi; u)</li>
 </ul>
 
- 
- <p>Support: infinite </p>
- <p>Area: varies. </p>
-  <p>Symmetry: even. </p>
-  
-  <p>Read more about Bessel functions at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Bessel_function" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/BesselFunction.html">Wolfram MathWorld</a></li> 
-</ul>
+<p>J<sub>n</sub> is the Bessel function of the first kind. It solves
+Bessel's differential equation</p>
+<p align="center"><img src="bessel.png" alt="Bessel differential equation"></p>
+<p>For nonnegative integer order n, its series is</p>
+<p align="center"><img src="bessel2.png" alt="Power series for the Bessel function of the first kind"></p>
 
- </body>
- </html>
+<p>Read more about Bessel functions on
+<a href="https://en.wikipedia.org/wiki/Bessel_function" target="_blank">Wikipedia</a>
+or <a href="https://mathworld.wolfram.com/BesselFunction.html">Wolfram MathWorld</a>.</p>
+</body>
+</html>

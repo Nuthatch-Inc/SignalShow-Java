@@ -173,6 +173,26 @@ class ProjectIOTest extends MathAuditSupport {
         }
     }
 
+    @Test void invalidWindowGeometryCannotReplaceAGoodProject() throws Exception {
+        var path = dir.resolve("lesson.ssproj");
+        reopen(image(new double[16], new double[16],4,4,true));
+        var original = Files.readAllBytes(path);
+        for (var template : List.of(new HanningWindowFunctionTerm1D(null),
+                new BesselFunctionTerm1D(null),new SignedBesselFunctionTerm1D(null))) {
+            var term = (AnalyticFunctionTerm1D)template.getDefaultInstance();
+            var source = FunctionFactory.createFunction1D(term,32,true,"shape");
+            if (term instanceof BesselFunctionTerm1D bessel) {
+                bessel.getParamBlock().set(100001,3);
+                assertThrows(IOException.class, () -> ProjectIO.output(path.toFile(),source).save());
+                assertArrayEquals(original, Files.readAllBytes(path));
+                bessel.setOrder(2);
+            }
+            term.setWidth(0);
+            assertThrows(IOException.class, () -> ProjectIO.output(path.toFile(),source).save());
+            assertArrayEquals(original, Files.readAllBytes(path));
+        }
+    }
+
     @Test void corruptTruncatedAndAppendedDataNeverOpen() throws Exception {
         Path path = dir.resolve("lesson.ssproj");
         reopen(image(new double[16], new double[16],4,4,true));

@@ -1,115 +1,101 @@
-/**
- * 
- */
 package signals.functionterm;
 
 import java.awt.image.renderable.ParameterBlock;
-
 import javax.swing.SpinnerNumberModel;
-
 import signals.core.DataGeneratorTypeModel;
 
-/**
- * @author Juliet
- * Represents a 1D Bessel Function
- */
-public class BesselFunctionTerm1D extends AnalyticFunctionTerm1D { 
+/** Integer-order Bessel profile using distance from the center. */
+public class BesselFunctionTerm1D extends AnalyticFunctionTerm1D {
+    private static final int ORDER_INDEX = 3;
+    private static final int MAX_ORDER = 100000;
+    private static final String ORDER_ERROR = "Bessel order must be a whole number from 0 to " + MAX_ORDER + ".";
 
-	public BesselFunctionTerm1D() {
-		super();
-		// TODO Auto-generated constructor stub
-	}
+    public BesselFunctionTerm1D() {}
 
-	static int order_idx = 3; 
-	
-	/**
-	 * @param paramBlock
-	 */
-	public BesselFunctionTerm1D(ParameterBlock paramBlock) {
+    public BesselFunctionTerm1D(ParameterBlock paramBlock) {
+        super(paramBlock);
+    }
 
-		super(paramBlock);
+    /** Retain the integer storage used by the editor and the project format. */
+    public boolean hasValidOrder() {
+        return paramBlock != null && paramBlock.getNumParameters() > ORDER_INDEX
+                && getParameter(ORDER_INDEX) instanceof Integer n && n >= 0 && n <= MAX_ORDER;
+    }
 
-	}
-	
-	/**
-	 * @return the amplitude
-	 */
-	public int getOrder() {
-		
-		return paramBlock.getIntParameter(order_idx);
-	}
-	
-	/**
-	 * @param order the order to set
-	 */
-	public void setOrder(double order) {
-		
-		paramBlock.set( order, order_idx );
+    @Override
+    public boolean hasOrder() {
+        return true;
+    }
 
-	}
+    @Override
+    public int getOrder() {
+        if (!hasValidOrder()) throw new IllegalArgumentException(ORDER_ERROR);
+        return paramBlock.getIntParameter(ORDER_INDEX);
+    }
 
-	/* (non-Javadoc)
-	 * @see signals.core.FunctionTerm1D#create(double[])
-	 */
-	@Override
-	public double[] create(double[] indices) {
+    @Override
+    public void setOrder(int order) {
+        setOrder((double)order);
+    }
 
-		double width = getWidth(); 
-		double center = getCenter();
-		double amplitude = getAmplitude();
-		int order = getOrder();
+    public void setOrder(double order) {
+        if (!(order >= 0 && order <= MAX_ORDER) || order != Math.rint(order)) {
+            throw new IllegalArgumentException(ORDER_ERROR);
+        }
+        paramBlock.set((int)order, ORDER_INDEX);
+    }
 
-		int dimension = indices.length; 
-		double[] bessel = new double[ dimension ];	
+    @Override
+    public void setParameter(Object value, int index) {
+        if (index == ORDER_INDEX) {
+            if (!(value instanceof Number number)) throw new IllegalArgumentException(ORDER_ERROR);
+            setOrder(number.doubleValue());
+        } else {
+            super.setParameter(value, index);
+        }
+    }
 
-		for ( int i = 0; i < dimension; i++ )  { //i in array coordinates
+    protected boolean signedArgument() {
+        return false;
+    }
 
-			double c = Math.PI * Math.abs( ( indices[i] - center ) / width ); 
-			bessel[i] = amplitude * Bessel.nonnegativeJn(order, c);
+    @Override
+    public double[] create(double[] indices) {
+        double width = getWidth(), center = getCenter(), amplitude = getAmplitude();
+        if (!Double.isFinite(width) || width == 0) throw new IllegalArgumentException("Bessel width must be finite and nonzero.");
+        int order = getOrder();
+        boolean reflectOdd = signedArgument() && order % 2 == 1;
+        double[] samples = new double[indices.length];
+        for (int i = 0; i < samples.length; i++) {
+            double u = (indices[i] - center) / width;
+            double value = Bessel.nonnegativeJn(order, Math.PI * Math.abs(u));
+            // For integer order, J_n(-z) = (-1)^n J_n(z).
+            samples[i] = amplitude * (reflectOdd && u < 0 ? -value : value);
+        }
+        return samples;
+    }
 
-		}	
+    @Override
+    public void initTypeModel(DataGeneratorTypeModel model) {
+        super.initTypeModel(model);
+        int initialOrder = signedArgument() ? 1 : 0;
+        model.setName(signedArgument() ? "Signed Bessel" : "Bessel");
+        model.setParamClasses(new Class<?>[]{Double.class, Double.class, Double.class, Integer.class});
+        model.setParamNames(new String[]{"A₀", "x₀", "b", "Order (n)"});
+        model.setParamDefaults(new Object[]{1., 0., 32., initialOrder});
+        model.setSpinnerModels(new SpinnerNumberModel[]{
+                new SpinnerNumberModel(1., -100000., 100000., .1),
+                new SpinnerNumberModel(0., -100000., 100000., 1.),
+                new SpinnerNumberModel(32., -100000., 100000., 1.),
+                new SpinnerNumberModel(initialOrder, 0, MAX_ORDER, 1)
+        });
+        model.setDocPath("/functiondoc/bessel.html");
+    }
 
-		return bessel;
-
-	}
-
-	/* (non-Javadoc)
-	 * @see signals.core.AnalyticFunctionTerm1D#initTypeModel(signals.core.DataGeneratorTypeModel)
-	 */
-	@SuppressWarnings("unchecked")
-	@Override
-	public void initTypeModel(DataGeneratorTypeModel model) {
-
-		super.initTypeModel(model);
-		
-		//parameter classes with order
-		Class[] param_classes = { Double.class, Double.class, Double.class, Integer.class };
-		model.setParamClasses( param_classes );
-		
-		String[] param_names = { "A"+'\u2080', "x"+'\u2080', "b", "n" };  
-		model.setParamNames( param_names );
-		
-		Object[] param_defaults = { new Double(1), new Double( 0 ), new Double( 32 ), new Integer( 0 ) }; 
-		model.setParamDefaults( param_defaults );
-		
-//		model.setLargeIcon("/functionIcons/Bessel1DLarge.png");
-//		model.setSmallIcon("/functionIcons/Bessel1DSmall.png");
-		model.setName("Bessel");
-		
-		SpinnerNumberModel amplitudeSpinnerModel = new SpinnerNumberModel( 1.0, -100000.0, 100000.0, 0.1);
-		SpinnerNumberModel centerSpinnerModel = new SpinnerNumberModel( 0.0, -100000.0, 100000.0, 1.0);
-		SpinnerNumberModel widthSpinnerModel = new SpinnerNumberModel( 32.0, -100000.0, 100000.0, 1.0);
-		SpinnerNumberModel orderSpinnerModel = new SpinnerNumberModel( new Integer(0), 
-				new Integer(0), new Integer(100000), new Integer(1) );
-		
-		SpinnerNumberModel[] spinnerModels = { amplitudeSpinnerModel, centerSpinnerModel, widthSpinnerModel, orderSpinnerModel };
-		model.setSpinnerModels(spinnerModels);
-		
-		model.setDocPath("/functiondoc/bessel.html");
-	}
-	
-	@Override
-	public String getEquation(String[] variables) {
-		return amplitudeMultiplierString() + "J" + getOrder() + "[π × |" + formattedParamString(variables[0]) + "|]";
-	}
+    @Override
+    public String getEquation(String[] variables) {
+        String u = formattedParamString(variables[0]);
+        String argument = signedArgument() ? "(" + u + ")" : "|" + u + "|";
+        return amplitudeMultiplierString() + "J" + getOrder() + "[π × " + argument + "]";
+    }
 }

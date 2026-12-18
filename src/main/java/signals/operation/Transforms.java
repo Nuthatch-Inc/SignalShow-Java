@@ -155,46 +155,39 @@ public class Transforms {
 		
 	}//IDCT
 	
-	/**
-	* Magnitude cepstrum: IFFT(log(abs(FFT(input)))).
-	* Inverse mode uses IFFT(exp(FFT(input))); discarded spectral phase is not restored.
-	*/ 
-	public static double[][] cepstrum1D( double real[], double imaginary[], boolean zeroCentered, boolean inverse ) {
-		
-		double[][] transformed = computeFFT1D( real, imaginary, zeroCentered, false, NORMALIZE_NONE);
-		
-		double[][] output = inverse ? ArrayMath.exponent( transformed[0], transformed[1]) : 
-					ArrayMath.logarithm( transformed[0], transformed[1]); 
-		
-		return computeFFT1D( output[0], output[1], zeroCentered, true, NORMALIZE_N );
-		
-	} 
-	
-	public static double[][] cepstrum2D( double real[], double imaginary[], boolean zeroCentered, boolean inverse, 
-					int x_dimension, int y_dimension ) {
-		
-		double[][] transformed = computeFFT2D( real, imaginary, zeroCentered, false,
-								x_dimension, y_dimension, NORMALIZE_NONE); 
-		
-		double[][] output = inverse ? ArrayMath.exponent( transformed[0], transformed[1]) : 
-					ArrayMath.logarithm( transformed[0], transformed[1]); 
-		
-		return computeFFT2D( output[0], output[1], zeroCentered, true,
-							x_dimension, y_dimension, NORMALIZE_N );
-		
-	} 
+	/** Magnitude cepstrum or its zero-phase inverse. */
+	public static double[][] cepstrum1D(double[] real, double[] imaginary, boolean zeroCentered, boolean inverse) {
+		return Cepstrum.compute(real, imaginary, zeroCentered, real.length, 1, inverse, CepstrumOp.Mode.MAGNITUDE);
+	}
+
+	public static double[][] cepstrum2D(double[] real, double[] imaginary, boolean zeroCentered, boolean inverse,
+			int width, int height) {
+		return Cepstrum.compute(real, imaginary, zeroCentered, width, height, inverse, CepstrumOp.Mode.MAGNITUDE);
+	}
 
 	public static double[][] computeFFT2D(double[] re, double[] im, boolean zeroCentered, boolean inverse,
 			int width, int height, int normalization) {
 		if (width <= 0 || height <= 0 || (long) width * height != re.length || im.length != re.length) {
 			throw new IllegalArgumentException("Both FFT channels must match the positive image dimensions.");
 		}
-		double[] outReal = new double[re.length], outImag = new double[im.length];
+		return transform(re, im, new double[re.length], new double[im.length],
+				zeroCentered, inverse, width, height, normalization);
+	}
+
+	/** Each FftPlan reads a complete row or column before writing it. The
+	 * cepstrum owns both spectrum arrays and can consume them in place. */
+	static double[][] inverseInPlace(double[] re, double[] im, boolean centered, int width, int height) {
+		return transform(re, im, re, im, centered, true, width, height, NORMALIZE_N);
+	}
+
+	private static double[][] transform(double[] re, double[] im, double[] outReal, double[] outImag,
+			boolean zeroCentered, boolean inverse, int width, int height, int normalization) {
 		FftPlan rows = new FftPlan(width, zeroCentered, inverse);
 		for (int offset = 0; offset < re.length; offset += width) {
 			rows.transform(re, im, outReal, outImag, offset, 1);
 		}
 
+		if (height == 1) return scaleFFT(outReal, outImag, normalization);
 		// Raster order starts at the top. Read and write each column from
 		// the bottom, so increasing physical Y agrees with increasing frequency.
 		FftPlan columns = width == height ? rows : new FftPlan(height, zeroCentered, inverse);
@@ -233,11 +226,8 @@ public class Transforms {
 		if (real.length == 0 || real.length != imaginary.length) {
 			throw new IllegalArgumentException("Both FFT channels must have the same positive length.");
 		}
-		int n = real.length;
-		double[] outReal = new double[n], outImag = new double[n];
-		FftPlan plan = new FftPlan(n, zeroCentered, inverse);
-		plan.transform(real, imaginary, outReal, outImag, 0, 1);
-		return scaleFFT(outReal, outImag, normalization);
+		return transform(real, imaginary, new double[real.length], new double[real.length],
+				zeroCentered, inverse, real.length, 1, normalization);
 	}
 
 	private static double[][] scaleFFT(double[] real, double[] imaginary, int normalization) {

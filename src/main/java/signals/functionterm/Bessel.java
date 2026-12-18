@@ -12,6 +12,10 @@ public class Bessel {
         if (n == 0) return J0(x);
         if (n == 1) return J1(x);
         if (x == 0) return 0;
+        // For x <= n/4, the absolute series is bounded by
+        // (x/2)^n / n! * exp(x²/(4(n+1))) <= (exp(1+1/64)/8)^n.
+        // At n >= 1024 this rounds to zero, avoiding a long backward recurrence.
+        if (n >= 1024 && x <= n / 4.0) return 0;
         // Direct series converges rapidly here; recurrence would amplify roundoff near the center.
         if (x < 1) {
             double term = 1;

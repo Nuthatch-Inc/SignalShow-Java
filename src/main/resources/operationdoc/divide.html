@@ -3,14 +3,25 @@
  <body>
  <h1>Complex Division</h1>
 
- <p>Divide one complex function by another. The numerator and denominator are multiplied 
- (using complex multiplication) by the complex conjugate of the denominator, making the 
- denominator real.</p>
- 
-    <p>Read more about complex division at:</p>
-<ul type="square">
-<li><a href="http://mathworld.wolfram.com/ComplexDivision.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
+ <p>Choose inputs with matching dimensions. SignalShow pairs the first
+ sample of each input, then the second, and so on. The result uses
+ the first input's coordinates. Match both <b>Zero-Centered</b> settings
+ to line up the two origins.</p>
 
+ <p>For A / B, SignalShow multiplies A by the complex conjugate of B
+ and divides by |B|<sup>2</sup>.</p>
+
+ <p><b>Default.</b> At a sample where both signals vanish, SignalShow
+ estimates a limit from the differences between their two neighbors.
+ For example, if A = 3B and B crosses zero in a straight line, the
+ estimate gives 3. In an image, it tries the same row first, then the same
+ column if needed. A change in one direction cannot prove a limit exists
+ in all directions. A zero divisor with no usable estimate, including a
+ nonzero numerator over zero, displays as zero.</p>
+
+ <p><b>Regularize small divisors.</b> Try this for measured images, where
+ neighboring pixels may be unrelated. SignalShow divides the product by
+ the larger of |B|<sup>2</sup> and 10<sup>&minus;10</sup>. An exact zero
+ in B gives zero. This reduces the effect of small divisors on the result.</p>
  </body>
  </html>

@@ -4,29 +4,23 @@ import java.util.Arrays;
 
 public class ArrayMath {
 
-	/**
-	 * Logarithm
-	 * calculates natural logarithm of the magnitude of the array values
-	 */
+	/** Legacy logarithm of magnitude. Only exact zero gets the historical sentinel. */
 	public static double[][] logarithm(double[] real, double[] imaginary) {
-
-		int dimension = real.length;
-
-		double[] logR = new double[dimension];
-		double[] logI = new double[dimension];
-
-		for (int i = 0; i < dimension; i++) {
-
-			double magnitude = Math.sqrt(real[i] * real[i] + imaginary[i] * imaginary[i]);
-			logI[i] = 0;
-			logR[i] = (magnitude == 0) ? -100 : Math.log(magnitude);
-
+		double[] log = new double[real.length];
+		for (int i = 0; i < real.length; i++) {
+			log[i] = real[i] == 0 && imaginary[i] == 0 ? -100 : logMagnitude(real[i], imaginary[i]);
 		}
+		return new double[][] {log, new double[real.length]};
+	}
 
-		double[][] output = { logR, logI };
-		return output;
-
-	} // logarithm
+	static double logMagnitude(double x, double y) {
+		double squared = x * x + y * y;
+		if (squared >= Double.MIN_NORMAL && Double.isFinite(squared)) return .5 * Math.log(squared);
+		double scale = Math.max(Math.abs(x), Math.abs(y));
+		if (scale == 0 || Double.isInfinite(scale)) return Math.log(scale);
+		double ratio = Math.min(Math.abs(x), Math.abs(y)) / scale;
+		return Math.log(scale) + .5 * Math.log1p(ratio * ratio);
+	}
 
 	/**
 	 * Invert
@@ -195,20 +189,47 @@ public class ArrayMath {
 	}
 
 	public static double[][] divide(double[] real1, double[] imag1, double[] real2, double[] imag2) {
+		return divide(real1, imag1, real2, imag2, real1.length, false);
+	}
+
+	private static final double DIVISION_FLOOR = 1e-10;
+
+	static double[][] divide(double[] real1, double[] imag1, double[] real2, double[] imag2,
+			int width, boolean regularized) {
 		double[] real = new double[real1.length];
 		double[] imag = new double[real1.length];
 		for (int i = 0; i < real1.length; i++) {
 			double a = real1[i], b = imag1[i], c = real2[i], d = imag2[i];
 			if (c == 0 && d == 0) {
-				// Preserve the centered difference estimate at an interior zero.
-				if (i == 0 || i == real1.length - 1) continue;
-				a = real1[i + 1] - real1[i - 1];
-				b = imag1[i + 1] - imag1[i - 1];
-				c = real2[i + 1] - real2[i - 1];
-				d = imag2[i + 1] - imag2[i - 1];
-				if (c == 0 && d == 0) continue;
+				// Only a shared zero can suggest a removable singularity. Never
+				// treat the start of the next image row as a right neighbor.
+				if (regularized || a != 0 || b != 0) continue;
+				int x = i % width;
+				int step = 1;
+				if (x == 0 || x == width - 1 || flat(real2, imag2, i, 1)) {
+					if (i < width || i >= real1.length - width || flat(real2, imag2, i, width)) continue;
+					step = width;
+				}
+				int lo = i - step, hi = i + step;
+				a = real1[hi] - real1[lo];
+				b = imag1[hi] - imag1[lo];
+				c = real2[hi] - real2[lo];
+				d = imag2[hi] - imag2[lo];
+				if (Double.isInfinite(a) || Double.isInfinite(b) || Double.isInfinite(c) || Double.isInfinite(d)) {
+					a = real1[hi] * .5 - real1[lo] * .5;
+					b = imag1[hi] * .5 - imag1[lo] * .5;
+					c = real2[hi] * .5 - real2[lo] * .5;
+					d = imag2[hi] * .5 - imag2[lo] * .5;
+				}
 			}
 			double squared = c * c + d * d;
+			if (regularized && squared < DIVISION_FLOOR) {
+				// A * conjugate(B) / max(|B|², floor). Scaling first preserves
+				// products smaller than a double whose quotient is representable.
+				real[i] = scaledComponent(a, c, b, d, DIVISION_FLOOR, 0);
+				imag[i] = scaledComponent(b, c, -a, d, DIVISION_FLOOR, 0);
+				continue;
+			}
 			double r = a * c + b * d;
 			double j = b * c - a * d;
 			if (squared >= Double.MIN_NORMAL && Double.isFinite(squared)
@@ -221,6 +242,10 @@ public class ArrayMath {
 			}
 		}
 		return new double[][] {real, imag};
+	}
+
+	private static boolean flat(double[] real, double[] imag, int i, int step) {
+		return real[i + step] == real[i - step] && imag[i + step] == imag[i - step];
 	}
 
 	/** Use powers of two to scale products that could overflow or underflow. */
@@ -249,6 +274,8 @@ public class ArrayMath {
 	 */
 	private static double scaledComponent(double a, double b, double c, double d,
 			double squared, int squaredExponent) {
+		if (b == 0) a = 0;
+		if (d == 0) c = 0;
 		if (a == 0 && c == 0) return 0;
 		int ea = Math.getExponent(a), ec = Math.getExponent(c);
 		int exponent = Math.max(a == 0 ? Integer.MIN_VALUE : ea + Math.getExponent(b),
@@ -435,15 +462,7 @@ public class ArrayMath {
 			// Display phase suppresses tiny components. A power must keep their sign
 			// on either side of the branch cut and use +pi on the cut itself.
 			double angle = x < 0 && y == 0 ? Math.PI : Math.atan2(y, x);
-			double squared = x * x + y * y;
-			double logRadius;
-			if (squared >= Double.MIN_NORMAL && Double.isFinite(squared)) {
-				logRadius = .5 * Math.log(squared);
-			} else {
-				double scale = Math.max(Math.abs(x), Math.abs(y));
-				double ratio = Math.min(Math.abs(x), Math.abs(y)) / scale;
-				logRadius = Math.log(scale) + .5 * Math.log1p(ratio * ratio);
-			}
+			double logRadius = logMagnitude(x, y);
 			double magnitude = Math.exp(a * logRadius - b * angle);
 			double phase = a * angle + b * logRadius;
 			outReal[i] = magnitude * Math.cos(phase);
@@ -489,51 +508,29 @@ public class ArrayMath {
 		return true;
 	}
 
-	/**
-	 * Exponent
-	 * Calculates complex exponential
-	 */
+	/** Complex exponential. The trigonometric library reduces the full angle. */
 	public static double[][] exponent(double[] real, double[] imaginary) {
+		double[] r = real.clone(), j = imaginary.clone();
+		exponentInPlace(r, j, 0);
+		return new double[][] {r, j};
+	}
 
-		int dimension = real.length;
-
-		double[] exponentR = new double[dimension];
-		double[] exponentI = new double[dimension];
-
-		for (int i = 0; i < dimension; i++) {
-
-			double re = real[i];
-			double im = imaginary[i];
-
-			if (re > 709.78) {
-
-				re = 709.78;
-
-			} else if (re < -700) {
-
-				// Only the real component controls magnitude; imaginary phase cannot underflow it.
-
-				exponentR[i] = 0;
-				exponentI[i] = 0;
-
+	static void exponentInPlace(double[] real, double[] imaginary, double logScale) {
+		for (int i = 0; i < real.length; i++) {
+			double x = real[i] - logScale, y = imaginary[i];
+			double cos = Math.cos(y), sin = Math.sin(y);
+			if (x > 709) {
+				// The radius can overflow even when a component still fits.
+				double reduced = Math.exp(x - 700);
+				real[i] = cos == 0 ? 0 : reduced * cos * Math.exp(700);
+				imaginary[i] = sin == 0 ? 0 : reduced * sin * Math.exp(700);
 			} else {
-
-				// corrects for limitation of COS(A) for |A| > 2x10^(9)
-				if (Math.abs(im) > 2e9) {
-
-					im = (im / Math.PI - (int) (im / Math.PI)) * Math.PI;
-				}
-
-				exponentR[i] = Math.exp(re) * Math.cos(im);
-				exponentI[i] = Math.exp(re) * Math.sin(im);
-
+				double radius = Math.exp(x);
+				real[i] = radius * cos;
+				imaginary[i] = radius * sin;
 			}
 		}
-
-		double[][] output = { exponentR, exponentI };
-		return output;
-
-	} // exponent
+	}
 
 	public static double[] log10(double[] array) {
 

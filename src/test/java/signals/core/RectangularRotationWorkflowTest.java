@@ -43,7 +43,8 @@ class RectangularRotationWorkflowTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"128,64,true", "128,64,false", "64,128,true", "64,128,false"})
+  @CsvSource({"64,32,true", "64,32,false", "128,64,true", "128,64,false", "64,128,true", "64,128,false",
+      "95,63,true", "95,63,false", "63,95,true", "63,95,false"})
   void quarterTurnsRetainBothChannelsAndCanvasForEveryInterpolation(int width, int height, boolean centered) {
     Function2D source = source(width, height, centered);
     double[] originalReal = source.getReal().clone();
@@ -67,7 +68,8 @@ class RectangularRotationWorkflowTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"128,64,true", "128,64,false", "64,128,true", "64,128,false"})
+  @CsvSource({"64,32,true", "64,32,false", "128,64,true", "128,64,false", "64,128,true", "64,128,false",
+      "95,63,true", "95,63,false", "63,95,true", "63,95,false"})
   void magnitudeThresholdChainRemainsEditableAfterQuarterTurn(int width, int height, boolean centered) {
     Function2D input = source(width, height, centered);
     OperatorSystem2D magnitude = unary(input, new MagnitudeOp(new ParameterBlock()));
@@ -88,6 +90,36 @@ class RectangularRotationWorkflowTest {
       // An ordinary parameter edit must propagate through the same linked chain.
       threshold.setValue(2, .9);
       mask.freeMemory();
+    }
+  }
+
+  @ParameterizedTest
+  @CsvSource({"95,64,true", "95,64,false", "64,95,true", "64,95,false"})
+  void mixedParityQuarterTurnStillInterpolatesAtHalfSamples(int w, int h, boolean centered) {
+    int x = w / 2 + 3, y = h / 2;
+    double[] real = new double[w * h], imaginary = new double[w * h];
+    real[y * w + x] = 1;
+    imaginary[y * w + x] = -2;
+    var source = FunctionFactory.createFunction2D(real, imaginary, centered, "point", w, h);
+    var rotate = new RotateOp2D(new ParameterBlock());
+    rotate.setInterpolation(Interpolation.INTERP_BILINEAR);
+    double cx = (w - 1) / 2.0, cy = (h - 1) / 2.0;
+    for (int sign : new int[]{1, -1}) {
+      rotate.setValue(0, sign * 90);
+      int left = (int) Math.floor(cx - sign * (y - cy));
+      int top = (int) Math.floor(cy + sign * (x - cx));
+      double[] expected = new double[w * h];
+      for (int j = top; j <= top + 1; j++) for (int i = left; i <= left + 1; i++) expected[j * w + i] = .25;
+      Function rotated = rotate.create(source);
+      assertArrayEquals(expected, rotated.getReal(), 1e-5);
+      for (int i = 0; i < expected.length; i++) expected[i] *= -2;
+      assertArrayEquals(expected, rotated.getImaginary(), 1e-5);
+    }
+    for (int angle : new int[]{180, -180, 540}) {
+      rotate.setValue(0, angle);
+      Function rotated = rotate.create(source);
+      assertArrayEquals(quarterTurn(real, w, h, 180), rotated.getReal());
+      assertArrayEquals(quarterTurn(imaginary, w, h, 180), rotated.getImaginary());
     }
   }
 

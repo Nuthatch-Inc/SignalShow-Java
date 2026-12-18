@@ -1,81 +1,70 @@
 package signals.gui.operation;
 
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-
+import java.awt.FlowLayout;
+import java.util.concurrent.ThreadLocalRandom;
+import javax.swing.JButton;
 import javax.swing.JCheckBox;
-
-import signals.core.Operation;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerNumberModel;
+import signals.gui.ParameterEditor;
 import signals.operation.PhaseDetourHologramOp;
 
 @SuppressWarnings("serial")
-public class CGHOptionsPanel extends OperationOptionsPanel implements ActionListener {
+public class CGHOptionsPanel extends OperationOptionsPanel {
+    public CGHOptionsPanel(PhaseDetourHologramOp operation) {
+        super(operation);
+        var diffusion = new JCheckBox("Error Diffusion", operation.isErrorDiffusion());
+        var random = new JCheckBox("Random Phase", operation.isRandomPhase());
+        var wide = new JCheckBox("3-Pixel-Wide Apertures", operation.isWiderApertures());
+        var seed = new JSpinner(new SpinnerNumberModel(operation.getPhaseSeed(), 0,
+                PhaseDetourHologramOp.MAX_PHASE_SEED, 1));
+        var field = ParameterEditor.configureNumberField(seed, 7);
+        field.getAccessibleContext().setAccessibleName("Phase seed");
+        seed.getAccessibleContext().setAccessibleName("Phase seed");
+        var label = new JLabel("Seed");
+        label.setLabelFor(seed);
+        var reroll = new JButton("Reroll");
+        reroll.setToolTipText("Choose a different seed for the random phase.");
+        var row = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 0));
+        row.setAlignmentX(LEFT_ALIGNMENT);
+        row.add(label);
+        row.add(seed);
+        row.add(reroll);
+        row.setMaximumSize(row.getPreferredSize());
+        add(diffusion);
+        add(random);
+        add(row);
+        add(wide);
 
-	JCheckBox diffusionCB, randomPhaseCB, widerAperturesCB; 
-	
-	public CGHOptionsPanel( Operation dependent ) {
-		
-		super( dependent );
-		diffusionCB = new JCheckBox( "Error Diffusion" ); 
-		diffusionCB.addActionListener(this); 
-		diffusionCB.setSelected(getDiffusion()); 
-		add( diffusionCB ); 
-
-		randomPhaseCB = new JCheckBox( "Random Phase" ); 
-		randomPhaseCB.addActionListener(this); 
-		randomPhaseCB.setSelected(getRandomPhase()); 
-		add( randomPhaseCB ); 
-		
-		widerAperturesCB = new JCheckBox( "3-Pixel-Wide Apertures" ); 
-		widerAperturesCB.addActionListener(this); 
-		widerAperturesCB.setSelected(getWiderApertures()); 
-	
-		add( widerAperturesCB ); 
-	}
-
-	public void actionPerformed(ActionEvent e) {
-		
-		if( e.getSource().equals(diffusionCB)) {
-			setDiffusion( diffusionCB.isSelected() );
-		} else if (e.getSource().equals(randomPhaseCB)) {
-			
-			setRandomPhase( randomPhaseCB.isSelected() ); 
-			
-		} else if( e.getSource().equals(widerAperturesCB) ) {
-			
-			setWiderApertures(widerAperturesCB.isSelected() ); 
-		}
-		
-		updateInterface(); 
-	}
-	
-	public void setDiffusion( boolean tf ) {
-		
-		((PhaseDetourHologramOp)dependent).setErrorDiffusion( tf ); 
-	}
-	
-	public boolean getDiffusion() {
-		
-		return ((PhaseDetourHologramOp)dependent).isErrorDiffusion(); 
-	}
-	
-	public void setRandomPhase( boolean tf ) {
-		
-		((PhaseDetourHologramOp)dependent).setRandomPhase( tf ); 
-	}
-	
-	public boolean getRandomPhase() {
-		
-		return ((PhaseDetourHologramOp)dependent).isRandomPhase(); 
-	}
-	
-	public boolean getWiderApertures() {
-		
-		return ((PhaseDetourHologramOp)dependent).isWiderApertures(); 
-	}
-	
-	public void setWiderApertures( boolean tf ) {
-		
-		((PhaseDetourHologramOp)dependent).setWiderApertures( tf ); 
-	}
+        Runnable enableSeed = () -> {
+            label.setEnabled(random.isSelected());
+            seed.setEnabled(random.isSelected());
+            reroll.setEnabled(random.isSelected());
+        };
+        enableSeed.run();
+        diffusion.addActionListener(e -> {
+            operation.setErrorDiffusion(diffusion.isSelected());
+            updateInterface();
+        });
+        random.addActionListener(e -> {
+            operation.setRandomPhase(random.isSelected());
+            enableSeed.run();
+            updateInterface();
+        });
+        wide.addActionListener(e -> {
+            operation.setWiderApertures(wide.isSelected());
+            updateInterface();
+        });
+        seed.addChangeListener(e -> {
+            operation.setPhaseSeed((Integer) seed.getValue());
+            updateInterface();
+        });
+        reroll.addActionListener(e -> {
+            // Draw from all valid seeds except the one already in use.
+            int next = ThreadLocalRandom.current().nextInt(PhaseDetourHologramOp.MAX_PHASE_SEED);
+            seed.setValue(next < operation.getPhaseSeed() ? next : next + 1);
+        });
+    }
 }

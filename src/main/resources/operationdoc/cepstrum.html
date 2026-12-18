@@ -1,19 +1,32 @@
 <html>
 <body>
 <h1>Cepstrum</h1>
-<p>SignalShow computes the magnitude cepstrum:</p>
-<p><code>IFFT(log(abs(FFT(input))))</code></p>
-<p>The forward transform is unnormalized and the inverse transform divides by the
-number of samples (width times height for images). The input may have both real
-and imaginary channels. For a complex input, the magnitude cepstrum can also have
-an imaginary channel; SignalShow preserves it.</p>
-<p>The logarithm uses the spectrum's magnitude and discards its phase. This is
-not a complex cepstrum with unwrapped spectral phase. Exactly zero spectral bins
-use a finite logarithm value of -100.</p>
-<p>Selecting <b>inverse</b> computes <code>IFFT(exp(FFT(input)))</code>.
-Applied after the magnitude cepstrum, this reconstructs the original spectrum's
-magnitude with zero spectral phase. It cannot restore the phase discarded by the
-forward operation.</p>
+<p>Try a pulse and a weaker echo. The cepstrum helps you find the interval
+between them. Compare the two spectrum choices, then use <b>Inverse</b>
+on each result.</p>
+
+<p><b>Magnitude</b> computes <code>IFFT(log(abs(FFT(input))))</code>.
+It discards spectral phase. For a complex input, this cepstrum may still
+have an imaginary part. SignalShow keeps both channels.</p>
+
+<p><b>Complex</b> adds the unwrapped spectral phase as the imaginary part
+of the logarithm. SignalShow follows increasing frequency from zero, first
+along X and then up the image along Y, and removes the linear phase due to
+an integer circular shift. An exact spectral zero is assigned angle zero.
+For images with phase discontinuities, a different path can give a different
+unwrapped phase.</p>
+
+<p>Both modes use the natural logarithm and raise magnitudes smaller than
+10<sup>&minus;10</sup> to that level before taking the logarithm.
+<b>Legacy magnitude</b> keeps the earlier rule for old projects.
+It uses &minus;100 at exact zeros and the natural logarithm everywhere else.</p>
+
+<p><b>Inverse</b> computes <code>IFFT(exp(FFT(input)))</code>. After a
+magnitude cepstrum, this gives a signal with zero spectral phase. After a
+complex cepstrum it retains the phase differences that survived unwrapping.
+Neither choice can recover discarded phase, a removed shift or values below
+the floor. All modes use an unnormalized forward FFT and divide the inverse
+FFT by the number of samples (width times height for images).</p>
 <p><a href="https://www.mathworks.com/help/signal/ref/rceps.html">Magnitude cepstrum reference (MathWorks)</a></p>
 </body>
 </html>

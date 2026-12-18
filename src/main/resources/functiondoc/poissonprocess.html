@@ -1,34 +1,26 @@
 <html>
-
- <body>
- <h1>Poisson Process (Shot Noise)</h1>
-
- <p>Each sample records whether at least one event occurs in a unit sampling
- interval. At rate &lambda;, the probability that a sample is occupied is
- <code>1 - exp(-&lambda;)</code>. Disjoint intervals are independent. An occupied
- sample has the specified amplitude, even if more than one event occurs in its
- interval; this output represents occupancy rather than event counts.</p>
-
-
- <p>If rare and independent events (such as the arrival of photons from a faint star)
- occur continuously and independently at a constant average rate &#955, the number
-of arrivals in a fixed time interval (a, b], given as N(b) - N(a) is
-a Poisson distribution given by</p>
-
- <p align="center"><img src="poissonprocess.png"></p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>&#955;, rate parameter</li>
-<li>A<sub>0</sub>, the amplitude at each event</li>
-<li>seed, the seed used for the pseudorandom number generator.</li>
+<body>
+<h1>Poisson Process</h1>
+<p>Imagine counting arrivals during each unit of time. SignalShow marks a
+sample once when at least one event arrives. Several arrivals in that interval
+still give one impulse.</p>
+<p><b>Rate</b> (&lambda;) sets the average number of arrivals per unit.
+The probability of a marked sample is <code>1 &minus; exp(&minus;&lambda;)</code>.
+At rate zero the signal is empty. At rate one, expect about 63 marked samples
+out of every 100. <b>Amplitude</b> sets the height of each impulse.</p>
+<p>Keep the same <b>Seed</b> to repeat a pattern. Change it to try another.
+Save a project to keep the settings and edit them later.</p>
+<ul>
+<li><b>By sample order</b> starts the sequence at the first sample. This is
+the original SignalShow behavior.</li>
+<li><b>By coordinate</b> keeps each event at its coordinate when you change
+the length or move the origin. Try switching Zero-Centered on and off and
+compare the shared part of the two plots.</li>
 </ul>
-
-  <p>Read more about Poisson processes at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Poisson_process" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/PoissonProcess.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
-
- </body>
- </html>
+<h2>Complex Poisson Process</h2>
+<p>Start a 1D Complex Poisson Process to give each marked coordinate a random
+phase. The real and imaginary parts use the same events and phase angles.
+Changing amplitude, rate or seed on either tab updates both parts.
+The magnitude of each impulse equals the absolute value of the amplitude.</p>
+</body>
+</html>

@@ -81,31 +81,9 @@ public class InteractiveFunctionTerm2DDisplay extends InteractiveImageGraphic im
 	public void setIndices(int x_dimension, int y_dimension, boolean zeroCentered) {
 	
 		super.setIndices(x_dimension, y_dimension, zeroCentered);
-		if( currentFunction != null ) { 
-			centerX = currentFunction.getCenterX(); 
-			centerY = currentFunction.getCenterY(); 
-			if( zeroCentered ) {
-				
-				centerX += dimension/2; 
-				centerY += dimension/2;
-			}
-			if( hasWidthX) {
-				
-				widthX = currentFunction.getWidth() / 2.0; 
-				createWidthLineX();
-			}
-			if( hasWidthY) { 
-				
-				widthY = currentFunction.getHeight() / 2.0; 
-				createWidthLineY();
-			}
-			createCenterLineX();
-			createCenterLineY();
-			
-			setDirty(); 
-			refreshView(); 
-			repaint();
-		}
+		// The superclass has already evaluated the new grid. Only the
+		// handle positions depend on its updated display dimensions.
+		if (currentFunction != null) updateHandles();
 	}
 
 	/**
@@ -114,6 +92,11 @@ public class InteractiveFunctionTerm2DDisplay extends InteractiveImageGraphic im
 	public void setFunctionTerm( AnalyticFunctionTerm2D currentFunction ) {
 
 		this.currentFunction = currentFunction;
+		updateHandles();
+		refreshView();
+	}
+
+	private void updateHandles() {
 		centerX = currentFunction.getCenterX(); 
 		centerY = currentFunction.getCenterY(); 
 		
@@ -142,9 +125,7 @@ public class InteractiveFunctionTerm2DDisplay extends InteractiveImageGraphic im
 		createCenterLineX();
 		createCenterLineY();
 		
-		setDirty(); 
-		refreshView(); 
-		//repaint();
+		setDirty();
 	}
 
 	public void setDirty() {

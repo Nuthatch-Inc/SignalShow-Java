@@ -17,6 +17,34 @@ class MathBesselImageTest extends MathAuditSupport {
         }
         return sum/128;
     }
+    @ParameterizedTest
+    @CsvSource({"0,4", "1,4", "2,4", "5,4", "15,4", "0,-4", "1,-4", "2,-4", "5,-4", "15,-4"})
+    void signedAndRadialArgumentsFollowIndependentIntegrals(int order, double width) {
+        var p = new ParameterBlock().add(-1.25).add(3.).add(width).add(order);
+        double[] x = {-28, -13, -1, 1, 2.999, 3, 3.001, 5, 7, 19, 34};
+        double[] signed = new SignedBesselFunctionTerm1D(p).create(x);
+        double[] radial = new BesselFunctionTerm1D(p).create(x);
+        for (int k = 0; k < x.length; k++) {
+            double z = Math.PI * (x[k] - 3) / width;
+            assertEquals(-1.25 * integral(order, z), signed[k], 5e-6, "signed at " + x[k]);
+            assertEquals(-1.25 * integral(order, Math.abs(z)), radial[k], 5e-6, "radial at " + x[k]);
+        }
+    }
+
+    @ParameterizedTest @CsvSource({"true", "false"})
+    void shiftedSignedProfileKeepsTheInnerAndOuterRingsOpposite(boolean centered) {
+        var signed = new SignedBesselFunctionTerm1D(new ParameterBlock().add(1.).add(8.).add(4.).add(1));
+        var one = new ConstantFunctionTerm1D(new ParameterBlock().add(1.));
+        var polar = new PolarFunctionTerm2D(new ParameterBlock().addSource(signed).addSource(one));
+        int w = 95, h = 63;
+        double[] pixels = polar.create(w, h, centered);
+        for (int radius : new int[]{6, 8, 10}) {
+            assertEquals(integral(1, Math.PI * (radius - 8) / 4),
+                    pixels[index(radius, 0, w, h, centered)], 4e-6);
+        }
+        assertTrue(polar.getEquation(null).contains("J1[π × ((r - 8) / 4)]"));
+    }
+
     @ParameterizedTest @CsvSource({"true,true","false,true","true,false","false,false"})
     void polarBesselHasNoFalseBrightPixelsNearItsCenter(boolean centered,boolean radial){
         int w=256,h=128,n=5;

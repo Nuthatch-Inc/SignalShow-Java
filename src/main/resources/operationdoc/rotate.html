@@ -3,8 +3,18 @@
  <body>
  <h1>Rotate</h1>
 
- <p>Rotates a 2D function about its center, through specified input angle. 
- The selected interpolation method is used.</p>
+ <p>Enter an angle in degrees. Positive angles turn the image clockwise
+ and negative angles turn it counterclockwise.</p>
+
+ <p>The image rotates around the midpoint between opposite corner samples.
+ For example, on a 64 by 32 image the pivot lies halfway between the
+ middle two columns and halfway between the middle two rows. Changing
+ <b>Zero-Centered</b> leaves that pivot in place.</p>
+
+ <p>The canvas keeps its size. Pixels outside it disappear and uncovered
+ areas become zero. SignalShow uses the selected interpolation when a
+ sample falls between pixels. This happens even on a quarter turn when
+ one dimension is odd and the other is even.</p>
 
  </body>
  </html>

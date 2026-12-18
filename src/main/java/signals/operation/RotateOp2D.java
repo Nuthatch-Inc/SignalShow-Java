@@ -82,6 +82,16 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
  	   double[] inputReal = input.getReal(); 
  	   double[] inputImag = input.getImaginary(); 
  	    
+		// JAI approximates rotations about half-integer image coordinates.
+		// Copy samples directly when the rotated lattice hits pixel centers.
+		int width = f2D.getDimensionX(), height = f2D.getDimensionY();
+		double turn = Math.IEEEremainder(angle, 360);
+		if (turn == 0 || Math.abs(turn) == 180 || (Math.abs(turn) == 90 && (width & 1) == (height & 1))) {
+			return FunctionFactory.createFunction2D(
+					exactTurn(inputReal, width, height, turn), exactTurn(inputImag, width, height, turn),
+					input.isZeroCentered(), "Rot{" + input.getCompactDescriptor() + "}", width, height);
+		}
+
  	    //rotate the real part
  	    ParameterBlock pb = new ParameterBlock();
 		pb.addSource( ImageDisplayMath.data2Image(inputReal, f2D.getDimensionX(), f2D.getDimensionY()));  
@@ -102,6 +112,27 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 		return FunctionFactory.createFunction2D(realData, imagData, input.isZeroCentered(), 
 				"Rot{"+input.getCompactDescriptor()+"}", f2D.getDimensionX(), f2D.getDimensionY()); 
 		
+	}
+
+	private static double[] exactTurn(double[] source, int width, int height, double turn) {
+		if (turn == 0) return source.clone();
+		double[] result = new double[source.length];
+		if (Math.abs(turn) == 180) {
+			for (int i = 0; i < source.length; i++) result[i] = source[source.length - 1 - i];
+			return result;
+		}
+		// The overlap of the rotated image and its original canvas is a
+		// centered square. Positive angles are clockwise in screen order.
+		int side = Math.min(width, height);
+		int left = (width - side) / 2, top = (height - side) / 2;
+		for (int y = 0; y < side; y++) {
+			for (int x = 0; x < side; x++) {
+				int fromX = turn > 0 ? y : side - 1 - y;
+				int fromY = turn > 0 ? side - 1 - x : x;
+				result[(top + y) * width + left + x] = source[(top + fromY) * width + left + fromX];
+			}
+		}
+		return result;
 	}
 
     private static Interpolation rotationInterpolation(int type) {
@@ -148,7 +179,7 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 		model.setParamClasses( param_classes );
 		
 		//default paramNames
-		String[] param_names = { "Angle of Rotation in Degrees"}; 
+		String[] param_names = { "Clockwise (°)" };
 		model.setParamNames( param_names );
 		
 		Object[] param_defaults = { new Double(90) }; 
@@ -174,12 +205,12 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 	}
 
 	public String getParamDescriptor() {
-		return "Angle of Rotation (deg)";
+		return "Rotate around the image center";
 	}
 
 	public String getParamName(int index) {
 	
-		return "Angle";
+		return "Clockwise (°)";
 	}
 
 	public double getValue(int index) {

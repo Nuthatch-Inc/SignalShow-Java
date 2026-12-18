@@ -2,10 +2,15 @@ package signals.gui;
 
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
+import java.text.DecimalFormat;
+import java.text.ParseException;
+import java.text.ParsePosition;
 
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
-import javax.swing.JTextField;
+import javax.swing.JFormattedTextField;
+import javax.swing.text.DefaultFormatterFactory;
+import javax.swing.text.NumberFormatter;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -19,21 +24,37 @@ public class ParameterEditor extends JSpinner implements DocumentListener, Focus
 
 	ParameterUser dependent; 
 
-	JTextField textField; 
-
-	String currentText; 
+	JFormattedTextField textField;
 
 	public ParameterEditor( int cols, SpinnerNumberModel model, int index, ParameterUser dependent ) {	
 
 		super( model );
 		
-		textField = ((JSpinner.DefaultEditor)getEditor()).getTextField();
-		textField.setColumns(cols);
+		textField = configureNumberField(this, cols);
 		this.index = index; 
 		this.dependent = dependent;
 		textField.getDocument().addDocumentListener( this );
 		textField.addFocusListener( this );
-		currentText = ""; 
+		oldVal = textField.getText();
+	}
+
+	/** Use the same numeric validation for live previews and commit-only spinners. */
+	public static JFormattedTextField configureNumberField(JSpinner spinner, int cols) {
+		var model = (SpinnerNumberModel) spinner.getModel();
+		var editor = (JSpinner.NumberEditor) spinner.getEditor();
+		var format = editor.getFormat();
+		format.setStrict(true);
+		var textField = editor.getTextField();
+		// Swing's default integer formatter truncates a fractional value on
+		// commit. Let Enter, focus changes and live previews validate identically.
+		var formatter = new NumberFormatter(format) {
+			@Override public Object stringToValue(String text) throws ParseException {
+				return parseNumber(text.trim(), format, model);
+			}
+		};
+		textField.setFormatterFactory(new DefaultFormatterFactory(formatter));
+		textField.setColumns(cols);
+		return textField;
 	}
 
 	/** Associate the visible label with the spinner and name its editable child. */
@@ -75,17 +96,44 @@ public class ParameterEditor extends JSpinner implements DocumentListener, Focus
 	}
 
 	public void changeDependent() {
-		
-		String text = textField.getText(); 
+		String text = textField.getText();
 		String trimmed = text.trim();
-		if (trimmed.length() != 0) { 
-			if( !trimmed.equals(".") && !trimmed.equals("-")) {
-				try { 
-					dependent.parameterChanged(index, trimmed);
-					oldVal = text; 
-				} catch( Exception e ) {} 
+		if (trimmed.isEmpty()) return;
+
+		// ParameterUser expects Java numeric literals, even when the spinner
+		// publishes formatted text with localized grouping and decimal separators.
+		try {
+			Number number = (Number) textField.getFormatter().stringToValue(trimmed);
+			dependent.parameterChanged(index, number.toString());
+			oldVal = text;
+		} catch (ParseException partialEdit) {
+			// The next keystroke can still complete the number.
+		}
+	}
+
+	private static Number parseNumber(String text, DecimalFormat format, SpinnerNumberModel model)
+			throws ParseException {
+		var position = new ParsePosition(0);
+		Number parsed = format.parse(text, position);
+		if (parsed == null || position.getIndex() != text.length()) {
+			// Plot gestures and demos may supply unformatted scientific notation.
+			try {
+				parsed = Double.valueOf(text);
+			} catch (NumberFormatException partialEdit) {
+				throw new ParseException("Enter a number.", position.getIndex());
 			}
 		}
+		double value = parsed.doubleValue();
+		if (!Double.isFinite(value)
+				|| model.getMinimum() instanceof Number min && value < min.doubleValue()
+				|| model.getMaximum() instanceof Number max && value > max.doubleValue()) {
+			throw new ParseException("Value out of range.", 0);
+		}
+		if (model.getNumber() instanceof Integer) {
+			if (value != parsed.intValue()) throw new ParseException("Enter a whole number.", 0);
+			return parsed.intValue();
+		}
+		return value;
 	}
 
 	public void focusGained(FocusEvent e) {

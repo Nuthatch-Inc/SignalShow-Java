@@ -290,6 +290,7 @@ public class GUI {
 		complex1DMenu.setIcon(ResourceLoader.createImageIcon("/guiIcons/complex1D.png"));
 		complex1DMenu.add(new NewComplexChirp1DAction());
 		complex1DMenu.add(new NewComplexSinusoid1DAction());
+		complex1DMenu.add(new NewComplexPoissonProcess1DAction());
 		new1DMenu.add(complex1DMenu);
 
 		new1DMenu.addSeparator();

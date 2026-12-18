@@ -8,5 +8,21 @@
  <p>Data elements should be saved in a human-readable text file, 
  delimited by white space.</p>
 
+ <p>Width sets the full span around the center x<sub>0</sub>.
+ Choose a whole number of samples for the width.</p>
+
+ <p>In <b>scale and zero-pad</b>, SignalShow fits the data to that many
+ samples and sets the remaining samples to zero. With the center at 0,
+ a width of 5 fills positions from &minus;2 to 2. A width of 4 fills
+ positions from &minus;2 to 1. A width of 1 keeps the first value.</p>
+
+ <p>In <b>crop</b>, SignalShow first fits the data to the entire grid.
+ It keeps values within half the width on either side of the center,
+ including both endpoints. With the center at 0 and a width of 4,
+ the five positions from &minus;2 to 2 keep their values. The rest become zero.</p>
+
+ <p>Turn on <b>Zero-Centered</b> to see negative positions. When it
+ is off, position 0 lies at the left edge of the grid.</p>
+
  </body>
  </html>

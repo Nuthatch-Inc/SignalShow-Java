@@ -142,6 +142,37 @@ public class ProjectDesktopCheck {
                 "returning to the signal re-enables project and sample actions");
         System.out.println("PASS selected demo and restored project menu states");
         System.out.println("PASS 95 × 63 linked root, 5985 samples, switch source/result, damaged file recovery");
+
+        action("New 1D Complex Poisson Process").doClick(0);
+        var field = (Function1D) list.getSelectedItem();
+        double[] events = field.getReal().clone(), phases = field.getImaginary().clone();
+        check(Arrays.stream(phases).anyMatch(x -> x != 0), "nonempty random phase");
+        choose(true, "events", -1);
+        choose(false, "events.ssproj", -1);
+        var reopened = (Function1D) list.getSelectedItem();
+        check(reopened != field && Arrays.equals(events, reopened.getReal())
+                && Arrays.equals(phases, reopened.getImaginary()), "both seeded channels");
+
+        var divide = new DivideOp(null);
+        divide.setSelected(true);
+        var eta = new CepstrumOp(null);
+        eta.setMode(CepstrumOp.Mode.COMPLEX);
+        var ops = new ArrayList<Operation>(List.of(eta, divide));
+        var rule = new CombineOpsRule(new int[]{eta.getPriority(),8,1,divide.getPriority(),1,9}, ops);
+        var linked = new OperatorSystem1D(rule, new ArrayList<>(List.of(reopened,reopened)), ops);
+        Core.addToMainList(linked);
+        double[] result = linked.getFunction().getReal().clone();
+        double[] resultI = linked.getFunction().getImaginary().clone();
+        choose(true, "field", -1);
+        choose(false, "field.ssproj", -1);
+        var loaded = (OperatorSystem1D) list.getSelectedItem();
+        check(loaded.getInputList().get(0) == loaded.getInputList().get(1), "shared field");
+        check(((CepstrumOp)loaded.getOpList().get(0)).getMode() == CepstrumOp.Mode.COMPLEX,
+                "complex cepstrum restored");
+        check(((DivideOp)loaded.getOpList().get(1)).isSelected(), "regularization restored");
+        check(Arrays.equals(result, loaded.getFunction().getReal())
+                && Arrays.equals(resultI, loaded.getFunction().getImaginary()), "recomputed complex field");
+        System.out.println("PASS seeded Poisson from menu, shared input, regularized divide and complex cepstrum");
     }
     public static void main(String[] args) throws Exception {
         home = Path.of(System.getProperty("user.home"));

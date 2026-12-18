@@ -39,6 +39,26 @@ Square Root now gives the principal complex root. For example,
 the root of 3 + 4i is 2 + i. Power with exponent ½ gives the same answer.
 Choose **Componentwise Square Root** to work on each channel separately.
 
+## Comparing calculations
+
+- For a signal on a signed axis, try **Signed Bessel** at order 1. The
+  two sides have opposite signs. **Bessel** uses distance from the center
+  and gives matching values on both sides.
+- **Divide** estimates the ratio at a shared zero from samples on either
+  side. For measured images, select **Regularize small divisors** to
+  keep each quotient independent of neighboring pixels.
+- Try **Cepstrum** on a pulse and a weaker echo. **Magnitude** discards
+  spectral phase. **Complex** keeps the unwrapped phase after removing
+  circular delay. **Inverse** cannot restore a shift or discarded phase.
+  **Legacy magnitude** keeps the old rule for exact zeros.
+- In **Poisson Process**, use **By coordinate** to keep events in place
+  when you resize a centered signal. **New 1D Complex Poisson Process**
+  gives each event a phase. In **Phase Detour**, select **Random Phase**
+  and try **Reroll**. Return to a seed to reproduce the same pattern.
+
+Projects written by this build store these choices and open files from
+the first project build. Use the newer build when reopening a new file.
+
 ## Build and test
 
 Use JDK 25 and Maven. [Build instructions](BUILD_INSTRUCTIONS.md) cover

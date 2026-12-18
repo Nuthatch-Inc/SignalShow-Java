@@ -28,7 +28,7 @@ public class RectApertureFunctionTerm2D extends AnalyticFunctionTerm2D {
 		Class[] param_classes = { Double.class, Double.class, Double.class, Double.class, Double.class };
 		model.setParamClasses( param_classes );
 		
-		String[] param_names = { "Amplitude", "X-Center", "Y-Center", "Width", "Height" }; 
+		String[] param_names = { "Amplitude", "X-Center", "Y-Center", "Half-width", "Half-height" };
 		model.setParamNames( param_names );
 		
 		Object[] param_defaults = { new Double( 1.0 ), new Double( 0.0 ), new Double( 0.0 ), 

@@ -82,7 +82,7 @@ public abstract class AnalyticFunctionEditorPanel extends JPanel implements Para
 
 			double value = Double.parseDouble(newValue);
 
-			if( index == currentFunction.getWidthIndex() ) {
+			if( currentFunction.hasWidth() && index == currentFunction.getWidthIndex() ) {
 
 				if( value <= 0 ) return; 
 			}

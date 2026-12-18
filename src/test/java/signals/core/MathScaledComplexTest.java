@@ -46,7 +46,8 @@ class MathScaledComplexTest extends MathAuditSupport {
     @ParameterizedTest @ValueSource(doubles = {1e-300, 1e-200, 1e200, 1e300})
     void commonScaleCancelsInDivision(double scale) {
         // (2 - 3i)(3 + 4i) = 18 - i. Include an interior removable zero.
-        double[] x = {scale, 0, -scale, scale};
+        // Place the zero inside a row on the 2D grid, with neighbors on both sides.
+        double[] x = {scale, 0, -scale, scale, -scale, 0, scale, -scale};
         double[] ar = new double[x.length], ai = new double[x.length];
         double[] br = new double[x.length], bi = new double[x.length];
         for (int i = 0; i < x.length; i++) {
@@ -54,8 +55,8 @@ class MathScaledComplexTest extends MathAuditSupport {
             br[i] = 3 * x[i]; bi[i] = 4 * x[i];
         }
         for (boolean grid : new boolean[]{false, true}) {
-            Function z = grid ? image(ar, ai, 2, 2, false) : FunctionFactory.createFunction1D(ar, ai, true, "z");
-            Function w = grid ? image(br, bi, 2, 2, false) : FunctionFactory.createFunction1D(br, bi, true, "w");
+            Function z = grid ? image(ar, ai, 4, 2, false) : FunctionFactory.createFunction1D(ar, ai, true, "z");
+            Function w = grid ? image(br, bi, 4, 2, false) : FunctionFactory.createFunction1D(br, bi, true, "w");
             var result = new DivideOp(new ParameterBlock()).create(z, w);
             for (int i = 0; i < x.length; i++) {
                 near(2, result.getReal()[i]);

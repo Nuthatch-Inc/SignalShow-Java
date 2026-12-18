@@ -59,6 +59,7 @@ public class DataGeneratorCollections {
 			String longName = StringProcess.classNameConvert(item.getName()).toLowerCase();
 			
 			String searchTerms = longName;
+			if (item == BesselFunctionTerm1D.class) searchTerms += " radial";
 			if (item == ExponentOp.class) searchTerms += " power";
 			if (item == SquareRootOp.class) searchTerms += " sqrt";
 			Scanner scanner = new Scanner(searchTerms);
@@ -364,6 +365,7 @@ public class DataGeneratorCollections {
 		functionTerm1DList.add( ZeroFunctionTerm1D.class );
 		functionTerm1DList.add( BesincFunctionTerm1D.class );
 		functionTerm1DList.add( BesselFunctionTerm1D.class );
+		functionTerm1DList.add( SignedBesselFunctionTerm1D.class );
 		functionTerm1DList.add( BinomialNoiseFunctionTerm1D.class );
 		functionTerm1DList.add( ChirpFunctionTerm1D.class );
 		functionTerm1DList.add( CombFunctionTerm1D.class );

@@ -5,12 +5,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.zip.CRC32C;
 
 /**
- * The v1 project format is a sequence of typed records. The same field list
+ * The project format is a sequence of typed records. The same field list
  * drives reading and writing. No object deserialization or file-supplied paths.
  */
 final class ProjectStream {
     static final long MAX_BYTES = 384L << 20;
     static final int MAX_SAMPLES = 4096 * 4096;
+    private int version;
     private final DataInputStream in;
     private final DataOutputStream out;
     private final CRC32C checksum;
@@ -81,9 +82,12 @@ final class ProjectStream {
         return data;
     }
 
+    boolean hasExtendedOptions() { return version >= 2; }
+
     void header() throws IOException {
         require(number(0x5353504a) == 0x5353504a, "Choose a SignalShow project (.ssproj).");
-        require(number(1) == 1, "This version of SignalShow cannot read this project version.");
+        version = number(2);
+        require(version == 1 || version == 2, "This project needs a different version of SignalShow.");
     }
 
     void finish() throws IOException {

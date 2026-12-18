@@ -1,35 +1,25 @@
 <html>
+<body>
+<h1>Hann (Hanning) Window</h1>
+<p>The Hanning Window uses the standard Hann shape. It tapers a signal
+toward zero at both ends. Multiplying by this window before an FFT can
+reduce spectral leakage when the ends of the signal fail to line up.</p>
 
- <body>
- <h1>Hann (Hanning) Window</h1>
+<p>Set the center x<sub>0</sub> and the amplitude A<sub>0</sub> there.
+<b>Half-width (b)</b> measures the distance from the center to either
+endpoint. The full span is 2b. Enter a positive half-width.</p>
 
- <p>The Hann (or Hannning) window is the central lobe of a 
- squared cosine function.</p>
+<p><b>Try it.</b> With amplitude 1, center 0 and half-width 4,
+the samples at &minus;2 and 2 each have value 0.5. The samples at
+&minus;4 and 4 and all positions farther out have value zero.</p>
 
- <p align="center"><img src="hanningwindow.png"></p>
+<p>The middle lobe follows a squared cosine, with exponent 2.
+The formula below uses a normalized coordinate. Subtract the center from
+each position, divide by b, then multiply the result of the formula by
+the amplitude. Use zero outside the window.</p>
+<p align="center"><img src="hanningwindow.png" alt="cosine squared of pi times the normalized coordinate divided by two"></p>
 
-<p> Apodization windows are used when taking the FFT of discrete data. 
-The FFT assumes that the N-sample array
-is periodic. If this is not the case, the resulting transform will exhibit 
-"false" frequency content known as "leakage" due to the discontinuity at the
- edges of the array. Apodization windows have zero amplitude (or nearly so) 
- at the array "edges", and may be used to modulate nonperiodic input 
- to ensure that the product function is periodic over N samples.
- </p>
- 
- <p>The Hann window may be shifted and scaled.</p>
-
- <p>Parameters:</p>
-<ul type="square">
-<li>Amplitude, A<sub>0</sub></li>
-<li>Center, x<sub>0</sub></li>
-<li>Width, b</li>
-</ul>
-
- <p>Read more about Window functions at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Window_function" target="_blank">Wikipedia</a></li>
-</ul>
-
- </body>
- </html>
+<p>Read more about
+<a href="https://en.wikipedia.org/wiki/Window_function" target="_blank">window functions</a>.</p>
+</body>
+</html>

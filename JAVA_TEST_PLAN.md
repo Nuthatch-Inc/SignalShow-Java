@@ -6,15 +6,23 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 00:26 Pacific December 18 the weekly allowance had
-92% remaining. Follow the Continuous Audit usage procedure
+`check_usage: true`. At 00:45 Pacific December 18 the weekly allowance had
+91% remaining. Follow the Continuous Audit usage procedure in
+`nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
-The [project and release check](docs/audit/evidence/2026-12-18-projects.md)
-records the 1,802-test package and the Swing dialog run. The next checks cover
-odd sampled widths, rectangle handles, quarter turns and seed controls. Keep
-the [14 comparisons](docs/audit/index.html#chirplet-differences) current and
-distinguish tested Swing behavior from real keyboard and platform acceptance.
+The [first project build](docs/audit/evidence/2026-12-18-projects.md) at
+`0c4389e` passed 1,802 tests. The [second local build](docs/audit/evidence/2026-12-18-division-cepstrum.md)
+passed 1,930 tests and its separate packaged Swing test. The new project
+version opened the earlier build's files. The [14 comparisons](docs/audit/index.html#chirplet-differences)
+include sampled widths, aperture handles, quarter turns, seeded noise,
+signed arguments, Hann, division and cepstrum modes. The audit tracks
+133 registered entries and 156 scenarios, 151 checked.
+
+Next check input selection by keyboard, search results, alignment of mixed
+origins, scaling controls and optional pivot and aperture conventions.
+Direct keyboard and VoiceOver acceptance, older native follow-ups and
+Windows still require separate evidence. The desktop test process exited.
 
 ## Earlier scopes
 

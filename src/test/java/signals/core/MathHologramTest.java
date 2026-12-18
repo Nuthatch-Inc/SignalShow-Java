@@ -79,12 +79,12 @@ class MathHologramTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"16,8,true,false", "8,16,true,false", "16,8,false,false", "8,16,false,false",
-        "16,8,true,true", "8,16,true,true", "16,8,false,true", "8,16,false,true"})
-    void phaseDetourUsesTheSameVerifiedCellsAfterItsInverseTransform(int w,int h,boolean centered,boolean randomPhase) {
+    @CsvSource({"16,8,true,false,1", "8,16,true,false,1", "16,8,false,false,1", "8,16,false,false,1",
+        "16,8,true,true,1", "8,16,true,true,1", "16,8,false,true,1", "8,16,false,true,1",
+        "15,9,true,true,0", "15,9,false,true,1234", "9,15,true,true,100000", "9,15,false,false,42"})
+    void phaseDetourUsesTheSameVerifiedCellsAfterItsInverseTransform(int w,int h,boolean centered,boolean randomPhase,int seed) {
         double[] real=new double[w*h], imag=new double[w*h], objectReal=new double[w*h], objectImag=new double[w*h];
-        // The existing Java operation uses the Random Phase generator's fixed default seed 1.
-        Random random = new Random(1);
+        Random random = new Random(seed);
         for(int row=0;row<h;row++) for(int col=0;col<w;col++) {
             double px=x(col,w,centered),py=y(row,h,centered);
             int k=row*w+col;
@@ -107,6 +107,8 @@ class MathHologramTest extends MathAuditSupport {
         }
         for(boolean diffuse:new boolean[]{false,true}) for(boolean wide:new boolean[]{false,true}) {
             PhaseDetourHologramOp op=new PhaseDetourHologramOp(new ParameterBlock());
+            assertEquals(1,op.getPhaseSeed());
+            if (seed != 1) op.setPhaseSeed(seed);
             op.setRandomPhase(randomPhase);op.setErrorDiffusion(diffuse);op.setWiderApertures(wide);
             Function2D source=image(real,imag,w,h,centered);
             assertImage(op.create(source),referenceCells(spectrumReal,spectrumImag,w,h,diffuse,wide),new double[w*h*64],w*8,h*8,true);

@@ -72,7 +72,7 @@ public class HologramEncoderOp extends UnaryOperation {
         double[] hologram = HologramEncoding.encode(input.getReal(), input.getImaginary(),
                 xDimension, yDimension, errorDiffusion, widerApertures);
         return FunctionFactory.createFunction2D(hologram, new double[hologram.length], true,
-                "hologram encode", xDimension * 8, yDimension * 8);
+                "Hologram Encoder", xDimension * 8, yDimension * 8);
     }
 
 	/* (non-Javadoc)

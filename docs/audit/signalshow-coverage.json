@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Local release audit. Editable projects, numerical and menu checks passed in the 1,802-test build. Packaged Swing check passed. Next review imported widths, handles and exact rotations.",
+    "state": "Local release audit with 1,930 tests and the packaged Swing check passing. Next check keyboard navigation, alignment, aperture weighting, scaling and rotations",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 00:26 Pacific, 92% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 00:45 Pacific, 91% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -441,15 +441,17 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
+        "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Independent direct DFT references through actual operations: 32/64-sample complex signals and 16x8/8x16 images, both origins; forward/inverse cepstrum chains and complement orders 1/2/5. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons.",
-      "remaining": "Other parameter ranges and native use remain separate. Exact-zero/small-bin policies retained; no phase-unwrapped complex cepstrum feature.",
+      "scope": "Independent direct DFT references through actual operations: 32/64-sample complex signals and 16x8/8x16 images, both origins; forward/inverse cepstrum chains and complement orders 1/2/5. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Magnitude floor, legacy sentinel, phase unwrapping, echo and inverse, extreme values and project options.",
+      "remaining": "Broader compositions and physical keyboard use remain separate.",
       "evidence": [
         "math-kernels-2026-10-14",
-        "arbitrary-fft-2026-12-17"
-      ]
+        "arbitrary-fft-2026-12-17",
+        "division-cepstrum-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:ComplementFilterOp",
@@ -560,18 +562,19 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Shared-zero fallback checked on analytic complex sinusoids with source edits and linked Intensity. Common scale cancels through 10⁻³⁰⁰ to 10³⁰⁰. Tiny nonzero divisors and intermediate overflow checked separately.",
-      "remaining": "Broader expression compositions and native UI checks remain separate.",
+      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Shared-zero fallback checked on analytic complex sinusoids with source edits and linked Intensity. Common scale cancels through 10⁻³⁰⁰ to 10³⁰⁰. Tiny nonzero divisors and intermediate overflow checked separately. Measured-data regularization, poles, shared zeros along each axis and file options checked.",
+      "remaining": "Broader compositions and physical keyboard use remain separate.",
       "evidence": [
         "workflow-regressions-2026-10-12",
         "math-precedence-2026-10-14",
         "math-division-zeros-2026-10-14",
-        "scaled-complex-2026-12-17"
+        "scaled-complex-2026-12-17",
+        "division-cepstrum-2026-12-18"
       ],
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "binary1DList:ConvolveOp",
@@ -697,16 +700,17 @@
         "parameters": "partial",
         "handbook": "unreviewed"
       },
-      "scope": "Java image-center clockwise convention; independent ordinary 30/-45/135-degree geometry, nearest/bilinear interiors and complex Intensity; existing quarter-turn checks cover all kernels. Both cubic kernels now pass an independent 4×4 weighted interpolation and Intensity check on rectangular images with both origins.",
+      "scope": "Java image-center clockwise convention; independent ordinary 30/-45/135-degree geometry, nearest/bilinear interiors and complex Intensity; existing quarter-turn checks cover all kernels. Both cubic kernels now pass an independent 4×4 weighted interpolation and Intensity check on rectangular images with both origins. Quarter turns copy coincident samples exactly. Mixed parity and all interpolation choices checked separately.",
       "remaining": "Exact clipping within the narrow transformed perimeter remains partial; GUI/GPU parity is not implied.",
       "evidence": [
         "roger-rotation-2026-10-12",
         "copy-layout-2026-10-12",
         "rectangular-rotation-2026-10-13",
         "math-rotation-2026-10-14",
-        "cubic-rotation-2026-11-05"
+        "cubic-rotation-2026-11-05",
+        "grid-controls-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:ScaleOp",
@@ -1117,15 +1121,17 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
+        "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Independent direct DFT references through actual operations: 32/64-sample complex signals and 16x8/8x16 images, both origins; forward/inverse cepstrum chains and complement orders 1/2/5. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons.",
-      "remaining": "Other parameter ranges and native use remain separate. Exact-zero/small-bin policies retained; no phase-unwrapped complex cepstrum feature.",
+      "scope": "Independent direct DFT references through actual operations: 32/64-sample complex signals and 16x8/8x16 images, both origins; forward/inverse cepstrum chains and complement orders 1/2/5. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Magnitude floor, legacy sentinel, phase unwrapping, echo and inverse, extreme values and project options.",
+      "remaining": "Broader compositions and physical keyboard use remain separate.",
       "evidence": [
         "math-kernels-2026-10-14",
-        "arbitrary-fft-2026-12-17"
-      ]
+        "arbitrary-fft-2026-12-17",
+        "division-cepstrum-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:PhaseDetourHologramOp",
@@ -1140,14 +1146,15 @@
         "parameters": "partial",
         "handbook": "unreviewed"
       },
-      "scope": "Independent physical-coordinate inverse DFT and enumerated cells: 16×8/8×16, both origins, random phase on/off with existing seed 1, diffusion, both aperture widths, signed real input treated as object amplitude; the original imaginary channel is left unchanged, not encoded. NumPy replay matches all 262,144 output pixels. Source comparison confirms that both take signed real amplitude; Java uses inverse FFT and a fixed phase seed, Chirplet forward FFT and fresh draws.",
-      "remaining": "Generated equation, handbook and native option editing remain separate. No Chirplet FFT/GPU equivalence claimed.",
+      "scope": "Signed real object amplitude and independent inverse DFT, centered and corner origins, random phase off and on with seeds 0, 1, 1,234 and 100,000, diffusion and both aperture widths. Checks include 15 × 9 and 9 × 15 images. A 95 × 63 source with saved seed 12,345 reproduced both output channels across JVMs.",
+      "remaining": "Native options, generated equation, handbook and optical reconstruction remain separate. Chirplet uses forward FFT and fresh phase draws.",
       "evidence": [
         "math-holograms-2026-10-14",
         "phase-origin-2026-10-14",
-        "chirplet-comparisons-2026-11-05"
+        "chirplet-comparisons-2026-11-05",
+        "seeded-signals-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:HologramEncoderOp",
@@ -1296,11 +1303,11 @@
         "definition": "verified",
         "equations": "unreviewed",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Shared-zero fallback checked on analytic complex sinusoids with source edits and linked Intensity. Common scale cancels through 10⁻³⁰⁰ to 10³⁰⁰. Tiny nonzero divisors and intermediate overflow checked separately.",
-      "remaining": "Broader expression compositions and native UI checks remain separate.",
+      "scope": "Ten ordinary mixed complex expressions in 1D/2D with both origins, calculator metadata priorities, parentheses, left associativity and Intensity; independent polar arithmetic. Shared-zero fallback checked on analytic complex sinusoids with source edits and linked Intensity. Common scale cancels through 10⁻³⁰⁰ to 10³⁰⁰. Tiny nonzero divisors and intermediate overflow checked separately. Measured-data regularization, poles, shared zeros along each axis and file options checked.",
+      "remaining": "Broader compositions and physical keyboard use remain separate.",
       "evidence": [
         "workflow-regressions-2026-10-12",
         "arithmetic-2026-10-13",
@@ -1308,9 +1315,10 @@
         "math-complex-2026-10-14",
         "math-precedence-2026-10-14",
         "math-division-zeros-2026-10-14",
-        "scaled-complex-2026-12-17"
+        "scaled-complex-2026-12-17",
+        "division-cepstrum-2026-12-18"
       ],
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "binary2DList:ConvolveOp",
@@ -1830,11 +1838,13 @@
         "parameters": "partial",
         "handbook": "verified"
       },
-      "scope": "Independent physical geometry for ordinary 64x32/32x64 apertures, both origins/channels, center edits and Intensity chains. Java half-extents retained.",
+      "scope": "Independent physical geometry for ordinary 64x32/32x64 apertures, both origins/channels, center edits and Intensity chains. Java half-extents retained. Verified half-extent handles after grid changes.",
       "remaining": "Broader parameters and generated-equation review; no new native UI acceptance.",
       "evidence": [
-        "math-apertures-2026-10-14"
-      ]
+        "math-apertures-2026-10-14",
+        "grid-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "analytic2DList:MultiArmFunctionTerm2D",
@@ -1868,11 +1878,13 @@
         "parameters": "partial",
         "handbook": "verified"
       },
-      "scope": "Independent physical geometry for ordinary 64x32/32x64 apertures, both origins/channels, center edits and Intensity chains. Java half-extents retained.",
+      "scope": "Independent physical geometry for ordinary 64x32/32x64 apertures, both origins/channels, center edits and Intensity chains. Java half-extents retained. Verified half-extent handles after grid changes.",
       "remaining": "Broader parameters and generated-equation review; no new native UI acceptance.",
       "evidence": [
-        "math-apertures-2026-10-14"
-      ]
+        "math-apertures-2026-10-14",
+        "grid-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:ZeroFunctionTerm1D",
@@ -1925,15 +1937,16 @@
         "equations": "verified",
         "numerics": "verified",
         "parameters": "partial",
-        "handbook": "unreviewed"
+        "handbook": "partial"
       },
-      "scope": "Ordinary 1D and rectangular complex Cartesian images, both origins, signed amplitude edits and Intensity chains; independent formulas/Bessel integral. Java conventions preserved. Order 5 on an ordinary angular image, sampled orders 0–10 and additional turning-point checks through order 20 match an integral. The equation now includes π and the absolute argument.",
-      "remaining": "Higher and very large orders, untested parameter ranges and handbook/native review remain open.",
+      "scope": "Ordinary 1D and rectangular complex Cartesian images, both origins, signed amplitude edits and Intensity chains; independent formulas/Bessel integral. Java conventions preserved. Order 5 on an ordinary angular image, sampled orders 0–10 and additional turning-point checks through order 20 match an integral. The equation now includes π and the absolute argument. Both order setters, invalid orders, project edits, comparisons with Signed Bessel and a turning point at order 1024 passed. The built-in help distinguishes the two arguments.",
+      "remaining": "Other high-order ranges, full handbook and native review remain open.",
       "evidence": [
         "math-analytic-2026-10-14",
-        "generator-equations-2026-11-05"
+        "generator-equations-2026-11-05",
+        "bessel-hann-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:BinomialNoiseFunctionTerm1D",
@@ -2221,13 +2234,15 @@
         "equations": "unreviewed",
         "numerics": "verified",
         "parameters": "partial",
-        "handbook": "unreviewed"
+        "handbook": "partial"
       },
-      "scope": "Independent window bases, 1D samples and complex Cartesian image channels, normal width edits and Intensity chains; 128x64/64x128, both origins.",
-      "remaining": "Other ranges, polar use, equations and handbook; no native UI acceptance.",
+      "scope": "Independent window bases, 1D samples and complex Cartesian image channels, normal width edits and Intensity chains; 128x64/64x128, both origins. Standard exponent 2, positive and negative model widths, accessible half-width field and the built-in help checked against Chirplet.",
+      "remaining": "Other ranges, polar use, generated equations, full handbook and native interaction remain open.",
       "evidence": [
-        "math-windows-2026-10-14"
-      ]
+        "math-windows-2026-10-14",
+        "bessel-hann-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:LineFunctionTerm1D",
@@ -2376,11 +2391,13 @@
         "parameters": "partial",
         "handbook": "unreviewed"
       },
-      "scope": "Ordinary Poisson occupancy/adjacent independence and seeded image rate edits; random-phase distributions and magnitude/phase complex Intensity. Both origins and rectangular shapes.",
-      "remaining": "Further parameters and coordinate-stable stochastic sampling are separate; no native check or complex-event feature parity.",
+      "scope": "Legacy Java sequences, coordinate-based occupancy and paired random-phase impulses. Compared occupancy, adjacent bins and phase moments over 131,072 samples at five rates. Seed, amplitude, rate and both origins checked through Swing and project reopening.",
+      "remaining": "Native desktop flow, generated equation review and handbook coverage remain separate. Java and Chirplet use distinct pseudorandom sequences.",
       "evidence": [
-        "math-process-2026-10-14"
-      ]
+        "math-process-2026-10-14",
+        "seeded-signals-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:RandomPhaseFunctionTerm1D",
@@ -2702,16 +2719,17 @@
         "parameters": "partial",
         "handbook": "unreviewed"
       },
-      "scope": "Independent nonconstant ramp interpolation, crop/pad and ordinary center/half-width/amplitude edits in 32/64-sample complex signals with both origins and Intensity. Sampled radial/angular images now use physical coordinates and explicit crop domains; complex Scale/Intensity, edits and Swing previews/reopening checked on both rectangular shapes/origins. Fully off-grid crops return zero; partial clipping and independent real/imaginary peaks verify ordinary linear resizing in both directions. Changing the origin preserved imported dimensions and linked names. Sample data retained its editor mode on reopening.",
+      "scope": "Independent nonconstant ramp interpolation, crop/pad and ordinary center/half-width/amplitude edits in 32/64-sample complex signals with both origins and Intensity. Sampled radial/angular images now use physical coordinates and explicit crop domains; complex Scale/Intensity, edits and Swing previews/reopening checked on both rectangular shapes/origins. Fully off-grid crops return zero; partial clipping and independent real/imaginary peaks verify ordinary linear resizing in both directions. Changing the origin preserved imported dimensions and linked names. Sample data retained its editor mode on reopening. Checked odd widths, explicit positions and clipping.",
       "remaining": "Different domain/periodicity choices in polar profiles, file-picker interaction, equations and handbook remain separate.",
       "evidence": [
         "math-data-scaling-2026-10-14",
         "sampled-polar-2026-10-14",
         "sampled-compositions-2026-11-05",
         "import-editors-2026-12-17",
-        "editable-projects-2026-12-18"
+        "editable-projects-2026-12-18",
+        "grid-controls-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:ComponentwiseSquareRootOp",
@@ -2754,6 +2772,26 @@
       ],
       "class": "ComponentwiseSquareRootOp",
       "notApplicable": "The operation takes no adjustable parameters."
+    },
+    {
+      "id": "functionTerm1DList:SignedBesselFunctionTerm1D",
+      "title": "Signed Bessel",
+      "area": "1D generators",
+      "source": "src/main/java/signals/functionterm/SignedBesselFunctionTerm1D.java",
+      "checks": {
+        "definition": "verified",
+        "equations": "verified",
+        "numerics": "verified",
+        "parameters": "partial",
+        "handbook": "partial"
+      },
+      "scope": "Independent Bessel integral for orders 0, 1, 2, 5 and 15 at both signs of width. Verified shifted polar rings, the displayed signed equation, real Swing menu and editor, editable project round trips and the order 1024 turning point.",
+      "remaining": "Other high orders, full handbook and native interaction remain open.",
+      "evidence": [
+        "bessel-hann-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18",
+      "class": "SignedBesselFunctionTerm1D"
     }
   ],
   "scenarios": [
@@ -5676,6 +5714,166 @@
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-sampled-width-edit",
+      "area": "usage",
+      "title": "Edit a sampled profile on an odd grid",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Choose a centered or corner-origin 95-sample curve.",
+        "Place five readings in the middle and edit Width through 1, 5, 6 and 95.",
+        "Switch between crop and scale and zero-pad."
+      ],
+      "expected": "Scale and zero-pad renders each requested sample while crop keeps the samples inside both endpoints.",
+      "scope": "Production math, headless Swing and local Node probes. Native and browser interaction remain open.",
+      "summary": "Both uniform and explicit-coordinate sampling preserve odd widths. The width field identifies the full span.",
+      "evidence": [
+        "grid-controls-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25.0.1, headless Swing, Maven 3.9.11, Node 25.3.0 and packaged OpenCV",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-aperture-handles",
+      "area": "usage",
+      "title": "Change the grid while placing a rectangle, letter E or imported image",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Set the half-width to 4 and the half-height to 2 on a 64 by 32 image.",
+        "Switch the origin and resize to 128 by 64.",
+        "Compare the handles against the rendered edges and repeat with an imported image."
+      ],
+      "expected": "Handles keep their physical distance from the center and the preview evaluates once per grid change.",
+      "scope": "Production math, headless Swing and local Node probes. Native and browser interaction remain open.",
+      "summary": "Rectangles and E terms retain half-extent handles, imported images retain full-width controls and the duplicate preview evaluation is gone.",
+      "evidence": [
+        "grid-controls-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25.0.1, headless Swing, Maven 3.9.11, Node 25.3.0 and packaged OpenCV",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-exact-turns",
+      "area": "usage",
+      "title": "Rotate and edit a threshold mask on an odd rectangle",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Rotate a complex 95 by 63 image through both quarter turns and a half turn.",
+        "Repeat on its transpose and on mixed odd and even dimensions.",
+        "Edit a threshold feeding the linked rotation."
+      ],
+      "expected": "The two channels and origin stay intact. Integer rotations preserve exact sample values and mixed parity uses interpolation.",
+      "scope": "Production math, headless Swing and local Node probes. Native and browser interaction remain open.",
+      "summary": "Four interpolation modes and both origins passed. A 512 by 256 quarter turn took 0.217 ms locally, down from 1.901 ms.",
+      "evidence": [
+        "grid-controls-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25.0.1, headless Swing, Maven 3.9.11, Node 25.3.0 and packaged OpenCV",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-bessel-sign-order",
+      "area": "usage",
+      "title": "Choose a signed or radial Bessel profile and edit its order after reopening",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Select Bessel and Signed Bessel at order 1 with center 0 and width 4.",
+        "Compare positions −2 and 2, then save each as a project.",
+        "Reopen each, set the order to 2 and save again."
+      ],
+      "expected": "The signed profile changes sign across the center at odd orders. Both become even at order 2. Reopening preserves the selected profile and whole order.",
+      "scope": "Production math, project I/O, headless Swing and Node. Native and browser interaction remain open.",
+      "summary": "The selector, project round trips, order validation and shifted polar rings passed. At order 100000 a 256-sample profile took 0.0095 ms locally, down from 46.35 ms.",
+      "evidence": [
+        "bessel-hann-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25.0.1, headless Swing, Maven 3.9.11 and Node 25.3.0",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-hann-half-width",
+      "area": "usage",
+      "title": "Match a Hann window between Java and Chirplet",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "In Hanning Window set the half-width to 4, amplitude to 1 and center to 0.",
+        "Compare with Chirplet Hann Window at exponent 2."
+      ],
+      "expected": "Positions ±4 have value 0 and positions ±2 have value 0.5.",
+      "scope": "Production math, project I/O, headless Swing and Node. Native and browser interaction remain open.",
+      "summary": "The Swing field and documentation identify the half-width. The model uses its absolute value for directly supplied negative widths.",
+      "evidence": [
+        "bessel-hann-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25.0.1, headless Swing, Maven 3.9.11 and Node 25.3.0",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-repeatable-seeds",
+      "area": "usage",
+      "title": "Reproduce Poisson events and Phase Detour masks after saving a project",
+      "priority": "P1",
+      "status": "checked",
+      "steps": [
+        "Set Poisson rate to zero and change the seed from 999 to 1,234.",
+        "Compare sample-order and coordinate modes across overlapping windows.",
+        "Edit both tabs of a linked complex Poisson signal and reopen it.",
+        "Enable Random Phase, reroll, return to the prior seed and reopen the hologram project."
+      ],
+      "expected": "The active values follow the visible controls. A saved seed repeats the signal or mask. Linked complex events retain one rate, amplitude and seed.",
+      "scope": "Both origins, 95-sample signals, 95 × 63 object, localized integer and decimal fields and separate JVM reopening.",
+      "summary": "The grouped seed and zero rate are applied. The optional coordinate mode retains shared events. Six reopened projects reproduced every channel bit for bit.",
+      "evidence": [
+        "seeded-signals-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-division-modes",
+      "area": "usage",
+      "title": "Compare a common zero in a smooth signal and an image",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Divide two proportional signals at a shared interior zero.",
+        "Compare the horizontal and vertical edges of an image.",
+        "Enable Regularize small divisors and reopen both signal and image calculations."
+      ],
+      "expected": "The estimated ratio survives an interior crossing. Regularization returns zero at a zero divisor.",
+      "scope": "Two origins, both channels, row and column differences, small and large values, shared inputs.",
+      "summary": "All three incorrect default estimates were reproduced and corrected. The saved setting restored the measured-data result.",
+      "evidence": [
+        "division-cepstrum-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25, offline Maven, packaged Swing integration and CPU probes.",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-cepstrum-modes",
+      "area": "usage",
+      "title": "Recover the lag of a translated complex echo",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Use a strong pulse plus a delayed copy at quarter strength.",
+        "Apply Complex, then Inverse.",
+        "Open and resave the older magnitude calculation."
+      ],
+      "expected": "Integer delay drops out and the echo keeps its lag. The older file keeps its zero-bin behavior.",
+      "scope": "Twelve shapes and origins. The coefficients come from an analytic log series. Project and packaged checks also include new options.",
+      "summary": "All complex coefficients agreed within 10⁻¹¹. The inverse recovered both pulses within 10⁻¹⁰. Two saves kept −100 in the older example.",
+      "evidence": [
+        "division-cepstrum-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25, offline Maven, packaged Swing integration and CPU probes.",
+      "reviewedOn": "2026-12-18"
     }
   ],
   "evidence": {
@@ -7980,6 +8178,61 @@
         "src/test/java/signals/action/ProjectActionTest.java",
         "scripts/ProjectDesktopCheck.java"
       ]
+    },
+    "grid-controls-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS arm64, JDK 25.0.1, headless Swing, Maven 3.9.11, Node 25.3.0 and packaged OpenCV",
+      "summary": "Resolved six odd-width, four aperture-handle and eight rotation failures. The preview now evaluates once per grid change. The integrated Java suite passed all 1,841 tests. Chirplet confirmed 24 placements, 8 width transformations, rectangle and E bounds and 12 rotations.",
+      "limits": "Production math, headless Swing and local Node probes. Native and browser interaction remain open.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-grid-controls.md",
+        "docs/audit/evidence/2026-12-18-grid-controls.mjs",
+        "src/test/java/signals/core/ProfileWidthWorkflowTest.java",
+        "src/test/java/signals/core/RectangularRotationWorkflowTest.java",
+        "src/test/java/signals/core/MathMixedOriginFilterTest.java"
+      ]
+    },
+    "bessel-hann-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS arm64, JDK 25.0.1, headless Swing, Maven 3.9.11 and Node 25.3.0",
+      "summary": "Signed Bessel and radial Bessel match independent integrals for positive and negative model widths. Both order setters preserve integer typing. The Hann control names its half-width. All 350 related tests, 20 Chirplet Bessel and six Chirplet Hann comparisons passed.",
+      "limits": "Production math, project I/O, headless Swing and Node. Native and browser interaction remain open.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-bessel-hann.md",
+        "docs/audit/evidence/2026-12-18-bessel-hann.mjs",
+        "src/test/java/signals/core/MathBesselControlsTest.java",
+        "src/test/java/signals/core/MathBesselImageTest.java",
+        "src/test/java/signals/core/MathWindowGeneratorsTest.java"
+      ]
+    },
+    "seeded-signals-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
+      "summary": "BUG-101 to BUG-103. Reproduced stale seed and rate values, verified grouped edits, zero rate, coordinate-stable events, shared complex settings and a saved Phase Detour seed. Six projects reopened in a fresh JVM with all 1,532,920 channel values unchanged.",
+      "limits": "Bounded synthetic signals, headless components, JAR round trips and local timing. Native menu navigation, optical reconstruction and GPU agreement remain separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-seeded-signals.md",
+        "src/test/java/signals/core/SeededSignalWorkflowTest.java",
+        "src/test/java/signals/gui/ParameterEditorTest.java",
+        "src/test/java/signals/core/MathHologramTest.java",
+        "src/test/java/signals/core/MathStochasticProcessesTest.java"
+      ]
+    },
+    "division-cepstrum-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS arm64, JDK 25, offline Maven, packaged Swing integration and CPU probes.",
+      "summary": "Default division now estimates shared zeros within each axis. Regularized mode matches the measured-data floor. Twelve analytic complex echo checks and 44,592 cross-program values passed. The 512 × 256 cepstrum allocated about 4 MiB less per call.",
+      "limits": "Image phase unwrapping can depend on traversal. Benchmarks exclude drawing. Windows and physical keyboard checks remain open.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-division-cepstrum.md",
+        "src/main/java/signals/operation/ArrayMath.java",
+        "src/main/java/signals/operation/Cepstrum.java",
+        "src/main/java/signals/core/ProjectGenerators.java",
+        "src/test/java/signals/core/DivisionModeTest.java",
+        "src/test/java/signals/core/CepstrumModeTest.java",
+        "src/test/java/signals/core/CepstrumRangeTest.java",
+        "scripts/ProjectDesktopCheck.java"
+      ]
     }
   },
   "limitations": [
@@ -8096,7 +8349,7 @@
     {
       "id": "mixed-origins",
       "title": "Combining different origins",
-      "signalshow": "Combines equal-sized arrays by storage slot and keeps the first input’s origin.",
+      "signalshow": "Combines equal-sized arrays by storage slot and keeps the first input’s origin. Match both Zero-Centered settings to align origins.",
       "chirplet": "New operations preserve physical coordinates by default, cropping and zero-filling on the output grid. Explicit array alignment is also available.",
       "effect": "A corner-origin unit impulse used as a filter on a centered 32-sample signal shifts Java’s output by 16 samples.",
       "chirpletSource": "src/lib/signals/inputAlignment.js",
@@ -8115,10 +8368,11 @@
         "binary2DList:CorrelateOp"
       ],
       "evidence": [
-        "code-math-2026-11-05"
+        "code-math-2026-11-05",
+        "grid-controls-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05",
-      "chirpletRevision": "71686ce274159236affb25d735727b38c6761c39"
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
     },
     {
       "id": "complex-square-root",
@@ -8144,9 +8398,9 @@
     {
       "id": "division-zero",
       "title": "Division at a shared zero",
-      "signalshow": "At an interior zero denominator, Java can use adjacent sample differences to estimate a removable limit.",
-      "chirplet": "Uses a squared-magnitude floor (default 1e-10); an exactly zero denominator gives zero.",
-      "effect": "For a complex sinusoid multiplied by 2 + 3i and divided by the original, Java can recover 2 + 3i at the crossing.",
+      "signalshow": "The default estimates the ratio at a shared zero from the same row or column. Regularize small divisors uses a squared-magnitude floor of 10⁻¹⁰.",
+      "chirplet": "The default squared-magnitude floor is 10⁻¹⁰. A zero divisor gives zero.",
+      "effect": "The default Java estimate can retain the ratio 2 + 3i at a smooth common crossing. Use regularization to match Chirplet on measured data.",
       "chirpletSource": "src/lib/signals/regularizedComplexDivision.js",
       "mathIds": [
         "binary1DList:DivideOp",
@@ -8154,10 +8408,11 @@
       ],
       "evidence": [
         "math-division-zeros-2026-10-14",
-        "code-math-2026-11-05"
+        "code-math-2026-11-05",
+        "division-cepstrum-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05",
-      "chirpletRevision": "71686ce274159236affb25d735727b38c6761c39"
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
     },
     {
       "id": "fractional-power",
@@ -8181,9 +8436,9 @@
     {
       "id": "rotate",
       "title": "Image rotation",
-      "signalshow": "Rotates about the midpoint of the pixel centers; positive angles are clockwise on screen.",
+      "signalshow": "Positive angles rotate clockwise around the midpoint of the outer pixel centers. Matching-parity quarter turns and all half turns copy samples exactly.",
       "chirplet": "Arbitrary-angle Rotate uses positive counterclockwise angles about the central screen sample (floor(width/2), floor(height/2), counted from the top). The sample stays fixed when the axis labels switch between centered and corner indexing.",
-      "effect": "On a 64×32 raster Java pivots at (31.5,15.5); Chirplet pivots at (32,16). Both direction and pivot can move an off-center feature differently.",
+      "effect": "At +90° on a 64 × 32 image, a point at (35, 16) moves to (31, 19) in Java or (32, 13) in Chirplet, counting from the top left.",
       "chirpletSource": "system-rom/Operation2D.app/lib/operations2d/unary/Rotate2DOp.js",
       "mathIds": [
         "unary2DList:RotateOp2D"
@@ -8191,17 +8446,18 @@
       "evidence": [
         "math-rotation-2026-10-14",
         "code-math-2026-11-05",
-        "chirplet-comparisons-2026-11-05"
+        "chirplet-comparisons-2026-11-05",
+        "grid-controls-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05",
-      "chirpletRevision": "71686ce274159236affb25d735727b38c6761c39"
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
     },
     {
       "id": "rect-aperture",
       "title": "2D rectangular aperture",
-      "signalshow": "Uses half-extents and gives included edge pixels full amplitude.",
-      "chirplet": "Uses full widths, half amplitude on the boundary and quarter amplitude at an exact corner.",
-      "effect": "Even with matching geometric bounds the edge samples and aperture energy differ.",
+      "signalshow": "Rectangle and E use Half-width and Half-height. Included edges carry full amplitude.",
+      "chirplet": "Both use full widths and heights. The rectangle has half amplitude on a single edge and quarter amplitude at a corner. The E uses binary edges.",
+      "effect": "At unit amplitude, half-width 4 and half-height 2 give Java rectangle energy 45. Chirplet width 8 and height 4 give 26.25.",
       "chirpletSource": "src/lib/signals/generators2d/apertures.js",
       "mathIds": [
         "analytic2DList:EApertureFunctionTerm2D",
@@ -8209,17 +8465,18 @@
       ],
       "evidence": [
         "math-apertures-2026-10-14",
-        "code-math-2026-11-05"
+        "code-math-2026-11-05",
+        "grid-controls-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05",
-      "chirpletRevision": "71686ce274159236affb25d735727b38c6761c39"
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
     },
     {
       "id": "cepstrum",
-      "title": "Cepstrum at spectral zeros",
-      "signalshow": "Magnitude cepstrum uses −100 for log(0); it discards spectral phase.",
-      "chirplet": "Magnitude mode floors spectral magnitude at 1e-10 before logging; a separate complex mode can retain unwrapped phase.",
-      "effect": "A spectrum with an exact null gives different cepstral samples. Inverse magnitude cepstrum cannot recover the lost phase.",
+      "title": "Cepstrum, phase and spectral zeros",
+      "signalshow": "Magnitude and Complex floor spectral magnitudes at 10⁻¹⁰. Complex unwraps phase and removes integer circular delay. Legacy magnitude retains −100 for exact zeros.",
+      "chirplet": "Magnitude and Complex use the same floor and the same unwrapping order.",
+      "effect": "Both applications retain the echo lag in the tested complex example. The magnitude inverse cannot recover discarded phase.",
       "chirpletSource": "src/lib/signals/operations/cepstrumDefinition.js",
       "mathIds": [
         "unary1DList:CepstrumOp",
@@ -8227,17 +8484,18 @@
       ],
       "evidence": [
         "math-kernels-2026-10-14",
-        "code-math-2026-11-05"
+        "code-math-2026-11-05",
+        "division-cepstrum-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05",
-      "chirpletRevision": "71686ce274159236affb25d735727b38c6761c39"
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
     },
     {
       "id": "phase-detour",
       "title": "Phase Detour hologram preparation",
-      "signalshow": "Uses the signed real channel as object amplitude, an inverse transform and a fixed seed for optional random phase.",
+      "signalshow": "Uses the signed real channel as object amplitude, an inverse transform and an optional saved phase seed. The initial seed is 1. Reroll selects another seed.",
       "chirplet": "Uses the signed real channel as object amplitude, a forward transform and fresh random draws when random phase is enabled.",
-      "effect": "The binary patterns can differ even when the cell encoder agrees; identical Java settings reproduce their phase seed.",
+      "effect": "Transform direction and phase selection can change the binary pattern. Reopening a Java project reproduces the selected seed.",
       "chirpletSource": "system-rom/Operation2D.app/lib/operations2d/unary/PhaseDetourHologram2DOp.js",
       "mathIds": [
         "unary2DList:PhaseDetourHologramOp"
@@ -8245,78 +8503,84 @@
       "evidence": [
         "phase-origin-2026-10-14",
         "code-math-2026-11-05",
-        "chirplet-comparisons-2026-11-05"
+        "chirplet-comparisons-2026-11-05",
+        "seeded-signals-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05",
-      "chirpletRevision": "71686ce274159236affb25d735727b38c6761c39"
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
     },
     {
       "id": "poisson-process",
       "title": "Poisson Process events",
-      "signalshow": "Seeded scalar occupancy with one amplitude per occupied unit bin.",
-      "chirplet": "Also supports complex random-phase events and coordinate-stable sampling across windows.",
-      "effect": "The occupancy law agrees; neither the seeded pattern nor complex samples are interchangeable.",
+      "signalshow": "Preserves sample-order scalar occupancy by default. Offers coordinate-stable scalar events and a linked complex random-phase template.",
+      "chirplet": "Generates coordinate-stable events and offers scalar or complex random-phase signals.",
+      "effect": "The occupancy law and unit-bin amplitudes agree. The two pseudorandom generators produce different seeded samples.",
       "chirpletSource": "src/lib/signals/generators/impulses.js",
       "mathIds": [
         "functionTerm1DList:PoissonProcessFunctionTerm1D"
       ],
       "evidence": [
         "math-process-2026-10-14",
-        "code-math-2026-11-05"
+        "code-math-2026-11-05",
+        "seeded-signals-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05",
-      "chirpletRevision": "71686ce274159236affb25d735727b38c6761c39"
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
     },
     {
       "id": "hann-window",
       "title": "Hann window shape",
-      "signalshow": "The registered Hanning window uses a fixed squared-cosine profile.",
-      "chirplet": "The Hann exponent is editable; the standard profile uses exponent 2.",
-      "effect": "Standard positive-width windows agree, but changing the Chirplet exponent has no corresponding Java control.",
+      "signalshow": "Hanning Window names its half-width and keeps the standard squared cosine. Direct model widths use their absolute value.",
+      "chirplet": "Hann Window labels Half Width and exposes the exponent, which defaults to 2.",
+      "effect": "At unit amplitude, center 0 and half-width 4, both produce 0.5 at ±2. Chirplet can also change the exponent.",
       "chirpletSource": "src/lib/signals/generators/windows.js",
       "mathIds": [
         "functionTerm1DList:HanningWindowFunctionTerm1D"
       ],
       "evidence": [
         "math-windows-2026-10-14",
-        "code-math-2026-11-05"
+        "code-math-2026-11-05",
+        "bessel-hann-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05",
-      "chirpletRevision": "71686ce274159236affb25d735727b38c6761c39"
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
     },
     {
       "id": "sampled-width",
       "title": "Sampled 1D profile width",
-      "signalshow": "Uses a half-width in samples for its crop or scale-and-zero-pad modes.",
-      "chirplet": "Width is a scale factor (1 = original size); fit-to-dimension controls the base sampled grid.",
-      "effect": "Copying a numeric width between the editors need not reproduce a profile or a polar image.",
+      "signalshow": "The editor displays a full width and stores half of it. Scale and zero-pad uses that many samples. Crop includes both endpoints.",
+      "chirplet": "Width scales sample spacing about the middle when fitting and about coordinate zero otherwise.",
+      "effect": "For five readings on nine positions, Java scale and zero-pad width 5 matches Chirplet width 1 with fitting off when centered.",
       "chirpletSource": "src/lib/signals/generators/data.js",
       "mathIds": [
         "functionTerm1DList:DataFunctionTerm1D"
       ],
       "evidence": [
         "sampled-polar-2026-10-14",
-        "code-math-2026-11-05"
+        "code-math-2026-11-05",
+        "grid-controls-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05",
-      "chirpletRevision": "71686ce274159236affb25d735727b38c6761c39"
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
     },
     {
       "id": "bessel-argument",
-      "title": "Bessel: signed or radial argument",
-      "signalshow": "Always uses π × |(x − center)/width|. Odd orders are symmetric about the center.",
-      "chirplet": "The default argument is signed. The radial option uses π × |x − center|/width.",
-      "effect": "At order 1, width 4 and x = −2 and +2, Java gives about +0.567 at both positions. Chirplet’s default gives −0.567 and +0.567; choose radial to match at positive widths.",
+      "title": "Signed and radial Bessel arguments",
+      "signalshow": "Bessel retains the absolute value of the full quotient. Signed Bessel keeps its sign and starts at order 1. Both use whole orders.",
+      "chirplet": "Bessel defaults to a signed argument and offers radial mode using the absolute displacement before division. Half-integers are available for nonnegative arguments.",
+      "effect": "At order 1 and width 4, Signed Bessel matches the default Chirplet signs at −2 and 2. Choose Bessel to match Chirplet radial at positive widths. Negative model widths can reverse odd-order radial signs in Chirplet.",
       "chirpletSource": "src/lib/signals/generators/kernels.js",
       "mathIds": [
-        "functionTerm1DList:BesselFunctionTerm1D"
+        "functionTerm1DList:BesselFunctionTerm1D",
+        "functionTerm1DList:SignedBesselFunctionTerm1D"
       ],
       "evidence": [
         "generator-equations-2026-11-05",
-        "chirplet-comparisons-2026-11-05"
+        "chirplet-comparisons-2026-11-05",
+        "bessel-hann-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05",
-      "chirpletRevision": "71686ce274159236affb25d735727b38c6761c39"
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
     },
     {
       "id": "polar-grid",
@@ -8352,7 +8616,8 @@
         "chirplet-comparisons-2026-11-05",
         "regional-files-2026-11-05",
         "persistence-capabilities-2026-10-13",
-        "editable-projects-2026-12-18"
+        "editable-projects-2026-12-18",
+        "division-cepstrum-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"

@@ -1,7 +1,15 @@
 <html>
-
- <body>
- <h1>Computer-Generated Hologram</h1>
-
- </body>
- </html>
+<body>
+<h1>Hologram Encoder</h1>
+<p>Use both channels of a complex image to make a binary hologram.
+SignalShow encodes the current samples directly. To start from an object
+image and apply an inverse Fourier transform first, choose
+<b>Phase Detour Hologram</b>.</p>
+<p>Each input sample becomes an 8 by 8 cell. The opening's height represents
+magnitude relative to the strongest sample. Its horizontal position
+represents phase. Try changing phase while keeping magnitude constant.</p>
+<p><b>Error Diffusion</b> carries the difference between a requested complex
+value and its encoded value into the next cell. <b>3-Pixel-Wide Apertures</b>
+widens each opening from one pixel to three, wrapping at the cell edges.</p>
+</body>
+</html>

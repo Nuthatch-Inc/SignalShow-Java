@@ -176,7 +176,7 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 			paramPanel.add(textFields[i]);
 		}
 	
-		int numBlank = ROWS*COLS - 2*numPairs;
+		int numBlank = ROWS*COLS - paramPanel.getComponentCount();
 	
 		for (int i = 0; i < numBlank; i++) {
 	
@@ -211,7 +211,7 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 			double value = Double.parseDouble(newValue);
 			//for a halfwidth-defined function, the value in the spinner is twice the stored width
 			//get the value in the spinner and divide it by 2 before storing. 
-			if( index == currentFunction.getWidthIndex() ) {
+			if( currentFunction.hasWidth() && index == currentFunction.getWidthIndex() ) {
 				
 				if( value <= 0 ) return; 
 				if( currentFunction.isHalfWidthDefined() ) value /= 2;

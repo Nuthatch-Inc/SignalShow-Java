@@ -36,6 +36,33 @@ class MathMixedOriginFilterTest extends MathAuditSupport {
         }
         verify(left,a,w,h,centered);verify(right,b,w,h,!centered);
     }
+    @ParameterizedTest
+    @CsvSource({"32,1,true","32,1,false","95,1,true","95,1,false",
+            "64,32,true","64,32,false","95,63,true","95,63,false"})
+    void arithmeticUsesArrayPositionsAndTheLeftInputsOrigin(int w, int h, boolean centered) {
+        double[][] a = new double[2][w*h], b = new double[2][w*h];
+        java.util.Arrays.fill(a[0], 2);
+        java.util.Arrays.fill(a[1], -1);
+        java.util.Arrays.fill(b[0], 1);
+        int zero = index(0, 0, w, h, !centered);
+        b[0][zero] = 3;
+        b[1][zero] = 4;
+        Function first = function(a,w,h,centered), second = function(b,w,h,!centered);
+        // Input B's (3 + 4i) marker stays at its storage slot in all four results.
+        var ops = List.of(new PlusOp(null), new MinusOp(null), new TimesOp(null), new DivideOp(null));
+        double[][] background = {{3,-1}, {1,-1}, {2,-1}, {2,-1}};
+        double[][] marker = {{5,3}, {-1,-5}, {10,5}, {2.0/25, -11.0/25}};
+        for (int i = 0; i < ops.size(); i++) {
+            double[][] expected = new double[2][w*h];
+            for (int channel = 0; channel < 2; channel++) {
+                java.util.Arrays.fill(expected[channel], background[i][channel]);
+                expected[channel][zero] = marker[i][channel];
+            }
+            verify(chain(first,second,ops.get(i),h),expected,w,h,centered);
+        }
+        verify(first,a,w,h,centered);
+        verify(second,b,w,h,!centered);
+    }
     private static Function function(double[][] data,int w,int h,boolean centered) {
         return h==1?FunctionFactory.createFunction1D(data[0].clone(),data[1].clone(),centered,"signal"):
             image(data[0],data[1],w,h,centered);

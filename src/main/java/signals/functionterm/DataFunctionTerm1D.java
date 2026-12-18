@@ -85,13 +85,23 @@ public class DataFunctionTerm1D extends AnalyticFunctionTerm1D {
 
 	@Override
 	public double[] create(double[] indices, int referenceDimension, boolean referenceZeroCentered) {
-		double[] output = new double[indices.length];
+		return sampledProfile(indices, indices.length, referenceDimension, referenceZeroCentered);
+	}
+
+	// The editor displays a full width but stores half of it. Convert to
+	// sample count after doubling so odd widths keep their last sample.
+	private int scaledWidth() {
+		return (int) (2 * getWidth());
+	}
+
+	private double[] sampledProfile(double[] indices, int length, int referenceDimension, boolean referenceZeroCentered) {
+		double[] output = new double[length];
 		if (!hasData()) return output;
 		double[] data = getOriginalData();
 		if (data.length == 0) return output;
 
 		int center = (int)getCenter();
-		int halfWidth = (int)getWidth();
+		double halfWidth = getWidth();
 		double start, end;
 		if (mode == Constants.CROP_MODE) {
 			// Crop the same domain shown in the 1D editor, regardless of how many
@@ -99,15 +109,17 @@ public class DataFunctionTerm1D extends AnalyticFunctionTerm1D {
 			start = referenceZeroCentered ? -referenceDimension / 2 : 0;
 			end = start + referenceDimension - 1;
 		} else if (mode == Constants.SCALE_AND_PAD_MODE) {
-			start = center - halfWidth;
-			end = start + 2 * halfWidth - 1;
+			int width = scaledWidth();
+			start = (double) center - width / 2;
+			end = start + width - 1;
 		} else {
-			return create(indices.length, referenceZeroCentered);
+			return create(length, referenceZeroCentered);
 		}
 		if (end < start) return output;
 
-		for (int i = 0; i < indices.length; i++) {
-			double coordinate = indices[i];
+		int origin = referenceZeroCentered ? referenceDimension / 2 : 0;
+		for (int i = 0; i < length; i++) {
+			double coordinate = indices == null ? i - origin : indices[i];
 			if (coordinate < start || coordinate > end) continue;
 			if (mode == Constants.CROP_MODE
 					&& (coordinate < center - halfWidth || coordinate > center + halfWidth)) continue;
@@ -153,10 +165,10 @@ public class DataFunctionTerm1D extends AnalyticFunctionTerm1D {
 	@Override
 	public double[] create(int dimension, boolean zeroCentered) {
 		
-		if( !hasData() ) return new double[dimension];
+		if (!hasData() || getOriginalData().length == 0) return new double[dimension];
 
 		int center = (int)getCenter(); 
-		int width = 2*(int)getWidth();
+		int width = scaledWidth();
 
 		if( !zeroCentered ) {
 
@@ -176,7 +188,8 @@ public class DataFunctionTerm1D extends AnalyticFunctionTerm1D {
 			output = createCropped(dimension, zeroCentered); 
 			break; 
 		case Constants.SCALE_AND_PAD_MODE: 
-			output = createScaledPadded(dimension, zeroCentered);
+			// Sample only the visible grid, even when the requested width is much larger.
+			output = sampledProfile(null, dimension, dimension, zeroCentered);
 			break; 
 		case Constants.SCALE_AND_WRAP_MODE:
 			break; 
@@ -190,22 +203,6 @@ public class DataFunctionTerm1D extends AnalyticFunctionTerm1D {
 	public int boundValue( int value, int min, int max ) {
 
 		return Math.max( min, Math.min( value, max ) );
-	}
-
-	private double[] createScaledPadded(int dimension, boolean zeroCentered) {
-		int center = (int)getCenter() + (zeroCentered ? dimension / 2 : 0);
-		int width = 2 * (int)getWidth();
-		int dataLeft = center - width / 2;
-		int left = Math.max(0, dataLeft);
-		int right = Math.min(dimension, dataLeft + width);
-		double[] output = new double[dimension];
-		if (right <= left) return output;
-
-		// Preserve the authored scale when only part of the signal is visible.
-		// Clipping the bounds before resizing would squeeze all samples into view.
-		double[] resized = getScaledResizedData(width, zeroCentered);
-		System.arraycopy(resized, left - dataLeft, output, left, right - left);
-		return output;
 	}
 
     private double[] createCropped(int dimension, boolean zeroCentered) {
@@ -235,6 +232,7 @@ public class DataFunctionTerm1D extends AnalyticFunctionTerm1D {
 //		model.setLargeIcon("/functionIcons/Data1DLarge.png");
 //		model.setSmallIcon("/functionIcons/Data1DSmall.png");
 		model.setName("Data");
+		model.setParamNames(new String[]{"A₀", "x₀", "Width"});
 		
 		model.setDocPath("/functiondoc/data1D.html");
 	}

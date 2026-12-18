@@ -1,5 +1,6 @@
 package signals.gui.datagenerator;
 
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 
@@ -7,6 +8,8 @@ import signals.core.DataGenerator;
 import signals.functionterm.AnalyticFunctionTerm;
 import signals.functionterm.DataFunctionTerm1D;
 import signals.functionterm.NoiseFunctionTerm1D;
+import signals.functionterm.PoissonProcessFunctionTerm1D;
+import signals.functionterm.PoissonProcessFunctionTerm1D.Sampling;
 import signals.gui.ModeSelector;
 import signals.gui.ModeUser;
 
@@ -53,6 +56,26 @@ public class EditAnalyticFunctionTerm1DPanel extends EditAnalyticFunctionTermPan
 	}
 
 	public void addSelectors() {
+
+		if (currentFunction instanceof PoissonProcessFunctionTerm1D process) {
+			Sampling sampling = process.getSampling();
+			if (sampling == Sampling.REAL || sampling == Sampling.IMAGINARY) {
+				paramPanel.add(new JLabel("Complex Poisson", JLabel.TRAILING));
+				paramPanel.add(new JLabel(sampling == Sampling.REAL ? "Real part" : "Imaginary part"));
+			} else {
+				var label = new JLabel("Events", JLabel.TRAILING);
+				var mode = new JComboBox<>(new String[]{"By sample order", "By coordinate"});
+				mode.setSelectedIndex(sampling == Sampling.SEQUENCE ? 0 : 1);
+				mode.setToolTipText("By coordinate keeps events in place when you change size or origin.");
+				mode.addActionListener(event -> {
+					process.setSampling(mode.getSelectedIndex() == 0 ? Sampling.SEQUENCE : Sampling.COORDINATE);
+					updateDependents();
+				});
+				label.setLabelFor(mode);
+				paramPanel.add(label);
+				paramPanel.add(mode);
+			}
+		}
 
 		if( currentFunction instanceof DataFunctionTerm1D ) {
 

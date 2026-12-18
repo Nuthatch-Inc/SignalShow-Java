@@ -102,6 +102,18 @@ final class ProjectGenerators {
                 throw new IOException("Unsupported term parameter.");
             }
         }
+        // Project fields go directly into ParameterBlock, bypassing editor setters.
+        if (term instanceof BesselFunctionTerm1D bessel) {
+            require(bessel.hasValidOrder() && bessel.getWidth() != 0,
+                    "Bessel requires a nonzero width and a whole order from 0 to 100000.");
+        }
+        if (term instanceof HanningWindowFunctionTerm1D hann) {
+            require(hann.getWidth() != 0, "Hann requires a nonzero half-width.");
+        }
+        if (io.hasExtendedOptions() && term instanceof PoissonProcessFunctionTerm1D process) {
+            String sampling = io.text(process.getSampling().name());
+            if (io.reading()) process.setSampling(PoissonProcessFunctionTerm1D.Sampling.valueOf(sampling));
+        }
         if (term instanceof DataFunctionTerm1D data) {
             int mode = io.count(data.getMode(), Constants.SCALE_AND_PAD_MODE);
             String label = data.getDescriptor();
@@ -142,9 +154,17 @@ final class ProjectGenerators {
                 }
             }
         }
-        if (op instanceof BooleanOperation option) {
+        if (op instanceof BooleanOperation option && (io.hasExtendedOptions() || !(op instanceof DivideOp))) {
             boolean value = io.flag(option.isSelected());
             if (io.reading()) option.setSelected(value);
+        }
+        if (op instanceof CepstrumOp cepstrum) {
+            if (io.hasExtendedOptions()) {
+                String mode = io.text(cepstrum.getMode().name());
+                if (io.reading()) cepstrum.setMode(CepstrumOp.Mode.valueOf(mode));
+            } else {
+                cepstrum.setMode(CepstrumOp.Mode.LEGACY);
+            }
         }
         if (op instanceof Directional2DOperation direction) {
             boolean value = io.flag(direction.isXDirection());
@@ -176,6 +196,10 @@ final class ProjectGenerators {
                 hologram.setRandomPhase(random);
                 hologram.setErrorDiffusion(diffuse);
                 hologram.setWiderApertures(wide);
+            }
+            if (io.hasExtendedOptions()) {
+                int seed = io.count(hologram.getPhaseSeed(), PhaseDetourHologramOp.MAX_PHASE_SEED);
+                if (io.reading()) hologram.setPhaseSeed(seed);
             }
         }
     }

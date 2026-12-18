@@ -9,7 +9,7 @@ import signals.core.DataGeneratorTypeModel;
 
 /**
  * @author Juliet
- * Represents a 1D ParzenWindow Function
+ * Standard Hann window with b measuring the distance to either endpoint.
  */
 public class HanningWindowFunctionTerm1D extends AnalyticFunctionTerm1D { 
 	
@@ -36,7 +36,8 @@ public class HanningWindowFunctionTerm1D extends AnalyticFunctionTerm1D {
 		int dimension = indices.length; 
 		double[] window = new double[ dimension ];		
 		
-		double width = getWidth(); 
+		double width = Math.abs(getWidth());
+		if (!Double.isFinite(width) || width == 0) throw new IllegalArgumentException("Hann half-width must be finite and nonzero.");
 		double center = getCenter();
 		double amplitude = getAmplitude();
 		
@@ -62,6 +63,7 @@ public class HanningWindowFunctionTerm1D extends AnalyticFunctionTerm1D {
 		super.initTypeModel(model);
 
 		model.setName("Hanning Window");
+		model.setParamNames(new String[]{"A₀", "x₀", "Half-width (b)"});
 		
 		model.setDocPath("/functiondoc/hanningwindow.html");
 	}
