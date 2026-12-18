@@ -3,7 +3,9 @@ package signals.gui.datagenerator;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import javax.swing.Box;
 import javax.swing.JComponent;
+import signals.gui.SpringUtilities;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
@@ -36,6 +38,16 @@ final class FunctionEditingPane extends JScrollPane {
         setViewportView(row);
         getHorizontalScrollBar().setUnitIncrement(20);
         getVerticalScrollBar().setUnitIncrement(20);
+    }
+
+    /** Two label/control pairs per row fit next to the selector at compact sizes. */
+    static void layoutImageParameters(JPanel fields) {
+        int columns = 4;
+        int rows = (fields.getComponentCount() + columns - 1) / columns;
+        while (fields.getComponentCount() < rows * columns) fields.add(Box.createHorizontalStrut(0));
+        SpringUtilities.makeCompactGrid(fields, rows, columns, 4, 2, 4, 2);
+        fields.revalidate();
+        fields.repaint();
     }
 
     static void fitPlot(JPanel plotPanel) {

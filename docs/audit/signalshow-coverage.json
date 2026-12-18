@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Checked coupled Binomial edits, older files, visible fields and coordinates at compact window sizes. Next verify the last point of an image drag and reopening a changed aperture.",
+    "state": "Verified aperture handles, image cursors, compact controls and a project return. Next compare noise equations with their actual samples and saved projects.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 04:05 Pacific, 75% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 04:18 Pacific, 74% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -1776,7 +1776,7 @@
         "parameters": "partial",
         "handbook": "verified"
       },
-      "scope": "Independent decoded packaged-image pixels or nonconstant affine sampled-data scaling; both complex channels/origins, edits and Intensity. Phase images also verified as radians in magnitude/phase chains. Odd-height crop/pad centers, independent bilinear complex peaks during enlargement/reduction, and repeated addition, subtraction and multiplication preserve original pixels. Changing the origin preserved imported dimensions and linked names. Sample data retained its editor mode on reopening. File validation, cancellation, retry, plot refresh and preservation of edits checked.",
+      "scope": "Independent decoded packaged-image pixels or nonconstant affine sampled-data scaling; both complex channels/origins, edits and Intensity. Phase images also verified as radians in magnitude/phase chains. Odd-height crop/pad centers, independent bilinear complex peaks during enlargement/reduction, and repeated addition, subtraction and multiplication preserve original pixels. Changing the origin preserved imported dimensions and linked names. Sample data retained its editor mode on reopening. File validation, cancellation, retry, plot refresh and preservation of edits checked. Added rendered guide placement and release checks on rectangular images.",
       "remaining": "Other interpolation settings, UI interaction and large-image memory remain outside this pass.",
       "evidence": [
         "image-import-2026-10-13",
@@ -1786,7 +1786,8 @@
         "sampled-compositions-2026-11-05",
         "import-editors-2026-12-17",
         "editable-projects-2026-12-18",
-        "sample-import-2026-12-18"
+        "sample-import-2026-12-18",
+        "image-guides-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1803,11 +1804,12 @@
         "parameters": "partial",
         "handbook": "unreviewed"
       },
-      "scope": "Independent formulas through ordinary 128×64 and 64×128 real/imaginary image creation, both origins and distinct centers/amplitudes. Cartesian 1D components are checked through the 2D caller; circular apertures include ordinary center edits. Specific configurations are in the October 14 evidence.",
+      "scope": "Independent formulas through ordinary 128×64 and 64×128 real/imaginary image creation, both origins and distinct centers/amplitudes. Cartesian 1D components are checked through the 2D caller; circular apertures include ordinary center edits. Specific configurations are in the October 14 evidence. Added rendered guide placement and release checks on rectangular images.",
       "remaining": "Further generators/parameter combinations, generated equations and handbook remain separate. This automated pass does not add native GUI acceptance.",
       "evidence": [
         "annular-chain-2026-10-13",
-        "math-generators-final-2026-10-14"
+        "math-generators-final-2026-10-14",
+        "image-guides-2026-12-18"
       ],
       "reviewedOn": "2026-10-13"
     },
@@ -1824,12 +1826,13 @@
         "parameters": "partial",
         "handbook": "unreviewed"
       },
-      "scope": "Independent formulas through ordinary 128×64 and 64×128 real/imaginary image creation, both origins and distinct centers/amplitudes. Cartesian 1D components are checked through the 2D caller; circular apertures include ordinary center edits. Specific configurations are in the October 14 evidence.",
+      "scope": "Independent formulas through ordinary 128×64 and 64×128 real/imaginary image creation, both origins and distinct centers/amplitudes. Cartesian 1D components are checked through the 2D caller; circular apertures include ordinary center edits. Specific configurations are in the October 14 evidence. Added rendered guide placement and release checks on rectangular images.",
       "remaining": "Further generators/parameter combinations, generated equations and handbook remain separate. This automated pass does not add native GUI acceptance.",
       "evidence": [
         "creation-2026-10-13",
         "chirp-aperture-2026-10-13",
-        "math-generators-final-2026-10-14"
+        "math-generators-final-2026-10-14",
+        "image-guides-2026-12-18"
       ],
       "reviewedOn": "2026-10-13",
       "executiveSummary": "The named Mac chirp/aperture chain returned the expected results before and after source edits. Both channels were compared independently. This does not certify other creation callers or the handbook."
@@ -1906,13 +1909,14 @@
         "parameters": "partial",
         "handbook": "verified"
       },
-      "scope": "Independent physical geometry for ordinary 64x32/32x64 apertures, both origins/channels, center edits and Intensity chains. Java half-extents retained. Verified half-extent handles after grid changes. Full and Half edge controls, exact and near-edge coordinates, cropped support, independent copies and linked project edits tested. Verified a 0.0004 amplitude and fractional centers and half-extents through the Swing controls.",
+      "scope": "Independent physical geometry for ordinary 64x32/32x64 apertures, both origins/channels, center edits and Intensity chains. Java half-extents retained. Verified half-extent handles after grid changes. Full and Half edge controls, exact and near-edge coordinates, cropped support, independent copies and linked project edits tested. Verified a 0.0004 amplitude and fractional centers and half-extents through the Swing controls. Added rendered guide placement and release checks on rectangular images.",
       "remaining": "Broader parameters and generated-equation review; no new native UI acceptance.",
       "evidence": [
         "math-apertures-2026-10-14",
         "grid-controls-2026-12-18",
         "grid-options-2026-12-18",
-        "peak-editor-2026-12-18"
+        "peak-editor-2026-12-18",
+        "image-guides-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -3001,7 +3005,8 @@
         "two-term-2026-10-12",
         "import-edit-2026-10-13",
         "replacement-2026-10-13",
-        "binomial-and-compact-2026-12-18"
+        "binomial-and-compact-2026-12-18",
+        "image-guides-2026-12-18"
       ],
       "summary": "Representative parameter edits and family replacement pass, including negative values, unchanged imaginary samples and live Squared Magnitude → Threshold results. Eighteen exports match the scoped checks.",
       "environment": "macOS arm64/JDK25; 484-test executable",
@@ -3253,11 +3258,12 @@
       "expected": "Import creates a usable correctly oriented image and later operations remain consistent.",
       "scope": "Five programmatic image cases plus rectangular text padding; native Roger JPEG/TIFF and TIFF threshold. Imported-image edits/resampling are tracked separately.",
       "evidence": [
-        "image-import-2026-10-13"
+        "image-import-2026-10-13",
+        "image-guides-2026-12-18"
       ],
       "summary": "Modern-Java JPEG decoding and undersized padding repaired. Six focused cases and the 463-test package pass; native TIFF import and threshold match every saved pixel.",
       "environment": "macOS arm64, JDK 25; programmatic and native packaged app",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "files-export-2d",
@@ -3899,11 +3905,12 @@
       "evidence": [
         "image-import-2026-10-13",
         "import-edit-2026-10-13",
-        "directional-reuse-2026-10-13"
+        "directional-reuse-2026-10-13",
+        "image-guides-2026-12-18"
       ],
       "summary": "Amplitude, translation, size and crop now affect imported samples and linked threshold results. Nine regressions and all native TIFF export pixels pass; preview refresh and committed crop across Plot/Edit are verified.",
       "environment": "macOS arm64, JDK 25",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "model-filtering-chains",
@@ -5088,7 +5095,8 @@
       "scope": "Actual overview controls, image data, cursor readout and source-result refresh; native interaction remains separate.",
       "evidence": [
         "image-cursor-2026-10-14",
-        "cursor-readings-2026-12-18"
+        "cursor-readings-2026-12-18",
+        "image-guides-2026-12-18"
       ],
       "summary": "BUG-067 fixed: stale cursor values after channel/options/source edits; four ordinary image-growth cases threw array bounds exceptions. All 43 affected checks pass.",
       "environment": "macOS arm64; JDK 25; headless actual overview/cursor/option controls",
@@ -5754,7 +5762,8 @@
         "impulses-2026-12-18",
         "peak-editor-2026-12-18",
         "poisson-noise-2026-12-18",
-        "binomial-and-compact-2026-12-18"
+        "binomial-and-compact-2026-12-18",
+        "image-guides-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -5834,10 +5843,11 @@
         "Compare the handles against the rendered edges and repeat with an imported image."
       ],
       "expected": "Handles keep their physical distance from the center and the preview evaluates once per grid change.",
-      "scope": "Production math, headless Swing and local Node probes. Native and browser interaction remain open.",
-      "summary": "Rectangles and E terms retain half-extent handles, imported images retain full-width controls and the duplicate preview evaluation is gone.",
+      "scope": "Production math, headless Swing and local Node checks, with a packaged Mac desktop check for the rectangle. Physical input remains open.",
+      "summary": "Rectangles and E terms retain half-extent handles, imported images retain full-width controls and the duplicate preview evaluation is gone. The nearest line followed the release point. Reopening retained the center and every value.",
       "evidence": [
-        "grid-controls-2026-12-18"
+        "grid-controls-2026-12-18",
+        "image-guides-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, headless Swing, Maven 3.9.11, Node 25.3.0 and packaged OpenCV",
       "reviewedOn": "2026-12-18"
@@ -6241,7 +6251,8 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "cursor-readings-2026-12-18",
-        "overview-lifecycle-2026-12-18"
+        "overview-lifecycle-2026-12-18",
+        "image-guides-2026-12-18"
       ]
     },
     {
@@ -6320,6 +6331,26 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "binomial-and-compact-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-image-guide-position",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Move an aperture and read coordinates on the actual cells",
+      "steps": [
+        "On a 32 × 16 grid set the center to (−4, 2) and the half-extents to 3 and 2.",
+        "Try a popup. Move the center to (−2, −1), using both the compact and full previews. Save and reopen.",
+        "In a non-square plot compare the zero tick, cursor and lit sample."
+      ],
+      "expected": "The guides follow the chosen sample. The popup does not move the signal. The reopened definition has the final center.",
+      "scope": "Desktop editing, per-cell axes, keyboard navigation and both origins in component checks.",
+      "summary": "All 512 complex samples survived reopening. Axis and cursor checks passed for grids including 2 × 2 and 8 × 17.",
+      "environment": "macOS arm64, JDK 25, generated images.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "image-guides-2026-12-18"
       ]
     }
   ],
@@ -8915,6 +8946,20 @@
         "src/test/java/signals/core/BinomialNoiseWorkflowTest.java",
         "src/test/java/signals/gui/plot/PlotTickTest.java",
         "src/main/resources/functiondoc/binomialnoise.html"
+      ]
+    },
+    "image-guides-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "JDK 25, offline Maven and isolated desktop checks on macOS.",
+      "summary": "Image guides and cursors track the actual cells on short and odd rectangles. The 800-pixel window keeps the preview and fields in sight.",
+      "limits": "Component events and generated images. No physical input or Windows check.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-image-guides.md",
+        "scripts/HandleDesktopCheck.java",
+        "scripts/ImageDesktopCheck.java",
+        "src/test/java/signals/core/AnalyticImageHandlesTest.java",
+        "src/test/java/signals/core/ImageSampleGridTest.java",
+        "src/test/java/signals/core/CursorReadingWorkflowTest.java"
       ]
     }
   },

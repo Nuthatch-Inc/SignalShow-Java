@@ -2,7 +2,6 @@ package signals.gui.datagenerator;
 
 import java.util.ArrayList;
 
-import javax.swing.Box;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -13,7 +12,6 @@ import signals.core.DataGeneratorTypeModel;
 import signals.functionterm.AnalyticFunctionTerm2D;
 import signals.functionterm.RectApertureFunctionTerm2D;
 import signals.gui.ParameterEditor;
-import signals.gui.SpringUtilities;
 
 @SuppressWarnings("serial")
 public class EditAnalyticFunctionTermPanel2D extends EditAnalyticFunctionTermPanel implements EditAnalyticFunctionTerm2DInterface {
@@ -27,7 +25,8 @@ public class EditAnalyticFunctionTermPanel2D extends EditAnalyticFunctionTermPan
 	public EditAnalyticFunctionTermPanel2D( GUIEventBroadcaster broadcaster, GUIEvent.Descriptor modifiedDescriptor  ) {
 
 		super( broadcaster, modifiedDescriptor );	
-		constructorLayout(); 
+		constructorLayout();
+		FunctionEditingPane.fitPlot(plotPanel);
 	}
 
 	public void setIndices( int x_dimension, int y_dimension, boolean zeroCentered ) {
@@ -120,22 +119,8 @@ public class EditAnalyticFunctionTermPanel2D extends EditAnalyticFunctionTermPan
 	
 		if (currentFunction instanceof RectApertureFunctionTerm2D rectangle) {
 			addEdgeSelector(rectangle);
-			numPairs++;
 		}
-		int numBlank = ROWS*COLS - 2*numPairs;
-	
-		for (int i = 0; i < numBlank; i++) {
-	
-			paramPanel.add( Box.createHorizontalStrut( H_SIZE ) );
-		}
-	
-		SpringUtilities.makeCompactGrid(paramPanel,
-				ROWS, COLS, 		//rows, cols
-				H_SPACE, V_SPACE,        //initX, initY
-				H_SPACE, V_SPACE);       //xPad, yPad
-	
-		paramPanel.revalidate();
-		paramPanel.repaint();
+		FunctionEditingPane.layoutImageParameters(paramPanel);
 		
 		setupEditor();
 	}

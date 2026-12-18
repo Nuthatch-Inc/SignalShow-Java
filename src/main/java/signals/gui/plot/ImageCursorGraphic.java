@@ -24,6 +24,7 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 	protected Rectangle2D.Double cursorBoxX, cursorBoxY;
 
 	boolean draggingCursorX, draggingCursorY;
+	private int lastDragPixel;
 
 	double cursorLocationX, cursorLocationY;
 	boolean dirtyCursorX, dirtyCursorY; 
@@ -122,6 +123,7 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 	public void setCursorOn(boolean cursorOn) {
 		this.cursorOn = cursorOn;
 		if (!cursorOn) draggingCursorX = draggingCursorY = false;
+		if (sampleGrid == null) return;
 		((CursorImageAxesPanel)imageAxesPanel).createCursorX(); 
 		((CursorImageAxesPanel)imageAxesPanel).createCursorY();
 		repaint();
@@ -135,14 +137,14 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 	
 	public void dragCursorX(MouseEvent e) {
 		if (e.getX() < 0 || e.getX() >= displayDimension.width) return;
-		double position = plotToMathX(e.getX());
+		int position = sampleGrid.columnAt(e.getX());
 		if (imageCursorPanel != null) imageCursorPanel.setCursorLocationX(position);
 		else setCursorLocationX(position);
 	}
 
 	public void dragCursorY(MouseEvent e) {
 		if (e.getY() < 0 || e.getY() >= displayDimension.height) return;
-		double position = plotToMathY(e.getY());
+		int position = sampleGrid.rowAt(e.getY());
 		if (imageCursorPanel != null) imageCursorPanel.setCursorLocationY(position);
 		else setCursorLocationY(position);
 	}
@@ -203,14 +205,14 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 		
 		public void createCursorX() { 
 
-			double plotCursorX = mathToPlotX(cursorLocationX + .5) - .5;
+			double plotCursorX = sampleGrid.pixelX(cursorLocationX - sampleGrid.origin());
 			cursorX = PlottingGraphics.yAxis( displayDimension.height, plotCursorX, 0 );
 			cursorBoxX = new Rectangle2D.Double( plotCursorX-3, 0, 6, displayDimension.height );
 		}
 
 		public void createCursorY() { 
 
-			double plotCursorY = mathToPlotY(cursorLocationY + .5) + .5;
+			double plotCursorY = sampleGrid.pixelY(cursorLocationY - sampleGrid.origin());
 			cursorY = PlottingGraphics.xAxis( displayDimension.width, plotCursorY, 0 );
 			cursorBoxY = new Rectangle2D.Double( 0, plotCursorY-3, displayDimension.width, 6 );
 		}
@@ -253,40 +255,35 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 
 		}
 
-		public void mouseDragged(MouseEvent e) {
-
-			if( draggingCursorX ) { 
-
-				dragCursorX(e); 
-
-			} else if( draggingCursorY ) { 
-
-				dragCursorY(e); 
-
-			}
+		@Override public void mouseDragged(MouseEvent e) {
+			if ((e.getModifiersEx() & MouseEvent.BUTTON1_DOWN_MASK) != 0) moveCursor(e);
 		}
+	}
 
-	} //end inner class cursorMouseMotionListener
+	private void moveCursor(MouseEvent e) {
+		if (!draggingCursorX && !draggingCursorY) return;
+		int pixel = draggingCursorX ? e.getX() : e.getY();
+		if (pixel == lastDragPixel) return;
+		lastDragPixel = pixel;
+		if (draggingCursorX) dragCursorX(e);
+		else dragCursorY(e);
+	}
 
 	public class CursorMouseListener extends MouseAdapter {
-
-		public void mousePressed( MouseEvent e) {
-
-			if( cursorOn && cursorBoxX.contains(e.getX(), e.getY()) ) { 
-
-				draggingCursorX = true;
-
-			} else if ( cursorOn && cursorBoxY.contains(e.getX(), e.getY()) ) { 
-
-				draggingCursorY = true;
-
-			}
+		@Override public void mousePressed(MouseEvent e) {
+			if (!cursorOn || e.getButton() != MouseEvent.BUTTON1 || e.isPopupTrigger()) return;
+			draggingCursorX = cursorBoxX.contains(e.getPoint());
+			draggingCursorY = !draggingCursorX && cursorBoxY.contains(e.getPoint());
+			lastDragPixel = draggingCursorX ? e.getX() : e.getY();
 		}
 
-		public void mouseReleased(MouseEvent e) {
-
-			draggingCursorX = false; 
-			draggingCursorY = false; 
+		@Override public void mouseReleased(MouseEvent e) {
+			if (e.getButton() != MouseEvent.BUTTON1) return;
+			try {
+				if (!e.isPopupTrigger()) moveCursor(e);
+			} finally {
+				draggingCursorX = draggingCursorY = false;
+			}
 		}
 
 	} //end inner class CursorMouseListener 

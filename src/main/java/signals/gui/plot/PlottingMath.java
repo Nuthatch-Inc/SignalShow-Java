@@ -3,6 +3,7 @@ package signals.gui.plot;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.function.DoubleUnaryOperator;
 
 /**
  * This class implements mathematical static methods useful
@@ -359,25 +360,42 @@ public class PlottingMath {
 	public void createTicksX(double[] indexExtrema) {
 		ticksXLocations = new ArrayList<>();
 		ticksXLabels = new ArrayList<>();
-		indexTicks(indexExtrema, false, ticksXLocations, ticksXLabels);
+		indexTicks(indexExtrema, tickStep(indexExtrema), false, this::mathToPlotX, ticksXLocations, ticksXLabels);
 	}
 
 	public void createTicksY(double[] indexExtrema) {
 		ticksYLocations = new ArrayList<>();
 		ticksYLabels = new ArrayList<>();
-		indexTicks(indexExtrema, true, ticksYLocations, ticksYLabels);
+		indexTicks(indexExtrema, tickStep(indexExtrema), true, this::mathToPlotY, ticksYLocations, ticksYLabels);
 	}
 
-	private void indexTicks(double[] bounds, boolean vertical, ArrayList<Integer> pixels, ArrayList<String> labels) {
-		double largest = Math.max(Math.abs(bounds[0]), Math.abs(bounds[1]));
-		double step = Math.max(1, Math.ceil(largest / 4));
+	// A sample can cover many screen pixels. Align the ticks with its center,
+	// and do not label the empty border around a non-square source.
+	void createImageTicks(ImageSampleGrid grid, double[] fullBounds) {
+		double step = tickStep(fullBounds);
+		ticksXLocations = new ArrayList<>();
+		ticksXLabels = new ArrayList<>();
+		ticksYLocations = new ArrayList<>();
+		ticksYLabels = new ArrayList<>();
+		indexTicks(new double[]{grid.firstX(), grid.firstX() + grid.columns() - 1}, step,
+				false, grid::pixelX, ticksXLocations, ticksXLabels);
+		indexTicks(new double[]{grid.firstY(), grid.firstY() + grid.rows() - 1}, step,
+				true, grid::pixelY, ticksYLocations, ticksYLabels);
+	}
+
+	private static double tickStep(double[] bounds) {
+		return Math.max(1, Math.ceil(Math.max(Math.abs(bounds[0]), Math.abs(bounds[1])) / 4));
+	}
+
+	private void indexTicks(double[] bounds, double step, boolean vertical, DoubleUnaryOperator map,
+			ArrayList<Integer> pixels, ArrayList<String> labels) {
 		double gap = step * (vertical ? yScaleFactor : xScaleFactor);
 		int lastPixel = offset + (vertical ? height : width) - 1;
 		int limit = validGap(gap, origin[vertical ? 1 : 0]) ? 4 : 0;
 		for (int tick = -limit; tick <= limit; tick++) {
 			double value = tick == 0 ? 0 : (vertical ? tick : -tick) * step;
 			if (value < bounds[0] || value > bounds[1]) continue;
-			int pixel = (int)Math.round(vertical ? mathToPlotY(value) : mathToPlotX(value));
+			int pixel = (int)Math.round(map.applyAsDouble(value));
 			if (pixel < offset || pixel > lastPixel) continue;
 			// Preserve the origin as the first tick for plots that share axis labels.
 			int index = tick <= 0 ? 0 : labels.size();

@@ -28,7 +28,9 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
             inspectViews();
             calculations();
             sampledProfile();
-            importTiff();
+            var originalSize=Core.getFrame().getSize();
+            Core.getFrame().setSize(800,600);
+            try { importTiff(); } finally { Core.getFrame().setSize(originalSize); }
             phasePrecision();
             chooseImageFamily();
         });
@@ -390,6 +392,11 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
         var source = new RealImagFunction2D(part(term),other.getPartB(),"TIFF import",W,W,true);
         Core.addToMainList(source);
         click("Edit Real Part");
+        Core.getFrame().validate();
+        for(String action:new String[]{"Load Image","Load Text File"}) {
+            var b=require(action);
+            check(b.getWidth()>0 && b.getVisibleRect().equals(new Rectangle(b.getSize())),action+" clipped");
+        }
         boolean[] approved = {false};
         var approve = new Timer(25,e -> {
             for(Window window : Window.getWindows()) if (window instanceof JDialog d && d.isShowing()) {
@@ -414,6 +421,12 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
         ready.start();
         try { loop.enter(); } finally { ready.stop(); }
         check(term.hasData(),"load finished");
+        Core.getFrame().validate();
+        var panel=find(Core.getGUI().getContent(),signals.gui.datagenerator.InteractiveFunctionTerm2DDisplay.class);
+        check(panel!=null && panel.isShowing() && panel.getWidth()>0 &&
+            panel.getVisibleRect().equals(new Rectangle(panel.getSize())),"compact TIFF preview");
+        var axes=(JComponent)panel.getComponent(0);
+        check(axes.getVisibleRect().equals(new Rectangle(axes.getSize())),"compact TIFF axes");
         var raw = source.getReal().clone();
         var real = expression((RealOp)new RealOp().getDefaultInstance(),source);
         var threshold = (ThresholdOp)new ThresholdOp().getDefaultInstance();

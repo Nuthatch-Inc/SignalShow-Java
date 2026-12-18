@@ -5,428 +5,239 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.event.MouseMotionAdapter;
-import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
 
 import signals.functionterm.AnalyticFunctionTerm2D;
 import signals.functionterm.ImageFunctionTerm2D;
 import signals.gui.GUIDimensions;
 import signals.gui.plot.InteractiveImageGraphic;
-import signals.gui.plot.PlottingGraphics;
 
 @SuppressWarnings("serial")
 public class InteractiveFunctionTerm2DDisplay extends InteractiveImageGraphic implements AnalyticFunctionTerm2DEditor {
 
-	EditAnalyticFunctionTerm2DInterface editor; 
+	private enum Guide {
+		CENTER_X(true, false), CENTER_Y(false, false), WIDTH_X(true, true), WIDTH_Y(false, true);
 
-	AnalyticFunctionTerm2D currentFunction;
+		final boolean xAxis, extent;
 
-	Line2D.Double centerLineX, centerLineY, widthLineX, widthLineY;
-	Rectangle2D.Double centerBoxX, centerBoxY, widthBoxX, widthBoxY;  
-
-	double centerX, centerY, widthX, widthY; //values in math coordinates
-	boolean dirtyCenterX, dirtyCenterY, dirtyWidthX, dirtyWidthY;
-
-	double xShiftFactor, yShiftFactor;
-	
-	boolean linesOn;
-	
-	boolean hasWidthX, hasWidthY; 
-
-	Color centerLineColorDark, centerLineColorBright, widthLineColorDark, widthLineColorBright, 
-	centerLineColorX, centerLineColorY, widthLineColorX, widthLineColorY;
-
-	boolean draggingCenterX, draggingCenterY, draggingWidthX, draggingWidthY;
-	
-	boolean halfWidthDefined; 
-	
-	public InteractiveFunctionTerm2DDisplay( EditAnalyticFunctionTerm2DInterface editImageFunctionTermPanel ) {
-
-		super( GUIDimensions.largeImageThumbnailDimension ); 
-		this.editor = editImageFunctionTermPanel;
-
-		linesOn = false;
-		draggingCenterX = draggingCenterY = draggingWidthX = draggingWidthY = false; 
-		dirtyCenterX = dirtyCenterY = dirtyWidthX = dirtyWidthY = true; 
-
-		centerLineColorY = centerLineColorX = centerLineColorDark = Color.orange;  
-		centerLineColorBright = Color.yellow;
-		widthLineColorY = widthLineColorX = widthLineColorDark = new Color( 0, 154, 221 );
-		widthLineColorBright = new Color( 0, 187, 255 );
-		
-	}
-	
-	public void setHasWidthX(boolean hasWidthX) {
-		this.hasWidthX = hasWidthX;
-	}
-
-
-
-	public void setHasWidthY(boolean hasWidthY) {
-		this.hasWidthY = hasWidthY;
-	}
-
-	public void createImageAxesPanel() {
-		
-		imageAxesPanel = new LinesImageAxesPanel();
-		imageAxesPanel.addMouseListener( new LinesMouseListener() );
-		imageAxesPanel.addMouseMotionListener( new LinesMouseMotionListener() );
-	}
-	
-	/* (non-Javadoc)
-	 * @see signals.gui.InteractiveImageGraphic#setIndices(int, int, boolean)
-	 */
-	@Override
-	public void setIndices(int x_dimension, int y_dimension, boolean zeroCentered) {
-	
-		super.setIndices(x_dimension, y_dimension, zeroCentered);
-		// The superclass has already evaluated the new grid. Only the
-		// handle positions depend on its updated display dimensions.
-		if (currentFunction != null) updateHandles();
-	}
-
-	/**
-	 * @param currentFunction the currentFunction to set
-	 */
-	public void setFunctionTerm( AnalyticFunctionTerm2D currentFunction ) {
-
-		this.currentFunction = currentFunction;
-		updateHandles();
-		refreshView();
-	}
-
-	private void updateHandles() {
-		centerX = currentFunction.getCenterX(); 
-		centerY = currentFunction.getCenterY(); 
-		
-		hasWidthX = currentFunction.hasWidth(); 
-		hasWidthY = currentFunction.hasHeight(); 
-		
-		halfWidthDefined = currentFunction instanceof ImageFunctionTerm2D; 
-		
-		if( zeroCentered ) {
-			
-			centerX += dimension/2; 
-			centerY += dimension/2;
+		Guide(boolean xAxis, boolean extent) {
+			this.xAxis = xAxis;
+			this.extent = extent;
 		}
-		if( hasWidthX) {
-			
-			if( halfWidthDefined ) widthX = currentFunction.getWidth() / 2.0; 
-			else widthX = currentFunction.getWidth(); 
-			createWidthLineX();
+
+		int pixel(MouseEvent e) {
+			return xAxis ? e.getX() : e.getY();
 		}
-		if( hasWidthY) { 
-			
-			if( halfWidthDefined ) widthY = currentFunction.getHeight() / 2.0; 
-			else widthY = currentFunction.getHeight();
-			createWidthLineY();
-		}
-		createCenterLineX();
-		createCenterLineY();
-		
+	}
+
+	private static final Color WIDTH_COLOR = new Color(0, 154, 221);
+	private static final Color WIDTH_HIGHLIGHT = new Color(0, 187, 255);
+
+	private final EditAnalyticFunctionTerm2DInterface editor;
+	private AnalyticFunctionTerm2D currentFunction;
+	private Rectangle2D.Double centerBoxX, centerBoxY, widthBoxX, widthBoxY;
+	private boolean linesOn;
+	private Guide hover, drag;
+	private int pressPixel, lastPixel;
+	private double startValue;
+
+	public InteractiveFunctionTerm2DDisplay(EditAnalyticFunctionTerm2DInterface editor) {
+		super(GUIDimensions.largeImageThumbnailDimension);
+		this.editor = editor;
+		fitPreviewToEditor();
+	}
+
+	@Override protected void previewSizeChanged() {
+		drag = hover = null;
 		setDirty();
 	}
 
-	public void setDirty() {
-		
-		dirtyCenterX = true; 
-		dirtyCenterY = true; 
-		dirtyWidthX = true; 
-		dirtyWidthY = true;
+	@Override public void createImageAxesPanel() {
+		imageAxesPanel = new LinesImageAxesPanel();
+		var mouse = new LinesMouseListener();
+		imageAxesPanel.addMouseListener(mouse);
+		imageAxesPanel.addMouseMotionListener(mouse);
 	}
-	
-	
-	public void refreshView() {
 
-		if( currentFunction != null ) {
+	@Override public void setIndices(int width, int height, boolean centered) {
+		if (width != x_dimension || height != y_dimension || centered != zeroCentered) drag = hover = null;
+		// The superclass refreshes the image once and calls setDirty for the new grid.
+		super.setIndices(width, height, centered);
+	}
 
-			data = currentFunction.create( x_dimension, y_dimension, zeroCentered );
-			display( data );
+	@Override public void setFunctionTerm(AnalyticFunctionTerm2D term) {
+		if (currentFunction != term) drag = hover = null;
+		currentFunction = term;
+		setDirty();
+		refreshView();
+	}
+
+	@Override public void removeNotify() {
+		drag = hover = null;
+		linesOn = false;
+		super.removeNotify();
+	}
+
+	private double value(Guide guide) {
+		double value = switch (guide) {
+			case CENTER_X -> currentFunction.getCenterX();
+			case CENTER_Y -> currentFunction.getCenterY();
+			case WIDTH_X -> currentFunction.getWidth();
+			case WIDTH_Y -> currentFunction.getHeight();
+		};
+		// ImageFunctionTerm2D places and crops whole pixels. Analytic shapes
+		// accept fractional centers, half-extents and radii.
+		return currentFunction instanceof ImageFunctionTerm2D ? (int)value : value;
+	}
+
+	@Override public void setDirty() {
+		if (currentFunction == null || x_dimension <= 0 || y_dimension <= 0) return;
+		double x = value(Guide.CENTER_X);
+		double y = value(Guide.CENTER_Y);
+		double width = currentFunction.hasWidth() ? value(Guide.WIDTH_X) : 0;
+		double height = currentFunction.hasHeight() ? value(Guide.WIDTH_Y) : 0;
+		if (currentFunction instanceof ImageFunctionTerm2D) {
+			// Even pixel counts straddle the sample immediately below the
+			// anchor and the anchor itself. Center the guides on that footprint.
+			if ((int)width % 2 == 0) x -= .5;
+			if ((int)height % 2 == 0) y -= .5;
+			width /= 2;
+			height /= 2;
+		}
+		double cx = sampleGrid.pixelX(x);
+		double cy = sampleGrid.pixelY(y);
+		centerBoxX = vertical(cx);
+		centerBoxY = horizontal(cy);
+		widthBoxX = currentFunction.hasWidth() ? vertical(cx + width * sampleGrid.xScale()) : null;
+		widthBoxY = currentFunction.hasHeight() ? horizontal(cy - height * sampleGrid.yScale()) : null;
+	}
+
+	private Rectangle2D.Double vertical(double x) {
+		return new Rectangle2D.Double(x - 4, 0, 8, plottingMath.getHeight());
+	}
+
+	private Rectangle2D.Double horizontal(double y) {
+		return new Rectangle2D.Double(0, y - 4, plottingMath.getWidth(), 8);
+	}
+
+	@Override public void refreshView() {
+		if (currentFunction != null && x_dimension > 0 && y_dimension > 0) {
+			data = currentFunction.create(x_dimension, y_dimension, zeroCentered);
+			display(data);
 		}
 	}
-	
-	public void dragCenterX( MouseEvent e ) {
 
-		if( e.getX() < ( displayDimension.width ) && e.getX()  >= 0 ) { 
-		
-			centerX = plotToMathX( e.getX() );
-			editor.setCenterX( zeroCentered ? centerX - dimension/2 : centerX );
-		}
+	private Rectangle2D box(Guide guide) {
+		return switch (guide) {
+			case CENTER_X -> centerBoxX;
+			case CENTER_Y -> centerBoxY;
+			case WIDTH_X -> widthBoxX;
+			case WIDTH_Y -> widthBoxY;
+		};
 	}
-	
-	public void dragCenterY( MouseEvent e ) {
 
-		if( e.getY() < displayDimension.height && e.getY() >= 0 ) { 
-			
-			centerY = plotToMathY( e.getY() );
-			editor.setCenterY( zeroCentered ? centerY - dimension/2 : centerY );
-		}
-
-	}
-	
-	public void dragWidthX( MouseEvent e ) {
-
-		if( e.getX() < ( displayDimension.width ) && e.getX()  >= 0 ) { 
-			
-			double initWidth = plotToMathX( e.getX() ) - centerX;
-			if( initWidth > 0 ) {
-				
-				widthX = initWidth; 
-				if( halfWidthDefined) editor.setWidth( widthX*2 ); 
-				else editor.setWidth( widthX );
+	private Guide hit(MouseEvent e) {
+		if (!linesOn || currentFunction == null) return null;
+		Guide closest = null;
+		double distance = Double.POSITIVE_INFINITY;
+		for (Guide guide : Guide.values()) {
+			var area = box(guide);
+			if (area == null || !area.contains(e.getX(), e.getY())) continue;
+			double offset = Math.abs(guide.pixel(e) - (guide.xAxis ? area.getCenterX() : area.getCenterY()));
+			if (offset < distance) {
+				closest = guide;
+				distance = offset;
 			}
-	
 		}
-	}
-	
-	public void dragWidthY( MouseEvent e ) {
-
-		if( e.getY() < ( displayDimension.height ) && e.getY()  >= 0 ) { 
-			
-			double initWidth = plotToMathY( e.getY() ) - centerY;
-			if( initWidth > 0 ) {
-				
-				widthY = initWidth; 
-				if( halfWidthDefined) editor.setHeight( widthY*2 ); 
-				else editor.setHeight( widthY ); 
-			}
-	
-		}
-	}
-	
-	public void createCenterLineX() { 
-
-		double plotCenterX = mathToPlotX( centerX ); 
-		centerLineX = PlottingGraphics.yAxis( displayDimension.height, plotCenterX, 0 );
-		centerBoxX = new Rectangle2D.Double( plotCenterX-4, 0, 8, displayDimension.height );
+		return closest;
 	}
 
-	public void createCenterLineY() { 
-
-		double plotCenterY = mathToPlotY( centerY ); 
-		centerLineY = PlottingGraphics.xAxis( displayDimension.width, plotCenterY, 0 );
-		centerBoxY = new Rectangle2D.Double( 0, plotCenterY-4, displayDimension.width, 8 );
-	}
-	
-	public void createWidthLineX() { 
-
-		double plotWidthX = mathToPlotX( centerX + widthX );
-		widthLineX = PlottingGraphics.yAxis( displayDimension.height, plotWidthX, 0 );
-		widthBoxX = new Rectangle2D.Double( plotWidthX-4, 0, 8, displayDimension.height );
-	}
-
-	public void createWidthLineY() { 
-
-		double plotWidthY = mathToPlotY( centerY + widthY ); 
-		widthLineY = PlottingGraphics.xAxis( displayDimension.width, plotWidthY, 0 );
-		widthBoxY = new Rectangle2D.Double( 0, plotWidthY-4, displayDimension.width, 8 );
-	}
-
-
-	public class LinesImageAxesPanel extends ImageAxesPanel {
-
-
-		public void paintComponent(Graphics g) {
-
+	private class LinesImageAxesPanel extends ImageAxesPanel {
+		@Override public void paintComponent(Graphics g) {
 			super.paintComponent(g);
-			if( !linesOn ) return; 
-
-			Graphics2D g2 = (Graphics2D)g; 
-
+			if (!linesOn || currentFunction == null) return;
+			Graphics2D g2 = (Graphics2D)g;
 			g2.setStroke(lineStroke);
-
-			g2.setColor(centerLineColorX); 
-			if( dirtyCenterX ) {
-				
-				createCenterLineX(); 
-				dirtyCenterX = false; 
-			}
-			g2.draw( centerLineX ); 
-
-			g2.setColor(centerLineColorY); 
-			if( dirtyCenterY ) {
-				
-				createCenterLineY(); 
-				dirtyCenterY = false; 
-			}
-			g2.draw( centerLineY ); 
-
-			if( hasWidthX ) {
-				
-				if( dirtyWidthX ) {
-				
-					createWidthLineX(); 
-					dirtyWidthX = false; 
-				
+			for (Guide guide : Guide.values()) {
+				var area = box(guide);
+				if (area == null) continue;
+				boolean bright = guide == (drag != null ? drag : hover);
+				g2.setColor(guide.extent ? (bright ? WIDTH_HIGHLIGHT : WIDTH_COLOR)
+						: (bright ? Color.YELLOW : Color.ORANGE));
+				if (guide.xAxis) {
+					int x = (int)Math.round(area.getCenterX());
+					g2.drawLine(x, 0, x, plottingMath.getHeight() - 1);
+				} else {
+					int y = (int)Math.round(area.getCenterY());
+					g2.drawLine(0, y, plottingMath.getWidth() - 1, y);
 				}
-				
-				g2.setColor(widthLineColorX); 
-				
-				//only draw the width line if it is in bounds
-				if( mathToPlotX(widthX+centerX) <= displayDimension.width )
-				g2.draw( widthLineX ); 
 			}
-
-			if( hasWidthY ) {
-				
-				if( dirtyWidthY ) {
-				
-					createWidthLineY(); 
-					dirtyWidthY = false; 
-				
-				}
-				
-				g2.setColor(widthLineColorY); 
-				
-				//if( mathToPlotY(widthY+centerY) <= displayDimension.height )
-				g2.draw( widthLineY ); 
-			}
-
 		}
-
 	}
 
-	public class LinesMouseMotionListener extends MouseMotionAdapter {
+	private void dragTo(MouseEvent e) {
+		if (drag == null) return;
+		int pixel = drag.pixel(e);
+		if (pixel == lastPixel || pixel < 0 || pixel >= (drag.xAxis ? plottingMath.getWidth() : plottingMath.getHeight())) return;
+		lastPixel = pixel;
+		// Preserve the point where the student grabbed the line. A four-pixel
+		// hit margin must not shift a fractional value on the first movement.
+		double delta = (pixel - pressPixel) / (drag.xAxis ? sampleGrid.xScale() : -sampleGrid.yScale());
+		boolean image = currentFunction instanceof ImageFunctionTerm2D;
+		double next = startValue + (image && drag.extent ? 2 * delta : delta);
+		if (image) next = Math.round(next);
+		if (next == value(drag) || (drag.extent && next <= 0)) return;
+		switch (drag) {
+			case CENTER_X -> editor.setCenterX(next);
+			case CENTER_Y -> editor.setCenterY(next);
+			case WIDTH_X -> editor.setWidth(next);
+			case WIDTH_Y -> editor.setHeight(next);
+		}
+	}
 
-		public void mouseMoved(MouseEvent e) {
-
-			if( !linesOn ) return;  
-
-			if( hasWidthX ) {
-			
-				boolean containsWidthX = widthBoxX.contains(e.getX(), e.getY()); 
-	
-				if( containsWidthX && widthLineColorX == widthLineColorDark) {
-	
-					widthLineColorX = widthLineColorBright;
-					repaint(); 
-	
-				} else if( !containsWidthX && widthLineColorX == widthLineColorBright ) {
-	
-					widthLineColorX = widthLineColorDark; 
-					repaint();
-				}
-			
-			}
-			
-			if( hasWidthY ) { 
-
-				boolean containsWidthY = widthBoxY.contains(e.getX(), e.getY()); 
-	
-				if( containsWidthY && widthLineColorY == widthLineColorDark) {
-	
-					widthLineColorY = widthLineColorBright;
-					repaint(); 
-	
-				} else if( !containsWidthY && widthLineColorY == widthLineColorBright ) {
-	
-					widthLineColorY = widthLineColorDark; 
-					repaint();
-				}
-			
-			}
-
-			boolean containsCenterX = centerBoxX.contains(e.getX(), e.getY()); 
-
-			if( containsCenterX && centerLineColorX == centerLineColorDark) {
-
-				centerLineColorX = centerLineColorBright;
-				repaint(); 
-
-			} else if( !containsCenterX && centerLineColorX == centerLineColorBright ) {
-
-				centerLineColorX = centerLineColorDark; 
+	private class LinesMouseListener extends MouseAdapter {
+		@Override public void mouseMoved(MouseEvent e) {
+			var next = hit(e);
+			if (next != hover) {
+				hover = next;
 				repaint();
 			}
+		}
 
-			boolean containsCenterY = centerBoxY.contains(e.getX(), e.getY()); 
+		@Override public void mousePressed(MouseEvent e) {
+			if (e.getButton() != MouseEvent.BUTTON1 || e.isPopupTrigger()) return;
+			drag = hit(e);
+			if (drag != null) {
+				pressPixel = lastPixel = drag.pixel(e);
+				startValue = value(drag);
+			}
+		}
 
-			if( containsCenterY && centerLineColorY == centerLineColorDark) {
+		@Override public void mouseDragged(MouseEvent e) {
+			if ((e.getModifiersEx() & MouseEvent.BUTTON1_DOWN_MASK) != 0) dragTo(e);
+		}
 
-				centerLineColorY = centerLineColorBright;
-				repaint(); 
-
-			} else if( !containsCenterY && centerLineColorY == centerLineColorBright ) {
-
-				centerLineColorY = centerLineColorDark; 
+		@Override public void mouseReleased(MouseEvent e) {
+			if (e.getButton() != MouseEvent.BUTTON1 || drag == null) return;
+			try {
+				// Swing may coalesce the final movement into this release.
+				if (!e.isPopupTrigger()) dragTo(e);
+			} finally {
+				drag = null;
+				hover = hit(e);
 				repaint();
 			}
-
 		}
 
-		public void mouseDragged(MouseEvent e) {
-
-			if( draggingCenterX ) { 
-
-				dragCenterX(e); 
-
-			} else if( draggingCenterY ) { 
-
-				dragCenterY(e); 
-
-			} else 	if( draggingWidthX ) { 
-
-				dragWidthX(e); 
-
-			} else if( draggingWidthY ) { 
-
-				dragWidthY(e); 
-
-			}
-		}
-
-	} //end inner class LinesMouseMotionListener
-
-	public class LinesMouseListener extends MouseAdapter {
-
-		public void mousePressed( MouseEvent e) {
-
-			if( !linesOn ) return; 
-
-			if( centerBoxX.contains(e.getX(), e.getY()) ) { 
-
-				draggingCenterX = true;
-
-			} else if ( centerBoxY.contains(e.getX(), e.getY()) ) { 
-
-				draggingCenterY = true;
-
-			} else if( hasWidthX && widthBoxX.contains(e.getX(), e.getY()) ) { 
-
-				draggingWidthX = true;
-
-			} else if ( hasWidthY && widthBoxY.contains(e.getX(), e.getY()) ) { 
-
-				draggingWidthY = true;
-
-			}
-		}
-
-		public void mouseReleased(MouseEvent e) {
-
-			draggingCenterX = false; 
-			draggingCenterY = false; 
-			draggingWidthX = false; 
-			draggingWidthY = false; 
-		}
-		
-		public void mouseEntered(MouseEvent e) {
-			super.mouseEntered(e);
-			linesOn = true; 
-			repaint(); 
-		}
-
-		/* (non-Javadoc)
-		 * @see java.awt.event.MouseAdapter#mouseExited(java.awt.event.MouseEvent)
-		 */
-		@Override
-		public void mouseExited(MouseEvent e) {
-			super.mouseExited(e);
-			linesOn = false;
+		@Override public void mouseEntered(MouseEvent e) {
+			linesOn = true;
 			repaint();
 		}
 
-	} //end inner class LinesMouseListener 
-
+		@Override public void mouseExited(MouseEvent e) {
+			linesOn = false;
+			hover = null;
+			repaint();
+		}
+	}
 }

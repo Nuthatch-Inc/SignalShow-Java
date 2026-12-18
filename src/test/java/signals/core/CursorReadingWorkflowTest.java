@@ -38,7 +38,7 @@ class CursorReadingWorkflowTest extends MathAuditSupport {
         assertTrue(view.reading().endsWith(expected),view.reading()+" expected "+expected);
     }
 
-    @ParameterizedTest @CsvSource({"16,32,true","32,16,true","16,32,false","32,16,false"})
+    @ParameterizedTest @CsvSource({"16,32,true","32,16,true","16,32,false","32,16,false","8,17,true","17,8,true","9,16,true","16,9,true","17,8,false"})
     void imageAndKeysStayInsideTheSourceRectangle(int w,int h,boolean centered) throws Exception {
         SwingUtilities.invokeAndWait(()->{
             double[] samples=new double[w*h];
@@ -51,7 +51,7 @@ class CursorReadingWorkflowTest extends MathAuditSupport {
                 view.click(0);
                 checkPixel(view,w/2,h/2,w,h,centered);
                 int n=Math.max(w,h);
-                int ox=centered?(n-w)/2:0, oy=centered?(n-h)/2:0;
+                int ox=centered?n/2-w/2:0, oy=centered?n/2-h/2:0;
                 for (int y=0;y<h;y++) {
                     view.setCursorLocationY(oy+y+.25);
                     for(int x=0;x<w;x++) {

@@ -73,11 +73,8 @@ public class CreateFunctionTerm2DAnalyticPanel extends CreateDataGeneratorPanel 
 
 	@Override
 	public void constructorLayout() {
-		
-		setLayout( new BorderLayout() ); 
-		add( selector, BorderLayout.WEST );
-		add( getEditor(), BorderLayout.CENTER );
-		
+		setLayout(new BorderLayout());
+		add(new FunctionEditingPane(selector, getEditor()));
 	}
 
 	public void GUIEventOccurred(GUIEvent e) {
