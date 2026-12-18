@@ -39,24 +39,13 @@ public class SincSquaredFunctionTerm1D extends AnalyticFunctionTerm1D {
 	 */
 	@Override
 	public double[] create(double[] indices) {
-		
-		int dimension = indices.length; 
-		double[] sinc = new double[ dimension ];		
-		
-		double width = getWidth(); 
-		double center = getCenter();
-		double amplitude = getAmplitude();
-		
-		double piOverHalfWidth = Math.PI / width; 							
-		for ( int i = 0; i < dimension; ++i )  { 
-			
-			double argument = piOverHalfWidth * (indices[i] - center); 
-			double sinc1 = ( argument == 0 ? 1 : Math.sin( argument ) / argument );
-			sinc[i] = amplitude * sinc1 * sinc1;
-		}	
-		
-		return sinc;
-		
+		double width = getWidth(), center = getCenter(), amplitude = getAmplitude();
+		double[] samples = new double[indices.length];
+		for (int i = 0; i < indices.length; i++) {
+			double value = SincFunctionTerm1D.normalized(indices[i], center, width);
+			samples[i] = amplitude * value * value;
+		}
+		return samples;
 	}
 
 	/* (non-Javadoc)

@@ -1,40 +1,29 @@
-<html>
+<html><body>
+<h1>Sinc</h1>
 
- <body>
- <h1>Sinc</h1>
+<p>Try 256 centered samples. Set the amplitude A<sub>0</sub> to 1, the
+center x<sub>0</sub> to 0 and the width b to 16. The central peak is 1.
+The first zeros fall at &minus;16 and 16. The next two fall at &minus;32 and 32.
+Use Signum to see where the lobes change sign.</p>
 
- <p>The sinc function is sin(&#960;x)/(&#960;x). 
- Because the denominator is zero at the origin, the SINC[0] is defined to be 1. 
- The factor of &#960; is included here so that the zeros of the sinc function occur at 
- integer values. </p>
+<h2>Width and center</h2>
+<p>The positive width b measures the distance from the center to the first
+zero, in the same units as x. The central lobe spans 2b.
+With x<sub>0</sub> = 0.5 and b = 3.5 the first zeros are at &minus;3 and 4.</p>
 
- <p align="center"><img src="sinc.png"></p>
- 
- <p>Because both numerator and denominator are zero at the origin, the amplitude of SINC [0] may be determined from the
-ratio of the derivatives via L'Hospital's rule:</p>
+<p align="center"><img src="sinc3.png" alt="Sinc of (x minus the center) divided by b"></p>
 
- <p align="center"><img src="sinc2.png"></p>
- 
- <p>The sinc function may be shifted and scaled:</p>
+<p>Multiply this expression by A<sub>0</sub> to obtain the signal.
+It is symmetric about x<sub>0</sub>. Its continuous integral is A<sub>0</sub>
+times b. A sum over a finite grid can differ from that integral.</p>
 
- <p align="center"><img src="sinc3.png"></p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>Amplitude, A<sub>0</sub></li>
-<li>Center, x<sub>0</sub></li> 
-<li>Width, b</li>
-</ul>
- 
- <p>Support: infinite </p>
- <p>Area: 1 (evaluated via integration in the complex plane using Cauchy's theorem) </p>
-  <p>Symmetry: even </p>
-  
-<p>Read more about the sinc function at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Sinc_function" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/SincFunction.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
+<h2>At the peak</h2>
+<p>The normalized sinc function is sin(&#960;u)/(&#960;u) for nonzero u.</p>
+<p align="center"><img src="sinc.png" alt="Normalized sinc function"></p>
+<p>At u = 0 the numerator and denominator both vanish. Their derivatives
+give the limiting value 1.</p>
+<p align="center"><img src="sinc2.png" alt="Limit at zero is one"></p>
 
- </body>
- </html>
+<p><a href="https://en.wikipedia.org/wiki/Sinc_function" target="_blank">Sinc function on Wikipedia</a><br>
+<a href="https://mathworld.wolfram.com/SincFunction.html" target="_blank">Sinc function on Wolfram MathWorld</a></p>
+</body></html>

@@ -39,23 +39,42 @@ public class SincFunctionTerm1D extends AnalyticFunctionTerm1D {
 	 */
 	@Override
 	public double[] create(double[] indices) {
-		
-		int dimension = indices.length; 
-		double[] sinc = new double[ dimension ];		
-		
-		double width = getWidth(); 
-		double center = getCenter();
-		double amplitude = getAmplitude();
-		
-		double piOverHalfWidth = Math.PI / width; 							
-		for ( int i = 0; i < dimension; ++i )  { 
-			
-			double argument = piOverHalfWidth * (indices[i] - center); 
-			sinc[i] = ( argument == 0 ? amplitude : amplitude * Math.sin( argument ) / argument );	
-		}	
-		
-		return sinc;
-		
+		double width = getWidth(), center = getCenter(), amplitude = getAmplitude();
+		double[] samples = new double[indices.length];
+		for (int i = 0; i < indices.length; i++) {
+			double value = normalized(indices[i], center, width);
+			samples[i] = amplitude * value;
+		}
+		return samples;
+	}
+
+	/** Evaluate sin(πu)/(πu) near the closest integer rather than a large multiple of π. */
+	static double normalized(double x, double center, double width) {
+		double distance = x - center;
+		double u = distance / width;
+		if (u == 0) return 1;
+
+		// Beyond this point u can no longer distinguish neighboring half periods.
+		boolean large = Math.abs(u) >= 0x1p52;
+		double argument = u;
+		if (large) {
+			x %= 2 * width;
+			center %= 2 * width;
+			argument = (x - center) / width;
+		}
+		double nearest = Math.rint(argument);
+		double shifted = x - center;
+		double residual = Math.fma(-nearest, width, shifted);
+		if (center != 0) {
+			// Recover the low bits lost to translation. A tiny offset from a
+			// crossing still has a sign, even when shifted / width rounds to an integer.
+			residual += Math.abs(x) >= Math.abs(center)
+					? (x - shifted) - center : x - (shifted + center);
+		}
+		if (residual == 0) return 0;
+		double sine = Math.sin(Math.PI * (residual / width));
+		if (((long)nearest & 1) != 0) sine = -sine;
+		return large ? (sine / Math.PI) * (width / distance) : sine / (Math.PI * u);
 	}
 
 	/* (non-Javadoc)

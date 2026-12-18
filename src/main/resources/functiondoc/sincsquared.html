@@ -1,23 +1,20 @@
-<html>
+<html><body>
+<h1>Sinc Squared</h1>
 
- <body>
- <h1>Sinc<sup>2</sup></h1>
+<p>Try 256 centered samples with amplitude A<sub>0</sub> = 1, center
+x<sub>0</sub> = 0 and width b = 16. Compare the result with Sinc.
+Both have a central peak of 1 and zeros at &plusmn;16, &plusmn;32 and
+further multiples of 16. Between those zeros, squaring makes the
+negative lobes positive.</p>
 
- <p>The sinc<sup>2</sup> function is the squared sinc function.
- Note that sinc<sup>2</sup>[x] varies smoothly in the vicinity of its zeros, unlike |sinc[x]|.</p>
+<p align="center"><img src="sincsquared.png" alt="Squared sinc of (x minus the center) divided by b"></p>
 
- <p align="center"><img src="sincsquared.png"></p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>Amplitude, A<sub>0</sub></li>
-</li>Center, x<sub>0</sub></li> 
-</li>Width, b</li>
-</ul>
- 
- <p>Support: infinite </p>
- <p>Area: 1 (evaluated via integration in the complex plane using Cauchy's theorem) </p>
-  <p>Symmetry: even </p>
+<p>The positive width b measures the distance from the center to the
+first zero. The curve is symmetric about x<sub>0</sub> and meets zero
+with a horizontal tangent. Taking the absolute value of Sinc instead
+would leave sharp corners there.</p>
 
- </body>
- </html>
+<p>SignalShow squares the normalized sinc, then multiplies by A<sub>0</sub>.
+Try an amplitude of 2. The central peak becomes 2. For positive b the
+continuous integral equals A<sub>0</sub> times b.</p>
+</body></html>
