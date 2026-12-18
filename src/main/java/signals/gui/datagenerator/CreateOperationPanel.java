@@ -37,6 +37,7 @@ public abstract class CreateOperationPanel extends CreateDataGeneratorPanel {
 		editorHolder = new JPanel(new BorderLayout());
 
 		// Only show selector (type list + documentation) in this panel
+		selector.allowStackedHelp();
 		add(selector, BorderLayout.CENTER);
 	}
 

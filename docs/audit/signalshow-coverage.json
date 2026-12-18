@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Checked six noise families in both editors and retained all samples from 60 earlier files. Next verify and repair oblique cubic image rotation.",
+    "state": "Rechecked all 133 numerical entries within their recorded scopes. Next verify FFT controls, scaling and frequency coordinates.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 04:24 Pacific, 74% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 04:35 Pacific, 73% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -712,13 +712,13 @@
       "source": "src/main/java/signals/operation/RotateOp2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
-        "numerics": "partial",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "equations": "not-applicable",
+        "numerics": "verified",
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Java image-center clockwise convention; independent ordinary 30/-45/135-degree geometry, nearest/bilinear interiors and complex Intensity; existing quarter-turn checks cover all kernels. Both cubic kernels now pass an independent 4×4 weighted interpolation and Intensity check on rectangular images with both origins. Quarter turns copy coincident samples exactly. Mixed parity and all interpolation choices checked separately. Both direction and pivot choices, all four interpolation methods on exact turns, coordinate ramps and all option combinations tested through project I/O.",
-      "remaining": "Exact clipping within the narrow transformed perimeter remains partial; GUI/GPU parity is not implied.",
+      "scope": "Pixel-by-pixel comparisons of both channels, four interpolation methods, two pivots and directions, both origins, rectangular and mixed grids, complete footprints, angular ties and perimeters. Intensity, Help, desktop options and project reopen.",
+      "remaining": "Oblique samples can differ from Chirplet because its OpenCV path uses different kernels, fractional weights and padding.",
       "evidence": [
         "roger-rotation-2026-10-12",
         "copy-layout-2026-10-12",
@@ -726,9 +726,11 @@
         "math-rotation-2026-10-14",
         "cubic-rotation-2026-11-05",
         "grid-controls-2026-12-18",
-        "grid-options-2026-12-18"
+        "grid-options-2026-12-18",
+        "rotation-preview-2026-12-18"
       ],
-      "reviewedOn": "2026-12-18"
+      "reviewedOn": "2026-12-18",
+      "notApplicable": "The Rotate editor shows a named operation and its settings without a generated equation."
     },
     {
       "id": "unary2DList:ScaleOp",
@@ -3666,10 +3668,11 @@
         "roger-walkthrough-2026-10-12",
         "native-baseline-2026-10-12",
         "roger-rotation-2026-10-12",
-        "copy-layout-2026-10-12"
+        "copy-layout-2026-10-12",
+        "rotation-preview-2026-12-18"
       ],
       "environment": "macOS/JDK 25; large and 2306×1484-pixel smaller windows inspected",
-      "reviewedOn": "2026-10-12"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-operation-duplicate-parameters",
@@ -3766,11 +3769,12 @@
       "scope": "Initial selection presentation after reopening 1D/2D operation editors.",
       "evidence": [
         "linked-sources-2026-10-12",
-        "operation-reopen-2026-10-12"
+        "operation-reopen-2026-10-12",
+        "rotation-preview-2026-12-18"
       ],
       "summary": "Input picker appears immediately and matches the highlighted term; native replacement/Plot/save work. BUG-018 fixed with 1D/2D component regressions.",
       "environment": "Native macOS/JDK 25",
-      "reviewedOn": "2026-10-12"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-live-resize",
@@ -4129,10 +4133,11 @@
       "scope": "Native centered128×64 Gaussian+imaginary Constant;90°/180° bilinear,30° nearest neighbor, Magnitude/Threshold/Rotate, source and angle edits.",
       "summary": "BUG-040 corrected.12 after-fix exports plus before-source match independent geometry; full578 pass. Native retest log clean; controls usable.",
       "evidence": [
-        "rectangular-rotation-2026-10-13"
+        "rectangular-rotation-2026-10-13",
+        "rotation-preview-2026-12-18"
       ],
       "environment": "macOS arm64/JDK25 native and production-model checks",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-shift-scale-chain",
@@ -4729,11 +4734,12 @@
       "expected": "Correct complex channels and normal mathematical relationships.",
       "scope": "Source-led automated checks; no rare-edge sweep or native acceptance.",
       "evidence": [
-        "math-rotation-2026-10-14"
+        "math-rotation-2026-10-14",
+        "rotation-preview-2026-12-18"
       ],
       "summary": "Eight arbitrary-angle cases and eight quarter-turn regressions pass; conventions and interpolation limits documented.",
       "environment": "macOS arm64; JDK 25; headless Maven",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "math-data-scaling",
@@ -6014,7 +6020,8 @@
       "scope": "Local math, headless Swing and isolated version 3 projects. Native layout, browser GPU presentation and Windows remain open.",
       "summary": "Both choices survive independent edits. Exact integer turns passed all four interpolation modes and 10 canvas sizes.",
       "evidence": [
-        "grid-options-2026-12-18"
+        "grid-options-2026-12-18",
+        "rotation-preview-2026-12-18"
       ],
       "environment": "macOS arm64, Java 25.0.1, headless Swing, Node 25.3.0, packaged OpenCV",
       "reviewedOn": "2026-12-18"
@@ -6398,6 +6405,26 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "noise-controls-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-rotation-compact",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Rotate an image through an oblique angle and revisit it in a small window",
+      "steps": [
+        "Create a 32 × 16 complex ramp. Choose Rotate at 800 × 600 and scroll down for the imaginary preview.",
+        "Select Center sample. Try 30° and −43° in both cubic modes, then save and reopen.",
+        "Select Rotate and enter 90°."
+      ],
+      "expected": "Both scales are visible without scrolling across. Angles update both channels. Reopening preserves settings. A quarter turn copies the corresponding samples exactly.",
+      "scope": "Three window sizes, two cubic modes and a saved system.",
+      "summary": "Verified 323 and 287 interior positions at the oblique angles and all 512 positions on each quarter turn. The controls remained visible.",
+      "environment": "macOS arm64, JDK 25, generated inputs.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "rotation-preview-2026-12-18"
       ]
     }
   ],
@@ -9025,6 +9052,21 @@
         "src/main/resources/functiondoc/saltandpeppernoise.html",
         "src/main/resources/functiondoc/uniformnoise.html"
       ]
+    },
+    "rotation-preview-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, offline package, Swing and local Chirplet OpenCV.",
+      "summary": "Two cubic crashes eliminated. Complex ramps, perimeter tests, three window sizes, old files and 247456 coincident channel values checked.",
+      "limits": "Oblique resampling differs across applications. No physical input, screen reader or Windows check.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-rotation-and-previews.md",
+        "scripts/RotationDesktopCheck.java",
+        "scripts/check_desktop.py",
+        "src/main/resources/operationdoc/rotate.html",
+        "src/test/java/signals/core/MathRotationPerimeterTest.java",
+        "src/test/java/signals/core/MathRotationInterpolationTest.java",
+        "src/test/java/signals/core/GridOptionsWorkflowTest.java"
+      ]
     }
   },
   "limitations": [
@@ -9235,9 +9277,9 @@
     {
       "id": "rotate",
       "title": "Image rotation",
-      "signalshow": "Clockwise around the image midpoint by default. Direction and pivot can be changed independently.",
+      "signalshow": "Clockwise around the image midpoint by default. Select direction and pivot separately. Java requires every contributing sample to lie inside the image. At fractional coordinates it uses exact weights.",
       "chirplet": "Arbitrary-angle Rotate uses positive counterclockwise angles about the central screen sample (floor(width/2), floor(height/2), counted from the top). The sample stays fixed when the axis labels switch between centered and corner indexing.",
-      "effect": "Counterclockwise and Center sample match Chirplet. At +90° on a 64 × 32 raster a point at (35, 16) moves to (32, 13), compared with (31, 19) under Java defaults.",
+      "effect": "Counterclockwise and Center sample match the geometry. At +90° a point at (35, 16) on a 64 × 32 image moves to (32, 13), compared with (31, 19) under Java defaults. At oblique angles OpenCV rounds weights and can blend a partial neighborhood with zero.",
       "chirpletSource": "system-rom/Operation2D.app/lib/operations2d/unary/Rotate2DOp.js",
       "mathIds": [
         "unary2DList:RotateOp2D"
@@ -9247,10 +9289,11 @@
         "code-math-2026-11-05",
         "chirplet-comparisons-2026-11-05",
         "grid-controls-2026-12-18",
-        "grid-options-2026-12-18"
+        "grid-options-2026-12-18",
+        "rotation-preview-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
-      "chirpletRevision": "bab9476a98554bb7d60ddc96070903d3f839bbaf"
+      "chirpletRevision": "b9b6e295f9068a52bccfca097db2680041e78ed5"
     },
     {
       "id": "rect-aperture",

@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.media.jai.Interpolation;
 import javax.swing.JComboBox;
+import javax.swing.JRadioButton;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -118,6 +119,12 @@ class GridOptionsWorkflowTest extends MathAuditSupport {
                 var rebuilt = rotate.getOptionsInterface();
                 assertEquals("Counterclockwise", combo(rebuilt, "Positive angles").getSelectedItem());
                 assertEquals("Center sample", combo(rebuilt, "Pivot").getSelectedItem());
+                assertInstanceOf(JRadioButton.class, find(panel, "Bicubic (sharper)")).doClick(0);
+                assertEquals(Interpolation.INTERP_BICUBIC_2, rotate.getInterpolation());
+                assertTrue(assertInstanceOf(JRadioButton.class,
+                        find(rotate.getOptionsInterface(), "Bicubic (sharper)")).isSelected());
+                assertInstanceOf(JRadioButton.class, find(panel, "Bicubic")).doClick(0);
+                assertEquals(Interpolation.INTERP_BICUBIC, rotate.getInterpolation());
 
                 var chooser = new CreateFunctionTerm2DAnalyticPanel(events, true);
                 var editor = (EditAnalyticFunctionTermPanel2D)chooser.getEditor();
@@ -165,6 +172,7 @@ class GridOptionsWorkflowTest extends MathAuditSupport {
 
     private static Component find(Container panel, String name) {
         for (var child : panel.getComponents()) {
+            if (child instanceof JRadioButton radio && radio.getText().equals(name)) return child;
             if (child instanceof JComboBox<?> || child instanceof ParameterEditor) {
                 String label = child.getAccessibleContext().getAccessibleName();
                 if (label != null && label.startsWith(name)) return child;

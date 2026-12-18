@@ -183,7 +183,16 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 		if (is2D) {
 			// Keep the parameter editor visible while allowing access to both full
 			// image previews when the window is too short to show them together.
-			JScrollPane previewScrollPane = new JScrollPane(systemPreviewPanel);
+			JScrollPane previewScrollPane = new JScrollPane(systemPreviewPanel) {
+				@Override public Dimension getPreferredSize() {
+					var size = super.getPreferredSize();
+					// Reserve the vertical bar before measuring the two stacked images.
+					// Otherwise showing it also cuts off the right edge of both scales.
+					size.width = getViewport().getView().getPreferredSize().width
+							+ getVerticalScrollBar().getPreferredSize().width;
+					return size;
+				}
+			};
 			previewScrollPane.setBorder(null);
 			rightColumn.add(previewScrollPane, BorderLayout.CENTER);
 		} else {

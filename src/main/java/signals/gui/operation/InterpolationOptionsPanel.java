@@ -24,8 +24,8 @@ public class InterpolationOptionsPanel extends OperationOptionsPanel implements 
 		
 		JRadioButton nearestRB = new JRadioButton( "Nearest Neighbor"); 
 		JRadioButton bilinearRB = new JRadioButton("Bilinear"); 
-		JRadioButton bicubicRB = new JRadioButton( "Bicubic (image independent)"); 
-		JRadioButton bicubic2RB = new JRadioButton( "Bicubic (sharper, image dependent)"); 
+		JRadioButton bicubicRB = new JRadioButton("Bicubic");
+		JRadioButton bicubic2RB = new JRadioButton("Bicubic (sharper)");
 		
 		nearestRB.setActionCommand( ""+Interpolation.INTERP_NEAREST);
 		bilinearRB.setActionCommand( ""+Interpolation.INTERP_BILINEAR );

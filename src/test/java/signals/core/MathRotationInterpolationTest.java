@@ -32,16 +32,16 @@ class MathRotationInterpolationTest extends MathAuditSupport {
                 int k=row*w+col;
                 if(sx>=2 && sx<w-3 && sy>=2 && sy<h-3) {
                     if(interpolation==Interpolation.INTERP_NEAREST) {
-                        // Float-angle transforms may choose either neighbor at an exact half-pixel tie.
-                        // These ties do not establish a wrong geometric result.
+                        // This test uses ordinary trig values. MathRotationPerimeterTest
+                        // checks the exact half-pixel ties using known triangles.
                         if(Math.abs(sx-Math.floor(sx)-.5)<1e-5 || Math.abs(sy-Math.floor(sy)-.5)<1e-5) continue;
                         sx=Math.floor(sx+.5);sy=Math.floor(sy+.5);
                     }
-                    // Linear interpolation reproduces affine profiles; JAI quantizes subpixel weights.
-                    double er=real(sx,sy),ei=imag(sx,sy),tolerance=interpolation==Interpolation.INTERP_NEAREST?1e-10:.001;
+                    // Linear interpolation reproduces affine profiles.
+                    double er=real(sx,sy),ei=imag(sx,sy),tolerance=1e-12;
                     assertEquals(er,result.getReal()[k],tolerance,"real at "+col+","+row+" angle "+angle);
                     assertEquals(ei,result.getImaginary()[k],tolerance,"imag at "+col+","+row+" angle "+angle);
-                    assertEquals(er*er+ei*ei,power.getReal()[k],.006);interior++;
+                    assertEquals(er*er+ei*ei,power.getReal()[k],1e-12);interior++;
                 } else if(sx < -2 || sx>w+1 || sy < -2 || sy>h+1) {
                     assertEquals(0,result.getReal()[k],0);assertEquals(0,result.getImaginary()[k],0);background++;
                 }
@@ -72,9 +72,6 @@ class MathRotationInterpolationTest extends MathAuditSupport {
             for(int row=0;row<h;row++) for(int col=0;col<w;col++){
                 double dx=col-(w-1)/2.0,dy=row-(h-1)/2.0;
                 double u=(w-1)/2.0+cos*dx+sin*dy,v=(h-1)/2.0-sin*dx+cos*dy;
-                // JAI may clip a few extra pixels where its transformed source
-                // bounds meet the canvas; these samples are not specified here.
-                if (u>=-1 && u<w && v>=-1 && v<h && (u<3 || v<3 || u>w-4 || v>h-4)) continue;
                 int x=(int)Math.floor(u),y=(int)Math.floor(v),k=row*w+col;
                 double er=0,ei=0;
                 if(x>=1 && x+2<w && y>=1 && y+2<h){
@@ -83,10 +80,9 @@ class MathRotationInterpolationTest extends MathAuditSupport {
                         er+=weight*real[yy*w+xx];ei+=weight*imag[yy*w+xx];
                     }
                 }
-                // JAI uses an 8-bit subpixel table; compare against the continuous cubic.
-                assertEquals(er,result.getReal()[k],.012,"real "+col+","+row+" at "+angle);
-                assertEquals(ei,result.getImaginary()[k],.012,"imag "+col+","+row+" at "+angle);
-                assertEquals(er*er+ei*ei,power.getReal()[k],.04);
+                assertEquals(er,result.getReal()[k],1e-12,"real "+col+","+row+" at "+angle);
+                assertEquals(ei,result.getImaginary()[k],1e-12,"imag "+col+","+row+" at "+angle);
+                assertEquals(er*er+ei*ei,power.getReal()[k],1e-12);
             }
         }
     }

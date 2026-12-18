@@ -10,7 +10,8 @@ On even axes this is between the middle two samples. SignalShow starts
 here with clockwise rotation.</li>
 <li><b>Center sample</b> lies at the middle column and row. On even
 axes use the right or lower of the two middle samples. This pivot and
-counterclockwise rotation match Chirplet's Rotate controls.</li>
+counterclockwise rotation match Chirplet's rotation geometry.
+Values near the boundary and between pixels can differ.</li>
 </ul>
 
 <p><b>Try it.</b> On a 64 by 32 image, count positions from (0, 0) at
@@ -22,5 +23,20 @@ it to (32, 13).</p>
 areas become zero. SignalShow interpolates when samples fall between
 pixels. This happens even on a quarter turn around the image midpoint
 when one dimension is odd and the other is even.</p>
+<p>On a 5 by 4 image, keep the defaults and enter 90 degrees.
+Use a grid whose rows read 0 to 4, 10 to 14, 20 to 24 and 30 to 34.
+The output at column 1, row 0 comes from column 0.5, row 2.5.
+<b>Bilinear</b> averages 20, 21, 30 and 31 to give 25.5.
+<b>Nearest Neighbor</b> gives 31. An exact halfway tie goes to the
+larger source column or row.</p>
+
+<p>For each fractional position, Bilinear uses two neighbors along
+that axis. <b>Bicubic</b> uses four with a cubic coefficient of
+&#8722;0.5. <b>Bicubic (sharper)</b> uses &#8722;1. It gives more weight to
+contrast near an edge. Both cubic methods can overshoot the original
+range. At an exact row or column only that row or column is needed.</p>
+<p>If a required sample lies outside the input, the result there is
+zero. On the 5 by 4 grid, Bilinear fills the middle three columns and
+leaves the two outer columns at zero.</p>
 </body>
 </html>

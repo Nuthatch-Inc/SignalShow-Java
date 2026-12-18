@@ -1,13 +1,8 @@
 package signals.operation;
 
-import java.awt.Rectangle;
-import java.awt.image.Raster;
 import java.awt.image.renderable.ParameterBlock;
 
 import javax.media.jai.Interpolation;
-import javax.media.jai.InterpolationTable;
-import javax.media.jai.JAI;
-import javax.media.jai.PlanarImage;
 import javax.swing.SpinnerNumberModel;
 
 import signals.core.CombineOpsRule;
@@ -19,7 +14,6 @@ import signals.core.UnaryOperation;
 import signals.gui.operation.InterpolationOptionsPanel;
 import signals.gui.operation.OperationOptionsPanel;
 import signals.gui.operation.RotationOptionsPanel;
-import signals.gui.plot.ImageDisplayMath;
 
 /*
  * Parameter block contains the rotation angle in degrees
@@ -91,16 +85,9 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 			real = exactTurn(input.getReal(), width, height, px, py, turn);
 			imaginary = exactTurn(input.getImaginary(), width, height, px, py, turn);
 		} else {
-			// JAI measures positions from the outer edges of pixels.
-			ParameterBlock pb = new ParameterBlock();
-			pb.add((px + 1) / 2f);
-			pb.add((py + 1) / 2f);
-			pb.add((float)Math.toRadians(degrees));
-			pb.add(rotationInterpolation(interpolation));
-			pb.addSource(ImageDisplayMath.data2Image(input.getReal(), width, height));
-			real = copyToCanvas(JAI.create("rotate", pb), width, height);
-			pb.setSource(ImageDisplayMath.data2Image(input.getImaginary(), width, height), 0);
-			imaginary = copyToCanvas(JAI.create("rotate", pb), width, height);
+			real = new double[width * height];
+			imaginary = new double[width * height];
+			resample(input, width, height, px / 2., py / 2., turn, real, imaginary);
 		}
 		return FunctionFactory.createFunction2D(real, imaginary, input.isZeroCentered(),
 				"Rot{" + input.getCompactDescriptor() + "}", width, height);
@@ -136,32 +123,80 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 		return result;
 	}
 
-    private static Interpolation rotationInterpolation(int type) {
-        Interpolation kernel = InterpolationFactory.create(type);
-        if (type != Interpolation.INTERP_BICUBIC) return kernel;
-        // JAI's specialized AffineBicubic double path misweights individual pixels.
-        // Supplying the identical cubic coefficients as a table uses its general affine path.
-        InterpolationTable t = (InterpolationTable)kernel;
-        return new InterpolationTable(t.getLeftPadding(), t.getTopPadding(), t.getWidth(), t.getHeight(),
-                t.getSubsampleBitsH(), t.getSubsampleBitsV(), t.getPrecisionBits(),
-                t.getHorizontalTableDataDouble(), t.getVerticalTableDataDouble());
-    }
+	/** Rotate the two channels at identical sample positions. On a fractional
+	 * axis keep Java's full-footprint rule. On an exact axis the only tap
+	 * required is the coincident sample, including either endpoint. */
+	private void resample(Function input, int width, int height, double cx, double cy,
+			double turn, double[] real, double[] imaginary) {
+		double[] r = input.getReal(), i = input.getImaginary();
+		double sin = sineDegrees(turn), cos = sineDegrees(90 - Math.abs(turn));
+		double[] wx = new double[4], wy = new double[4];
+		for (int row = 0; row < height; row++) {
+			double dy = row - cy;
+			for (int col = 0; col < width; col++) {
+				// Trace this output center back to the original top-first raster.
+				double dx = col - cx;
+				double x = cx + (cos * dx + sin * dy);
+				double y = cy + (cos * dy - sin * dx);
+				if (interpolation == Interpolation.INTERP_NEAREST) {
+					x = Math.round(x);
+					y = Math.round(y);
+				}
+				if (x < 0 || x > width - 1 || y < 0 || y > height - 1) continue;
 
-	/** Keep the input canvas, leaving uncovered pixels zero after rotation. */
-	private static double[] copyToCanvas(PlanarImage image, int width, int height) {
-		double[] result = new double[width * height];
-		// A quarter turn makes a rectangular image narrower in one direction.
-		// JAI Crop rejects a canvas extending beyond the rotated image bounds.
-		Rectangle overlap = new Rectangle(0, 0, width, height).intersection(image.getBounds());
-		if (!overlap.isEmpty()) {
-			Raster raster = image.getData(overlap);
-			double[] row = new double[overlap.width];
-			for (int y = overlap.y; y < overlap.y + overlap.height; y++) {
-				raster.getSamples(overlap.x, y, overlap.width, 1, 0, row);
-				System.arraycopy(row, 0, result, y * width + overlap.x, overlap.width);
+				int ix = (int)x, iy = (int)y, out = row * width + col;
+				if (x == ix && y == iy) {
+					real[out] = r[iy * width + ix];
+					imaginary[out] = i[iy * width + ix];
+					continue;
+				}
+				int nx = weights(x - ix, wx), ny = weights(y - iy, wy);
+				int left = nx == 4 ? ix - 1 : ix;
+				int top = ny == 4 ? iy - 1 : iy;
+				if (left < 0 || left + nx > width || top < 0 || top + ny > height) continue;
+
+				double re = 0, im = 0;
+				for (int j = 0; j < ny; j++) {
+					int start = (top + j) * width + left;
+					for (int k = 0; k < nx; k++) {
+						double weight = wx[k] * wy[j];
+						re += weight * r[start + k];
+						im += weight * i[start + k];
+					}
+				}
+				real[out] = re;
+				imaginary[out] = im;
 			}
 		}
-		return result;
+	}
+
+	// Use the same magnitude for sine and cosine at 45 degrees. Halfway
+	// positions at 30, 60 and mixed-parity 90 degree turns are exact too.
+	private static double sineDegrees(double degrees) {
+		double acute = Math.abs(degrees);
+		if (acute > 90) acute = 180 - acute;
+		return Math.copySign(acute == 30 ? .5 : Math.sin(Math.toRadians(acute)), degrees);
+	}
+
+	private int weights(double t, double[] w) {
+		if (t == 0) {
+			w[0] = 1;
+			return 1;
+		}
+		double u = 1 - t;
+		if (interpolation == Interpolation.INTERP_BILINEAR) {
+			w[0] = u;
+			w[1] = t;
+			return 2;
+		}
+		// Evaluate the two existing cubic convolution kernels at the actual
+		// fractional coordinate, without rounding to a table entry.
+		double a = interpolation == Interpolation.INTERP_BICUBIC ? -.5 : -1;
+		w[0] = a * t * u * u;
+		w[1] = u * (1 + t - (a + 2) * t * t);
+		w[2] = t * (1 + u - (a + 2) * u * u);
+		w[3] = a * u * t * t;
+		return 4;
 	}
 
 	/* (non-Javadoc)
