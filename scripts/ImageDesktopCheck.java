@@ -29,6 +29,7 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
             calculations();
             sampledProfile();
             importTiff();
+            phasePrecision();
         });
     }
 
@@ -260,6 +261,60 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
     static FunctionPart2D part(FunctionTerm2D term) {
         return new FunctionPart2D(new ArrayList<>(List.of(term)),CombineTermsRule.getDefaultRule());
     }
+    static ParameterEditor amplitudeControl(Component c) {
+        if (!c.isShowing()) return null;
+        if (c instanceof JLabel l && l.getText() != null && "Amplitude:".equals(l.getText().trim())
+                && l.getLabelFor() instanceof ParameterEditor p && p.isShowing()) return p;
+        if (c instanceof Container parent) for (var child : parent.getComponents()) {
+            var p = amplitudeControl(child);
+            if (p != null) return p;
+        }
+        return null;
+    }
+    static void phasePrecision() throws Exception {
+        var a = (ConstantFunctionTerm2D) new ConstantFunctionTerm2D().getDefaultInstance();
+        var b = (ConstantFunctionTerm2D) new ConstantFunctionTerm2D().getDefaultInstance();
+        a.setAmplitude(5);
+        b.setAmplitude(0);
+        // A library duplicate opens with the existing terms ready for editing.
+        var image = new MagPhaseFunction2D(part(a),part(b),"Constant phase",W,H,true).clone();
+        var list = Core.getFunctionList();
+        Core.addToMainList(image);
+        double maxError = 0;
+        for (int expected : new int[]{3,-3}) {
+            click("Edit Phase");
+            var spinner = amplitudeControl(Core.getFrame());
+            check(spinner != null && spinner.getAccessibleContext().getAccessibleName().trim().equals("Amplitude:"),
+                    "visible phase amplitude");
+            var field = ((JSpinner.DefaultEditor) spinner.getEditor()).getTextField();
+            double angle = Math.atan2(4,expected);
+            field.setText(Double.toString(angle));
+            field.postActionEvent();
+            spinner.commitEdit();
+            check(spinner.getValue().equals(angle),"committed phase");
+            click("Edit Magnitude");
+            var linked = expression((RealOp) new RealOp().getDefaultInstance(),image);
+            String name = "phase" + expected;
+            choose(true,name,-1);
+            choose(false,name+".ssproj",-1);
+            var loaded = (OperatorSystem2D) list.getSelectedItem();
+            check(loaded != linked && loaded.getInputList().getFirst() != image,"reopened operator and source");
+            for (var calc : List.of(linked, loaded)) {
+                var original = calc.getInputList().getFirst().getFunction();
+                var result = calc.getFunction().getReal();
+                for (int i = 0; i < W * H; i++) {
+                    maxError = Math.max(maxError,Math.abs(original.getReal()[i]-expected));
+                    maxError = Math.max(maxError,Math.abs(original.getImaginary()[i]-4));
+                    maxError = Math.max(maxError,Math.abs(result[i]-expected));
+                }
+            }
+            check(maxError < 1e-14,"phase error " + maxError);
+            list.setSelectedIndex(list.getListSize()-2);
+            image = (MagPhaseFunction2D) list.getSelectedItem();
+        }
+        System.out.println("PASS phase entry, commit, part switch, linked Real and two project reopens, max error " + maxError);
+    }
+
     static void sampledProfile() {
         var base = new DataFunctionTerm1D();
         var data = new DataFunctionTerm1D(base.getDefaultParamBlock().addSource(new double[]{0,2,4,6}));

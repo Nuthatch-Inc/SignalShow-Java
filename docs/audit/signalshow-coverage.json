@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "The Mac file recovery check passed in two capped processes. Next check precision of numeric edits and generated equations",
+    "state": "Typed phase and linked samples survived part switches and project reopening. Next check the five choices for a new image and generated equations.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 02:14 Pacific, 84% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 02:23 Pacific, 83% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -2942,11 +2942,12 @@
         "channels-2026-10-13",
         "arithmetic-2026-10-13",
         "import-edit-2026-10-13",
-        "polar-chain-2026-10-13"
+        "polar-chain-2026-10-13",
+        "parameter-precision-2026-12-18"
       ],
       "summary": "All five creation families have representative native parameter, Plot/Edit and linked-operation evidence. New aperture/noise and polar chains save correct current outputs without exceptions.",
       "environment": "macOS arm64, JDK25; 472-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-operations",
@@ -5138,12 +5139,13 @@
       ],
       "expected": "Named controls and edits agree with the current displayed/model state.",
       "scope": "Four ordinary rectangular 2D workflows, both representations and origins; Java accessibility API, actual publication and models.",
-      "summary": "Four original missing-name failures fixed; actual accessible edits and current samples pass.",
+      "summary": "Four original missing-name failures fixed; actual accessible edits and current samples pass. The linked real part now keeps the angle after commit and a part switch.",
       "environment": "macOS arm64; JDK 25; headless Swing accessibility",
       "evidence": [
-        "accessibility-2026-10-15"
+        "accessibility-2026-10-15",
+        "parameter-precision-2026-12-18"
       ],
-      "reviewedOn": "2026-10-15"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-accessible-threshold-edits",
@@ -5732,7 +5734,8 @@
       "summary": "Every sample of 3 + 4i produced 2 + i. A damaged file left six entries, including the same active calculation.",
       "evidence": [
         "editable-projects-2026-12-18",
-        "memory-recovery-2026-12-18"
+        "memory-recovery-2026-12-18",
+        "parameter-precision-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -8660,6 +8663,18 @@
         "src/test/java/signals/io/OutputFileTest.java",
         "src/test/java/signals/gui/datagenerator/SampleLoadWorkflowTest.java"
       ]
+    },
+    "parameter-precision-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "Mac M4 Pro, JDK 25, packaged Swing actions and headless format tests.",
+      "summary": "The two saved angles recovered 3 + 4i and −3 + 4i and their linked real parts within 8.89 × 10⁻¹⁶. The decimal stepper reached the upper and lower bounds.",
+      "limits": "Constant images, application commits, US, German and French entry. Physical keys, VoiceOver, localized system dialogs and Windows remain separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-parameter-precision.md",
+        "scripts/ImageDesktopCheck.java",
+        "src/test/java/signals/gui/ParameterEditorTest.java",
+        "src/test/java/signals/core/AccessibleCreationWorkflowTest.java"
+      ]
     }
   },
   "limitations": [
@@ -8721,13 +8736,14 @@
     },
     {
       "id": "numeric-entry-precision",
-      "title": "Numeric parameter entry commits three decimal places",
+      "title": "Typed parameters preserve precision. Plots have separate formatting.",
       "basis": "measurement",
-      "impact": "Requested magnitude/phase angles are rounded on commit; exact representation equivalence may be limited by editor precision.",
-      "scope": "Observed phase entries0.927295218→0.927 and2.214297436→2.214 in the native Constant image editor.",
-      "next": "Deferred precision improvement; prioritize ordinary crashes and major wrong results.",
+      "impact": "Enter used to replace full phase entries with three-place approximations. The tested phases now retain the requested values. Ambiguous grouping still follows the system locale.",
+      "scope": "Full precision applies to typed spinner values. Gesture-supplied values and plot labels can be rounded before formatting.",
+      "next": "Compare mouse handle values with the plotted position and verify a physical keyboard commit on Windows.",
       "evidence": [
-        "filtering-2026-10-13"
+        "filtering-2026-10-13",
+        "parameter-precision-2026-12-18"
       ]
     },
     {

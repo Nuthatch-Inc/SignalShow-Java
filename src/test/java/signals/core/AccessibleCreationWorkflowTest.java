@@ -10,18 +10,21 @@ import java.util.List;
 import javax.accessibility.AccessibleContext;
 import javax.accessibility.AccessibleState;
 import javax.swing.JComponent;
+import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import signals.functionterm.ConstantFunctionTerm2D;
 import signals.gui.Borders;
 import signals.gui.ParameterEditor;
 import signals.gui.datagenerator.*;
+import signals.operation.RealOp;
 import signals.operation.SquaredMagnitudeOp;
 
 /** Accessible edits use the same document listeners and publication as visible text edits. */
@@ -79,6 +82,40 @@ class AccessibleCreationWorkflowTest extends MathAuditSupport {
                 replaceView(visible, null);
                 toolbar.deconstruct();
             }
+        });
+    }
+
+    @Test void committingAPhaseKeepsTheSameComplexImageAndLinkedRealPart() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var source = new MagPhaseFunction2D(part(5), part(0), "Phase", 64, 128, true);
+            var real = unary(source, (RealOp) new RealOp().getDefaultInstance());
+            assertEquals(5, real.getFunction().getReal()[0]);
+            Component[] visible = {null};
+            var toolbar = new MagPhaseFunction2DToolBar(source) {
+                @Override public void setContent(Component c, String tab) { replaceView(visible, c); }
+                @Override protected void refreshLibrary() {}
+            };
+            try {
+                toolbar.editPartB();
+                for (int expected : new int[]{3, -3}) {
+                    double angle = Math.atan2(4, expected);
+                    var field = (JFormattedTextField) labelledText((Container) visible[0], "Amplitude:");
+                    accessibleEdit(field, Double.toString(angle));
+                    assertEquals(expected, real.getFunction().getReal()[0], 1e-14);
+                    assertDoesNotThrow(field::commitEdit);
+                    toolbar.editPartA();
+                    toolbar.editPartB();
+                    var reopened = (JFormattedTextField) labelledText((Container) visible[0], "Amplitude:");
+                    assertEquals(angle, assertDoesNotThrow(() -> reopened.getFormatter().stringToValue(reopened.getText())));
+                    assertDoesNotThrow(reopened::commitEdit);
+                    var result = real.getFunction().getReal();
+                    for (int i = 0; i < 64 * 128; i++) {
+                        assertEquals(expected, source.getReal()[i], 1e-14);
+                        assertEquals(4, source.getImaginary()[i], 1e-14);
+                        assertEquals(expected, result[i], 1e-14);
+                    }
+                }
+            } finally { replaceView(visible, null); }
         });
     }
 
