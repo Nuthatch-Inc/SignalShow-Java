@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 01:55 Pacific December 18 the weekly allowance had
-86% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 02:04 Pacific December 18 the weekly allowance had
+85% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -19,7 +19,7 @@ The [third local build](docs/audit/evidence/2026-12-18-alignment-and-samples.md)
 passed 2,053 tests plus the desktop test. Version 3 reopened five earlier
 files. The [14 comparisons](docs/audit/index.html#chirplet-differences)
 now cover the alignment, spacing, rotation, aperture, signed Bessel,
-Poisson, phase, division and cepstrum choices. The testing matrix tracks
+Poisson, phase, division and cepstrum choices. The testing matrix at that point tracked
 133 registered entries and 166 scenarios, 162 checked.
 
 The [packaged Mac image check](docs/audit/evidence/2026-12-18-image-desktop.md)
@@ -29,9 +29,11 @@ The [calculator repair](docs/audit/evidence/2026-12-18-repair-calculations.md)
 and [correlation benchmark](docs/audit/evidence/2026-12-18-image-correlation-memory.md)
 at `9cadb8b` passed 2,086 tests and both desktop checks.
 The [source editor repair](docs/audit/evidence/2026-12-18-repair-source-signals.md)
-passed all 2,095 tests and both desktop checks. The matrix now tracks 168
-scenarios, 164 checked. Next measure thumbnail repainting, resizing and
-bounded desktop image memory.
+at `cf2bde1` passed all 2,095 tests and both desktop checks.
+The [library previews and 2048 × 1024 desktop example](docs/audit/evidence/2026-12-18-library-repaint.md)
+passed 2,114 tests and three packaged desktop exercises. The matrix now
+tracks 169 scenarios, 166 checked. Next investigate low-memory handling
+in a bounded, disposable process and review remaining release priorities.
 Physical keyboard, VoiceOver and Windows remain separate.
 
 ## Earlier scopes

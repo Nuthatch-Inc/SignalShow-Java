@@ -4,6 +4,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.Point;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
 import java.awt.image.DataBuffer;
@@ -12,6 +13,7 @@ import java.awt.image.Raster;
 import java.awt.image.SampleModel;
 import java.awt.image.renderable.ParameterBlock;
 
+import javax.media.jai.BorderExtender;
 import javax.media.jai.DataBufferDouble;
 import javax.media.jai.Interpolation;
 import javax.media.jai.JAI;
@@ -251,7 +253,8 @@ public class ImageDisplayMath {
 			thumbWidth = (int)( thumbHeight * imageRatio );
 		}
 
-		return new Dimension( thumbWidth, thumbHeight );
+		// A single row or column still occupies one pixel at thumbnail scale.
+		return new Dimension(Math.max(1, thumbWidth), Math.max(1, thumbHeight));
 	}
 
 	public RenderedImage getScaledImage( double[] data, int xDimension, int yDimension, Dimension d, 
@@ -336,8 +339,13 @@ public class ImageDisplayMath {
 
 		pb.add(interpolation);  
 
-		// Creates a new, scaled image and uses it on the DisplayJAI component
-		return JAI.create("scale", pb); 
+		// A single-pixel strip has no second neighbor for bilinear sampling.
+		// Extend its edges so the one visible line contains the actual samples.
+		if (xDimension == 1 || yDimension == 1 || thumbDimension.width == 1 || thumbDimension.height == 1) {
+			var copy = BorderExtender.createInstance(BorderExtender.BORDER_COPY);
+			return JAI.create("scale", pb, new RenderingHints(JAI.KEY_BORDER_EXTENDER, copy));
+		}
+		return JAI.create("scale", pb);
 	}
 
 	//code from http://www.hanhuy.com/pfn/java-image-thumbnail-comparison?page=2

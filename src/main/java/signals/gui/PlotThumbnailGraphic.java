@@ -31,6 +31,7 @@ public abstract class PlotThumbnailGraphic extends ThumbnailGraphic {
 	protected double[] indexExtrema;
 	protected PlottingMath largePlottingMath;
 	PlottingMath smallPlottingMath;
+	private int smallWidth, smallHeight;
 	protected boolean autofit;
 	protected Constants.PlotStyle plotStyle;
 
@@ -105,22 +106,8 @@ public abstract class PlotThumbnailGraphic extends ThumbnailGraphic {
 
 	@Override
 	public void paintSmallGraphic(Graphics2D g) {
-		
 		Dimension d = getSmallDimension();
-		
-		//if the small graphic is "dirty", create it
-		if( dirtySmallGraphic ) {
-			
-			createData(); 
-			if( smallPlottingMath == null ) smallPlottingMath = 
-				new PlottingMath( d.width, d.height, OFFSET );
-			smallShapeList = createShapeList( d.width, d.height, OFFSET, smallPlottingMath ); 
-			dirtySmallGraphic = false; 
-		}
-		
-		//paint the graphic
-		paintGraphic( g, smallShapeList ); 
-		
+		paintGraphic(g, d.width, d.height);
 	}
 
 	/**
@@ -145,9 +132,9 @@ public abstract class PlotThumbnailGraphic extends ThumbnailGraphic {
 	}
 	
 	public void paintGraphic(Graphics2D g, int width, int height) {
-		
-		//if the large graphic is "dirty", create it
-		if( dirtySmallGraphic ) {
+		if (dirtySmallGraphic || width != smallWidth || height != smallHeight) {
+			smallWidth = width;
+			smallHeight = height;
 			
 			createData();
 			smallPlottingMath = 

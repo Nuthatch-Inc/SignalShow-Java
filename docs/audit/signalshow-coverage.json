@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Checked source expression repair, including both channel editors, file actions and linked inputs. Next measure image thumbnails and desktop memory",
+    "state": "Verified repeated thumbnails, thin images and one bounded larger Mac workload. Next check low-memory recovery in a separate capped process",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 01:55 Pacific, 86% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 02:04 Pacific, 85% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -693,13 +693,14 @@
         "parameters": "partial",
         "handbook": "unreviewed"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Direct sums checked shared inputs on odd and even lengths with both origins.",
+      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Direct sums checked shared inputs on odd and even lengths with both origins. Desktop 2048 × 1024 direct aperture overlap check on initial and restored plot.",
       "remaining": "Further parameter combinations, generated equations and handbook review remain separate; native GUI was not exercised in this round.",
       "evidence": [
         "autocorrelation-chain-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
         "arbitrary-fft-2026-12-17",
-        "image-correlation-memory-2026-12-18"
+        "image-correlation-memory-2026-12-18",
+        "library-repaint-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -3028,11 +3029,12 @@
       "expected": "Each term and arithmetic symbol retain their role; saved samples agree with the authored expression.",
       "scope": "BUG-006 ordinary native 256×256 circle/Gaussian editing; component Add/Subtract/Multiply, Cartesian terms and polar resize.",
       "evidence": [
-        "two-term-2026-10-12"
+        "two-term-2026-10-12",
+        "library-repaint-2026-12-18"
       ],
       "summary": "Reproduced and fixed shared events overwriting symbols and other terms. Five focused workflows and full 426-test package pass; native replay and independent all-sample verification pass.",
       "environment": "macOS arm64, JDK 25; Swing and native app",
-      "reviewedOn": "2026-10-12"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-views",
@@ -3428,7 +3430,8 @@
       "scope": "One native macOS process per run, 6 GiB JVM limit, 256/512/1024 images, short view/export sequence. Not an exhaustion test or general capacity guarantee.",
       "evidence": [
         "memory-usage-2026-10-13",
-        "image-correlation-memory-2026-12-18"
+        "image-correlation-memory-2026-12-18",
+        "library-repaint-2026-12-18"
       ],
       "summary": "Three images and threshold/multiplication stay responsive through 1024 square. Fixed a major Constant resize error; all exported chain samples now match. Heap/RSS measured; remaining retention is tracked separately.",
       "environment": "macOS arm64/JDK 25; 503-test package",
@@ -3463,20 +3466,20 @@
       "area": "memory",
       "title": "Measure larger images and operation-specific limits",
       "priority": "P2",
-      "status": "deferred",
+      "status": "checked",
       "steps": [
         "After ordinary workflows are stable, choose one bounded larger workload based on the measured baseline.",
         "Capture peak memory, duration and result correctness; record supported scope and failures."
       ],
       "expected": "Capacity statements are tied to dimensions, operations, runtime, hardware and measured evidence.",
-      "scope": "Headless autocorrelation with a direct reference for every pixel. A separate desktop sequence is pending.",
+      "scope": "One cold desktop autocorrelation and the earlier model comparison against direct overlap counts. This does not establish a general operating limit.",
       "evidence": [
-        "image-correlation-memory-2026-12-18"
+        "image-correlation-memory-2026-12-18",
+        "library-repaint-2026-12-18"
       ],
-      "summary": "One cold 2048 × 1024 autocorrelation allocated 32.35 MiB and took 145.44 ms. Desktop workloads remain open.",
-      "environment": "M4 Pro, JDK 25.0.1, headless G1, 384 MiB heap cap, separate processes.",
-      "reviewedOn": "2026-12-18",
-      "reason": "Juliet prioritizes ordinary 2D crash fixes before larger-workload optimization."
+      "summary": "With a 1536 MiB cap, the Mac app opened, plotted and restored the 2048 × 1024 result. All 2,097,152 pixels agreed within 2.87e-13 on both visits. The sampled heap peaked at 626 MiB and resident size at 849 MiB.",
+      "environment": "Mac M4 Pro, JDK 25, Swing event thread in a headless JVM and a separate 1536 MiB packaged desktop run.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "memory-exhaustion",
@@ -5745,7 +5748,8 @@
       "scope": "Headless Swing selection and model work, without painting.",
       "summary": "120 forced collections fell to zero. Median selection time fell from 1.9705 to 0.0043 ms on this Mac.",
       "evidence": [
-        "editable-projects-2026-12-18"
+        "editable-projects-2026-12-18",
+        "library-repaint-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6149,6 +6153,25 @@
         "source-expressions-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, packaged Swing with disposable homes.",
+      "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-library-repaint",
+      "area": "usage",
+      "title": "Repaint and resize previews of signals, terms and linked results",
+      "priority": "P1",
+      "status": "checked",
+      "steps": [
+        "Repaint a source and linked calculation repeatedly. Change library width and return to the previous width.",
+        "Edit the source and preview a term in both sizes. Check a thin ramp in each orientation."
+      ],
+      "expected": "Stable rows reuse their pixels. Edits and resizes match fresh views. The short axis occupies at least one pixel.",
+      "scope": "Actual Swing list renderer, term previews and packaged desktop library. Eight one- and two-pixel strips, complex curves and images.",
+      "summary": "The same 1024-square row used 1,808 bytes per repaint after warmup. The linked result used 2,064 bytes. The large view stayed at 256 pixels and all thin gradients remained visible.",
+      "evidence": [
+        "library-repaint-2026-12-18"
+      ],
+      "environment": "Mac M4 Pro, JDK 25, Swing event thread in a headless JVM and a separate 1536 MiB packaged desktop run.",
       "reviewedOn": "2026-12-18"
     }
   ],
@@ -8607,6 +8630,18 @@
         "src/test/java/signals/core/SourceExpressionWorkflowTest.java",
         "scripts/ImageDesktopCheck.java"
       ]
+    },
+    "library-repaint-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "Mac M4 Pro, JDK 25, Swing event thread in a headless JVM and a separate 1536 MiB packaged desktop run.",
+      "summary": "A 1024-square source row repainted in 0.047 ms with identical pixels, previously 20.281 ms. Larger images and terms kept their preview sizes. One desktop autocorrelation matched every pixel before and after switching to the input.",
+      "limits": "Single-image and linked rows. Desktop case limited to two apertures in a 2048 × 1024 image and a single plot. No maximum capacity claim.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-library-repaint.md",
+        "docs/audit/evidence/ThumbnailRepaint.java",
+        "scripts/LargeImageDesktopCheck.java",
+        "src/test/java/signals/core/ThumbnailWorkflowTest.java"
+      ]
     }
   },
   "limitations": [
@@ -8615,14 +8650,15 @@
       "title": "Dense arrays and intermediate results require substantial memory",
       "basis": "measurement",
       "impact": "Memory scales with pixel count and the number of retained source/result/channel arrays. Doubling both image dimensions multiplies one array’s payload by four. FFTs and other operations may allocate additional buffers.",
-      "scope": "Short native three-source/two-operation workload measured through 1024 square. After-fix heap checkpoints 71.4/184.2/493.0 MiB; overall sampled RSS peak 1411.6 MiB. Not general capacity certification. A separate 1024-square autocorrelation allocated about 16 MiB per headless calculation, down from 48 MiB.",
+      "scope": "Short native three-source/two-operation workload measured through 1024 square. After-fix heap checkpoints 71.4/184.2/493.0 MiB; overall sampled RSS peak 1411.6 MiB. Not general capacity certification. A separate 1024-square autocorrelation allocated about 16 MiB per headless calculation, down from 48 MiB. One packaged desktop autocorrelation of 2048 × 1024 used up to 626 MiB sampled heap and 849 MiB resident.",
       "next": "Observed retired-editor retention is corrected in the matched Constant/Cylinder native run. Verify additional ordinary image families, imported-data lifetimes and Windows before broader capacity claims. The obsolete 2 GiB launcher cap remains removed.",
       "evidence": [
         "memory-source-2026-10-12",
         "heap-policy-2026-10-12",
         "memory-usage-2026-10-13",
         "preview-memory-resumed-2026-10-13",
-        "image-correlation-memory-2026-12-18"
+        "image-correlation-memory-2026-12-18",
+        "library-repaint-2026-12-18"
       ]
     },
     {

@@ -126,7 +126,6 @@ public abstract class OperatorSystem implements ThumbnailProducer, FunctionProdu
 		
 		Function out = getFunction(); 
 		if( out != null ) {
-			out.setDirty(); 
 			out.paintGraphic((Graphics2D)g, w, h); 
 		}
 		graphic.paintGraphic(g, w, h);

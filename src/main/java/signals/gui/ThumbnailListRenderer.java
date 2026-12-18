@@ -112,17 +112,9 @@ public class ThumbnailListRenderer extends JPanel implements ListCellRenderer, T
 		int preferredWidth = list.getWidth() > 0 ? list.getWidth() : GUIDimensions.LIST_WIDTH;
 		thumbnailProducer = (ThumbnailProducer)value; 
 		
-		if( value instanceof Function1D ) {
-		
-			thumbnailProducer.setDirty();
-			setPreferredSize(new Dimension( preferredWidth, (int) ((100.0/128)*preferredWidth)  ));
-			
-			
-		} else {
-
-			thumbnailProducer.setDirty();
-			setPreferredSize(new Dimension( preferredWidth, preferredWidth)); 
-		}
+		// Selection and hover change only the border. Edits invalidate the graphic.
+		int height = value instanceof Function1D ? 100 * preferredWidth / 128 : preferredWidth;
+		setPreferredSize(new Dimension(preferredWidth, height));
 
 		//code modified from http://www.digitalredemption.net/2006/01/adding-rollovers-to-jlist-comp.html
 		if (index == ((VerticalThumbnailList)list).getMouseOver() && !isSelected)

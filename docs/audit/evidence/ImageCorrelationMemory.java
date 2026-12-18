@@ -25,7 +25,7 @@ public final class ImageCorrelationMemory {
         return Math.min(d, period - d);
     }
 
-    private static Function image(int w, int h) {
+    public static Function image(int w, int h) {
         double[] r = new double[w*h], j = new double[w*h];
         for (int p = 0; p < 2; p++) {
             for (int y = -Y/2; y <= Y/2; y++) for (int x = -X/2; x <= X/2; x++) {
@@ -53,7 +53,7 @@ public final class ImageCorrelationMemory {
     }
 
     // Direct counts of rectangular overlap predict every complex output.
-    private static double verify(Function out, int w, int h, boolean correlate) {
+    public static double verify(Function out, int w, int h, boolean correlate) {
         int sign = correlate ? -1 : 1;
         double[] r = out.getReal(), j = out.getImaginary();
         double error = 0;
