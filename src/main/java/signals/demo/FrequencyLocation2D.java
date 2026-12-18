@@ -1,11 +1,11 @@
 package signals.demo;
 
+import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -14,8 +14,8 @@ import javax.swing.JRadioButton;
 import javax.swing.SpinnerNumberModel;
 
 import signals.core.Function;
-import signals.core.Savable;
 import signals.core.Function2D;
+import signals.core.Savable;
 import signals.functionterm.Apertures;
 import signals.gui.ParameterEditor;
 import signals.gui.ParameterUser;
@@ -27,292 +27,206 @@ import signals.operation.Transforms;
 
 @SuppressWarnings("serial")
 public class FrequencyLocation2D extends JPanel implements ParameterUser, Savable {
-	
-	final FrequencyLocationSettings settings;
-	ImageRadiusDisplayPanel frequencyDisplayPanel; 
-	ImageDisplayPanel spatialDisplayPanel; 
-	double innerRadius, outerRadius; 
-	ParameterEditor innerRadiusEditor, outerRadiusEditor; 
-	int dimensionX, dimensionY; 
-	JCheckBox dcCheckBox, lfCheckBox, mfCheckBox, hfCheckBox, absvalCheckBox; 
-	
-	double[] fdreal, fdimag; 
-	double[][] lpfiltered, bandfiltered, hpfiltered; 
-	double[] zero; 
-	
-	JRadioButton realButton, imagButton; 
-	
-	public static final int INNER = 0; 
-	public static final int OUTER = 1; 
-	
-	public FrequencyLocation2D( Function function ) {
+    public static final int INNER = 0;
+    public static final int OUTER = 1;
+
+    final FrequencyLocationSettings settings;
+    final ImageRadiusDisplayPanel frequencyDisplayPanel;
+    final ImageDisplayPanel spatialDisplayPanel;
+    final ParameterEditor innerRadiusEditor, outerRadiusEditor;
+    final JCheckBox dcCheckBox, lfCheckBox, mfCheckBox, hfCheckBox, absvalCheckBox;
+    final JRadioButton realButton, imagButton;
+    final int dimensionX, dimensionY, dc;
+    final double[] fdreal, fdimag, zero;
+    double innerRadius, outerRadius;
+    double[][] lpfiltered, bandfiltered, hpfiltered;
+
+    public FrequencyLocation2D(Function function) {
         this(function, new FrequencyLocationSettings());
     }
 
     FrequencyLocation2D(Function function, FrequencyLocationSettings settings) {
         this.settings = settings;
-		
-		JPanel originalPanel = new JPanel(); 
-		ImageDisplayPanel realOriginal = new ImageDisplayPanel(new Dimension( 128, 128 )); 
-		ImageDisplayPanel imagOriginal = new ImageDisplayPanel(new Dimension( 128, 128 ));
-		originalPanel.add( realOriginal ); 
-		originalPanel.add( imagOriginal );
-		originalPanel.setBorder( 
-				BorderFactory.createTitledBorder( "Original Function: Real and Imaginary")); ;
-		
-		JPanel frequencyPanel = new JPanel(); 
-		
-		frequencyDisplayPanel = new ImageRadiusDisplayPanel(new Dimension( 256, 256 )); 
-		frequencyPanel.setBorder( 
-				BorderFactory.createTitledBorder( "Frequency Domain Filtering"));
-		frequencyPanel.add( frequencyDisplayPanel); 
-		
-		JPanel spatialPanel = new JPanel( ); 
-		
-		spatialDisplayPanel = new ImageDisplayPanel(new Dimension(256, 256)); 
-		
-		spatialPanel.setBorder( 
-				BorderFactory.createTitledBorder( "Spatial Domain Reconstruction"));
-		spatialPanel.add( spatialDisplayPanel); 
-		
-		absvalCheckBox = new JCheckBox( "display absolute value" ); 
-		spatialPanel.add(absvalCheckBox); 
-		absvalCheckBox.setSelected(settings.absolute);
-		
-		double[] real = function.getReal(); 
-		double[] imag = function.getImaginary();
-				
-		Function2D function2D = (Function2D) function; 
-		
-		dimensionX = function2D.getDimensionX(); 
-		dimensionY = function2D.getDimensionY();
-		
-		realOriginal.setIndices(dimensionX, dimensionY, function.isZeroCentered());
-		imagOriginal.setIndices(dimensionX, dimensionY, function.isZeroCentered());
-		realOriginal.display(real); 
-		imagOriginal.display(imag); 
-		
-		innerRadius = settings.innerRadius;
-		outerRadius = settings.outerRadius;
-		
-		zero = new double[dimensionX*dimensionY];
-		
-		//display FFT in frequency display panel 
-		double[][] fd = Transforms.computeFFT2D(real, imag, true, false, 
-				dimensionX, dimensionY, Transforms.NORMALIZE_NONE); 
-		
-		fdreal = fd[0]; 
-		fdimag = fd[1]; 
-	
-		double[] logMagnitude = ArrayMath.log10(ArrayMath.magnitude(fdreal, fdimag));
-		
-		frequencyDisplayPanel.setIndices(dimensionX, dimensionY, true);
-		spatialDisplayPanel.setIndices(dimensionX, dimensionY, function.isZeroCentered());
-		
-		frequencyDisplayPanel.display(logMagnitude);
-		
-		frequencyDisplayPanel.setInnerRadius(innerRadius); 
-		frequencyDisplayPanel.setOuterRadius(outerRadius);
-		
-		SpinnerNumberModel innerSpinner = new SpinnerNumberModel( innerRadius, 0, 10000, 1 ); 
-		SpinnerNumberModel outerSpinner = new SpinnerNumberModel( outerRadius, 0, 10000, 1 ); 
+        innerRadius = settings.innerRadius;
+        outerRadius = settings.outerRadius;
+        dimensionX = ((Function2D) function).getDimensionX();
+        dimensionY = ((Function2D) function).getDimensionY();
+        // The frequency image is centered for either spatial origin, with rows stored top first.
+        dc = (dimensionY - 1 - dimensionY / 2) * dimensionX + dimensionX / 2;
+        zero = new double[dimensionX * dimensionY];
+        double[] real = function.getReal(), imag = function.getImaginary();
+        double[][] fd = Transforms.computeFFT2D(real, imag, true, false,
+                dimensionX, dimensionY, Transforms.NORMALIZE_NONE);
+        fdreal = fd[0];
+        fdimag = fd[1];
 
-		innerRadiusEditor = new ParameterEditor( 3, innerSpinner, INNER, this ); 
-		outerRadiusEditor = new ParameterEditor( 3, outerSpinner, OUTER, this ); 
-		
-		dcCheckBox = new JCheckBox( "DC Component"); 
-		lfCheckBox = new JCheckBox( "Low Frequencies (Not Including DC Component)"); 
-		mfCheckBox = new JCheckBox( "Mid Frequencies (Band Pass)"); 
-		hfCheckBox = new JCheckBox( "High Frequencies"); 
-		
-		JPanel cbPanel = new JPanel();
-		
-		cbPanel.setLayout( new GridLayout( 4, 1, 5, 5 ));
-		
-		cbPanel.add(dcCheckBox); 
-		cbPanel.add(lfCheckBox); 
-		cbPanel.add(mfCheckBox); 
-		cbPanel.add(hfCheckBox); 
-		
-		cbPanel.setBorder( 
-				BorderFactory.createTitledBorder( "Frequencies to Display in Reconstruction"));
-	
-	
-		dcCheckBox.setSelected(settings.dc);
-		lfCheckBox.setSelected(settings.low);
-		mfCheckBox.setSelected(settings.mid);
-		hfCheckBox.setSelected(settings.high);
-		
-		realButton = new JRadioButton("Show Real"); 
-		imagButton = new JRadioButton("Show Imaginary"); 
-		ButtonGroup partGroup = new ButtonGroup(); 
-		partGroup.add(realButton); 
-		partGroup.add(imagButton); 
-		realButton.setSelected(!settings.imaginary);
-		imagButton.setSelected(settings.imaginary);
-		JPanel partPanel = new JPanel(); 
-		partPanel.add( realButton ); 
-		partPanel.add( imagButton ); 
-		
-		spatialPanel.add( partPanel ); 
-		spatialPanel.add( originalPanel );
-		
-		ActionListener buttonListener = new ActionListener() {
+        frequencyDisplayPanel = new ImageRadiusDisplayPanel(new Dimension(256, 256));
+        frequencyDisplayPanel.setBorder(BorderFactory.createTitledBorder("Frequency Domain Filtering"));
+        frequencyDisplayPanel.setIndices(dimensionX, dimensionY, true);
+        frequencyDisplayPanel.display(ArrayMath.log10(ArrayMath.magnitude(fdreal, fdimag)));
+        frequencyDisplayPanel.setInnerRadius(innerRadius);
+        frequencyDisplayPanel.setOuterRadius(outerRadius);
 
-			public void actionPerformed(ActionEvent e) {
-				
-				displayReconstruction(); 
-			}
-		}; 
-		
-		realButton.addActionListener(buttonListener); 
-		imagButton.addActionListener(buttonListener); 
-		
-		ActionListener cblistener = new ActionListener() {
+        spatialDisplayPanel = new ImageDisplayPanel(new Dimension(256, 256));
+        spatialDisplayPanel.setBorder(BorderFactory.createTitledBorder("Spatial Domain Reconstruction"));
+        spatialDisplayPanel.setIndices(dimensionX, dimensionY, function.isZeroCentered());
 
-			public void actionPerformed( ActionEvent e) {
-				calculate(); 
-			}
-		
-		}; 
-	
-		dcCheckBox.addActionListener( cblistener );
-		lfCheckBox.addActionListener( cblistener );
-		mfCheckBox.addActionListener( buttonListener );
-		hfCheckBox.addActionListener( buttonListener );
-		absvalCheckBox.addActionListener(buttonListener); 
-		
-		JPanel ftoolbar = new JPanel(); 
-		ftoolbar.setLayout( new GridLayout( 2, 2, 5, 5 )); 
-		ftoolbar.add( new JLabel( "Low-Frequency Cutoff: "));
-		ftoolbar.add( innerRadiusEditor );
-		ftoolbar.add( new JLabel( "Mid-Frequency Cutoff: "));
-		ftoolbar.add( outerRadiusEditor ); 
-		
-		
-		frequencyPanel.add( ftoolbar); 
-		frequencyPanel.add( cbPanel ); 
+        var controls = new JPanel();
+        controls.setLayout(new BoxLayout(controls, BoxLayout.PAGE_AXIS));
+        var cutoffs = new JPanel(new GridLayout(2, 2, 4, 4));
+        cutoffs.setBorder(BorderFactory.createTitledBorder("Cutoffs (bins)"));
+        innerRadiusEditor = cutoff(cutoffs, "Low cutoff", INNER, innerRadius);
+        outerRadiusEditor = cutoff(cutoffs, "Mid cutoff", OUTER, outerRadius);
+        controls.add(cutoffs);
 
-		Dimension panelSize = new Dimension( 450, 550 ); 
-		frequencyPanel.setPreferredSize( panelSize );
-		spatialPanel.setPreferredSize( panelSize ); 
-		add( frequencyPanel); 
-		add( spatialPanel ); 
-		
-		calculate(); 
+        var bands = new JPanel(new GridLayout(4, 1));
+        bands.setBorder(BorderFactory.createTitledBorder("Reconstruction"));
+        dcCheckBox = new JCheckBox("DC Component (blue)", settings.dc);
+        lfCheckBox = new JCheckBox("Low except DC (blue)", settings.low);
+        mfCheckBox = new JCheckBox("Mid (green)", settings.mid);
+        hfCheckBox = new JCheckBox("High (red)", settings.high);
+        bands.add(dcCheckBox);
+        bands.add(lfCheckBox);
+        bands.add(mfCheckBox);
+        bands.add(hfCheckBox);
+        controls.add(bands);
 
-	}
-	
-	public void calculate() {
-		
-		double[] lpfilter = getlpfilter(false); 
-		double[] midfilter = getmidfilter(); 
-		double[] highfilter = ArrayUtilities.constant(lpfilter.length, 1); 
-		
-		double[] bandfilter = ArrayMath.subtract(midfilter, lpfilter); 
-		double[] hpfilter = ArrayMath.subtract(highfilter, midfilter); 
-		
-		// DC and non-DC low frequencies are independent controls. The bands
-		// above still use the complete low-pass mask to partition frequency space.
-		lpfilter = lfCheckBox.isSelected() ? getlpfilter(true) : zero.clone();
-		if (dcCheckBox.isSelected()) lpfilter[(dimensionY / 2 - 1) * dimensionX + dimensionX / 2] = 1;
+        realButton = new JRadioButton("Show Real", !settings.imaginary);
+        imagButton = new JRadioButton("Show Imaginary", settings.imaginary);
+        var group = new ButtonGroup();
+        group.add(realButton);
+        group.add(imagButton);
+        var parts = new JPanel(new BorderLayout());
+        parts.add(realButton, BorderLayout.WEST);
+        parts.add(imagButton, BorderLayout.CENTER);
+        absvalCheckBox = new JCheckBox("Absolute value", settings.absolute);
+        var display = new JPanel(new GridLayout(2, 1));
+        display.setBorder(BorderFactory.createTitledBorder("Output Display"));
+        display.add(parts);
+        display.add(absvalCheckBox);
+        controls.add(display);
 
-		double[] lpfilteredfd_real = ArrayMath.modulate(lpfilter, fdreal); 
-		double[] bandfilteredfd_real = ArrayMath.modulate(bandfilter, fdreal); 
-		double[] hpfilteredfd_real = ArrayMath.modulate(hpfilter, fdreal); 
- 		
-		double[] lpfilteredfd_imag = ArrayMath.modulate(lpfilter, fdimag); 
-		double[] bandfilteredfd_imag = ArrayMath.modulate(bandfilter, fdimag); 
-		double[] hpfilteredfd_imag = ArrayMath.modulate(hpfilter, fdimag); 
-		
-		lpfiltered = Transforms.computeFFT2D(lpfilteredfd_real, lpfilteredfd_imag, true, true, 
-				dimensionX, dimensionY, Transforms.NORMALIZE_N); 
-		bandfiltered = Transforms.computeFFT2D(bandfilteredfd_real, bandfilteredfd_imag, true, true, 
-				dimensionX, dimensionY, Transforms.NORMALIZE_N); 
-		hpfiltered = Transforms.computeFFT2D(hpfilteredfd_real, hpfilteredfd_imag, true, true, 
-				dimensionX, dimensionY, Transforms.NORMALIZE_N);  
-		
-		displayReconstruction(); 
-	
-	}
-	
-	public void displayReconstruction() {
-		
-		int idx = realButton.isSelected() ? 0 : 1; 
-		double[] hfdisplay = hfCheckBox.isSelected() ? hpfiltered[idx] : zero; 
-		double[] mfdisplay = mfCheckBox.isSelected() ? bandfiltered[idx] : zero; 
-		double[] lfdisplay = (lfCheckBox.isSelected() || dcCheckBox.isSelected()) ? lpfiltered[idx] : zero;
-		
-		if( absvalCheckBox.isSelected() ) {
-			
-			hfdisplay = ArrayMath.abs(hfdisplay); 
-			mfdisplay = ArrayMath.abs(mfdisplay); 
-			lfdisplay = ArrayMath.abs(lfdisplay); 
-			
-		}
-		
-		spatialDisplayPanel.display( hfdisplay, mfdisplay, lfdisplay);
-		saveStateToModel();
-	}
-	
-	public double[] getlpfilter( boolean subtractDC ) {
-		
-		//low frequencies 
-		double[][] array = new double[dimensionY][dimensionX]; 
-		Apertures.setFilledAperture(array, dimensionX, dimensionY, true, 0, 0, innerRadius, 1); 
-		
-		if( subtractDC ) {
-			
-			array[dimensionY/2-1][dimensionX/2] = 0; 
-		}
-		
-		return ArrayUtilities.flatten(array);
-	}
-	
-	public double[] getmidfilter() {
-		
-		//low frequencies 
-		double[][] array = new double[dimensionY][dimensionX]; 
-		Apertures.setFilledAperture(array, dimensionX, dimensionY, true, 0, 0, outerRadius, 1); 
-		return ArrayUtilities.flatten(array);
-	}
+        var original = new JPanel(new GridLayout(1, 2, 4, 0));
+        original.setBorder(BorderFactory.createTitledBorder("Original"));
+        original.add(originalPart("Real", real, function.isZeroCentered()));
+        original.add(originalPart("Imaginary", imag, function.isZeroCentered()));
+        controls.add(original);
+        FrequencyDemoPanels.install(this, frequencyDisplayPanel, spatialDisplayPanel, controls);
 
-	public void parameterChanged(int index, String newValue) {
-
-		double newRadius = Double.parseDouble(newValue); 
-
-		switch( index ) { 
-
-		case INNER:
-
-			if( newRadius > 0 && newRadius < outerRadius )  {
-				innerRadius = newRadius; 
-				frequencyDisplayPanel.setInnerRadius(innerRadius); 
-				calculate(); 
-			}
-
-			break; 
-
-		case OUTER: 
-
-			if( newRadius > innerRadius ) {
-				outerRadius = newRadius; 
-				frequencyDisplayPanel.setOuterRadius(outerRadius); 
-				calculate();  
-			}
-
-			break; 
-
-		}
-
-	}
-
-    @Override
-    public void saveStateToModel() {
-        settings.innerRadius = innerRadius; settings.outerRadius = outerRadius;
-        settings.dc = dcCheckBox.isSelected(); settings.low = lfCheckBox.isSelected();
-        settings.mid = mfCheckBox.isSelected(); settings.high = hfCheckBox.isSelected();
-        settings.absolute = absvalCheckBox.isSelected(); settings.imaginary = imagButton.isSelected();
+        ActionListener show = e -> displayReconstruction();
+        realButton.addActionListener(show);
+        imagButton.addActionListener(show);
+        mfCheckBox.addActionListener(show);
+        hfCheckBox.addActionListener(show);
+        absvalCheckBox.addActionListener(show);
+        ActionListener low = e -> calculateLow(lfCheckBox.isSelected() ? getlpfilter(false) : null);
+        dcCheckBox.addActionListener(low);
+        lfCheckBox.addActionListener(low);
+        calculate();
     }
 
+    private JPanel originalPart(String name, double[] data, boolean centered) {
+        var part = new ImageDisplayPanel(new Dimension(102, 102));
+        part.setIndices(dimensionX, dimensionY, centered);
+        part.display(data);
+        var panel = new JPanel(new BorderLayout());
+        panel.add(part);
+        panel.add(new JLabel(name, JLabel.CENTER), BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private ParameterEditor cutoff(JPanel panel, String name, int index, double value) {
+        // Live edits and committed spinner values must use the same strict ordering.
+        var model = new SpinnerNumberModel(value, 0, 10000, 1) {
+            @Override public Double getMinimum() { return Math.nextUp(index == INNER ? 0.0 : innerRadius); }
+            @Override public Double getMaximum() { return index == INNER ? Math.nextDown(outerRadius) : 10000.0; }
+        };
+        var label = new JLabel(name);
+        var editor = new ParameterEditor(5, model, index, this);
+        editor.setLabel(label);
+        panel.add(label);
+        panel.add(editor);
+        return editor;
+    }
+
+    public void calculate() {
+        double[] low = getlpfilter(false);
+        double[] outer = getmidfilter();
+        bandfiltered = filtered(ArrayMath.subtract(outer, low));
+        for (int i = 0; i < outer.length; i++) outer[i] = 1 - outer[i];
+        hpfiltered = filtered(outer);
+        calculateLow(low);
+    }
+
+    // DC and the low band share one color. Toggling either leaves the other two transforms intact.
+    private void calculateLow(double[] low) {
+        if (lfCheckBox.isSelected()) {
+            low[dc] = dcCheckBox.isSelected() ? 1 : 0;
+            lpfiltered = filtered(low);
+        } else if (dcCheckBox.isSelected()) {
+            // DC alone is the mean of each channel at every pixel.
+            lpfiltered = new double[][] {ArrayUtilities.constant(zero.length, fdreal[dc] / zero.length),
+                    ArrayUtilities.constant(zero.length, fdimag[dc] / zero.length)};
+        } else {
+            lpfiltered = new double[][] {zero, zero};
+        }
+        displayReconstruction();
+    }
+
+    private double[][] filtered(double[] mask) {
+        return Transforms.computeFFT2D(ArrayMath.modulate(mask, fdreal), ArrayMath.modulate(mask, fdimag),
+                true, true, dimensionX, dimensionY, Transforms.NORMALIZE_N);
+    }
+
+    private double[] channel(boolean enabled, double[] data) {
+        if (!enabled) return zero;
+        return absvalCheckBox.isSelected() ? ArrayMath.abs(data) : data;
+    }
+
+    public void displayReconstruction() {
+        int idx = realButton.isSelected() ? 0 : 1;
+        spatialDisplayPanel.display(channel(hfCheckBox.isSelected(), hpfiltered[idx]),
+                channel(mfCheckBox.isSelected(), bandfiltered[idx]),
+                channel(lfCheckBox.isSelected() || dcCheckBox.isSelected(), lpfiltered[idx]));
+        saveStateToModel();
+    }
+
+    private double[] disk(double radius) {
+        double[][] array = new double[dimensionY][dimensionX];
+        Apertures.setFilledAperture(array, dimensionX, dimensionY, true, 0, 0, radius, 1);
+        return ArrayUtilities.flatten(array);
+    }
+
+    public double[] getlpfilter(boolean subtractDC) {
+        double[] low = disk(innerRadius);
+        if (subtractDC) low[dc] = 0;
+        return low;
+    }
+
+    public double[] getmidfilter() {
+        return disk(outerRadius);
+    }
+
+    @Override public void parameterChanged(int index, String newValue) {
+        double radius = Double.parseDouble(newValue);
+        if (index == INNER && radius > 0 && radius < outerRadius && radius != innerRadius) {
+            innerRadius = radius;
+            frequencyDisplayPanel.setInnerRadius(innerRadius);
+        } else if (index == OUTER && radius > innerRadius && radius <= 10000 && radius != outerRadius) {
+            outerRadius = radius;
+            frequencyDisplayPanel.setOuterRadius(outerRadius);
+        } else return;
+        calculate();
+    }
+
+    @Override public void saveStateToModel() {
+        settings.innerRadius = innerRadius;
+        settings.outerRadius = outerRadius;
+        settings.dc = dcCheckBox.isSelected();
+        settings.low = lfCheckBox.isSelected();
+        settings.mid = mfCheckBox.isSelected();
+        settings.high = hfCheckBox.isSelected();
+        settings.absolute = absvalCheckBox.isSelected();
+        settings.imaginary = imagButton.isSelected();
+    }
 }

@@ -21,7 +21,7 @@ public abstract class AnalyticFunctionEditorPanel extends JPanel implements Para
 	public static final int ROWS = 3;
 	public static final int COLS = 6;
 
-	AnalyticFunctionTerm1D currentFunction; 
+	AnalyticFunctionTerm1D currentFunction;
 
 	public AnalyticFunctionEditorPanel() {
 
@@ -34,25 +34,31 @@ public abstract class AnalyticFunctionEditorPanel extends JPanel implements Para
 		setFunction( currentFunction ); 
 	}
 
-	public void setFunction( AnalyticFunctionTerm1D currentFunction ) {
+	public void setFunction(AnalyticFunctionTerm1D function) {
+		setFunction(function, function.getTypeModel().getParamNames(), function.getSpinnerModels(), false);
+	}
 
-		removeAll(); 
-		this.currentFunction = currentFunction; 			
-		String[] labels = currentFunction.getTypeModel().getParamNames();
-		SpinnerNumberModel[] spinnerModels = currentFunction.getSpinnerModels();
+	/** A filter uses one row per parameter in the side column. */
+	protected void setFunction(AnalyticFunctionTerm1D function, String[] labels, SpinnerNumberModel[] spinnerModels,
+			boolean singleColumn) {
+		removeAll();
+		this.currentFunction = function;
 		int numPairs = labels.length;
 		ParameterEditor[] textFields = new ParameterEditor[numPairs];
 
 		for (int i = 0; i < numPairs; i++) {
-			JLabel l = new JLabel(labels[i]+": ", JLabel.TRAILING);
+			JLabel l = new JLabel(singleColumn ? labels[i] : labels[i]+": ", JLabel.TRAILING);
 			add(l);
 			SpinnerNumberModel model = spinnerModels[i];
-			textFields[i] = new ParameterEditor( 3, model, i, this ); //3 columns 
+			textFields[i] = new ParameterEditor(singleColumn ? 5 : 3, model, i, this);
+			if (singleColumn) textFields[i].restoreInvalidOnEnter();
 			textFields[i].setLabel(l);
 			add(textFields[i]);
 		}
 
-		int numBlank = ROWS*COLS - 2*numPairs;
+		int rows = singleColumn ? numPairs : ROWS;
+		int cols = singleColumn ? 2 : COLS;
+		int numBlank = rows * cols - 2*numPairs;
 
 		for (int i = 0; i < numBlank; i++) {
 
@@ -60,7 +66,7 @@ public abstract class AnalyticFunctionEditorPanel extends JPanel implements Para
 		}
 
 		SpringUtilities.makeCompactGrid(this,
-				ROWS, COLS, 		//rows, cols
+				rows, cols,
 				H_SPACE, V_SPACE,        //initX, initY
 				H_SPACE, V_SPACE);       //xPad, yPad
 

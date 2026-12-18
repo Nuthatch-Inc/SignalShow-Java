@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 06:04 Pacific December 18 the weekly allowance had
-66% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 06:16 Pacific December 18 the weekly allowance had
+65% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -85,9 +85,13 @@ the demo keeps the last frequency at its original strength.
 passed with 2,443 tests and ten packaged checks. Existing bare 1.234 in
 a German text file still means 1234. New TXT exports encode the decimal
 as 1.2340. Reopening project files preserves the original bits.
-The inventory covers 189 of 191 scenarios and all 135 numerical entries
-within the stated scopes. Next check the position of DC in the frequency
-demo, the cutoff circles and reconstruction at small window sizes.
+[Frequency displays and controls](docs/audit/evidence/2026-12-18-frequency-displays.md)
+passed with 2,463 tests and eleven packaged desktop exercises. DC is
+independent of the low band on odd images. The ideal control names its
+half-width and a Gaussian scale must be positive.
+The inventory covers 191 of 193 scenarios and all 135 numerical entries
+within the stated scopes. Next compare Histogram standard deviation
+with Chirplet and test signs at Sinc zeros in both origins.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then

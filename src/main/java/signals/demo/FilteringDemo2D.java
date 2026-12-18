@@ -1,13 +1,11 @@
 package signals.demo;
 
-import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
@@ -42,9 +40,7 @@ public class FilteringDemo2D extends FilteringDemo {
 		
 		transform = Transforms.fft2D(input, false, Transforms.NORMALIZE_ROOT_N); 
 		
-		logMagnitudeTransform = ArrayMath.log10(ArrayMath.magnitude(transform.getReal(), transform.getImaginary()));
-		logMagnitudeTransform = ArrayMath.subtract(logMagnitudeTransform, ArrayMath.min(logMagnitudeTransform)); 
-		logMagnitudeTransform = ArrayMath.scale(logMagnitudeTransform, 1.0/ArrayMath.max(logMagnitudeTransform)); 
+		logMagnitudeTransform = spectrumBrightness(transform);
 		
 		dimensionX = ((Function2D)input).getDimensionX();
 		dimensionY = ((Function2D)input).getDimensionY();
@@ -88,26 +84,36 @@ public class FilteringDemo2D extends FilteringDemo {
 
 		partPanel = new JPanel(); 
 		partPanel.setBorder(BorderFactory.createTitledBorder("Output Display")); 
-		partPanel.setLayout( new BoxLayout( partPanel, BoxLayout.PAGE_AXIS )); 
+		partPanel.setLayout(new GridLayout(2, 2, 4, 0));
 		partPanel.add( realButton ); 
 		partPanel.add( imagButton ); 
 		partPanel.add( magButton ); 
 		partPanel.add( phaseButton ); 
 		
-		editorPanel.add( partPanel ); 
-		editorPanel.setLayout(new GridLayout(2,2)); 
-		add( editorPanel, BorderLayout.SOUTH ); 
-		
-		JPanel contentPanel = new JPanel(); 
-		contentPanel.add( frequencyPanel );
-		contentPanel.add( spatialPanel ); 
-		add( contentPanel, BorderLayout.CENTER ); 
+		editorPanel.add(partPanel);
+		FrequencyDemoPanels.install(this, frequencyPanel, spatialPanel, editorPanel);
 		initializeFilter();
 		calculate(); 
 		display();
 		
 	}
 	
+	private static double[] spectrumBrightness(Function transform) {
+		double[] magnitude = ArrayMath.magnitude(transform.getReal(), transform.getImaginary());
+		double[] brightness = ArrayMath.log10(magnitude);
+		double min = ArrayMath.min(brightness);
+		double range = 0;
+		for (double level : brightness) range = Math.max(range, level - min);
+		// A single impulse has a flat, nonzero spectrum. Expanding roundoff
+		// to the full color range invents structure in this preview.
+		if (range <= 64 * Math.ulp(1.0)) {
+			java.util.Arrays.fill(brightness, magnitude[0] == 0 ? 0 : 1);
+		} else {
+			for (int i = 0; i < brightness.length; i++) brightness[i] = (brightness[i] - min) / range;
+		}
+		return brightness;
+	}
+
 	@Override
 	public void calculate() {
 

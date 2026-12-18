@@ -10,123 +10,90 @@ import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
 
+/** Color the sampled spectrum by distance in bins from its DC sample. */
 @SuppressWarnings("serial")
 public class ImageRadiusDisplayPanel extends InteractiveImageGraphic {
+    private static final Color HIGH = new Color(255, 0, 0, 50);
+    private static final Color MID = new Color(0, 255, 0, 50);
+    private static final Color LOW = new Color(0, 0, 255, 50);
 
-	Shape innerRadiusShape, outerRadiusShape; 
-	Area lowFrequencyRegion, midFrequencyRegion, highFrequencyRegion; 
-	double innerRadius, outerRadius; 
-	boolean dirty; 
-	
-	Color highFrequencyColor, midFrequencyColor, lowFrequencyColor; 
-	
-	public ImageRadiusDisplayPanel(Dimension displayDimension) {
-		super(displayDimension);
-		lowFrequencyColor = new Color( 0, 0, 255, 50 ); 
-		midFrequencyColor = new Color( 0, 255, 0, 50 ); 
-		highFrequencyColor = new Color( 255, 0, 0, 50 ); 
-	}
-	
-	public double getOuterRadius() {
-		return outerRadius;
-	}
+    private Shape innerRadiusShape, outerRadiusShape;
+    private Area lowFrequencyRegion, midFrequencyRegion, highFrequencyRegion;
+    private Rectangle2D footprint;
+    private double innerRadius, outerRadius;
+    private boolean dirty = true;
 
-	public void setOuterRadius(double outerRadius) {
-		this.outerRadius = outerRadius;
-		dirty = true; 
-		repaint(); 
-	}
+    public ImageRadiusDisplayPanel(Dimension displayDimension) {
+        super(displayDimension);
+    }
 
-	public void createImageAxesPanel() {
-		
-		imageAxesPanel = new RadiusImageAxesPanel();
-	}
-	
+    public double getOuterRadius() { return outerRadius; }
+    public double getInnerRadius() { return innerRadius; }
 
-	public double getInnerRadius() {
-		return innerRadius;
-	}
+    public void setOuterRadius(double outerRadius) {
+        this.outerRadius = outerRadius;
+        setDirty();
+        repaint();
+    }
 
-	public void setInnerRadius(double innerRadius) {
-		this.innerRadius = innerRadius;
-		dirty = true; 
-		repaint(); 
-	}
+    public void setInnerRadius(double innerRadius) {
+        this.innerRadius = innerRadius;
+        setDirty();
+        repaint();
+    }
 
-	public class RadiusImageAxesPanel extends ImageAxesPanel {
-		
-		
-		public void paintComponent(Graphics g) {
+    @Override public void setDirty() { dirty = true; }
+    @Override protected void previewSizeChanged() { setDirty(); }
 
-			super.paintComponent(g);
-			drawRadii( (Graphics2D)g );  
+    @Override public void createImageAxesPanel() {
+        imageAxesPanel = new RadiusImageAxesPanel();
+    }
 
-		}
-		
-		/**
-		 * draw the stroke 
-		 * @param g2
-		 */
-		public void drawRadii( Graphics2D g2 ) {
-			
-			if( dirty ) {
-				
-				createRadii(); 
-			}
-			
-			g2.setRenderingHint( RenderingHints.KEY_ANTIALIASING, 
-					RenderingHints.VALUE_ANTIALIAS_ON );
+    private Shape ring(double radius) {
+        // The grid reports pixel indices. Filled Java2D shapes use pixel edges.
+        return new Ellipse2D.Double(sampleGrid.pixelX(-radius) + .5, sampleGrid.pixelY(radius) + .5,
+                2 * radius * sampleGrid.xScale(), 2 * radius * sampleGrid.yScale());
+    }
 
-			g2.setColor( highFrequencyColor ); 
-			g2.fill(highFrequencyRegion); 
-			g2.setColor( midFrequencyColor ); 
-			g2.fill(midFrequencyRegion); 
-			g2.setColor( lowFrequencyColor ); 
-			g2.fill(lowFrequencyRegion); 
-			
-			g2.setColor( Color.darkGray );
-			g2.draw( innerRadiusShape );
-			g2.draw( outerRadiusShape );
+    public class RadiusImageAxesPanel extends ImageAxesPanel {
+        @Override public void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (sampleGrid == null) return;
+            var overlay = (Graphics2D) g.create();
+            try {
+                drawRadii(overlay);
+            } finally {
+                overlay.dispose();
+            }
+        }
 
-			
-			
-		}
+        public void drawRadii(Graphics2D g) {
+            if (dirty) createRadii();
+            g.clip(footprint);
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(HIGH);
+            g.fill(highFrequencyRegion);
+            g.setColor(MID);
+            g.fill(midFrequencyRegion);
+            g.setColor(LOW);
+            g.fill(lowFrequencyRegion);
+            g.setColor(Color.darkGray);
+            g.draw(innerRadiusShape);
+            g.draw(outerRadiusShape);
+        }
 
-		
-		public void createRadii() { 
-
-			int centerX = 0;
-			int centerY = 0; 
-			if( zeroCentered ) {
-				
-				centerX += dimension/2; 
-				centerY += dimension/2;
-			}
-			
-			double cornerX = mathToPlotX(centerX - innerRadius); 
-			double cornerY = mathToPlotX(centerY - innerRadius); 
-			double width = mathToPlotX(2*innerRadius); 
-			double height = mathToPlotX(2*innerRadius); 
-			innerRadiusShape = new Ellipse2D.Double( cornerX, cornerY, width , height ); 
-			
-			cornerX = mathToPlotX(centerX - outerRadius);
-			cornerY = mathToPlotX(centerY - outerRadius); 
-			width = mathToPlotX(2*outerRadius); 
-			height = mathToPlotX(2*outerRadius); 
-			outerRadiusShape = new Ellipse2D.Double( cornerX, cornerY, width , height ); 
-			
-			Shape rectangle = new Rectangle2D.Double( 0, 0, dimension, dimension ); 
-		
-			lowFrequencyRegion  = new Area( innerRadiusShape ); 
-			midFrequencyRegion = new Area( outerRadiusShape ); 
-			highFrequencyRegion = new Area( rectangle ); 
-			
-			highFrequencyRegion.subtract(midFrequencyRegion); 
-			midFrequencyRegion.subtract( lowFrequencyRegion ); 
-
-		}
-
-
-	}
-
+        public void createRadii() {
+            innerRadiusShape = ring(innerRadius);
+            outerRadiusShape = ring(outerRadius);
+            double width = sampleGrid.columns() * sampleGrid.xScale();
+            double height = sampleGrid.rows() * sampleGrid.yScale();
+            footprint = new Rectangle2D.Double(sampleGrid.left(), sampleGrid.bottom() - height, width, height);
+            lowFrequencyRegion = new Area(innerRadiusShape);
+            midFrequencyRegion = new Area(outerRadiusShape);
+            highFrequencyRegion = new Area(footprint);
+            highFrequencyRegion.subtract(midFrequencyRegion);
+            midFrequencyRegion.subtract(lowFrequencyRegion);
+            dirty = false;
+        }
+    }
 }

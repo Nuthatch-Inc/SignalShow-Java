@@ -120,6 +120,36 @@ class FrequencyDemoWorkflowTest {
         });
     }
 
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void aGaussianBandCannotHaveZeroScale(boolean twoD) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            double[] samples = new double[64];
+            samples[0] = 1;
+            FilteringDemo demo = twoD
+                    ? new FilteringDemo2D(FunctionFactory.createFunction2D(samples, new double[64], true, "Plane", 8, 8))
+                    : new FilteringDemo1D(FunctionFactory.createFunction1D(samples, new double[64], true, "Curve"));
+            click(demo, "bpFilterButton");
+            click(demo, "gaussianFilterButton");
+            var params = (JPanel)field(demo, "filterParamPanel");
+            ((ParameterEditor)params.getComponent(5)).setNumber(2);
+            var scale = (ParameterEditor)params.getComponent(7);
+            scale.setNumber(0);
+            Function mask = (Function)field(demo, "filter");
+            for (double value : mask.getReal()) assertTrue(Double.isFinite(value), "Gaussian gain");
+            assertEquals(1., scale.getValue());
+            assertNull(scale.getPreviousValue());
+            assertEquals("Band scale", scale.getAccessibleContext().getAccessibleName());
+            click(demo, "idealFilterButton");
+            var width = (ParameterEditor)params.getComponent(7);
+            assertEquals("Band width", width.getAccessibleContext().getAccessibleName());
+            click(demo, "lpFilterButton");
+            width = (ParameterEditor)params.getComponent(5);
+            assertEquals("Half-width", width.getAccessibleContext().getAccessibleName());
+            width.setNumber(0);
+            assertEquals(32., width.getValue());
+        });
+    }
+
     static Stream<Arguments> bandFilters() {
         return Stream.of(false, true).flatMap(centered ->
             Stream.of(false, true).map(gaussian -> Arguments.of(centered, gaussian)));

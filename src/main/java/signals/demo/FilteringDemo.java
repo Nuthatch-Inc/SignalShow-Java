@@ -1,6 +1,7 @@
 package signals.demo;
 
 import java.awt.BorderLayout;
+import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -112,10 +113,13 @@ public abstract class FilteringDemo extends JPanel implements Savable {
 		filterParamPanel = new FilterParamPanel(); 
 		filterParamPanel.setBorder(BorderFactory.createTitledBorder("Filter Parameters")); 
 		
-		editorPanel = new JPanel(); 
-		editorPanel.add( filterTypePanel ); 
-		editorPanel.add( filterShapePanel ); 
-		editorPanel.add( filterParamPanel ); 
+		var choices = new JPanel(new GridLayout(1, 2, 4, 0));
+		choices.add(filterTypePanel);
+		choices.add(filterShapePanel);
+		editorPanel = new JPanel();
+		editorPanel.setLayout(new BoxLayout(editorPanel, BoxLayout.PAGE_AXIS));
+		editorPanel.add(choices);
+		editorPanel.add(filterParamPanel);
 			
 	}
 	
@@ -127,6 +131,28 @@ public abstract class FilteringDemo extends JPanel implements Savable {
 	public abstract void display(); 
 	
 	public class FilterParamPanel extends AnalyticFunctionEditorPanel {
+		@Override public void setFunction(AnalyticFunctionTerm1D function) {
+			boolean gaussian = gaussianFilterButton.isSelected();
+			boolean bands = bpFilterButton.isSelected() || brFilterButton.isSelected();
+			var models = function.getSpinnerModels();
+			String[] labels;
+			if (bands) {
+				labels = gaussian
+						? new String[]{"Amplitude", "Center", "Peak offset", "Band scale", "Exponent"}
+						: new String[]{"Amplitude", "Center", "Peak offset", "Band width"};
+				// A Gaussian divides by its scale. The ideal band compares
+				// distances directly, so a zero-width slit is well defined.
+				if (gaussian) models[3].setMinimum(Double.MIN_VALUE);
+			} else {
+				labels = gaussian
+						? new String[]{"Amplitude", "Center", "Scale", "Exponent"}
+						: new String[]{"Amplitude", "Center", "Half-width"};
+			}
+			// Match the existing positive width check before committing the edit.
+			models[function.getWidthIndex()].setMinimum(Double.MIN_VALUE);
+			setFunction(function, labels, models, true);
+		}
+
 
 		@Override
 		public void parameterChanged() {

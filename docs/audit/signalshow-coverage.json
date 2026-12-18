@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified portable component exports, cancelled image pairs and faster project transfers. Next verify 2D frequency locations, flat spectra and narrow layouts.",
+    "state": "Verified DC on odd images, cutoff controls, real and imaginary reconstruction, filter settings and compact views. Next check histogram statistics and Sinc signs.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 06:04 Pacific, 66% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 06:16 Pacific, 65% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3358,7 +3358,8 @@
       "evidence": [
         "demos-2026-10-13",
         "filter-demonstrations-2026-12-18",
-        "sampling-boundaries-2026-12-18"
+        "sampling-boundaries-2026-12-18",
+        "frequency-displays-2026-12-18"
       ],
       "summary": "Convolution, frequency filtering and frequency-location views open and respond to bounded controls at 64×32. Shared animation timer cleanup fixed and verified separately from numerical accuracy.",
       "environment": "macOS arm64/JDK25; 495-test package",
@@ -4142,7 +4143,8 @@
         "band-filter-2026-10-13",
         "demo-settings-2026-10-13",
         "filter-demonstrations-2026-12-18",
-        "sampling-boundaries-2026-12-18"
+        "sampling-boundaries-2026-12-18",
+        "frequency-displays-2026-12-18"
       ],
       "environment": "macOS arm64/JDK25",
       "reviewedOn": "2026-12-18"
@@ -4186,7 +4188,8 @@
       "evidence": [
         "frequency-2026-10-13",
         "filter-demonstrations-2026-12-18",
-        "sampling-boundaries-2026-12-18"
+        "sampling-boundaries-2026-12-18",
+        "frequency-displays-2026-12-18"
       ],
       "environment": "macOS arm64/JDK 25; final 539-test package",
       "reviewedOn": "2026-12-18"
@@ -4224,10 +4227,11 @@
       "scope": "Centered/uncentered 32×16 complex images in Swing; uncentered 256×256 native cosine. 1D, Windows and reopening are separate scope.",
       "summary": "Four EDT workflows verify known-mode results and controls; native 256-square cosine exercises nine filter/channel states with expected output scales and patterns.",
       "evidence": [
-        "band-filter-2026-10-13"
+        "band-filter-2026-10-13",
+        "frequency-displays-2026-12-18"
       ],
       "environment": "macOS arm64/JDK 25, native CUA and Swing EDT; 553-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-sampling",
@@ -6838,7 +6842,8 @@
       "environment": "M4 Pro, JDK 25, 800 by 600 and 1230 by 810 with isolated Swing homes.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "sampling-boundaries-2026-12-18"
+        "sampling-boundaries-2026-12-18",
+        "frequency-displays-2026-12-18"
       ]
     },
     {
@@ -6877,6 +6882,46 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "file-fidelity-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-odd-dc-display",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Separate an image average from a low-frequency tone",
+      "steps": [
+        "Select DC on a 9 by 7 image. Turn off Low, Mid and High.",
+        "Switch between the real and imaginary parts. Compare with Low alone.",
+        "Change the radii, leave and reopen the demonstration."
+      ],
+      "expected": "DC retains 2 − 0.25i and Low alone keeps the first vertical frequency without the mean. Circles follow the fitted image.",
+      "scope": "Both origin choices, one-row and one-column panels and overlays on three image shapes.",
+      "summary": "Verified both reconstructed channels and fitted guides. Low and mid cutoffs can no longer silently disagree with their fields.",
+      "environment": "M4 Pro, JDK 25, isolated 800 by 600 and 1230 by 810 desktop windows.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "frequency-displays-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-fit-filter-parameters",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Set a cutoff and read the reconstruction on a small screen",
+      "steps": [
+        "Set an ideal low-pass half-width of 2 on a 9 by 7 image.",
+        "Try a Gaussian band, edit its offset and scale, then choose the phase channel.",
+        "Widen the window and return to its original size."
+      ],
+      "expected": "The filter editor and both plots fit and the Gaussian denominator remains positive.",
+      "scope": "1D and 2D menus, 800 by 600 and 1230 by 810. Flat image, unit impulse and channel settings.",
+      "summary": "Verified all display controls, filter settings and both output channels. Flat spectra have a uniform preview.",
+      "environment": "M4 Pro, JDK 25, isolated 800 by 600 and 1230 by 810 desktop windows.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "frequency-displays-2026-12-18"
       ]
     }
   ],
@@ -9660,6 +9705,19 @@
         "src/test/java/signals/gui/ExportOptionsTest.java",
         "src/test/java/signals/io/TextImportTest.java",
         "src/test/java/signals/core/ProjectSampleStreamTest.java"
+      ]
+    },
+    "frequency-displays-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, isolated 800 by 600 and 1230 by 810 desktop windows.",
+      "summary": "Isolated DC, selected individual low bands on both origins and measured the cost of toggling them. Checked the images, fitted circles and filter parameters. The desktop test also recovered a real 95-point curve.",
+      "limits": "Generated inputs, Swing actions and rendered pixels. The overlay display uses the current Mac layout.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-frequency-displays.md",
+        "scripts/FrequencyImagesDesktopCheck.java",
+        "src/test/java/signals/demo/FrequencyImageWorkflowTest.java",
+        "src/test/java/signals/core/FrequencyDemoWorkflowTest.java",
+        "src/test/java/signals/core/MathExtremaTest.java"
       ]
     }
   },

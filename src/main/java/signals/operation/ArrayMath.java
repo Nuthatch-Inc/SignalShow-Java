@@ -43,28 +43,16 @@ public class ArrayMath {
 	}
 
 	public static double min(double[] array) {
-
-		double min = Double.MAX_VALUE;
-
-		for (int i = 0; i < array.length; i++) {
-
-			if (array[i] < min)
-				min = array[i];
-		}
-
+		if (array.length == 0) return Double.NaN;
+		double min = array[0];
+		for (int i = 1; i < array.length; i++) min = Math.min(min, array[i]);
 		return min;
 	}
 
 	public static double max(double[] array) {
-
-		double max = Double.MIN_VALUE;
-
-		for (int i = 0; i < array.length; i++) {
-
-			if (array[i] > max)
-				max = array[i];
-		}
-
+		if (array.length == 0) return Double.NaN;
+		double max = array[0];
+		for (int i = 1; i < array.length; i++) max = Math.max(max, array[i]);
 		return max;
 	}
 
