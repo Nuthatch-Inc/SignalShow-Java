@@ -4,6 +4,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.lang.ref.SoftReference;
 import java.util.Objects;
+import java.util.List;
 
 import signals.gui.ThumbnailGraphic;
 import signals.gui.ThumbnailProducer;
@@ -78,9 +79,22 @@ public abstract class Function implements ThumbnailProducer, Showable, FunctionP
 	}
 
 	
-	public Function getFunction() {
-		
-		return this;
+	/** A channel can stay empty, or contain an expression under construction. */
+	public interface Part {
+		CombineTermsRule getCombineTermsRule();
+		List<?> getTermsList();
+
+		default String problem() {
+			return getCombineTermsRule().problem(getTermsList().size());
+		}
+	}
+
+	public abstract Part getPartA();
+	public abstract Part getPartB();
+
+	/** Keep the editable definition in the library, withholding unfinished samples. */
+	@Override public Function getFunction() {
+		return getPartA().problem() == null && getPartB().problem() == null ? this : null;
 	}
 
 	public void freeMemory() {
@@ -272,7 +286,7 @@ public abstract class Function implements ThumbnailProducer, Showable, FunctionP
 	 */
 	public void paintSmallGraphic( Graphics2D g ) {
 		
-		thumbnailGraphic.paintSmallGraphic(g);
+		if (getFunction() != null) thumbnailGraphic.paintSmallGraphic(g);
 	}
 	
 	/**
@@ -281,12 +295,12 @@ public abstract class Function implements ThumbnailProducer, Showable, FunctionP
 	 */
 	public void paintLargeGraphic( Graphics2D g ) {
 		
-		thumbnailGraphic.paintLargeGraphic(g);
+		if (getFunction() != null) thumbnailGraphic.paintLargeGraphic(g);
 	}
 	
 	public void paintGraphic( Graphics2D g, int w, int h ) {
 		
-		thumbnailGraphic.paintGraphic(g, w, h);
+		if (getFunction() != null) thumbnailGraphic.paintGraphic(g, w, h);
 	}	
 	
 	public Dimension getLargeThumbailSize() {
@@ -320,4 +334,3 @@ public abstract class Function implements ThumbnailProducer, Showable, FunctionP
 		this.customEquation = customEquation;
 	}
 }
-

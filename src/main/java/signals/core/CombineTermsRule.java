@@ -42,6 +42,12 @@ public class CombineTermsRule {
 	protected int[] postfix_rule;
 
 	protected int postfix_rule_length;
+	private final ExpressionSyntax syntax;
+
+	String problem(int supplied) {
+		if (syntax.problem() != null) return syntax.problem();
+		return syntax.complete(supplied) ? null : "The number of terms does not match the expression.";
+	}
 
 	public static CombineTermsRule getDefaultRule() {
 
@@ -52,6 +58,8 @@ public class CombineTermsRule {
 	public CombineTermsRule( int[] infix ) {
 
 		infix_rule = infix;
+		syntax = ExpressionSyntax.inspect(infix, null);
+		if (syntax.problem() != null) return;
 
 		//use Dijkstra's double priority algorithm to convert from
 		//infix notation to postfix notation

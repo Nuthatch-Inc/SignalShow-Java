@@ -13,6 +13,7 @@ import javax.swing.border.Border;
 import javax.swing.table.TableCellRenderer;
 
 import signals.core.Core;
+import signals.core.Function;
 import signals.core.Function1D;
 
 /**
@@ -51,8 +52,15 @@ public class ThumbnailListRenderer extends JPanel implements ListCellRenderer, T
 	//	thumbnailProducer.paintSmallGraphic((Graphics2D)g);
 		Dimension d = getPreferredSize(); 
 	
-		if (thumbnailProducer != null)
-			thumbnailProducer.paintGraphic((Graphics2D)g, d.width, d.height );
+		if (incomplete()) {
+			String text = "Incomplete";
+			var metrics = g.getFontMetrics();
+			g.setColor(getForeground());
+			g.drawString(text, Math.max(5, (getWidth() - metrics.stringWidth(text)) / 2),
+					(getHeight() + metrics.getAscent() - metrics.getDescent()) / 2);
+		} else if (thumbnailProducer != null) {
+			thumbnailProducer.paintGraphic((Graphics2D)g, d.width, d.height);
+		}
 
 	} 
 	
@@ -135,11 +143,15 @@ public class ThumbnailListRenderer extends JPanel implements ListCellRenderer, T
 
 	} 
 
+	private boolean incomplete() {
+		return thumbnailProducer instanceof Function signal && signal.getFunction() == null;
+	}
+
 	private void describe(int index) {
 		// The same renderer serves every row. Reset both values each time.
 		String name = thumbnailProducer.getCompactDescriptor();
 		getAccessibleContext().setAccessibleName((index + 1) + ", " +
-				(name == null || name.isBlank() ? "Untitled" : name));
+				(name == null || name.isBlank() ? "Untitled" : name) + (incomplete() ? ", incomplete" : ""));
 		String description = thumbnailProducer.getLongDescriptor();
 		setToolTipText(description == null || description.isBlank() ? null : description);
 	}

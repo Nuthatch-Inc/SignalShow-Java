@@ -32,7 +32,8 @@ public class SaveFunctionAction extends AbstractAction {
 		Function result = producer.getFunction();
 		if (result == null) {
 			JOptionPane.showMessageDialog(Core.getFrame(),
-					"Complete the calculation before exporting its samples.",
+					selected instanceof Function ? "Finish editing the signal before exporting its samples."
+							: "Complete the calculation before exporting its samples.",
 					"Cannot Export Samples", JOptionPane.INFORMATION_MESSAGE);
 		}
 		return result;

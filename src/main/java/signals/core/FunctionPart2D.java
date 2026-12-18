@@ -6,12 +6,12 @@ package signals.core;
 import java.util.ArrayList;
 
 /**
- * A sum of 1D function terms that represents a real part, imaginary part, 
- * magnitude, or phase component of a 1D Function
+ * A combination of 2D terms that represents a real part, imaginary part,
+ * magnitude, or phase component of a 2D Function
  * @author Juliet
  * 
  */
-public class FunctionPart2D {
+public class FunctionPart2D implements Function.Part {
 
 	//	generating functions for each term
 	ArrayList<FunctionTerm2D> termsList; 
@@ -73,4 +73,3 @@ public class FunctionPart2D {
 	}
 	
 }
-

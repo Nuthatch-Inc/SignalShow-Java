@@ -24,11 +24,50 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
         runIsolated(() -> {
             Core.get().launchMainGUI();
             Core.getIOOptions().setCurrentDirectory(home.toFile());
+            repairSignals();
             inspectViews();
             calculations();
             sampledProfile();
             importTiff();
         });
+    }
+
+    static void repairSignals() {
+        var library = Core.getFunctionList();
+        for (boolean image : new boolean[]{false,true}) {
+            double[] a = new double[image ? W * H : W], b = new double[a.length];
+            Arrays.fill(a, 3);
+            Arrays.fill(b, 4);
+            var source = image ? FunctionFactory.createFunction2D(a,b,true,"image",W,H)
+                    : FunctionFactory.createFunction1D(a,b,true,"signal");
+            var menu = action(image ? "New 2D Mathematical System" : "New 1D Mathematical System");
+            Core.addToMainList(source);
+            check(menu.isEnabled(),"available input");
+            click("Edit Imaginary Part");
+            var list = find(Core.getGUI().getContent(),signals.gui.HorizontalThumbnailList.class);
+            list.setSelected(0);
+            click("Open Parenthesis");
+            check(!menu.isEnabled() && source.getFunction()==null,"withhold incomplete input");
+            check(!control(Core.getFrame(),"Plot").isEnabled() && !control(Core.getFrame(),"FFT").isEnabled(),
+                    "no preview of an incomplete signal");
+            checkBlockedExports();
+            click("Edit Real Part");
+            check(!control(Core.getFrame(),"Histogram").isEnabled(),"unfinished other part");
+            click("Edit Imaginary Part");
+            list = find(Core.getGUI().getContent(),signals.gui.HorizontalThumbnailList.class);
+            list.setSelected(2);
+            click("Closed Parenthesis");
+            check(menu.isEnabled() && source.getFunction()==source,"restored input and menu");
+            click("FFT");
+            check(source.getShowState().equals("FFT"),"repaired transform view");
+            for(int i=0; i<a.length; i++) {
+                near(source.getReal()[i],3,"real");
+                near(source.getImaginary()[i],4,"imaginary");
+            }
+            Core.removeSelectedFromMainList();
+            check(library.getListSize()==0 && !menu.isEnabled(),"remove repaired signal");
+        }
+        System.out.println("PASS incomplete source in both editors, menu and export recovery, FFT and every complex sample");
     }
 
     // Read the actual displayed pixels, graph and status instead of creating a second view.

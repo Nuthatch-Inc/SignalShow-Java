@@ -229,33 +229,15 @@ public class CreateFunctionPart2DPanel extends JPanel implements GUIEventListene
 		setFunctionTerm2D( term2D );
 	}
 
-	/**
-	 * 
-	 * @return the functionPart1D that the user has created
-	 */
+	/** Only a genuinely empty part gets the standard zero term on reopening. */
 	public FunctionPart2D getFunctionPart2D() {
-
-		if( calculator.getFunctionTerm2DList().isEmpty() ) {
-
-			ArrayList<FunctionTerm2D> termsList = new ArrayList<FunctionTerm2D>();
-
-			ZeroFunctionTerm2D term = new ZeroFunctionTerm2D( null ); 
-			ZeroFunctionTerm2D term2D = (ZeroFunctionTerm2D) term.getDefaultInstance();
-			termsList.add( term2D );
-
-			int[] rule = {1};
-			CombineTermsRule combineRule = new CombineTermsRule( rule );
-			FunctionPart2D part = new FunctionPart2D( termsList, combineRule );
-			return part;
-		}
-
-
-		ArrayList<FunctionTerm2D> termsList = calculator.getFunctionTerm2DList();
 		int[] rule = calculator.getCodeList();
-		CombineTermsRule combineRule = new CombineTermsRule( rule );
-		FunctionPart2D part = new FunctionPart2D( termsList, combineRule );
-
-		return part;
+		var terms = calculator.getFunctionTerm2DList();
+		if (rule.length == 0) {
+			terms.add((ZeroFunctionTerm2D)new ZeroFunctionTerm2D(null).getDefaultInstance());
+			return new FunctionPart2D(terms, CombineTermsRule.getDefaultRule());
+		}
+		return new FunctionPart2D(terms, new CombineTermsRule(rule));
 	}
 
 	@Override

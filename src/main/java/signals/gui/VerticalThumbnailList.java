@@ -129,17 +129,17 @@ public class VerticalThumbnailList extends JList {
 		return newList; 
 	}
 
-	/** Count source signals without computing any operation results. */
+	/** Count complete source signals without computing any operation results. */
 	public int countSignals(Class<? extends Function> type) {
 		int count = 0;
 		for (int i = 0; i < model.size(); i++)
-			if (type.isInstance(model.get(i))) count++;
+			if (type.isInstance(model.get(i)) && ((Function)model.get(i)).getFunction() != null) count++;
 		return count;
 	}
 
 	private boolean isEligibleInput(Object item, FunctionProducer exclude, Class<?> type, Class<?> operationType) {
 		if (item == exclude) return false;
-		if (type.isInstance(item)) return true;
+		if (type.isInstance(item)) return ((Function)item).getFunction() != null;
 		if (!operationType.isInstance(item)) return false;
 		var candidate = (OperatorSystem) item;
 		return (exclude == null || !candidate.dependsOn(exclude)) && candidate.getFunction() != null;

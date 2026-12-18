@@ -218,6 +218,12 @@ public class GUI {
 
 	}
 
+	/** Source edits can change the usable inputs without changing the list size. */
+	public void refreshInputActions() {
+		setHasFunctions1D(functionList.countSignals(Function1D.class) > 0);
+		setHasFunctions2D(functionList.countSignals(Function2D.class) > 0);
+	}
+
 	private void configurePanels() {
 
 		// get screen resolution from the Java toolkit
@@ -229,13 +235,9 @@ public class GUI {
 		// Copies, profiles, demos and project loads all update this model. A
 		// selection change alone says nothing about the kinds of signals it holds.
 		functionList.getModel().addListDataListener(new ListDataListener() {
-			private void refresh() {
-				setHasFunctions1D(functionList.countSignals(Function1D.class) > 0);
-				setHasFunctions2D(functionList.countSignals(Function2D.class) > 0);
-			}
-			@Override public void intervalAdded(ListDataEvent e) { refresh(); }
-			@Override public void intervalRemoved(ListDataEvent e) { refresh(); }
-			@Override public void contentsChanged(ListDataEvent e) { refresh(); }
+			@Override public void intervalAdded(ListDataEvent e) { refreshInputActions(); }
+			@Override public void intervalRemoved(ListDataEvent e) { refreshInputActions(); }
+			@Override public void contentsChanged(ListDataEvent e) { refreshInputActions(); }
 		});
 		functionList.addListSelectionListener(event -> {
 			if (!event.getValueIsAdjusting()) refreshLibraryActions();

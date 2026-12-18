@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Checked grouped calculations, linked input repair and image correlation memory. Next check incomplete source signals and desktop image memory",
+    "state": "Checked source expression repair, including both channel editors, file actions and linked inputs. Next measure image thumbnails and desktop memory",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 01:44 Pacific, 86% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 01:55 Pacific, 86% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -6130,6 +6130,26 @@
       ],
       "environment": "Apple silicon Mac, JDK 25, offline Maven and packaged Swing in a disposable home.",
       "reviewedOn": "2026-12-18"
+    },
+    {
+      "id": "usage-repair-signal-expression",
+      "area": "usage",
+      "title": "Repair the only input without losing an unfinished group",
+      "priority": "P0",
+      "status": "checked",
+      "steps": [
+        "Put an unmatched parenthesis in a source signal, then switch channels.",
+        "Check menu, plots and export, then return to the first channel and close the group.",
+        "Delete the only term and insert a lone parenthesis. Leave the part and return."
+      ],
+      "expected": "No effect on previously saved work. Keep incomplete expressions editable and restore the signal after repair. An empty channel contributes zero.",
+      "scope": "1D and 2D source editor actions, stored links and both sample exports. Mac packaged menus and FFT.",
+      "summary": "The first six checks exposed an available signal despite invalid grouping. All nine regressions passed. An editable group remains in the channel until corrected.",
+      "evidence": [
+        "source-expressions-2026-12-18"
+      ],
+      "environment": "macOS arm64, JDK 25, offline Maven, packaged Swing with disposable homes.",
+      "reviewedOn": "2026-12-18"
     }
   ],
   "evidence": {
@@ -8575,6 +8595,17 @@
         "docs/audit/evidence/2026-12-18-image-correlation-memory.md",
         "docs/audit/evidence/ImageCorrelationMemory.java",
         "src/test/java/signals/core/ImageCorrelationReuseTest.java"
+      ]
+    },
+    "source-expressions-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS arm64, JDK 25, offline Maven, packaged Swing with disposable homes.",
+      "summary": "The editor identifies an unfinished part. Linked inputs and exports now wait for repair. Switching between parts preserves an opening parenthesis even without terms.",
+      "limits": "Both dimensions with real and imaginary editors. No direct speech or native keyboard testing.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-repair-source-signals.md",
+        "src/test/java/signals/core/SourceExpressionWorkflowTest.java",
+        "scripts/ImageDesktopCheck.java"
       ]
     }
   },

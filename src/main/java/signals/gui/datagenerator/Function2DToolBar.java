@@ -157,7 +157,7 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 				function.setZeroCentered(zeroCentered); 
 				((Function2D)function).setDimensionX(width);
 				((Function2D)function).setDimensionY(height);
-				refreshLibrary();
+				sourceChanged();
 
 			}
 		};
@@ -190,7 +190,7 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 		heightSelector.addActionListener( listener );
 
 		JPanel main = new FunctionEditorPanel(editor, globalOptionsPanel);
-		setContent(main, openTab);
+		showFunctionEditor(main);
 	}
 
 	public void addButtons() {
@@ -251,12 +251,12 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 			if( openTab.equals(EDIT_A ) ){
 
 				((Function2D)function).setPartA(((CreateFunctionPart2DPanel)editor).getFunctionPart2D());  
-				refreshLibrary();
+				sourceChanged();
 
 			} else if( openTab.equals(EDIT_B ) ){
 
 				((Function2D)function).setPartB(((CreateFunctionPart2DPanel)editor).getFunctionPart2D());
-				refreshLibrary();
+				sourceChanged();
 
 			}
 

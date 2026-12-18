@@ -160,7 +160,7 @@ public abstract class OperatorSystem implements ThumbnailProducer, FunctionProdu
 	/** Reuse shared inputs within one request, checking for edits again on the next request. */
 	private static Function resolve(FunctionProducer source,
 			IdentityHashMap<FunctionProducer, SoftReference<Function>> resolved) {
-		if (source instanceof Function signal) return signal;
+		if (source instanceof Function signal) return signal.getFunction();
 		var previous = resolved.get(source);
 		if (previous != null) {
 			Function retained = previous.get();

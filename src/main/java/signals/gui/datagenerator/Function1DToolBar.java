@@ -148,7 +148,7 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 				//update function
 				function.setZeroCentered(zeroCentered); 
 				((Function1D)function).setDimension(dimension);
-				refreshLibrary();
+				sourceChanged();
 
 			}
 		};
@@ -176,7 +176,7 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 		JPanel main = new JPanel( new BorderLayout() ); 
 		main.add( editor, BorderLayout.CENTER ); 
 		main.add( globalOptionsPanel, BorderLayout.NORTH );
-		setContent(main, openTab);
+		showFunctionEditor(main);
 	}
 
 	public void addButtons() {
@@ -243,12 +243,12 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 			if( openTab.equals(EDIT_A ) ){
 
 				((Function1D)function).setPartA(((CreateFunctionPart1DPanel)editor).getFunctionPart1D());  
-				refreshLibrary();
+				sourceChanged();
 
 			} else if( openTab.equals(EDIT_B ) ){
 
 				((Function1D)function).setPartB(((CreateFunctionPart1DPanel)editor).getFunctionPart1D());
-				refreshLibrary();
+				sourceChanged();
 
 			}
 

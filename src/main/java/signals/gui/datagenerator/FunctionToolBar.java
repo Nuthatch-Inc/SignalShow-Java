@@ -1,6 +1,9 @@
 package signals.gui.datagenerator;
 
+import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -16,6 +19,7 @@ import signals.io.ResourceLoader;
 public abstract class FunctionToolBar extends DataGeneratorToolBar implements GUIEventListener {
 
 	protected Function function;
+	private JLabel repair;
 	JToggleButton editPartAButton, editPartBButton;
 	protected boolean newStateA;
 	protected boolean newStateB;
@@ -32,6 +36,7 @@ public abstract class FunctionToolBar extends DataGeneratorToolBar implements GU
 	@Override
 	public void deconstruct() {
 		function = null;
+		repair = null;
 		super.deconstruct();
 	}
 
@@ -82,6 +87,36 @@ public abstract class FunctionToolBar extends DataGeneratorToolBar implements GU
 		JComboBox<Integer> selector = new JComboBox<>(choices.toArray(Integer[]::new));
 		selector.setSelectedItem(selected);
 		return selector;
+	}
+
+	protected void showFunctionEditor(JPanel panel) {
+		repair = new JLabel();
+		repair.setBorder(Core.getBorders().getEmptyBorder());
+		panel.add(repair, BorderLayout.SOUTH);
+		updateViews();
+		setContent(panel, openTab);
+	}
+
+	protected void sourceChanged() {
+		boolean wasComplete = plotButton.isEnabled();
+		updateViews();
+		if (wasComplete != plotButton.isEnabled() && Core.getGUI() != null)
+			Core.getGUI().refreshInputActions();
+		refreshLibrary();
+	}
+
+	private void updateViews() {
+		String a = function.getPartA().problem(), b = function.getPartB().problem();
+		boolean ready = a == null && b == null;
+		for (var button : buttons) {
+			if (button != editPartAButton && button != editPartBButton) button.setEnabled(ready);
+		}
+		if (repair == null) return;
+		if (!ready) {
+			boolean first = a != null && (b == null || EDIT_A.equals(openTab));
+			repair.setText(first ? getPartAName() + " — " + a : getPartBName() + " — " + b);
+		}
+		repair.setVisible(!ready);
 	}
 
 	protected void refreshLibrary() {

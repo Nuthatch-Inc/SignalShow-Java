@@ -6,7 +6,7 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 01:44 Pacific December 18 the weekly allowance had
+`check_usage: true`. At 01:55 Pacific December 18 the weekly allowance had
 86% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
@@ -27,9 +27,11 @@ passed for BUG-060–069, including the floating-point TIFF chooser and an
 independent read of the thresholded export. Both desktop tests exited.
 The [calculator repair](docs/audit/evidence/2026-12-18-repair-calculations.md)
 and [correlation benchmark](docs/audit/evidence/2026-12-18-image-correlation-memory.md)
-passed 2,086 tests and both desktop checks. The matrix now tracks 167
-scenarios, 163 checked. Next check incomplete source signals through
-editing, plotting and export, then exercise bounded desktop image memory.
+at `9cadb8b` passed 2,086 tests and both desktop checks.
+The [source editor repair](docs/audit/evidence/2026-12-18-repair-source-signals.md)
+passed all 2,095 tests and both desktop checks. The matrix now tracks 168
+scenarios, 164 checked. Next measure thumbnail repainting, resizing and
+bounded desktop image memory.
 Physical keyboard, VoiceOver and Windows remain separate.
 
 ## Earlier scopes
