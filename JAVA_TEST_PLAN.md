@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 09:13 Pacific December 18 the weekly allowance had
-52% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 09:29 Pacific December 18 the weekly allowance had
+50% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -146,9 +146,14 @@ FFT fell from 88.8 to 34.0 ms on a 640 × 480 grating.
 [Unfinished Data terms](docs/audit/evidence/2026-12-18-data-terms.md)
 passed 2,795 tests and 31 packaged desktop checks. Canceling a sample
 load leaves the editor ready to repair. Save and Export explain the
-problem and actual zero samples reopen correctly. The inventory covers
-209 of 211 scenarios and all 136 numerical entries within the stated scopes.
-Next check the borders of enlarged sample grids.
+problem and actual zero samples reopen correctly.
+
+[Resized complex samples](docs/audit/evidence/2026-12-18-sample-resize.md)
+passed 2,809 tests and 32 packaged desktop checks. Enlarged constants
+have just a DC peak. An older project reopened with the corrected
+calculation and saved identical bytes. The inventory covers 210 of 212
+scenarios and all 136 numerical entries within the stated scopes.
+Next check the display of tiny and rectangular matrices.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then

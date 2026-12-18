@@ -20,6 +20,13 @@ public class Interpolator {
 		double a = left < 0 ? 0 : data[left];
 		if (fraction == 0) return a;
 		double b = left + 1 < data.length ? data[left + 1] : 0;
+		return blend(a, b, fraction);
+	}
+
+	/** Linear blend between two samples. Exact endpoints keep their own value. */
+	public static double blend(double a, double b, double fraction) {
+		if (fraction == 0) return a;
+		if (fraction == 1) return b;
 		if (fraction == .5 && Double.isFinite(a + b)) return (a + b) / 2;
 		if (!Double.isFinite(b - a)) return (1 - fraction) * a + fraction * b;
 		return fraction <= .5 ? Math.fma(fraction, b - a, a) : Math.fma(1 - fraction, a - b, b);

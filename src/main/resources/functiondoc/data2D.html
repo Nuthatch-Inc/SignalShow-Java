@@ -40,5 +40,29 @@
 
  <p>Use <b>Cancel import</b> to return to the file choices and keep your
  settings.</p>
+ <h2>Resizing complex samples</h2>
+ <p>Use <b>File</b> &gt; <b>Import Complex Samples</b> to reopen a text
+ file from <b>Export Complex Samples</b>. It keeps both channels, the
+ original grid dimensions and the origin.</p>
+
+ <p>The top <b>Width</b> and <b>Height</b> set the canvas size in
+ samples. Each Data term has its own width and height. Set these in
+ both the real and imaginary editors to resize the channels together.</p>
+
+ <p>With <b>scale and zero-pad</b>, the data fills the term's rectangle.
+ With <b>crop</b>, it fills the canvas first and the rectangle selects
+ which samples to keep. Both modes interpolate between pixel centers,
+ repeat the nearest edge value inside the fitted image and set samples
+ outside the rectangle to zero.</p>
+
+ <p>To enlarge a 32 by 16 field to 64 by 32, set the canvas and both
+ Data terms to 64 by 32. Use <b>X-Center</b> and <b>Y-Center</b> of
+ 0 and 0 with <b>Zero-Centered</b> checked, or 32 and 16 when the origin
+ is at the lower left. A constant field then has just one FFT peak,
+ at zero frequency.</p>
+
+ <p>Older projects keep their original samples. Enlarged Data terms
+ now recalculate with the edge values intact, so an artificial black
+ border and the extra frequencies it caused can disappear.</p>
  </body>
 </html>

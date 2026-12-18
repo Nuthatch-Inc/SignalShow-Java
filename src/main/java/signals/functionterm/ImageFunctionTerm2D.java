@@ -92,6 +92,13 @@ public abstract class ImageFunctionTerm2D extends AnalyticFunctionTerm2D {
         return canvasHeight - (bottomY + height);
     }
 
+	/** Sample a visible region of the fitted image. Placement and clipping
+	 * stay the same for Data and the bundled image generators. */
+	protected double[] scaledPixels(int width, int height, Rectangle region) {
+		Raster raster = getScaledResizedImage(width, height).getData(region);
+		return raster.getPixels(region.x, region.y, region.width, region.height, (double[])null);
+	}
+
 	public double[] createScaledPadded( int x_dimension, int y_dimension, boolean zeroCentered ) {
 		int centerX = (int)getCenterX() + (zeroCentered ? x_dimension / 2 : 0);
 		int centerY = (int)getCenterY() + (zeroCentered ? y_dimension / 2 : 0);
@@ -108,13 +115,11 @@ public abstract class ImageFunctionTerm2D extends AnalyticFunctionTerm2D {
 
 		// Scale to the requested size, then clip to the canvas. Scaling to the
 		// clipped bounds would squeeze the entire image whenever it is moved.
-		PlanarImage scaledImage = getScaledResizedImage(width, height);
 		int sourceX = left - imageLeft;
 		int sourceY = top - imageTop;
 		int visibleWidth = right - left;
 		int visibleHeight = bottom - top;
-		Raster raster = scaledImage.getData(new Rectangle(sourceX, sourceY, visibleWidth, visibleHeight));
-		double[] content = raster.getPixels(sourceX, sourceY, visibleWidth, visibleHeight, (double[])null);
+		double[] content = scaledPixels(width, height, new Rectangle(sourceX, sourceY, visibleWidth, visibleHeight));
 		for( int row = 0; row < visibleHeight; row++ ) {
 			System.arraycopy(content, row * visibleWidth, pixels, (top + row) * x_dimension + left, visibleWidth);
 		}
@@ -135,9 +140,8 @@ public abstract class ImageFunctionTerm2D extends AnalyticFunctionTerm2D {
 		double[] pixels = new double[x_dimension * y_dimension];
 		if( right <= left || bottom <= top ) return pixels;
 
-		Raster raster = getScaledResizedImage(x_dimension, y_dimension).getData();
 		int visibleWidth = right - left;
-		double[] content = raster.getPixels(left, top, visibleWidth, bottom - top, (double[])null);
+		double[] content = scaledPixels(x_dimension, y_dimension, new Rectangle(left, top, visibleWidth, bottom - top));
 		for( int row = 0; row < bottom - top; row++ ) {
 			System.arraycopy(content, row * visibleWidth, pixels, (top + row) * x_dimension + left, visibleWidth);
 		}
@@ -161,11 +165,7 @@ public abstract class ImageFunctionTerm2D extends AnalyticFunctionTerm2D {
 		//do nothing if scaling or cropping is not needed
 		if( x_dimension == width && y_dimension == height && centerX == 0 && centerY == 0 ) {
 			
-			PlanarImage scaledImage = getScaledResizedImage( x_dimension, y_dimension );
-			Raster outputRaster = scaledImage.getData();
-			double[] pixels = new double[x_dimension*y_dimension];
-			outputRaster.getPixels(0,0,x_dimension,y_dimension,pixels);
-			return pixels;
+			return scaledPixels(x_dimension, y_dimension, new Rectangle(x_dimension, y_dimension));
 		}
 		
 		double[] output = null; 

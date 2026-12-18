@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified Data chooser cancellation, blocked writes, zero imports and reopening both dimensions. Next check edges in resized sampled images.",
+    "state": "Verified resized complex samples, the downstream FFT and reopening an older project. Next check the display of tiny and rectangular matrices.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 09:13 Pacific, 52% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 09:29 Pacific, 50% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -759,7 +759,8 @@
         "arbitrary-fft-2026-12-17",
         "fft-rotate-labels-2026-12-18",
         "sampling-boundaries-2026-12-18",
-        "rectangular-fft-2026-12-18"
+        "rectangular-fft-2026-12-18",
+        "sample-resize-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1969,7 +1970,8 @@
         "editable-projects-2026-12-18",
         "sample-import-2026-12-18",
         "image-guides-2026-12-18",
-        "data-terms-2026-12-18"
+        "data-terms-2026-12-18",
+        "sample-resize-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -3094,11 +3096,12 @@
       "expected": "All original samples and dimensions survive cache regeneration.",
       "scope": "Programmatic; eight samples or 4×2, no native editor.",
       "evidence": [
-        "workflow-regressions-2026-10-12"
+        "workflow-regressions-2026-10-12",
+        "sample-resize-2026-12-18"
       ],
       "summary": "Production factories retain both channels and geometry in the tested cases.",
       "environment": "macOS arm64; Oracle JDK 25+37; Maven; headless Swing controls",
-      "reviewedOn": "2026-10-12"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "arithmetic-2d",
@@ -5612,11 +5615,12 @@
       "expected": "Each footprint stays centered at the requested physical coordinate.",
       "scope": "Production math or file/model path with synthetic data; headless only.",
       "evidence": [
-        "sampled-compositions-2026-11-05"
+        "sampled-compositions-2026-11-05",
+        "sample-resize-2026-12-18"
       ],
       "summary": "Both rectangular orientations and origins checked.",
       "environment": "macOS; Java 25, headless",
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-sampled-crop-return",
@@ -5630,11 +5634,12 @@
       "expected": "No endpoint stays visible outside the crop; moving back restores the original samples.",
       "scope": "Production math or file/model path with synthetic data; headless only.",
       "evidence": [
-        "sampled-compositions-2026-11-05"
+        "sampled-compositions-2026-11-05",
+        "sample-resize-2026-12-18"
       ],
       "summary": "Both origins and both channels checked.",
       "environment": "macOS; Java 25, headless",
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-borrowed-image-math",
@@ -6056,7 +6061,8 @@
         "fractional-delay-2026-12-18",
         "compound-selection-2026-12-18",
         "pending-inputs-2026-12-18",
-        "data-terms-2026-12-18"
+        "data-terms-2026-12-18",
+        "sample-resize-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6352,7 +6358,8 @@
         "sample-import-2026-12-18",
         "file-fidelity-2026-12-18",
         "portable-images-2026-12-18",
-        "sample-ranges-2026-12-18"
+        "sample-ranges-2026-12-18",
+        "sample-resize-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -7390,6 +7397,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "data-terms-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-resized-complex-data",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Enlarge a constant complex image and inspect its spectrum",
+      "steps": [
+        "Load a rectangular field of 3 + 4i and resize to twice its width and height. Check the perimeter and both channels.",
+        "Inspect the linked FFT with each origin. Save, reopen and export the samples."
+      ],
+      "expected": "Only the DC bin has nonzero magnitude. Every fitted sample, including those on all four edges, keeps the same complex value.",
+      "scope": "32 × 16 to 64 × 32 in Swing, with additional displaced ramps and singleton axes in the model.",
+      "summary": "The 188 missing perimeter positions are restored. The DC peak is 226.274170. Reopening and exporting preserve all values.",
+      "environment": "macOS, JDK 25. Isolated Swing desktop and offline tests.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "sample-resize-2026-12-18"
       ]
     }
   ],
@@ -10377,6 +10403,17 @@
         "scripts/DataTermDesktopCheck.java",
         "src/test/java/signals/core/SourceExpressionWorkflowTest.java",
         "src/test/java/signals/gui/datagenerator/SampleLoadWorkflowTest.java"
+      ]
+    },
+    "sample-resize-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS, JDK 25. Isolated Swing desktop and offline tests.",
+      "summary": "A constant complex field kept its entire perimeter and a single DC peak after enlargement. The two channels agreed with Chirplet image Stretch to Float32 precision. A pre-change project reopened with the improved spectrum and saved byte for byte.",
+      "limits": "Generated samples, both origins, fitted and clipped rectangles. The cross-application check compares matched pixel centers and omits display scaling.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-sample-resize.md",
+        "scripts/ResizeDesktopCheck.java",
+        "src/test/java/signals/core/DataResizeWorkflowTest.java"
       ]
     }
   },

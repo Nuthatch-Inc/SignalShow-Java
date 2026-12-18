@@ -3,6 +3,7 @@
  */
 package signals.functionterm;
 
+import java.awt.Rectangle;
 import java.awt.image.renderable.ParameterBlock;
 
 import javax.media.jai.Interpolation;
@@ -11,6 +12,7 @@ import javax.media.jai.PlanarImage;
 
 import signals.core.DataGeneratorTypeModel;
 import signals.gui.plot.ImageDisplayMath;
+import signals.operation.Interpolator;
 
 /**
  * @author Juliet
@@ -53,6 +55,38 @@ public class DataFunctionTerm2D extends ImageFunctionTerm2D {
 		
 		//resize image
 		return super.create(x_dimension, y_dimension, zeroCentered);
+	}
+
+	/** Fit pixel centers to the requested size, extending edge samples only
+	 * inside the rectangle. Zero padding outside is handled by the caller. */
+	@Override
+	protected double[] scaledPixels(int width, int height, Rectangle region) {
+		int w = getXDimension(), h = getYDimension();
+		double[] data = getOriginalData(), out = new double[region.width * region.height];
+		double amplitude = getAmplitude();
+		double[] x = new double[region.width];
+		for (int i = 0; i < x.length; i++) x[i] = position(region.x + i, w, width);
+		int pixel = 0;
+		for (int j = 0; j < region.height; j++) {
+			double y = position(region.y + j, h, height);
+			int upper = (int)y * w;
+			double t = y - (int)y;
+			for (double u : x) {
+				double a = sampleRow(data, upper, u);
+				double value = t == 0 ? a : Interpolator.blend(a, sampleRow(data, upper + w, u), t);
+				out[pixel++] = amplitude * value;
+			}
+		}
+		return out;
+	}
+
+	private static double position(int pixel, int source, int target) {
+		return Math.clamp((pixel + .5) * source / target - .5, 0, source - 1);
+	}
+
+	private static double sampleRow(double[] data, int offset, double x) {
+		int k = offset + (int)x;
+		return x == (int)x ? data[k] : Interpolator.blend(data[k], data[k + 1], x - (int)x);
 	}
 
 	@SuppressWarnings("unchecked")
