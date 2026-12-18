@@ -13,19 +13,24 @@ final class FftPlan {
     private final int[] reversed;
     private final double[] real, imag, cos, sin;
     private final Bluestein chirp;
+    private final MixedRadix mixed;
 
     FftPlan(int length, boolean centered, boolean inverse) {
         this.length = length;
         origin = centered ? length / 2 : 0;
         boolean radix2 = Integer.bitCount(length) == 1;
-        int size = radix2 ? length : convolutionSize(length);
-        reversed = FFTCoefficients.getBitReverseIndices(size);
-        cos = FFTCoefficients.getReal(size, false);
+        mixed = radix2 ? null : MixedRadix.create(length, inverse);
+        boolean bluestein = !radix2 && mixed == null;
+        int size = bluestein ? convolutionSize(length) : length;
+        int radixSize = mixed == null ? size : mixed.block;
+        int[] reversedBlock = FFTCoefficients.getBitReverseIndices(radixSize);
+        reversed = mixed == null ? reversedBlock : mixed.permutation(reversedBlock);
+        cos = FFTCoefficients.getReal(radixSize, false);
         // A chirp convolution always starts with a forward transform.
-        sin = FFTCoefficients.getImaginary(size, radix2 && inverse);
+        sin = FFTCoefficients.getImaginary(radixSize, !bluestein && inverse);
         real = new double[size];
         imag = new double[size];
-        chirp = radix2 ? null : new Bluestein(length, inverse, reversed, cos, sin);
+        chirp = bluestein ? new Bluestein(length, inverse, reversed, cos, sin) : null;
     }
 
     private static int convolutionSize(int n) {
@@ -59,6 +64,11 @@ final class FftPlan {
             }
             if (++position == length) position = 0;
         }
+        if (mixed != null) {
+            butterflies(real, imag, cos, sin, mixed.block);
+            mixed.combine(real, imag, outReal, outImag, offset, stride, origin);
+            return;
+        }
         butterflies(real, imag, cos, sin);
         if (chirp != null) chirp.convolve(real, imag, reversed, cos);
 
@@ -76,8 +86,71 @@ final class FftPlan {
         }
     }
 
+    /** For N = d * block, transform each sequence x[d*j+r] separately.
+     * Each frequency k combines bin k mod block from all d transforms with
+     * phase r*k/N turns. Bound d to keep this last pass linear in N. */
+    private static final class MixedRadix {
+        final int block;
+        final double[] cos, sin;
+
+        static MixedRadix create(int n, boolean inverse) {
+            // Four-point blocks or larger can share the radix-2 stages.
+            // Limit the last sum to 15 terms and keep the existing length bound.
+            int block = Integer.lowestOneBit(n);
+            if (block < 4 || n <= 0 || n > (1 << 29) || n / block > 15) return null;
+            return new MixedRadix(n, block, inverse);
+        }
+
+        private MixedRadix(int n, int block, boolean inverse) {
+            this.block = block;
+            cos = new double[n];
+            sin = new double[n];
+            // Quarter turns are exact. Conjugate phases share the same magnitudes.
+            int quarter = n / 4;
+            for (int k = 0; k <= quarter; k++) {
+                sin[k] = sin[n / 2 - k] = Math.sin(2 * Math.PI * k / n);
+            }
+            for (int k = 0; k < n / 2; k++) sin[k + n / 2] = -sin[k];
+            System.arraycopy(sin, quarter, cos, 0, n - quarter);
+            System.arraycopy(sin, 0, cos, n - quarter, quarter);
+            if (!inverse) for (int k = 0; k < n; k++) sin[k] = -sin[k];
+        }
+
+        int[] permutation(int[] reversed) {
+            int[] order = new int[cos.length];
+            int d = order.length / block;
+            for (int k = 0; k < order.length; k++) order[k] = (k % d) * block + reversed[k / d];
+            return order;
+        }
+
+        void combine(double[] real, double[] imag, double[] outReal, double[] outImag,
+                int offset, int stride, int position) {
+            int n = real.length;
+            for (int k = 0; k < n; k++) {
+                int bin = k & (block - 1);
+                double r = real[bin], i = imag[bin];
+                int phase = k;
+                for (int j = bin + block; j < n; j += block) {
+                    r += real[j] * cos[phase] - imag[j] * sin[phase];
+                    i += real[j] * sin[phase] + imag[j] * cos[phase];
+                    phase += k;
+                    if (phase >= n) phase -= n;
+                }
+                int dst = offset + position * stride;
+                outReal[dst] = r;
+                outImag[dst] = i;
+                if (++position == n) position = 0;
+            }
+        }
+    }
+
     /** In-place radix-2 DFT of bit-reversed input. */
     static void butterflies(double[] real, double[] imag, double[] cos, double[] sin) {
+        butterflies(real, imag, cos, sin, real.length);
+    }
+
+    /** Transform contiguous blocks, each already in bit-reversed order. */
+    private static void butterflies(double[] real, double[] imag, double[] cos, double[] sin, int block) {
         int size = real.length;
         if (size == 1) return;
         if (size == 2) {
@@ -89,7 +162,7 @@ final class FftPlan {
             return;
         }
         // The first two stages need only addition and a signed quarter turn.
-        double turn = sin[size / 4];
+        double turn = sin[block / 4];
         for (int k = 0; k < size; k += 4) {
             double a = real[k] + real[k + 1], ai = imag[k] + imag[k + 1];
             double b = real[k] - real[k + 1], bi = imag[k] - imag[k + 1];
@@ -105,8 +178,8 @@ final class FftPlan {
             real[k + 3] = b + di;
             imag[k + 3] = bi - d;
         }
-        for (int half = 4; half < size; half *= 2) {
-            int step = size / (2 * half);
+        for (int half = 4; half < block; half *= 2) {
+            int step = block / (2 * half);
             for (int start = 0; start < size; start += 2 * half) {
                 for (int j = 0, root = 0; j < half; j++, root += step) {
                     int a = start + j, b = a + half;

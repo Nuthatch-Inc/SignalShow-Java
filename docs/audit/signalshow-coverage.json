@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified product tab access, edits and Help names across 29 packaged desktop workflows. Next inspect complex calculation performance.",
+    "state": "Verified rectangular FFTs, linked convolutions and the packaged plot views. Next check unfinished Data terms in calculations.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 08:46 Pacific, 54% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 09:06 Pacific, 52% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -35,7 +35,8 @@
         "math-generators-final-2026-10-14",
         "arbitrary-fft-2026-12-17",
         "fft-rotate-labels-2026-12-18",
-        "sampling-boundaries-2026-12-18"
+        "sampling-boundaries-2026-12-18",
+        "rectangular-fft-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -83,7 +84,8 @@
         "math-generators-final-2026-10-14",
         "arbitrary-fft-2026-12-17",
         "image-correlation-memory-2026-12-18",
-        "circular-products-2026-12-18"
+        "circular-products-2026-12-18",
+        "rectangular-fft-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "notApplicable": "AutoCorrelate uses a single input with no adjustable parameters."
@@ -699,7 +701,8 @@
         "alignment-and-samples-2026-12-18",
         "image-correlation-memory-2026-12-18",
         "circular-products-2026-12-18",
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "rectangular-fft-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -724,7 +727,8 @@
         "alignment-and-samples-2026-12-18",
         "image-correlation-memory-2026-12-18",
         "circular-products-2026-12-18",
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "rectangular-fft-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -754,7 +758,8 @@
         "usage-options-2026-10-14",
         "arbitrary-fft-2026-12-17",
         "fft-rotate-labels-2026-12-18",
-        "sampling-boundaries-2026-12-18"
+        "sampling-boundaries-2026-12-18",
+        "rectangular-fft-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -804,7 +809,8 @@
         "arbitrary-fft-2026-12-17",
         "image-correlation-memory-2026-12-18",
         "library-repaint-2026-12-18",
-        "circular-products-2026-12-18"
+        "circular-products-2026-12-18",
+        "rectangular-fft-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "notApplicable": "AutoCorrelate uses a single input with no adjustable parameters."
@@ -1523,7 +1529,8 @@
         "alignment-and-samples-2026-12-18",
         "image-correlation-memory-2026-12-18",
         "circular-products-2026-12-18",
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "rectangular-fft-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1550,7 +1557,8 @@
         "alignment-and-samples-2026-12-18",
         "image-correlation-memory-2026-12-18",
         "circular-products-2026-12-18",
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "rectangular-fft-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -4208,7 +4216,8 @@
       "evidence": [
         "demo-calculations-2026-10-13",
         "circular-products-2026-12-18",
-        "filter-demonstrations-2026-12-18"
+        "filter-demonstrations-2026-12-18",
+        "rectangular-fft-2026-12-18"
       ],
       "environment": "macOS arm64/JDK 25; final 529-test package",
       "reviewedOn": "2026-12-18"
@@ -4312,10 +4321,11 @@
       "scope": "Centered128×64 complex Gaussian/translated rectangle, two amplitudes, circular Convolve/Correlate and square-root-N forward/inverse FFT.",
       "summary": "All98,304 complex samples from12 native exports match independent references; live source and operator edits propagate. Native controls remained usable; six separate JDK accessibility exceptions recorded.",
       "evidence": [
-        "spatial-filtering-2026-10-13"
+        "spatial-filtering-2026-10-13",
+        "rectangular-fft-2026-12-18"
       ],
       "environment": "macOS arm64/JDK25;567-test native package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-rectangular-rotation-chain",
@@ -5163,7 +5173,8 @@
       "evidence": [
         "usage-options-2026-10-14",
         "fft-rotate-labels-2026-12-18",
-        "spectrum-previews-2026-12-18"
+        "spectrum-previews-2026-12-18",
+        "rectangular-fft-2026-12-18"
       ],
       "summary": "Both origins pass with actual operation controls, independent channel expectations, cached Intensity and editor reopening.",
       "environment": "macOS arm64; JDK 25; headless Swing",
@@ -5947,7 +5958,8 @@
       "evidence": [
         "arbitrary-fft-2026-12-17",
         "fft-rotate-labels-2026-12-18",
-        "spectrum-previews-2026-12-18"
+        "spectrum-previews-2026-12-18",
+        "rectangular-fft-2026-12-18"
       ],
       "environment": "macOS arm64, Java 25, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -7332,6 +7344,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "product-keyboard-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-rectangular-fft",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Inspect a shifted rectangular grating and return to its linked spectrum",
+      "steps": [
+        "Convolve a complex grating at bin (3, −5) with a shifted impulse. Compare Plot of Result and FFT of Result with a linked forward transform.",
+        "Save, reopen and change the real impulse weight from 0.5 to −1 in the reopened source."
+      ],
+      "expected": "The frequency peak retains its location. The complex amplitude and phase follow the shift and weight. The original stays unchanged.",
+      "scope": "Both origins at 96 × 60. Centered desktop at 320 × 192, including both spectrum views.",
+      "summary": "Every displayed complex sample agreed within 1e-9 on the desktop. The direct-sum and headless checks also passed.",
+      "environment": "M4 Pro, macOS, JDK 25. Three pairs of fresh headless JVMs and an isolated 800 by 600 Swing window.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "rectangular-fft-2026-12-18"
       ]
     }
   ],
@@ -10295,6 +10326,18 @@
         "docs/audit/evidence/2026-12-18-product-keyboard.md",
         "scripts/ProductDesktopCheck.java",
         "src/test/java/signals/core/ProductEditorKeyboardTest.java"
+      ]
+    },
+    "rectangular-fft-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, macOS, JDK 25. Three pairs of fresh headless JVMs and an isolated 800 by 600 Swing window.",
+      "summary": "Direct sums checked 171,432 bins. Convolve followed by FFT on a 640 by 480 grating fell from 88.80 to 33.98 ms. The 320 by 192 toolbar and reopened linked result agreed with the expected phase and amplitude.",
+      "limits": "Calculation timings exclude painting and startup. Recomputed outputs can differ in their last bits. No Windows check.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-rectangular-fft.md",
+        "scripts/RectangularDesktopCheck.java",
+        "src/test/java/signals/core/MixedRadixWorkflowTest.java",
+        "src/test/java/signals/core/MathSpectralOperationsTest.java"
       ]
     }
   },

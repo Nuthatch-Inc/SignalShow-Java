@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 08:46 Pacific December 18 the weekly allowance had
-54% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 09:06 Pacific December 18 the weekly allowance had
+52% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -137,9 +137,13 @@ a nonfinite result kept the old bytes. A corrected export succeeded.
 
 [Product editor access](docs/audit/evidence/2026-12-18-product-keyboard.md)
 passed 2,742 tests and 29 packaged desktop checks. The named factors and
-product preview followed the keyboard at 800 × 600. The inventory covers
-207 of 209 scenarios and all 136 numerical entries within the stated scopes.
-Next check the cost of editing large 2D calculations.
+product preview followed the keyboard at 800 × 600.
+
+[Rectangular FFTs](docs/audit/evidence/2026-12-18-rectangular-fft.md)
+passed 2,781 tests and 30 packaged desktop checks. Convolve followed by
+FFT fell from 88.8 to 34.0 ms on a 640 × 480 grating. The inventory covers
+208 of 210 scenarios and all 136 numerical entries within the stated scopes.
+Next check unfinished Data terms in linked calculations and exports.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then
