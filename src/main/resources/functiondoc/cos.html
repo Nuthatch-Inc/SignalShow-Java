@@ -1,36 +1,37 @@
 <html>
 
  <body>
- <h1>Sinusoid</h1>
+ <h1>Sine and Cosine</h1>
 
- <p>The sine and cosine functions. A sine can be created by adding -90&#176; to the initial phase of a cosine.</p>
+ <p>Choose Sine or Cosine. Set amplitude to 1, center to 0, period to 4
+ and initial phase to 0&deg;. Starting at sample 0, Sine cycles through
+ 0, 1, 0, &minus;1. Cosine cycles through 1, 0, &minus;1, 0.</p>
+ <p>Try &minus;90&deg; as the initial phase of Cosine. Its samples now
+ match Sine at 0&deg;. A change of one sample in the center also shifts
+ this four-sample wave by a quarter of a cycle.</p>
 
- <p align="center"><img src="cos.png"></p>
- 
+ <p align="center"><img src="cos.png" alt="A cosine with amplitude, period and phase"></p>
+
  <p>Sinusoids are the solutions to the differential equation</p>
 
- <p align="center"><img src="cos2.png"></p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>Amplitude, A<sub>0</sub></li>
-<li>Period, X<sub>0</sub></li>
-<li>Initial Phase, &#632;<sub>0</sub></li>
-<li>Center, x<sub>0</sub>*</li> 
-</ul>
-*the center parameter has been added to SignalShow for convenience
- 
- <p>Support: infinite </p>
- <p>Area: zero for non-zero frequencies. 
- If the frequency is zero, the sinusoid 
- is equivalent to the constant function, and the area is infinite. </p>
-  <p>Symmetry: may be even (like cos[x]), odd (like sin[x]) or neither, depending on initial phase. </p>
-  
+ <p align="center"><img src="cos2.png" alt="The second derivative equals the negative of the squared angular frequency times the wave"></p>
+
+ <ul>
+ <li>Amplitude sets the height of the peaks.</li>
+ <li>Center shifts the wave along the sample axis.</li>
+ <li>Period gives the number of samples in one cycle. Use a nonzero value.</li>
+ <li>Initial phase sets the angle at the center in degrees.</li>
+ </ul>
+ <p>With zero phase, Cosine is even about its center and Sine is odd.
+ For a continuous sinusoid with nonzero frequency, the positive and
+ negative areas cancel over a complete period. A window of samples
+ can have a nonzero mean, especially if it cuts off part of a cycle.</p>
+
  <p>Read more about sinusoids at:</p>
 <ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Sinusoid" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/Cosine.html" target="_blank">Wolfram MathWorld (cosine)</a></li> 
-<li><a href="http://mathworld.wolfram.com/Sine.html">Wolfram MathWorld (sine)</a></li> 
+<li><a href="https://en.wikipedia.org/wiki/Sinusoid" target="_blank">Wikipedia</a></li>
+<li><a href="https://mathworld.wolfram.com/Cosine.html" target="_blank">Wolfram MathWorld (cosine)</a></li>
+<li><a href="https://mathworld.wolfram.com/Sine.html">Wolfram MathWorld (sine)</a></li>
 </ul>
 
  </body>

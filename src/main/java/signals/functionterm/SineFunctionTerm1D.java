@@ -5,6 +5,7 @@ package signals.functionterm;
 
 import java.awt.image.renderable.ParameterBlock;
 
+import signals.core.DataGeneratorTypeModel;
 import signals.core.StringConversions;
 
 /**
@@ -15,12 +16,16 @@ public class SineFunctionTerm1D extends CosineFunctionTerm1D {
 
 	public SineFunctionTerm1D() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 	public SineFunctionTerm1D(ParameterBlock paramBlock) {
 		super(paramBlock);
-		// TODO Auto-generated constructor stub
+	}
+
+	@Override
+	public void initTypeModel(DataGeneratorTypeModel model) {
+		super.initTypeModel(model);
+		model.setName("Sine");
 	}
 
 	/* (non-Javadoc)

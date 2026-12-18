@@ -131,6 +131,95 @@ class DataGeneratorSelectionTest {
     });
   }
 
+  @Test
+  void allDisplayedNamesRemainFindableWhileTyping() throws Exception {
+    var menus = Core.getDataGeneratorCollections();
+    var missing = new java.util.ArrayList<String>();
+    for (var index : java.util.List.of(menus.getUnary1DMap(), menus.getUnary2DMap(),
+        menus.getBinary1DMap(), menus.getBinary2DMap(), menus.getFunctionTerm1DMap(),
+        menus.getAnalytic2DMap(), menus.getNoise2DMap(), menus.getImage2DMap())) {
+      for (var type : index.get("")) {
+        var item = type.getConstructor().newInstance();
+        var label = item.getTypeModel().getName().toLowerCase(java.util.Locale.ROOT);
+        for (int n = 1; n <= label.length(); ++n) {
+          var query = label.substring(0, n).strip();
+          var matches = index.get(query);
+          if (matches == null || !matches.contains(type)) {
+            missing.add(label + " at “" + query + "”");
+            break;
+          }
+          assertEquals(matches.size(), new java.util.HashSet<>(matches).size(), query);
+        }
+      }
+    }
+    assertTrue(missing.isEmpty(), missing::toString);
+  }
+
+  @Test
+  void sineAndCosineKeepDistinctNamesWithTheirSharedHelp() {
+    var sine = (signals.functionterm.SineFunctionTerm1D)
+        new signals.functionterm.SineFunctionTerm1D().getDefaultInstance();
+    var cosine = (signals.functionterm.CosineFunctionTerm1D)
+        new signals.functionterm.CosineFunctionTerm1D().getDefaultInstance();
+    assertEquals("Sine", sine.getTypeModel().getName());
+    assertEquals("Cosine", cosine.getTypeModel().getName());
+    assertEquals(sine.getTypeModel().getDocPath(), cosine.getTypeModel().getDocPath());
+    assertEquals(0, sine.create(new double[]{0})[0]);
+    assertEquals(1, cosine.create(new double[]{0})[0]);
+  }
+
+  @Test
+  @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.LOCALE)
+  void lookupAndTextEntryUseTheSameCaseRules() {
+    var previous = java.util.Locale.getDefault();
+    try {
+      java.util.Locale.setDefault(java.util.Locale.forLanguageTag("tr-TR"));
+      var menus = new DataGeneratorCollections();
+      assertTrue(menus.getUnary1DMap().containsKey("imaginary"));
+      assertTrue(menus.getUnary2DMap().containsKey("invert"));
+    } finally {
+      java.util.Locale.setDefault(previous);
+    }
+  }
+
+  @ParameterizedTest
+  @CsvSource({"Sum +,PlusOp", "Difference -,MinusOp", "Multiply x,TimesOp", "Divide /,DivideOp",
+      "−,MinusOp", "×,TimesOp", "÷,DivideOp", "SUBTRACT,MinusOp", "add,PlusOp",
+      "correlation,CorrelateOp", "convolution,ConvolveOp"})
+  void linkedNamesAndChirpletOperatorsSelectTheIntendedBinaryOperation(String text, String type)
+      throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      for (var view : java.util.List.of(
+          new signals.gui.datagenerator.CreateBinaryOperation1DPanel(new GUIEventBroadcaster()),
+          new CreateBinaryOperation2DPanel(new GUIEventBroadcaster()))) {
+        view.setListNew(new PlusOp(new ParameterBlock()));
+        var selector = find(view, DataGeneratorSelectorPanel.class);
+        var field = find(selector, JTextField.class);
+        for (int i = 1; i <= text.length(); i++) field.setText(text.substring(0, i));
+        assertEquals(1, selector.getList().getModel().getSize(), text);
+        assertEquals(type, view.getDataGenerator().getClass().getSimpleName());
+        var selected = view.getDataGenerator();
+        field.setText("");
+        assertSame(selected, view.getDataGenerator());
+      }
+    });
+  }
+
+  @ParameterizedTest
+  @CsvSource({"FFT,FourierTransformOp", "AutoCorrelate,AutoCorrelateOp", "autocorrelation,AutoCorrelateOp"})
+  void findUnaryByPlotNameInBothDimensions(String text, String type) throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      for (var view : java.util.List.of(new CreateUnaryOperation1DPanel(new GUIEventBroadcaster()),
+          new signals.gui.datagenerator.CreateUnaryOperation2DPanel(new GUIEventBroadcaster()))) {
+        view.setListExisting(new ScaleOp().getDefaultInstance());
+        var selector = find(view, DataGeneratorSelectorPanel.class);
+        find(selector, JTextField.class).setText(text);
+        assertEquals(1, selector.getList().getModel().getSize(), text);
+        assertEquals(type, view.getDataGenerator().getClass().getSimpleName());
+      }
+    });
+  }
+
   private CreateBinaryOperation2DPanel panel() {
     CreateBinaryOperation2DPanel panel = new CreateBinaryOperation2DPanel(new GUIEventBroadcaster());
     panel.setListNew(new PlusOp(new ParameterBlock()));

@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified grouped arithmetic, accessible linked names and copied samples in reopened projects. Next test searches by displayed name and compare convolution signs.",
+    "state": "Verified selector search, Sine identification and FFT lookup. Next measure exact nodes of sine and cosine with Signum and Invert.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 10:07 Pacific, 47% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 10:16 Pacific, 46% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3770,10 +3770,11 @@
       "scope": "Eight headless Swing component cases; native follow-up remains pending.",
       "summary": "Fixed the empty search map; eight failures before, eight passes after.",
       "evidence": [
-        "search-2026-10-12"
+        "search-2026-10-12",
+        "find-operations-2026-12-18"
       ],
       "environment": "macOS arm64, Oracle JDK 25+37; actual production classes and headless Swing controls",
-      "reviewedOn": "2026-10-12"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "component-2d-generators",
@@ -3829,10 +3830,11 @@
       "evidence": [
         "search-2026-10-12",
         "arithmetic-2026-10-13",
-        "creation-2026-10-13"
+        "creation-2026-10-13",
+        "find-operations-2026-12-18"
       ],
       "environment": "macOS arm64, JDK25; 472-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "roger-resolution-target",
@@ -5069,7 +5071,8 @@
       "scope": "Headless Swing events and production model publication; native Mac and Windows remain separate.",
       "evidence": [
         "calculator-selection-2026-10-14",
-        "pointwise-edits-2026-12-18"
+        "pointwise-edits-2026-12-18",
+        "find-operations-2026-12-18"
       ],
       "summary": "Actual binary selection/input replacement and nested Threshold field edits/reopening pass in both dimensions.",
       "environment": "macOS arm64; JDK 25; headless Maven",
@@ -7497,6 +7500,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "linked-labels-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-find-by-name",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Find FFT and Difference using the names from the result",
+      "steps": [
+        "Type the displayed name in Find an operation. Pick a linked sum, find Difference and check the edited product.",
+        "Open a unary operation and find FFT. Compare Sine and Cosine on a four-sample period."
+      ],
+      "expected": "The displayed names find the correct selections in the function list or operation list.",
+      "scope": "All 136 names and their prefixes, Turkish case handling, sample projects on both grids.",
+      "summary": "Every displayed name found its class. Difference, FFT and Sine were checked through visible Swing controls.",
+      "environment": "macOS, JDK 25. Headless selectors, thread allocation measurement and packaged Swing actions.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "find-operations-2026-12-18"
       ]
     }
   ],
@@ -10527,6 +10549,17 @@
         "docs/audit/evidence/2026-12-18-linked-labels.md",
         "src/test/java/signals/core/LinkedExpressionLabelTest.java",
         "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java"
+      ]
+    },
+    "find-operations-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS, JDK 25. Headless selectors, thread allocation measurement and packaged Swing actions.",
+      "summary": "All 136 display names and prefixes found their menu entries. Both calculation dimensions selected Minus by Difference and Fourier Transform by FFT. Sine retained its own name on the shared Help page.",
+      "limits": "The 136 checks cover search and identity. Only the stated 1D and 2D examples had packaged calculation and reopen checks.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-find-operations.md",
+        "src/test/java/signals/core/DataGeneratorSelectionTest.java",
+        "src/main/java/signals/core/DataGeneratorCollections.java"
       ]
     }
   },

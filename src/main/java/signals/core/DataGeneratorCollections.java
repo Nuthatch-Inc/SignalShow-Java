@@ -5,7 +5,8 @@ package signals.core;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Scanner;
+import java.util.List;
+import java.util.Locale;
 
 import signals.functionterm.*;
 import signals.operation.*; 
@@ -50,63 +51,64 @@ public class DataGeneratorCollections {
 		loadAnalytic2DList(); 
 	}
 
-	public HashMap<String, ArrayList<Class<? extends DataGenerator>>> createMap( ArrayList<Class<? extends DataGenerator>> classlist ) {
-
-		HashMap<String, ArrayList<Class<? extends DataGenerator>>> map = new HashMap<String, ArrayList<Class<? extends DataGenerator>>>( classlist.size() * 10 ); //initial capacity  
-
-		for ( Class<? extends DataGenerator> item : classlist ) {
-	
-			String longName = StringProcess.classNameConvert(item.getName()).toLowerCase();
-			
-			String searchTerms = longName;
-			if (item == BesselFunctionTerm1D.class) searchTerms += " radial";
-			if (item == ExponentOp.class) searchTerms += " power";
-			if (item == SquareRootOp.class) searchTerms += " sqrt";
-			Scanner scanner = new Scanner(searchTerms);
-			
-			//add the long name
-			ArrayList<Class<? extends DataGenerator>> sublist = map.get(longName); 
-			if( sublist == null ) {
-
-				sublist = new ArrayList<Class<? extends DataGenerator>>(); 
-				sublist.add( item );
-				map.put(longName, sublist);
-
-			} else if( !sublist.contains(item) ) {
-
-				sublist.add(item);
-
-			} //end else
-			
-			//add each word
-			while( scanner.hasNext() ) { 
-
-				String name = scanner.next();
-				int length = name.length();
-				for( int i = 0; i <= length; i++ ) {
-
-					//Add the item to the list of data generators mapped to each substring in the name
-					String sub = name.substring( 0, i );
-					sublist = map.get(sub); 
-					if( sublist == null ) {
-
-						sublist = new ArrayList<Class<? extends DataGenerator>>(); 
-						sublist.add( item );
-						map.put(sub, sublist);
-
-					} else if( !sublist.contains(item) ) {
-
-						sublist.add(item);
-
-					} //end else
-
-				} //end inner for
-
-			}//end outer for
-
-		} //end while
-
+	public HashMap<String, ArrayList<Class<? extends DataGenerator>>> createMap(
+			ArrayList<Class<? extends DataGenerator>> classlist) {
+		var map = new HashMap<String, ArrayList<Class<? extends DataGenerator>>>();
+		map.put("", new ArrayList<>(classlist));
+		// Keep the selector's own names first. An abbreviation such as "d"
+		// should keep finding Divide even when Difference is also available.
+		for (var type : classlist) {
+			indexName(map, type, StringProcess.classNameConvert(type.getName()).toLowerCase(Locale.ROOT));
+		}
+		for (var type : classlist) {
+			for (String name : searchNames(type)) indexName(map, type, name);
+		}
 		return map;
+	}
+
+	private static void indexName(HashMap<String, ArrayList<Class<? extends DataGenerator>>> map,
+			Class<? extends DataGenerator> type, String name) {
+		// Index prefixes of the whole label and of each later word. This keeps
+		// the selected row visible while typing a phrase like "Square R".
+		for (int start = 0; start < name.length(); ) {
+			int space = name.indexOf(' ', start);
+			int limit = start == 0 || space < 0 ? name.length() : space;
+			for (int end = start + 1; end <= limit; end++) {
+				if (name.charAt(end - 1) == ' ') continue;
+				var matches = map.computeIfAbsent(name.substring(start, end), key -> new ArrayList<>());
+				if (!matches.contains(type)) matches.add(type);
+			}
+			if (space < 0) break;
+			start = space + 1;
+		}
+	}
+
+	// Alternate names from the equation, help and Chirplet. Avoid constructing
+	// all the generators and their Swing parameter models at program startup.
+	private static List<String> searchNames(Class<? extends DataGenerator> type) {
+		if (type == FourierTransformOp.class) return List.of("fft");
+		if (type == AutoCorrelateOp.class) return List.of("autocorrelate", "autocorrelation");
+		if (type == PlusOp.class) return List.of("sum +", "add");
+		if (type == MinusOp.class) return List.of("difference -", "subtract", "−");
+		if (type == TimesOp.class) return List.of("multiply x", "×", "*");
+		if (type == DivideOp.class) return List.of("divide /", "÷");
+		if (type == ConvolveOp.class) return List.of("convolution");
+		if (type == CorrelateOp.class) return List.of("correlation");
+		if (type == ExponentOp.class) return List.of("power");
+		if (type == SquareRootOp.class) return List.of("sqrt");
+		if (type == BesselFunctionTerm1D.class) return List.of("radial");
+		if (type == BesincFunctionTerm1D.class) return List.of("besinc sombrero");
+		if (type == DeltaPairEvenFunctionTerm1D.class) return List.of("even delta pair");
+		if (type == DeltaPairOddFunctionTerm1D.class) return List.of("odd delta pair");
+		if (type == LorentzNoiseFunctionTerm1D.class || type == LorentzNoiseFunctionTerm2D.class)
+			return List.of("cauchy lorentz noise");
+		if (type == AbsMonomialFunctionTerm1D.class) return List.of("abs val monomial");
+		if (type == MRIPhase1FunctionTerm2D.class) return List.of("mri phase");
+		if (type == SARPhase1FunctionTerm2D.class) return List.of("sar phase");
+		if (type == CassegrainMultiArmFunctionTerm2D.class) return List.of("cassegrain multiarm");
+		if (type == MultiArmFunctionTerm2D.class) return List.of("filled multiarm");
+		if (type == RectApertureFunctionTerm2D.class) return List.of("rectangular aperture");
+		return List.of();
 	}
 
 	/**

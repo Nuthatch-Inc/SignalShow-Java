@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 10:07 Pacific December 18 the weekly allowance had
-47% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 10:16 Pacific December 18 the weekly allowance had
+46% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -165,9 +165,15 @@ data agreed with 24 direct Fourier comparisons.
 [Linked formulas](docs/audit/evidence/2026-12-18-linked-labels.md)
 passed 2,844 tests and 32 packaged desktop checks. Four previous
 projects and a copied result with many repeated additions also passed
-on the desktop. The inventory covers 213 of 215 scenarios and all
-136 numerical entries within the stated scopes. Next compare searches
-with visible operation names and check convolution results under Signum.
+on the desktop.
+
+[Search by name](docs/audit/evidence/2026-12-18-find-operations.md)
+passed 2,861 tests. Every displayed name finds the right entry, and
+Difference and FFT worked in packaged searches on both grids. A separate
+exercise found 31 residuals in 32 expected zero components of a sine
+and cosine pair. Check their signs and reciprocals alongside convolution.
+The inventory covers 214 of 216 scenarios and all 136 numerical entries
+within the stated scopes.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then
