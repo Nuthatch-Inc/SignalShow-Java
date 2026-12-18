@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified impulse positions, filter normalization and accessible playback in both demo sizes. Next check Clip, Offset and Subtract Mean.",
+    "state": "Verified signed coefficient edits, older Clip settings and centering followed by Signum. Next check sampling boundaries and regional exports.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 05:43 Pacific, 68% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 05:50 Pacific, 67% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -55,7 +55,8 @@
       "remaining": "Physical keyboard, VoiceOver and Windows remain separate.",
       "evidence": [
         "math-complex-2026-10-14",
-        "complex-components-2026-12-18"
+        "complex-components-2026-12-18",
+        "pointwise-edits-2026-12-18"
       ],
       "notApplicable": "The operation has no adjustable parameters.",
       "reviewedOn": "2026-12-18"
@@ -100,8 +101,10 @@
       "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
       "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
       "evidence": [
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:OffsetOp",
@@ -119,8 +122,10 @@
       "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
       "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
       "evidence": [
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:ExponentOp",
@@ -136,13 +141,14 @@
       },
       "scope": "Real and complex exponents preserve signed approaches to the cut and use +π at exact negative reals. Ordinary chains, half powers, powers on the axes and diagonals, integer unit phasors and zero masks checked. Negative first powers match reciprocal on scaled samples. Diagonal cube roots checked at the finite endpoints.",
       "remaining": "Native interaction, further numerical extremes and handbook review remain separate.",
-      "reviewedOn": "2026-12-17",
+      "reviewedOn": "2026-12-18",
       "evidence": [
         "power-chain-2026-10-13",
         "math-complex-2026-10-14",
         "math-unit-powers-2026-10-14",
         "principal-roots-2026-12-17",
-        "scaled-complex-2026-12-17"
+        "scaled-complex-2026-12-17",
+        "pointwise-edits-2026-12-18"
       ],
       "class": "ExponentOp"
     },
@@ -162,8 +168,10 @@
       "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
       "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
       "evidence": [
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:AbsoluteValueOp",
@@ -203,8 +211,10 @@
       "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
       "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
       "evidence": [
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:ConjugateOp",
@@ -308,8 +318,10 @@
       "scope": "Independent ordinary complex inputs in 1D and 2D, both origins; actual operations, regenerated samples and unchanged inputs. Componentwise operators retain their existing separate-channel semantics.",
       "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
       "evidence": [
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:SquareRootOp",
@@ -350,8 +362,10 @@
       "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
       "evidence": [
         "workflow-regressions-2026-10-12",
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:MagnitudeOp",
@@ -458,9 +472,10 @@
       "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
       "evidence": [
         "math-complex-2026-10-14",
-        "scaled-complex-2026-12-17"
+        "scaled-complex-2026-12-17",
+        "pointwise-edits-2026-12-18"
       ],
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:CepstrumOp",
@@ -735,7 +750,8 @@
       "evidence": [
         "windowed-chain-2026-10-13",
         "math-complex-2026-10-14",
-        "complex-components-2026-12-18"
+        "complex-components-2026-12-18",
+        "pointwise-edits-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "notApplicable": "The operation has no adjustable parameters."
@@ -812,9 +828,10 @@
       "evidence": [
         "shift-scale-2026-10-13",
         "autocorrelation-chain-2026-10-13",
-        "math-complex-2026-10-14"
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:OffsetOp",
@@ -834,10 +851,11 @@
       "evidence": [
         "intensity-chain-2026-10-13",
         "windowed-chain-2026-10-13",
-        "math-complex-2026-10-14"
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
       ],
       "executiveSummary": "The named tall-image intensity chain returned correct saved results after source and parameter edits. Duplicated clipping settings remained independent. Square root was checked componentwise on nonnegative channels, consistent with its help; full handbook review is pending.",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:ExponentOp",
@@ -853,13 +871,14 @@
       },
       "scope": "Real and complex exponents preserve signed approaches to the cut and use +π at exact negative reals. Ordinary chains, half powers, powers on the axes and diagonals, integer unit phasors and zero masks checked. Negative first powers match reciprocal on scaled samples. Diagonal cube roots checked at the finite endpoints.",
       "remaining": "Native interaction, further numerical extremes and handbook review remain separate.",
-      "reviewedOn": "2026-12-17",
+      "reviewedOn": "2026-12-18",
       "evidence": [
         "power-chain-2026-10-13",
         "math-complex-2026-10-14",
         "math-unit-powers-2026-10-14",
         "principal-roots-2026-12-17",
-        "scaled-complex-2026-12-17"
+        "scaled-complex-2026-12-17",
+        "pointwise-edits-2026-12-18"
       ],
       "class": "ExponentOp"
     },
@@ -880,8 +899,10 @@
       "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
       "evidence": [
         "noise-chain-2026-10-13",
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:AbsoluteValueOp",
@@ -923,8 +944,10 @@
       "remaining": "Further parameter ranges, equations and handbook review remain separate; no new GUI acceptance.",
       "evidence": [
         "directional-reuse-2026-10-13",
-        "math-complex-2026-10-14"
-      ]
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:ConjugateOp",
@@ -1034,10 +1057,11 @@
       "evidence": [
         "intensity-chain-2026-10-13",
         "composite-chain-2026-10-13",
-        "math-complex-2026-10-14"
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
       ],
       "executiveSummary": "The named tall-image intensity chain returned correct saved results after source and parameter edits. Duplicated clipping settings remained independent. Square root was checked componentwise on nonnegative channels, consistent with its help; full handbook review is pending.",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:SquareRootOp",
@@ -1085,9 +1109,10 @@
         "rectangular-rotation-2026-10-13",
         "phase-chain-2026-10-13",
         "basis-chain-2026-10-13",
-        "math-complex-2026-10-14"
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:MagnitudeOp",
@@ -1206,9 +1231,10 @@
       "evidence": [
         "power-chain-2026-10-13",
         "math-complex-2026-10-14",
-        "scaled-complex-2026-12-17"
+        "scaled-complex-2026-12-17",
+        "pointwise-edits-2026-12-18"
       ],
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:CepstrumOp",
@@ -3796,10 +3822,11 @@
       "summary": "Configured operation copies retain their settings and subsequent edits stay independent. Linked source producers remain linked; replacing one copy’s operand does not replace the other’s. Native 2D cutoff edits and 1D/2D production outputs verified.",
       "evidence": [
         "roger-rotation-2026-10-12",
-        "copy-layout-2026-10-12"
+        "copy-layout-2026-10-12",
+        "pointwise-edits-2026-12-18"
       ],
       "environment": "macOS/JDK 25 native 2D; production 1D/2D regressions",
-      "reviewedOn": "2026-10-12"
+      "reviewedOn": "2026-12-18"
     },
     {
       "priority": "P0",
@@ -3878,7 +3905,8 @@
         "linked-sources-2026-10-12",
         "operation-reopen-2026-10-12",
         "rotation-preview-2026-12-18",
-        "operation-revisits-2026-12-18"
+        "operation-revisits-2026-12-18",
+        "pointwise-edits-2026-12-18"
       ],
       "summary": "Input picker appears immediately and matches the highlighted term; native replacement/Plot/save work. BUG-018 fixed with 1D/2D component regressions.",
       "environment": "Native macOS/JDK 25",
@@ -4627,11 +4655,12 @@
       "expected": "Ordinary inputs retain the documented coordinates, channels and substantial numerical results.",
       "scope": "Automated mathematical production-path checks; no GUI acceptance.",
       "evidence": [
-        "math-complex-2026-10-14"
+        "math-complex-2026-10-14",
+        "pointwise-edits-2026-12-18"
       ],
       "summary": "Both channels and explicit extraction match independent references; grouped division and edited scale/conjugate/intensity chains pass.",
       "environment": "macOS arm64; JDK 25; headless Maven",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "math-generators-2d",
@@ -4945,11 +4974,12 @@
       "expected": "Both channels, selected operations and parameter values survive editing and reopening with correct results.",
       "scope": "Headless Swing events and production model publication; native Mac and Windows remain separate.",
       "evidence": [
-        "calculator-selection-2026-10-14"
+        "calculator-selection-2026-10-14",
+        "pointwise-edits-2026-12-18"
       ],
       "summary": "Actual binary selection/input replacement and nested Threshold field edits/reopening pass in both dimensions.",
       "environment": "macOS arm64; JDK 25; headless Maven",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-operation-prefix-insertion",
@@ -6611,7 +6641,8 @@
       "environment": "M4 Pro, JDK 25, packaged Swing app in isolated homes.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "operation-revisits-2026-12-18"
+        "operation-revisits-2026-12-18",
+        "pointwise-edits-2026-12-18"
       ]
     },
     {
@@ -6713,6 +6744,46 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "filter-demonstrations-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-centered-signs",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Remove a constant before reading its sign",
+      "steps": [
+        "Start with 0.1 − 0.2i throughout a curve or image.",
+        "Choose Subtract Mean and then Signum.",
+        "Save and reopen the linked calculation."
+      ],
+      "expected": "Every sample has zero real and imaginary parts, including in the second calculation.",
+      "scope": "32 samples and a 17 by 13 grid in the desktop, additional sizes and thresholds in generated data.",
+      "summary": "Checked both channels, calculated from the original constant and opened the result again. Earlier projects with tiny residuals can give different answers.",
+      "environment": "M4 Pro, JDK 25, 800 by 600 Swing editors in disposable homes, English and German formats.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "pointwise-edits-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-small-signed-coefficients",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Read small signed values and correct a clipping range",
+      "steps": [
+        "Set Offset to 0.0001 − 0.0002i. Try 200000 and press Enter.",
+        "Apply Scale by −2i and Negate. Inspect the plot and reopen.",
+        "Choose Clip. Change Maximum to 3 before raising Minimum to 2."
+      ],
+      "expected": "The original coefficient survives the invalid edit. The grouped label retains both signs and Clip preserves order.",
+      "scope": "Both dimensions and both decimal separators. Separate check of four previous projects with reversed or unusually wide limits.",
+      "summary": "All values survived saving and reopening. Each older project could be corrected in a new copy.",
+      "environment": "M4 Pro, JDK 25, 800 by 600 Swing editors in disposable homes, English and German formats.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "pointwise-edits-2026-12-18"
       ]
     }
   ],
@@ -9457,6 +9528,20 @@
         "src/test/java/signals/core/ImageScaleReadoutTest.java",
         "src/main/resources/operationdoc/convolve.html",
         "src/main/resources/operationdoc/correlate.html"
+      ]
+    },
+    "pointwise-edits-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, 800 by 600 Swing editors in disposable homes, English and German formats.",
+      "summary": "Compared 601 generated means and 128,436 centered samples with Chirplet. Checked 112 previous files, six desktop copies and four older Clip repairs.",
+      "limits": "Additional work for accurate means on odd grids. The desktop exercise covers signed editing and project files. Regional text import is separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-pointwise-edits.md",
+        "scripts/PointwiseDesktopCheck.java",
+        "src/test/java/signals/core/MathCenteredChannelsTest.java",
+        "src/test/java/signals/core/PointwiseEditingWorkflowTest.java",
+        "src/main/resources/operationdoc/clip.html",
+        "src/main/resources/operationdoc/subtractmean.html"
       ]
     }
   },

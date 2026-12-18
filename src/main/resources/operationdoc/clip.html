@@ -1,21 +1,18 @@
 <html>
+<body>
+<h1>Clip</h1>
+<p>Limit the real and imaginary channels separately. Values below
+Minimum become Minimum. Values above Maximum become Maximum.
+Everything in between stays unchanged.</p>
 
- <body>
- <h1>Clip</h1>
+<p><b>Try it.</b> With limits 0 and 1, the input
+&#8722;2 + 0.4i becomes 0 + 0.4i. To change the range to 2 through 3,
+raise Maximum to 3 before changing Minimum to 2.</p>
 
- <p>The clipping operator sets any value in the input greater than the maximum value to the maximum value, 
- and any value in the input less than the minimum value to the minimum value.</p>
+<p>Earlier projects can contain reversed limits. Their original
+outputs remain available. Lower Minimum or raise Maximum to restore
+an ordered range. For a two-level mask, use Threshold.</p>
 
- <p>Parameters:</p>
-<ul type="square">
-<li>Minimum: any value in the input less than Minimum will be set to Minimum.</li>
-<li>Maximum: any value in the input greater than Maximum will be set to Maximum.</sub></li> 
-</ul>
-
-  <p>Read more about clipping at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Clipping_(signal_processing)" target="_blank">Wikipedia</a></li>
-</ul>
-
- </body>
- </html>
+<p>Further reading at <a href="https://en.wikipedia.org/wiki/Clipping_(signal_processing)" target="_blank">Wikipedia</a>.</p>
+</body>
+</html>

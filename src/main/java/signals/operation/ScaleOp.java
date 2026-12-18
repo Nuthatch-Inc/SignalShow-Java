@@ -1,129 +1,70 @@
 package signals.operation;
 
 import java.awt.image.renderable.ParameterBlock;
-import java.text.NumberFormat;
-
 import signals.core.CombineOpsRule;
-import signals.core.Core;
 import signals.core.DataGeneratorTypeModel;
 import signals.core.Function;
-import signals.core.Function1D;
-import signals.core.Function2D;
-import signals.core.FunctionFactory;
+import signals.core.StringConversions;
 import signals.core.UnaryOperation;
 import signals.gui.operation.OperationOptionsPanel;
 import signals.gui.operation.ParameterOptionsPanel;
 
 public class ScaleOp extends UnaryOperation implements ParametricOperation {
-	
-	public ScaleOp() {
-		super();
-		// TODO Auto-generated constructor stub
-	}
+    double scaleFactorReal = 1, scaleFactorImag;
 
-	public ScaleOp(ParameterBlock paramBlock, int priority) {
-		super(paramBlock, priority);
-		// TODO Auto-generated constructor stub
-	}
+    public ScaleOp() { this(null); }
 
-	double scaleFactorReal, scaleFactorImag; 
+    public ScaleOp(ParameterBlock params) {
+        this(params, CombineOpsRule.UNARY_OP_TIER_2);
+    }
 
-	public ScaleOp(ParameterBlock paramBlock) {
-		super(paramBlock, CombineOpsRule.UNARY_OP_TIER_2);
-		scaleFactorReal = 1.0;
-		scaleFactorImag = 0.0; 
-	}
+    public ScaleOp(ParameterBlock params, int priority) {
+        super(params, priority);
+    }
 
-	/* (non-Javadoc)
-	 * @see signals.core.Operation#getOptionsInterface()
-	 */
-	@Override
-	public OperationOptionsPanel getOptionsInterface() {
-		
-		return new ParameterOptionsPanel( this );
-	}
-	
-	
-	@Override
-	public Function create(Function input) {
-		
-		double[] real = input.getReal(); 
-		double[] imag = input.getImaginary(); 
-		
-		boolean zeroCentered = input.isZeroCentered();
-		
-		NumberFormat format = Core.getDisplayOptions().getFormat(); 
-		
-		String name = "(" + format.format(scaleFactorReal) + "+ i"+ format.format(scaleFactorImag) 
-							+ ")* "+ input.getCompactDescriptor(); 
-		
-		double[] realOut = new double[real.length]; 
-		double[] imagOut = new double[real.length]; 
-		
-		for( int i = 0; i < real.length; ++i ) {
-			
-			realOut[i] = real[i]*scaleFactorReal - imag[i]*scaleFactorImag;
-			imagOut[i] = imag[i]*scaleFactorReal + real[i]*scaleFactorImag; 
-		}
-		
-		if( input instanceof Function1D ) {
-			
-			return FunctionFactory.createFunction1D( realOut, imagOut, zeroCentered, name ); 
-			
-		} 
-		
-		int x_dimension = ((Function2D)input).getDimensionX();
-		int y_dimension = ((Function2D)input).getDimensionY();
+    @Override public Function create(Function input) {
+        String factor = StringConversions.complexParameter(scaleFactorReal, scaleFactorImag);
+        double[] real = input.getReal(), imag = input.getImaginary();
+        double[] r = new double[real.length], i = new double[real.length];
+        for (int k = 0; k < real.length; ++k) {
+            r[k] = real[k] * scaleFactorReal - imag[k] * scaleFactorImag;
+            i[k] = imag[k] * scaleFactorReal + real[k] * scaleFactorImag;
+        }
+        return sampledResult(input, r, i, "Scale [" + factor + "](" + input.getCompactDescriptor() + ")");
+    }
 
-		return FunctionFactory.createFunction2D( realOut, imagOut, zeroCentered, name, 
-				x_dimension, y_dimension ); 
-	}
+    @Override public void initTypeModel(DataGeneratorTypeModel model) {
+        super.initTypeModel(model);
+        model.setName("Scale");
+        model.setDocPath("/operationdoc/scale.html");
+    }
 
-	/* (non-Javadoc)
-	 * @see signals.core.AnalyticFunctionTerm1D#initTypeModel(signals.core.DataGeneratorTypeModel)
-	 */
-	@Override
-	public void initTypeModel(DataGeneratorTypeModel model) {
-		
-		super.initTypeModel(model);
-//		model.setLargeIcon("/operationIcons/ScaleLarge.png");
-//		model.setSmallIcon("/operationIcons/ScaleSmall.png");
-		model.setName("Scale");
-		
-		model.setDocPath("/operationdoc/scale.html");
-	}
+    @Override public String getOpIconPath() {
+        return "/operationIcons/ScaleOp.png";
+    }
 
-	@Override
-	public String getOpIconPath() {
+    @Override public OperationOptionsPanel getOptionsInterface() {
+        return new ParameterOptionsPanel(this);
+    }
 
-		return "/operationIcons/ScaleOp.png"; 
-	}
+    @Override public int getNumParams() {
+        return 2;
+    }
 
-	public int getNumParams() {
-		return 2;
-	}
+    @Override public double getValue(int index) {
+        return index == 0 ? scaleFactorReal : scaleFactorImag;
+    }
 
-	public double getValue(int index) {
-			
-		if( index == 0 ) return scaleFactorReal; 
-		return scaleFactorImag; 
-	}
+    @Override public void setValue(int index, double value) {
+        if (index == 0) scaleFactorReal = value;
+        else scaleFactorImag = value;
+    }
 
-	public void setValue(int index, double value) {
-		
-		if( index == 0 ) scaleFactorReal = value; 
-		else scaleFactorImag = value; 
-		
-	}
+    @Override public String getParamDescriptor() {
+        return "Multiply each sample by a + bi";
+    }
 
-	public String getParamDescriptor() {
-		return "complex scale factor (a+ib)";
-	}
-
-	public String getParamName( int index ) {
-	
-		if( index == 0 ) return "a"; 
-		return "b";
-	}
-
+    @Override public String getParamName(int index) {
+        return index == 0 ? "Real (a)" : "Imaginary (b)";
+    }
 }

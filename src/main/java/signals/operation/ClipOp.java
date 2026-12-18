@@ -1,119 +1,68 @@
 package signals.operation;
 
 import java.awt.image.renderable.ParameterBlock;
-
 import signals.core.CombineOpsRule;
 import signals.core.DataGeneratorTypeModel;
 import signals.core.Function;
-import signals.core.Function1D;
-import signals.core.Function2D;
-import signals.core.FunctionFactory;
+import signals.core.StringConversions;
 import signals.core.UnaryOperation;
 import signals.gui.operation.OperationOptionsPanel;
 import signals.gui.operation.ParameterOptionsPanel;
 
 public class ClipOp extends UnaryOperation implements ParametricOperation {
-	
-	public ClipOp() {
-		super();
-		// TODO Auto-generated constructor stub
-	}
+    double minVal, maxVal = 1;
 
-	public ClipOp(ParameterBlock paramBlock, int priority) {
-		super(paramBlock, priority);
-		// TODO Auto-generated constructor stub
-	}
+    public ClipOp() { this(null); }
 
-	double minVal, maxVal; 
+    public ClipOp(ParameterBlock params) {
+        this(params, CombineOpsRule.UNARY_OP_TIER_2);
+    }
 
-	public ClipOp(ParameterBlock paramBlock) {
-		super(paramBlock, CombineOpsRule.UNARY_OP_TIER_2);
-		minVal = 0.0;
-		maxVal = 1.0; 
-	}
+    public ClipOp(ParameterBlock params, int priority) {
+        super(params, priority);
+    }
 
-	/* (non-Javadoc)
-	 * @see signals.core.Operation#getOptionsInterface()
-	 */
-	@Override
-	public OperationOptionsPanel getOptionsInterface() {
-		
-		return new ParameterOptionsPanel( this );
-	}
-	
-	
-	@Override
-	public Function create(Function input) {
-		
-		double[] real = input.getReal(); 
-		double[] imag = input.getImaginary(); 
-		
-		boolean zeroCentered = input.isZeroCentered();
-		
-		String name = "clip("+ input.getCompactDescriptor() + ")"; 
-		
-		double[] realOut = ArrayMath.clip(real, maxVal, minVal); 
-		double[] imagOut = ArrayMath.clip(imag, maxVal, minVal); 
-	
-		
-		if( input instanceof Function1D ) {
-			
-			return FunctionFactory.createFunction1D( realOut, imagOut, zeroCentered, name ); 
-			
-		} 
-		
-		int x_dimension = ((Function2D)input).getDimensionX();
-		int y_dimension = ((Function2D)input).getDimensionY();
+    @Override public Function create(Function input) {
+        String limits = StringConversions.parameter(minVal) + " to " + StringConversions.parameter(maxVal);
+        String name = "Clip [each channel, " + (minVal > maxVal ? "reversed limits " : "")
+                + limits + "](" + input.getCompactDescriptor() + ")";
+        return sampledResult(input, ArrayMath.clip(input.getReal(), maxVal, minVal),
+                ArrayMath.clip(input.getImaginary(), maxVal, minVal), name);
+    }
 
-		return FunctionFactory.createFunction2D( realOut, imagOut, zeroCentered, name, 
-				x_dimension, y_dimension ); 
-	}
+    @Override public void initTypeModel(DataGeneratorTypeModel model) {
+        super.initTypeModel(model);
+        model.setName("Clip");
+        model.setDocPath("/operationdoc/clip.html");
+    }
 
-	/* (non-Javadoc)
-	 * @see signals.core.AnalyticFunctionTerm1D#initTypeModel(signals.core.DataGeneratorTypeModel)
-	 */
-	@Override
-	public void initTypeModel(DataGeneratorTypeModel model) {
-		
-		super.initTypeModel(model);
-//		model.setLargeIcon("/operationIcons/ClipLarge.png");
-//		model.setSmallIcon("/operationIcons/ClipSmall.png");
-		model.setName("Clip");
-		
-		model.setDocPath("/operationdoc/clip.html");
-	}
+    @Override public String getOpIconPath() {
+        return "/operationIcons/ClipOp.png";
+    }
 
-	@Override
-	public String getOpIconPath() {
+    @Override public OperationOptionsPanel getOptionsInterface() {
+        return new ParameterOptionsPanel(this);
+    }
 
-		return "/operationIcons/ClipOp.png"; 
-	}
+    @Override public int getNumParams() {
+        return 2;
+    }
 
-	public int getNumParams() {
-		return 2;
-	}
+    @Override public double getValue(int index) {
+        return index == 0 ? minVal : maxVal;
+    }
 
-	public double getValue(int index) {
-			
-		if( index == 0 ) return minVal; 
-		return maxVal; 
-	}
+    @Override public void setValue(int index, double value) {
+        if (index == 0) minVal = value;
+        else maxVal = value;
+    }
 
-	public void setValue(int index, double value) {
-		
-		if( index == 0 ) minVal = value; 
-		else maxVal = value; 
-		
-	}
+    @Override public String getParamDescriptor() {
+        if (minVal > maxVal) return "Reversed limits.\nLower Minimum or raise Maximum.";
+        return "Clip each signed channel separately.\nKeep Minimum at or below Maximum.";
+    }
 
-	public String getParamDescriptor() {
-		return "Clip between maximum and minimum";
-	}
-
-	public String getParamName( int index ) {
-	
-		if( index == 0 ) return "Minimum"; 
-		return "Maximum";
-	}
-
+    @Override public String getParamName(int index) {
+        return index == 0 ? "Minimum" : "Maximum";
+    }
 }

@@ -6,7 +6,9 @@ import java.text.NumberFormat;
 public class StringConversions {
     /** A formula must not change a coefficient or turn a narrow period into zero. */
     public static String parameter(double value) {
-        return parameter(value, Core.getDisplayOptions().getFormat());
+        // Imports and standalone calculations can run before the desktop is ready.
+        DisplayOptions options = Core.getDisplayOptions();
+        return parameter(value, options == null ? NumberFormat.getNumberInstance() : options.getFormat());
     }
 
     /** Preserve the decimal digits in both the input and the equation. Plot ticks stay short. */
@@ -21,6 +23,13 @@ public class StringConversions {
             format.setMaximumFractionDigits(23);
         }
         return format.format(value);
+    }
+
+    /** Format a + bi consistently in Scale, Offset and Exponent results. */
+    public static String complexParameter(double real, double imaginary) {
+        String result = parameter(real);
+        if (imaginary == 0) return result;
+        return result + (imaginary < 0 ? " - " : " + ") + parameter(Math.abs(imaginary)) + "i";
     }
 
     /** Express whole degrees in reduced multiples of pi, retaining fractional degrees exactly. */

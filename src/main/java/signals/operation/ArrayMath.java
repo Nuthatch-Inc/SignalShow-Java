@@ -563,40 +563,62 @@ public class ArrayMath {
 		return (log ? log10(output) : output);
 	}
 
-	public static double[] subtractMean(double[] array) {
-
-		double mean = mean(array);
-
-		int dimension = array.length;
-
-		double[] subtracted = new double[dimension];
-
-		for (int i = 0; i < dimension; i++) {
-
-			subtracted[i] = array[i] - mean;
-		}
-
-		return subtracted;
-
-	} // subtractMean
-
 	/**
-	 * Mean
-	 * Calculates Mean Value of array
+	 * Subtract a nearby origin before averaging clustered samples. The difference
+	 * of two same-sign doubles within a factor of two is exact, so this also
+	 * preserves variation smaller than the spacing around the original mean.
 	 */
-	public static double mean(double[] array) {
-
-		int dimension = array.length;
-		double total = array[0];
-
-		for (int i = 1; i < dimension; i++) {
-
-			total += array[i];
+	public static double[] subtractMean(double[] array) {
+		double[] result = new double[array.length];
+		if (array.length == 0) return result;
+		double anchor = array[0], magnitude = Math.abs(anchor);
+		boolean tiny = magnitude < Double.MIN_NORMAL;
+		double lower = tiny ? -Double.MIN_NORMAL : Math.min(anchor / 2, anchor * 2);
+		double upper = tiny ? Double.MIN_NORMAL : Math.max(anchor / 2, anchor * 2);
+		// Lift subnormal steps before averaging and downscale very large offsets.
+		double scale = magnitude < Double.MIN_NORMAL * 0x1p53 ? Double.MIN_NORMAL
+				: magnitude > Double.MAX_VALUE / array.length ? 0x1p1023 : 1;
+		for (int i = 0; i < array.length; i++) {
+			double value = array[i];
+			if (!(value >= lower && value <= upper && Double.isFinite(value))) {
+				double mean = mean(array);
+				for (int j = 0; j < array.length; j++) result[j] = array[j] - mean;
+				return result;
+			}
+			result[i] = (value - anchor) / scale;
 		}
+		double offset = mean(result);
+		for (int i = 0; i < result.length; i++) result[i] = (result[i] - offset) * scale;
+		return result;
+	}
 
-		return ((double) total / (double) dimension);
+	public static double mean(double[] array) {
+		if (array.length == 0) return Double.NaN;
+		int i = 1;
+		while (i < array.length && array[i] == array[0]) i++;
+		if (i == array.length) return array[0];
 
-	}// mean
+		double total = CalculusOperations.area(array);
+		if (Double.isFinite(total)) {
+			double quotient = total / array.length;
+			if ((array.length & (array.length - 1)) == 0 || total == 0) return quotient;
+			// At other lengths a second rounding can move the mean across a
+			// sample, e.g. the middle value of [0.1, 0.2, 0.3]. Recover the
+			// missing part of the total before correcting the quotient.
+			double[] residuals = Arrays.copyOf(array, array.length + 1);
+			residuals[array.length] = -total;
+			double low = CalculusOperations.area(residuals);
+			double remainder = Math.fma(-quotient, array.length, total);
+			return quotient + (remainder + low) / array.length;
+		}
+		// A finite average may still have a sum outside the double range.
+		double[] scaled = new double[array.length];
+		for (i = 0; i < array.length; i++) {
+			if (!Double.isFinite(array[i])) return total;
+			scaled[i] = array[i] * 0x1p-1023;
+		}
+		return (CalculusOperations.area(scaled) / array.length) * 0x1p1023;
+	}
 
 	public static double median(double[] array) {
 

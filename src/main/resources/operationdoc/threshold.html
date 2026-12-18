@@ -1,22 +1,20 @@
 <html>
+<body>
+<h1>Threshold</h1>
+<p>Compare each signed real and imaginary value separately.
+A value at or above Threshold becomes Maximum. A value below
+Threshold becomes Minimum. You can exchange the two output levels
+to reverse a mask.</p>
 
- <body>
- <h1>Threshold</h1>
+<p><b>Try it.</b> At the default threshold of 0.5,
+&#8722;0.75 + 0.5i becomes 0 + 1i. With Threshold set to 0,
+even a zero imaginary channel reaches Maximum. Use Real afterward
+if you only want the real mask.</p>
 
- <p>The threshold operator sets any value in the input greater than or equal to the threshold to the maximum value, 
- and any value in the input less than the threshold to the minimum value.</p>
+<p>Use Magnitude before Threshold for one decision per complex sample.
+To compare the signed channels in Chirplet, choose the independent
+channels and turn off the absolute value option.</p>
 
- <p>Parameters:</p>
-<ul type="square">
-<li>Threshold</li>
-<li>Minimum: any value in the input less than Threshold will be set to Minimum.</li>
-<li>Maximum: any value in the input greater than or equal to Threshold will be set to Maximum.</sub></li> 
-</ul>
-
-  <p>Read more about thresholding at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Thresholding_(image_processing)" target="_blank">Wikipedia</a></li>
-</ul>
-
- </body>
- </html>
+<p>Further reading at <a href="https://en.wikipedia.org/wiki/Thresholding_(image_processing)" target="_blank">Wikipedia</a>.</p>
+</body>
+</html>
