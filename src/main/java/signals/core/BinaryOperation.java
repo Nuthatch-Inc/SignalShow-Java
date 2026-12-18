@@ -47,12 +47,13 @@ public abstract class BinaryOperation extends Operation {
         return false;
     }
 
-    /** A read-only view of a signal or image. Increasing physical Y runs up the raster. */
-    protected record Samples(double[] real, double[] imag, int width, int height, boolean centered) {
+    /** Source arrays are read-only. Only onGridOf's new, temporary arrays can
+     * be used for workspace. Increasing physical Y runs up the raster. */
+    protected record Samples(double[] real, double[] imag, int width, int height, boolean centered, boolean temporary) {
         private static Samples of(Function source) {
             int w = source instanceof Function2D f ? f.getDimensionX() : ((Function1D)source).getDimension();
             int h = source instanceof Function2D f ? f.getDimensionY() : 1;
-            return new Samples(source.getReal(), source.getImaginary(), w, h, source.isZeroCentered());
+            return new Samples(source.getReal(), source.getImaginary(), w, h, source.isZeroCentered(), false);
         }
 
         private int zeroColumn() { return centered ? width / 2 : 0; }
@@ -71,7 +72,7 @@ public abstract class BinaryOperation extends Operation {
                 System.arraycopy(real, src, r, dst, count);
                 System.arraycopy(imag, src, j, dst, count);
             }
-            return new Samples(r, j, target.width, target.height, target.centered);
+            return new Samples(r, j, target.width, target.height, target.centered, true);
         }
     }
 

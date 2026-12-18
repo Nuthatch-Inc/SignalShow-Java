@@ -20,12 +20,13 @@ public class CorrelateOp extends BinaryOperation {
 
 	@Override
 	protected String describe(String left, String right) {
-		return "Correlate{" + left + ", " + right + "}";
+		return "Correlate [circular, unnormalized](" + left + ", reference=" + right + ")";
 	}
 
 	@Override
 	protected double[][] combine(Samples a, Samples b) {
-		return Transforms.circularProduct(a.real(), a.imag(), b.real(), b.imag(), a.width(), a.height(), a.centered(), true);
+		return Transforms.circularProduct(a.real(), a.imag(), b.real(), b.imag(),
+				a.width(), a.height(), a.centered(), true, b.temporary());
 	}
 
 	@Override

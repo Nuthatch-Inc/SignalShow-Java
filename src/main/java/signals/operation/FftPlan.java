@@ -5,7 +5,8 @@ import java.util.Arrays;
 /**
  * One unnormalized transform of an axis. Rows and columns of the same
  * length reuse the work arrays and, for Bluestein, the transformed kernel.
- * A plan belongs to a single transform call. Only radix-2 tables are shared.
+ * A calculation may reuse one plan for both inputs, in sequence.
+ * Only radix-2 tables are shared between calculations.
  */
 final class FftPlan {
     private final int length, origin;

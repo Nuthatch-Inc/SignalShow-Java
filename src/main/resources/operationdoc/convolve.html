@@ -1,35 +1,33 @@
 <html>
+<body>
+<h1>Convolve</h1>
+<p>Circular convolution adds the positions of two impulses and
+multiplies their complex values. Positions wrap across each edge of
+the first signal's grid. SignalShow adds all contributions without
+dividing by the number of samples.</p>
 
- <body>
- <h1>Convolution</h1>
+<p><b>Try it.</b> On a centered 9 by 7 image, put 2 + 3i at (3, 2)
+in A and 1 &#8722; 2i at (2, 1) in B. Set everything else to zero.
+The sum of the positions is (5, 3). The X range runs from &#8722;4
+to 4, so the output is 8 &#8722; i at (&#8722;4, 3).</p>
 
- <p>By default, SignalShow pairs samples in order. Use matching sizes
- and the same <b>Zero-Centered</b> setting to line up the origins.</p>
+<p><b>1D.</b> For output x, sum A[u] &times; B[x &#8722; u]
+over every input position u.</p>
+<p><b>2D.</b> For output (x, y), sum
+A[u, v] &times; B[x &#8722; u, y &#8722; v] over all (u, v).</p>
 
- <p>Choose <b>Align coordinates</b> to pair samples at the same X
- (and Y for images). The result uses the first input's grid.
- The second input may have a different size or origin. Samples outside
- the first grid drop out and missing positions receive zero.</p>
+<p><b>Align coordinates</b> places B on A's grid before the circular
+sum. Extra positions drop out and missing positions receive zero.
+With this option off, match the sizes. SignalShow pairs samples in
+storage order, even if the origins differ.</p>
 
- <p>The operation wraps on the first grid after alignment. Try a centered
- 32-sample input and a second input starting at zero with a unit impulse
- at zero. The default pairs that impulse with position &minus;16, shifting
- the result by 16 samples. With <b>Align coordinates</b>, the impulse stays
- at zero and the result reproduces the first signal.</p>
+<p>For example, use a centered 32-sample signal A. Let B start at
+zero with a unit impulse there. In storage order the impulse falls
+at &#8722;16 on A's grid and shifts the result by half a period.
+With <b>Align coordinates</b>, the result equals A.</p>
 
- <p>The 1D convolution of f[x] with the impulse response h[x] is</p>
- 
-  <p align="center"><img src="convolve.png"></p>
-  
-  <p>The 2D convolution of f[x, y] with the impulse response h[x, y] is</p>
-
-<p align="center"><img src="convolve2.png"></p>
-
-  <p>Read more about convolution at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Convolution" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/Convolution.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
-
- </body>
- </html>
+<p>More on convolution at
+<a href="https://en.wikipedia.org/wiki/Convolution" target="_blank">Wikipedia</a>
+and <a href="https://mathworld.wolfram.com/Convolution.html" target="_blank">Wolfram MathWorld</a>.</p>
+</body>
+</html>

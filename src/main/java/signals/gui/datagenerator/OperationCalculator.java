@@ -17,6 +17,7 @@ import signals.core.Operation;
 import signals.core.Core;
 import signals.core.Deconstructable;
 import signals.core.OperatorSystem;
+import signals.core.UnaryOperation;
 import signals.gui.Function1DThumbnailGraphic;
 import signals.gui.Function2DThumbnailGraphic;
 import signals.gui.ThumbnailGraphic;
@@ -247,8 +248,30 @@ public abstract class OperationCalculator extends DataGeneratorCalculator implem
 				default -> list.insertAfterSelected(operationItem(ops.next()));
 			}
 		}
-		scrollToLeft();
+		int column = system == null ? -1 : system.getEditorColumn();
+		if (column >= 0 && column < list.getListSize()) list.setSelected(column);
+		else scrollToLeft();
 		broadcaster.broadcast(this, GUIEvent.Descriptor.NOTIFY);
+	}
+
+	// The selection also determines where new terms are inserted. Let a
+	// student explicitly move from either parenthesis to its unary operator.
+	int groupOperatorColumn() {
+		int column = list.getSelectedIndex();
+		if (column <= 1) return -1;
+		int depth = 0;
+		for (int i = column; i > 1; i--) {
+			int code = ((CalculatorListItem) list.getItemAt(i)).getCode();
+			if (code == CombineOpsRule.RIGHT_PAREN) depth++;
+			else if (code == CombineOpsRule.LEFT_PAREN) {
+				if (depth <= 1) {
+					var preceding = (CalculatorListItem) list.getItemAt(i - 1);
+					return preceding.getValue() instanceof UnaryOperation ? i - 1 : -1;
+				}
+				depth--;
+			} else if (depth == 0) break;
+		}
+		return -1;
 	}
 
 	private CalculatorListItem operationItem(Operation operation) {

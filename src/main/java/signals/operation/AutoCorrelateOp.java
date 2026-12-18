@@ -31,11 +31,11 @@ public class AutoCorrelateOp extends UnaryOperation {
 	@Override
 	public Function create(Function input) {
 		boolean centered = input.isZeroCentered();
-		String name = "Autocorrelation {" + input.getCompactDescriptor() + "}";
+		String name = "AutoCorrelate [circular, unnormalized](" + input.getCompactDescriptor() + ")";
 		double[] real = input.getReal(), imag = input.getImaginary();
 		int width = input instanceof Function2D image ? image.getDimensionX() : real.length;
 		int height = input instanceof Function2D image ? image.getDimensionY() : 1;
-		double[][] output = Transforms.circularProduct(real, imag, real, imag, width, height, centered, true);
+		double[][] output = Transforms.circularProduct(real, imag, real, imag, width, height, centered, true, false);
 		if (input instanceof Function1D) {
 			return FunctionFactory.createFunction1D(output[0], output[1], centered, name);
 		}

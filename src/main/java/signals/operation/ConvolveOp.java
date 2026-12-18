@@ -20,12 +20,13 @@ public class ConvolveOp extends BinaryOperation {
 
 	@Override
 	protected String describe(String left, String right) {
-		return "Convolve{" + left + ", " + right + "}";
+		return "Convolve [circular, unnormalized](" + left + ", " + right + ")";
 	}
 
 	@Override
 	protected double[][] combine(Samples a, Samples b) {
-		return Transforms.circularProduct(a.real(), a.imag(), b.real(), b.imag(), a.width(), a.height(), a.centered(), false);
+		return Transforms.circularProduct(a.real(), a.imag(), b.real(), b.imag(),
+				a.width(), a.height(), a.centered(), false, b.temporary());
 	}
 
 	@Override

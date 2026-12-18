@@ -140,7 +140,9 @@ public class RotationDesktopCheck extends WaveDesktopCheck {
             frame.validate();
             var expression=visible(frame,signals.gui.HorizontalThumbnailList.class,c->true);
             check(expression!=null,"restored expression");
-            expression.setSelected(1); // Rotate in = Rotate ( ramp )
+            check(expression.getSelectedIndex()==4,"project can append after the last parenthesis");
+            click("Edit operation");
+            check(expression.getSelectedIndex()==1,"selected Rotate");
             check(method(Interpolation.INTERP_BICUBIC_2).isSelected(),"restored choice");
             enter("Angle","90");
             verify(90,false,Interpolation.INTERP_BICUBIC_2);

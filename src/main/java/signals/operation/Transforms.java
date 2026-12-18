@@ -167,11 +167,14 @@ public class Transforms {
 	}//IDCT
 	
 	/** Circular convolution, or correlation with the conjugate of B's spectrum.
-	 * Both inputs are already on the same grid. Reuse only our private spectrum,
-	 * and only if both sample planes refer to the same data. */
+	 * Both inputs are on the first grid. The only disposable input planes
+	 * are the private arrays allocated when aligning the second signal. */
 	static double[][] circularProduct(double[] ar, double[] ai, double[] br, double[] bi,
-			int width, int height, boolean centered, boolean correlate) {
-		double[][] a = computeFFT2D(ar, ai, centered, false, width, height, NORMALIZE_NONE);
+			int width, int height, boolean centered, boolean correlate, boolean temporaryRight) {
+		checkGrid(ar, ai, width, height);
+		checkGrid(br, bi, width, height);
+		GridTransform forward = new GridTransform(width, height, centered, false);
+		double[][] a = forward.apply(ar, ai, NORMALIZE_NONE, false);
 		boolean shared = ar == br && ai == bi;
 		if (shared && correlate) {
 			for (int k = 0; k < ar.length; k++) {
@@ -180,7 +183,7 @@ public class Transforms {
 				a[1][k] = 0;
 			}
 		} else {
-			double[][] b = shared ? a : computeFFT2D(br, bi, centered, false, width, height, NORMALIZE_NONE);
+			double[][] b = shared ? a : forward.apply(br, bi, NORMALIZE_NONE, temporaryRight);
 			for (int k = 0; k < ar.length; k++) {
 				double r = a[0][k], j = a[1][k], u = b[0][k], v = correlate ? -b[1][k] : b[1][k];
 				a[0][k] = r * u - j * v;
@@ -200,36 +203,53 @@ public class Transforms {
 		return Cepstrum.compute(real, imaginary, zeroCentered, width, height, inverse, CepstrumOp.Mode.MAGNITUDE);
 	}
 
-	public static double[][] computeFFT2D(double[] re, double[] im, boolean zeroCentered, boolean inverse,
-			int width, int height, int normalization) {
+	private static void checkGrid(double[] re, double[] im, int width, int height) {
 		if (width <= 0 || height <= 0 || (long) width * height != re.length || im.length != re.length) {
 			throw new IllegalArgumentException("Both FFT channels must match the positive image dimensions.");
 		}
-		return transform(re, im, new double[re.length], new double[im.length],
-				zeroCentered, inverse, width, height, normalization);
+	}
+
+	public static double[][] computeFFT2D(double[] re, double[] im, boolean zeroCentered, boolean inverse,
+			int width, int height, int normalization) {
+		checkGrid(re, im, width, height);
+		return new GridTransform(width, height, zeroCentered, inverse).apply(re, im, normalization, false);
 	}
 
 	/** Each FftPlan reads a complete row or column before writing it. The
 	 * caller must own both spectrum arrays to consume them in place. */
 	static double[][] inverseInPlace(double[] re, double[] im, boolean centered, int width, int height) {
-		return transform(re, im, re, im, centered, true, width, height, NORMALIZE_N);
+		return new GridTransform(width, height, centered, true).apply(re, im, NORMALIZE_N, true);
 	}
 
-	private static double[][] transform(double[] re, double[] im, double[] outReal, double[] outImag,
-			boolean zeroCentered, boolean inverse, int width, int height, int normalization) {
-		FftPlan rows = new FftPlan(width, zeroCentered, inverse);
-		for (int offset = 0; offset < re.length; offset += width) {
-			rows.transform(re, im, outReal, outImag, offset, 1);
+	/** A private pair of axis plans. A circular product transforms its two
+	 * inputs in sequence, so the second input can reuse the first plan's
+	 * workspace and precomputed Bluestein kernels. */
+	private static final class GridTransform {
+		private final int width;
+		private final FftPlan rows, columns;
+
+		GridTransform(int width, int height, boolean centered, boolean inverse) {
+			this.width = width;
+			rows = new FftPlan(width, centered, inverse);
+			if (height == 1) columns = null;
+			else columns = width == height ? rows : new FftPlan(height, centered, inverse);
 		}
 
-		if (height == 1) return scaleFFT(outReal, outImag, normalization);
-		// Raster order starts at the top. Read and write each column from
-		// the bottom, so increasing physical Y agrees with increasing frequency.
-		FftPlan columns = width == height ? rows : new FftPlan(height, zeroCentered, inverse);
-		for (int x = 0; x < width; x++) {
-			columns.transform(outReal, outImag, outReal, outImag, re.length - width + x, -width);
+		double[][] apply(double[] re, double[] im, int normalization, boolean inPlace) {
+			double[] outReal = inPlace ? re : new double[re.length];
+			double[] outImag = inPlace ? im : new double[im.length];
+			for (int offset = 0; offset < re.length; offset += width) {
+				rows.transform(re, im, outReal, outImag, offset, 1);
+			}
+			// Raster order starts at the top. Read and write each column from
+			// the bottom, so increasing physical Y agrees with increasing frequency.
+			if (columns != null) {
+				for (int x = 0; x < width; x++) {
+					columns.transform(outReal, outImag, outReal, outImag, re.length - width + x, -width);
+				}
+			}
+			return scaleFFT(outReal, outImag, normalization);
 		}
-		return scaleFFT(outReal, outImag, normalization);
 	}
 
 	public static double[][] bitReverseCopy( double[][] array, int numBitsCol, int numBitsRow ) {
@@ -261,8 +281,7 @@ public class Transforms {
 		if (real.length == 0 || real.length != imaginary.length) {
 			throw new IllegalArgumentException("Both FFT channels must have the same positive length.");
 		}
-		return transform(real, imaginary, new double[real.length], new double[real.length],
-				zeroCentered, inverse, real.length, 1, normalization);
+		return new GridTransform(real.length, 1, zeroCentered, inverse).apply(real, imaginary, normalization, false);
 	}
 
 	private static double[][] scaleFFT(double[] real, double[] imaginary, int normalization) {

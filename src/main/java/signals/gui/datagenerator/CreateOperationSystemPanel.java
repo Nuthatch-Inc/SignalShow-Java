@@ -8,6 +8,7 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -56,6 +57,8 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 	OperationPreviewPanel systemPreviewPanel;
 	JButton saveButton;
 	private final JLabel resultHint = new JLabel();
+	private final JButton editGroup = new JButton("Edit operation");
+	private Long previewId;
 	private final JPanel startChoices = new JPanel(new GridLayout(0, 1, 0, 8));
 
 	public CreateOperationSystemPanel(OperatorSystem system) {
@@ -76,6 +79,14 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 
 		JPanel blankPanel = new JPanel(new GridBagLayout());
 		blankPanel.add(startChoices);
+		editGroup.setVisible(false);
+		editGroup.addActionListener(event -> {
+			int column = calculator.groupOperatorColumn();
+			if (column < 0) return;
+			calculator.list.setSelected(column);
+			unaryOperationPanel.selector.textField.requestFocusInWindow();
+		});
+		blankPanel.add(editGroup);
 		createUnaryPanel();
 		createBinaryPanel();
 		createFunctionSelectorPanel();
@@ -304,17 +315,24 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 
 	public void saveStateToModel() {
 
-		system.setInputList(calculator.getFunctionList());
-		ArrayList<Operation> opList = calculator.getOperationList();
-		system.setOpList(opList);
+		var inputs = calculator.getFunctionList();
+		var opList = calculator.getOperationList();
 		int[] rule = calculator.getCodeList();
+		system.setEditorColumn(calculator.getSelectedIndex());
+		editGroup.setVisible(calculator.groupOperatorColumn() >= 0);
 		startChoices.setVisible(rule.length == 0);
 		if (rule.length == 0) layout.show(contentPanel, BLANK_PANEL);
 		unaryOperationPanel.editorHolder.setVisible(unaryOperationPanel.isVisible() || binaryOperationPanel.isVisible());
-		system.setCombineOpsRule(new CombineOpsRule(rule, opList));
-		refreshLibrary();
-
-		// Update the preview with new system output
+		// Selection events and leaving Edit also reach here. Replacing a list
+		// evicts the cached result, even when the expression hasn't changed.
+		if (!inputs.equals(system.getInputList()) || !opList.equals(system.getOpList())
+				|| !Arrays.equals(rule, system.getCombineOpsRule().getInfix())) {
+			system.setInputList(inputs);
+			system.setOpList(opList);
+			system.setCombineOpsRule(new CombineOpsRule(rule, opList));
+			refreshLibrary();
+		}
+		// Still check for a new revision of a linked input.
 		updateSystemPreview();
 	}
 
@@ -331,11 +349,14 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 			resultHint.setVisible(false);
 			try {
 				Function output = getFunction();
+				if (output != null && previewId != null && previewId == output.getID()) return;
 				systemPreviewPanel.updatePreview(output);
+				previewId = output == null ? null : output.getID();
 				if (output == null) explainMissingResult();
 				saveButton.setEnabled(output != null);
 			} catch (Exception e) {
 				// If we can't generate output, clear the preview
+				previewId = null;
 				systemPreviewPanel.clearPreview();
 				saveButton.setEnabled(false);
 			}
@@ -412,7 +433,9 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 				break;
 
 			case PARAM_CHANGED:
-
+				// Parameter controls edit an existing operation in place.
+				system.freeMemory();
+				refreshLibrary();
 				saveStateToModel();
 				break;
 

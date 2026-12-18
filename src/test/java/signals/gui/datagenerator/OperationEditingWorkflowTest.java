@@ -50,6 +50,8 @@ import signals.operation.MinusOp;
 import signals.operation.DivideOp;
 import signals.operation.RealOp;
 import signals.operation.ConjugateOp;
+import signals.operation.ConvolveOp;
+import signals.operation.CorrelateOp;
 import signals.operation.ThresholdOp;
 import signals.operation.ParametricOperation;
 import signals.operation.TranslateOp1D;
@@ -426,6 +428,57 @@ class OperationEditingWorkflowTest {
             CreateOperationSystemPanel reopened = editor(image, chain);
             try { assertChannels(reopened.getFunction(), real, imag); }
             finally { reopened.deconstruct(); }
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void alignAnOddImageKernelAndReopenTheCircularSum(boolean correlate, @TempDir Path folder)
+            throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            double[] r = new double[63], i = new double[63];
+            r[16] = 2; i[16] = 3; // (3, 2) in the centered 9 by 7 image
+            Function a = FunctionFactory.createFunction2D(r.clone(), i.clone(), true, "A", 9, 7);
+            double[] u = new double[35], v = new double[35];
+            u[23] = 1; v[23] = -2; // (2, 1) on the corner-origin 7 by 5 grid
+            u[6] = 500; // (6, 4) lies outside A and must be cropped before wrapping
+            Function b = FunctionFactory.createFunction2D(u.clone(), v.clone(), false, "B", 7, 5);
+            var system = new OperatorSystem2D();
+            prepareLibrary(a, b, system);
+            var panel = editor(true, system);
+            String name = correlate ? "Aligned{Correlate [circular, unnormalized](A, reference=B)}"
+                                    : "Aligned{Convolve [circular, unnormalized](A, B)}";
+            double[] er = new double[63], ei = new double[63];
+            if (correlate) { er[23] = -4; ei[23] = 7; }
+            else { er[0] = 8; ei[0] = -1; }
+            var file = folder.resolve("sum.ssproj").toFile();
+            try {
+                button(panel.calculator, "New Binary Operation").doClick(0);
+                var list = find(panel.calculator, HorizontalThumbnailList.class);
+                list.setSelected(1); pick(panel, a);
+                list.setSelected(3); pick(panel, b);
+                list.setSelected(2);
+                selectOperation(panel, correlate ? CorrelateOp.class : ConvolveOp.class);
+                assertFalse(panel.saveButton.isEnabled());
+                option(panel, JCheckBox.class, "Align coordinates").doClick(0);
+                assertTrue(panel.saveButton.isEnabled());
+                assertChannels(panel.getFunction(), er, ei);
+                assertEquals(name, panel.getFunction().getLongDescriptor());
+                assertChannels(a, r, i);
+                assertChannels(b, u, v);
+                assertDoesNotThrow(() -> ProjectIO.output(file, system).save());
+            } finally { panel.deconstruct(); }
+            var opened = (OperatorSystem)assertDoesNotThrow(() -> ProjectIO.open(file)).getLast();
+            var inputs = opened.getInputList();
+            prepareLibrary(inputs.getFirst(), inputs.getLast(), opened);
+            var edit = editor(true, opened);
+            try {
+                find(edit.calculator, HorizontalThumbnailList.class).setSelected(2);
+                assertTrue(option(edit, JCheckBox.class, "Align coordinates").isSelected());
+                assertChannels(edit.getFunction(), er, ei);
+                assertEquals(name, edit.getFunction().getCompactDescriptor());
+                assertChannels(inputs.getFirst().getFunction(), r, i);
+                assertChannels(inputs.getLast().getFunction(), u, v);
+            } finally { edit.deconstruct(); }
         });
     }
 
@@ -1112,6 +1165,88 @@ class OperationEditingWorkflowTest {
                 assertTrue(panel.saveButton.isEnabled());
                 assertFalse(message.isVisible());
                 assertEquals(4,panel.getFunction().getReal()[0],1e-10);
+            } finally { panel.deconstruct(); }
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans={false,true})
+    void selectionAndTabChangesPreserveTheResultUntilAnActualEdit(boolean image) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var input = source(image, 1);
+            var replacement = source(image, 2);
+            var fft = new FourierTransformOp(new ParameterBlock());
+            var system = chain(image, List.of(input), List.of(fft), fft.getPriority(), LEFT_PAREN, FUNCTION, RIGHT_PAREN);
+            prepareLibrary(input, replacement, system);
+            Function previous = system.getFunction();
+            var panel = editor(image, system);
+            try {
+                var strip = find(panel.calculator, HorizontalThumbnailList.class);
+                assertEquals(4, strip.getSelectedIndex(), "a fresh expression accepts an append at the end");
+                assertSame(previous, panel.getFunction(), "opening must reuse the saved computation");
+                var edit = button(panel, "Edit operation");
+                assertNotNull(edit);
+                assertTrue(edit.isVisible() && edit.isEnabled());
+                edit.doClick(0);
+                assertEquals(1, strip.getSelectedIndex());
+                assertTrue(panel.unaryOperationPanel.isVisible());
+                for (int i : new int[]{2,3,4,0,3,1}) {
+                    strip.setSelected(i);
+                    panel.saveStateToModel();
+                    assertSame(previous, panel.getFunction());
+                }
+                option(panel, JCheckBox.class, "inverse").doClick(0);
+                assertTrue(fft.isInverse());
+                assertNotSame(previous, panel.getFunction());
+                previous = panel.getFunction();
+                assertChannels(previous,fft.create(input).getReal(),fft.create(input).getImaginary());
+            } finally { panel.deconstruct(); }
+            var again = editor(image, system);
+            try {
+                var strip = find(again.calculator, HorizontalThumbnailList.class);
+                assertEquals(1, strip.getSelectedIndex());
+                assertTrue(option(again, JCheckBox.class, "inverse").isSelected());
+                assertSame(previous, again.getFunction());
+                strip.setSelected(3);
+                pick(again,replacement);
+                assertNotSame(previous, again.getFunction());
+                assertSame(replacement, system.getInputList().getFirst());
+                var replaced = again.getFunction();
+                replacement.modifyID();
+                strip.setSelected(4);
+                assertNotSame(replaced, again.getFunction(), "a new input revision must invalidate the result");
+                button(again,"New Binary Operation").doClick(0);
+                assertEquals(2, system.getInputList().size());
+                assertNotNull(again.getFunction());
+                button(again,"Clear").doClick(0);
+                assertFalse(button(again,"Edit operation").isVisible());
+                assertNull(again.getFunction());
+            } finally { again.deconstruct(); }
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans={false,true})
+    void closingParenthesesNavigateToTheirOwnOperation(boolean image) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var input = source(image,1);
+            var outer = new FourierTransformOp(new ParameterBlock());
+            var inner = new ConjugateOp(new ParameterBlock());
+            var system = chain(image, List.of(input), List.of(outer, inner), outer.getPriority(),
+                    LEFT_PAREN, inner.getPriority(), LEFT_PAREN, FUNCTION, RIGHT_PAREN, RIGHT_PAREN);
+            prepareLibrary(input,system);
+            var panel = editor(image,system);
+            try {
+                var strip = find(panel.calculator, HorizontalThumbnailList.class);
+                for (int column : new int[]{7,6,4,2}) {
+                    strip.setSelected(column);
+                    var edit = button(panel,"Edit operation");
+                    assertTrue(edit.isVisible());
+                    edit.doClick(0);
+                    assertEquals(column == 7 || column == 2 ? 1 : 3, strip.getSelectedIndex());
+                }
+                strip.setSelected(7);
+                button(panel,"Delete").doClick(0);
+                assertNull(panel.getFunction());
+                assertFalse(panel.saveButton.isEnabled());
             } finally { panel.deconstruct(); }
         });
     }

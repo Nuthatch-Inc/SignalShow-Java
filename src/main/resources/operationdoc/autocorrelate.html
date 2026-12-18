@@ -1,23 +1,24 @@
 <html>
+<body>
+<h1>AutoCorrelate</h1>
+<p>Circular autocorrelation compares a signal with shifted copies of
+itself. Shifts wrap across each edge. At zero shift the result is the
+signal energy, the sum of the squared magnitudes. SignalShow leaves
+this sum unnormalized.</p>
 
- <body>
- <h1>Autocorrelation</h1>
+<p><b>Try it.</b> On a centered 9 by 7 image, put 2 + 3i at (3, 2)
+and 1 &#8722; 2i at (2, 1). Set everything else to zero. At zero shift
+the result is 13 + 5 = 18. The two other nonzero values are
+&#8722;4 + 7i at (1, 1) and &#8722;4 &#8722; 7i at (&#8722;1, &#8722;1).</p>
 
- <p>The autocorrelation of a function is the correlation of the function with itself.</p>
- 
-  <p align="center"><img src="autocorrelate.png"></p>
-  
-  <p>for 1D functions and</p>
+<p><b>1D.</b> For lag x, sum A[u] &times; conj(A[u &#8722; x])
+over every input position u.</p>
+<p><b>2D.</b> For lag (x, y), sum
+A[u, v] &times; conj(A[u &#8722; x, v &#8722; y]) over all (u, v).</p>
+<p><b>conj</b> reverses the sign of the imaginary part.</p>
 
-<p align="center"><img src="autocorrelate2.png"></p>
-
-  <p>for 2D functions.</p>
-  
-  <p>Read more about autocorrelation at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Autocorrelation" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/Autocorrelation.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
-
- </body>
- </html>
+<p>More on autocorrelation at
+<a href="https://en.wikipedia.org/wiki/Autocorrelation" target="_blank">Wikipedia</a>
+and <a href="https://mathworld.wolfram.com/Autocorrelation.html" target="_blank">Wolfram MathWorld</a>.</p>
+</body>
+</html>

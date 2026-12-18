@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified transform labels, signed shifts and results in both editors. Next check convolution and correlation formulas and alignment work.",
+    "state": "Checked expression navigation, convolution and correlation in the packaged editor. Next review finite differences and sums, including small rounding errors that move a threshold.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 04:47 Pacific, 72% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 04:56 Pacific, 71% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -65,19 +65,21 @@
       "source": "src/main/java/signals/operation/AutoCorrelateOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Direct sums checked shared inputs on odd and even lengths with both origins.",
-      "remaining": "Broader input combinations, equations and handbook review; no new GUI evidence.",
+      "scope": "Direct circular sums, impulse peaks on odd grids, complex values, both origins, saved results, labels and discrete Help formulas.",
+      "remaining": "Windows, screen reader and physical controls remain separate.",
       "evidence": [
         "math-generators-final-2026-10-14",
         "arbitrary-fft-2026-12-17",
-        "image-correlation-memory-2026-12-18"
+        "image-correlation-memory-2026-12-18",
+        "circular-products-2026-12-18"
       ],
-      "reviewedOn": "2026-12-18"
+      "reviewedOn": "2026-12-18",
+      "notApplicable": "AutoCorrelate uses a single input with no adjustable parameters."
     },
     {
       "id": "unary1DList:ScaleOp",
@@ -597,18 +599,19 @@
       "source": "src/main/java/signals/operation/ConvolveOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
         "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked. Direct sums checked shared inputs on odd and even lengths with both origins.",
-      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
+      "scope": "Direct circular sums, impulse peaks on odd grids, complex values, both origins, saved results, labels and discrete Help formulas. Align coordinates tested with different origins and grid sizes, out-of-grid samples and real editor choices.",
+      "remaining": "Windows, screen reader and physical controls remain separate.",
       "evidence": [
         "math-generators-final-2026-10-14",
         "arbitrary-fft-2026-12-17",
         "alignment-and-samples-2026-12-18",
-        "image-correlation-memory-2026-12-18"
+        "image-correlation-memory-2026-12-18",
+        "circular-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -620,18 +623,19 @@
       "source": "src/main/java/signals/operation/CorrelateOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
         "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked. Direct sums checked shared inputs on odd and even lengths with both origins.",
-      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
+      "scope": "Direct circular sums, impulse peaks on odd grids, complex values, both origins, saved results, labels and discrete Help formulas. Align coordinates tested with different origins and grid sizes, out-of-grid samples and real editor choices.",
+      "remaining": "Windows, screen reader and physical controls remain separate.",
       "evidence": [
         "math-generators-final-2026-10-14",
         "arbitrary-fft-2026-12-17",
         "alignment-and-samples-2026-12-18",
-        "image-correlation-memory-2026-12-18"
+        "image-correlation-memory-2026-12-18",
+        "circular-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -693,21 +697,23 @@
       "source": "src/main/java/signals/operation/AutoCorrelateOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Direct sums checked shared inputs on odd and even lengths with both origins. Desktop 2048 × 1024 direct aperture overlap check on initial and restored plot.",
-      "remaining": "Further parameter combinations, generated equations and handbook review remain separate; native GUI was not exercised in this round.",
+      "scope": "Direct circular sums, impulse peaks on odd grids, complex values, both origins, saved results, labels and discrete Help formulas.",
+      "remaining": "Windows, screen reader and physical controls remain separate.",
       "evidence": [
         "autocorrelation-chain-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
         "arbitrary-fft-2026-12-17",
         "image-correlation-memory-2026-12-18",
-        "library-repaint-2026-12-18"
+        "library-repaint-2026-12-18",
+        "circular-products-2026-12-18"
       ],
-      "reviewedOn": "2026-12-18"
+      "reviewedOn": "2026-12-18",
+      "notApplicable": "AutoCorrelate uses a single input with no adjustable parameters."
     },
     {
       "id": "unary2DList:RotateOp2D",
@@ -1358,20 +1364,21 @@
       "source": "src/main/java/signals/operation/ConvolveOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
         "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked. Direct sums checked shared inputs on odd and even lengths with both origins.",
-      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
+      "scope": "Direct circular sums, impulse peaks on odd grids, complex values, both origins, saved results, labels and discrete Help formulas. Align coordinates tested with different origins and grid sizes, out-of-grid samples and real editor choices.",
+      "remaining": "Windows, screen reader and physical controls remain separate.",
       "evidence": [
         "filtering-2026-10-13",
         "spatial-filtering-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
         "arbitrary-fft-2026-12-17",
         "alignment-and-samples-2026-12-18",
-        "image-correlation-memory-2026-12-18"
+        "image-correlation-memory-2026-12-18",
+        "circular-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1383,20 +1390,21 @@
       "source": "src/main/java/signals/operation/CorrelateOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
         "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons. Cross-checked equal and unequal grids at both origins, project round trips and the coordinate option with direct sums or per-sample complex arithmetic. Off-origin impulse, circular wrap and complex filter order checked. Direct sums checked shared inputs on odd and even lengths with both origins.",
-      "remaining": "Broader compositions and direct keyboard behavior on other platforms remain separate.",
+      "scope": "Direct circular sums, impulse peaks on odd grids, complex values, both origins, saved results, labels and discrete Help formulas. Align coordinates tested with different origins and grid sizes, out-of-grid samples and real editor choices.",
+      "remaining": "Windows, screen reader and physical controls remain separate.",
       "evidence": [
         "filtering-2026-10-13",
         "spatial-filtering-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
         "arbitrary-fft-2026-12-17",
         "alignment-and-samples-2026-12-18",
-        "image-correlation-memory-2026-12-18"
+        "image-correlation-memory-2026-12-18",
+        "circular-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -3776,7 +3784,8 @@
       "evidence": [
         "linked-sources-2026-10-12",
         "operation-reopen-2026-10-12",
-        "rotation-preview-2026-12-18"
+        "rotation-preview-2026-12-18",
+        "operation-revisits-2026-12-18"
       ],
       "summary": "Input picker appears immediately and matches the highlighted term; native replacement/Plot/save work. BUG-018 fixed with 1D/2D component regressions.",
       "environment": "Native macOS/JDK 25",
@@ -3960,9 +3969,10 @@
       "scope": "Production models and operation chains on ordinary rectangular images; native interaction is separate.",
       "summary": "Twelve production workflows pass direct circular sums and a direct DFT, including rectangular shapes, both origins, source edits, kernel replacement, threshold results and cache/source preservation.",
       "environment": "macOS arm64, JDK25; 484-test package",
-      "reviewedOn": "2026-10-13",
+      "reviewedOn": "2026-12-18",
       "evidence": [
-        "filtering-2026-10-13"
+        "filtering-2026-10-13",
+        "circular-products-2026-12-18"
       ]
     },
     {
@@ -3979,11 +3989,12 @@
       "expected": "Current complex values and centered DC output agree with independent references without exceptions.",
       "scope": "Native controls, displayed inputs, source edit and saved-result verification; constant fields only.",
       "evidence": [
-        "filtering-2026-10-13"
+        "filtering-2026-10-13",
+        "circular-products-2026-12-18"
       ],
       "summary": "Eight exports match circular sums and centered DC expectations, including three-level source propagation. The inserted operand was verified from the actual expression, not inferred from the previously selected source.",
       "environment": "macOS arm64, JDK25; 484-test executable",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-demo-settings",
@@ -4022,10 +4033,11 @@
       "scope": "Native centered 32×16 normalized Constant and 256-sample complex sine/rectangle correlation; independent component cases cover both origins and no-wrap. Frequency demos remain separate.",
       "summary": "Fixed BUG-032: ignored 2D normalization, shifted/missing samples, absent reference conjugation and wrong imaginary overlay. Native amplitude 2 remains2; all 256 complex correlation samples match independent sums after editing/reopening.",
       "evidence": [
-        "demo-calculations-2026-10-13"
+        "demo-calculations-2026-10-13",
+        "circular-products-2026-12-18"
       ],
       "environment": "macOS arm64/JDK 25; final 529-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-demo-numerics",
@@ -4797,11 +4809,12 @@
       "expected": "Edits update the original library chain and downstream results without crashes or major wrong values.",
       "scope": "Headless Swing actions and production publication; native Mac and Windows remain separate.",
       "evidence": [
-        "calculator-clear-2026-10-14"
+        "calculator-clear-2026-10-14",
+        "operation-revisits-2026-12-18"
       ],
       "summary": "BUG-056 corrected; actual Clear, rebuilding, linked results and reopening pass in both editors.",
       "environment": "macOS arm64; JDK 25; headless Maven",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-operation-group-edit",
@@ -4816,11 +4829,12 @@
       "expected": "Edits update the original library chain and downstream results without crashes or major wrong values.",
       "scope": "Headless Swing actions and production publication; native Mac and Windows remain separate.",
       "evidence": [
-        "calculator-grouping-2026-10-14"
+        "calculator-grouping-2026-10-14",
+        "operation-revisits-2026-12-18"
       ],
       "summary": "BUG-057 fixed in creation and operation parsers. Actual grouping edits plus independent complex/nested formulas pass.",
       "environment": "macOS arm64; JDK 25; headless Maven",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-operation-selector-parameters",
@@ -5341,11 +5355,12 @@
       "expected": "The result follows the documented Java slot alignment on the first input grid.",
       "scope": "Code-only synthetic data through production math; no native interaction.",
       "evidence": [
-        "code-math-2026-11-05"
+        "code-math-2026-11-05",
+        "circular-products-2026-12-18"
       ],
       "summary": "Java slot alignment preserved in both operand orders.",
       "environment": "Java 25; headless",
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-zero-product",
@@ -6437,7 +6452,8 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "rotation-preview-2026-12-18",
-        "fft-rotate-labels-2026-12-18"
+        "fft-rotate-labels-2026-12-18",
+        "operation-revisits-2026-12-18"
       ]
     },
     {
@@ -6478,6 +6494,47 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "whole-sample-translate-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-return-to-operation",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Return from Plot to an operator without rebuilding the result",
+      "steps": [
+        "Choose the FFT settings on a complex image and move between the operator, parentheses and source.",
+        "Open Plot of Result, then Edit System. Change the direction and replace the input.",
+        "Reopen a saved rotation and choose Edit operation. Inspect nested groups in both editors."
+      ],
+      "expected": "The current settings return. Selecting a different part leaves the samples unchanged. The next edit immediately changes the result. A newly opened file allows an append.",
+      "scope": "1D and 2D selection, edits, grouping, revision changes, clearing, aligned references and saving.",
+      "summary": "No repeated FFT over 40 selections. A changed input or parameter invalidates the previous result. The fresh project kept its insertion point.",
+      "environment": "M4 Pro, JDK 25, packaged Swing app in isolated homes.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "operation-revisits-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-align-complex-impulses",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Find the displacement of two complex impulses on different grids",
+      "steps": [
+        "Use a centered 9 by 7 image with a sample at (3, 2) and a 7 by 5 corner-origin image with a reference at (2, 1).",
+        "Choose Convolve, enable Align coordinates and compare with Correlate.",
+        "Save and reopen the correlation. Check the samples in each source."
+      ],
+      "expected": "The sum wraps to (−4, 3). The lag is (1, 1). A marker outside the first grid drops out of the calculation but remains in its source.",
+      "scope": "Complex-valued samples, circular boundary, alignment on and off and swapped inputs in unit tests.",
+      "summary": "Verified 8 − i for the convolution and −4 + 7i for the correlation. The result survived view changes and saving.",
+      "environment": "M4 Pro, JDK 25, packaged Swing app in isolated homes.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "circular-products-2026-12-18",
+        "operation-revisits-2026-12-18"
       ]
     }
   ],
@@ -9146,6 +9203,33 @@
         "scripts/TranslateDesktopCheck.java",
         "src/main/resources/operationdoc/translate.html",
         "src/test/java/signals/core/MathTranslationSamplesTest.java",
+        "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java"
+      ]
+    },
+    "circular-products-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, packaged Swing app in isolated homes.",
+      "summary": "Three discrete identities, complex peaks, alignment with cropping, unchanged sources and 168 earlier saved projects. Less workspace for aligned images.",
+      "limits": "Circular and unnormalized sums. Allocation tests exclude drawing and platform differences.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-circular-products.md",
+        "scripts/CircularDesktopCheck.java",
+        "src/test/java/signals/core/CircularProductWorkflowTest.java",
+        "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java",
+        "src/main/resources/operationdoc/convolve.html",
+        "src/main/resources/operationdoc/correlate.html",
+        "src/main/resources/operationdoc/autocorrelate.html"
+      ]
+    },
+    "operation-revisits-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, packaged Swing app in isolated homes.",
+      "summary": "Returning to an expression restores the active settings. Forty selections on a 512 by 256 image kept one FFT result. A changed input or option recalculated.",
+      "limits": "Selection within the session. An opened file starts at the end. The local selection measurement omits asynchronous painting.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-operation-revisits.md",
+        "scripts/CircularDesktopCheck.java",
+        "scripts/RotationDesktopCheck.java",
         "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java"
       ]
     }

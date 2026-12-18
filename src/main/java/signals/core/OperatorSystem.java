@@ -38,7 +38,14 @@ public abstract class OperatorSystem implements ThumbnailProducer, FunctionProdu
 	
 	SoftReference<Function> output;
 	
-	String showState; 
+	String showState;
+
+	// Like the active tab, the insertion point belongs to this open editor.
+	// A project on disk still opens with the cursor at the end of its expression.
+	private int editorColumn = -1;
+
+	public int getEditorColumn() { return editorColumn; }
+	public void setEditorColumn(int column) { editorColumn = column; }
 
 	
 	/**
