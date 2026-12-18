@@ -113,6 +113,10 @@ final class ProjectGenerators {
         if (term instanceof HanningWindowFunctionTerm1D hann) {
             require(hann.getWidth() != 0, "Hann requires a nonzero half-width.");
         }
+        DataGenerator parameters = term instanceof NoiseFunctionTerm2D noise ? noise.getFunctionTerm1D() : term;
+        if (parameters instanceof PoissonNoiseFunctionTerm1D poisson) {
+            require(poisson.hasValidMean(), "Poisson Noise needs a mean from 0 to 100000.");
+        }
         if (io.hasExtendedOptions() && term instanceof PoissonProcessFunctionTerm1D process) {
             String sampling = io.text(process.getSampling().name());
             if (io.reading()) process.setSampling(PoissonProcessFunctionTerm1D.Sampling.valueOf(sampling));

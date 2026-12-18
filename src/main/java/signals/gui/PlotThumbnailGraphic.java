@@ -189,7 +189,7 @@ public abstract class PlotThumbnailGraphic extends ThumbnailGraphic {
 			graphics.add( PlottingGraphics.filledGraphic(plotCoords[0], plotCoords[1], origin[1]) ); 
 			break; 
 		case HISTOGRAM:
-			graphics.add( PlottingGraphics.histogramGraphic(plotCoords[0], plotCoords[1], origin[1]) ); 
+			graphics.add( PlottingGraphics.histogramGraphic(plotCoords[0], plotCoords[1], plottingMath) );
 			break;
 		case SMOOTH: 
 			graphics.add( PlottingGraphics.smoothGraphic(plotCoords[0], plotCoords[1]) ); 

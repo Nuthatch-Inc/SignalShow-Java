@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified equation access and switching among Plot, Histogram and Profiles. Next check noise controls and histogram accuracy.",
+    "state": "Checked Poisson counts, a one-bar histogram and the two noise tabs. Next verify the relationship between the Binomial controls and the generated samples.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 03:28 Pacific, 78% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 03:39 Pacific, 77% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -1453,20 +1453,21 @@
     {
       "id": "noise2DList:PoissonNoiseFunctionTerm2D",
       "class": "PoissonNoiseFunctionTerm2D",
-      "title": "PoissonNoiseFunctionTerm2D",
+      "title": "Poisson Noise",
       "area": "2D noise",
       "source": "src/main/java/signals/functionterm/PoissonNoiseFunctionTerm2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Seed, mean, equation, Help and linked output. Counts from zero to the editor limit, including 709, 710 and 1000. Real 1D and 2D controls plus both project types.",
+      "remaining": "Platform testing and physical input remain separate. Distribution moments are tested statistically, not a certificate for every seed.",
       "evidence": [
-        "math-noise-2026-10-14"
+        "math-noise-2026-10-14",
+        "poisson-noise-2026-12-18"
       ]
     },
     {
@@ -2403,15 +2404,16 @@
       "source": "src/main/java/signals/functionterm/PoissonNoiseFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Seed, mean, equation, Help and linked output. Counts from zero to the editor limit, including 709, 710 and 1000. Real 1D and 2D controls plus both project types.",
+      "remaining": "Platform testing and physical input remain separate. Distribution moments are tested statistically, not a certificate for every seed.",
       "evidence": [
-        "math-noise-2026-10-14"
+        "math-noise-2026-10-14",
+        "poisson-noise-2026-12-18"
       ]
     },
     {
@@ -4543,11 +4545,12 @@
       "expected": "Computation preserves source data and the intended channels, coordinates and substantial results.",
       "scope": "Automated mathematical checks; Chirplet is a comparison, not the only oracle.",
       "evidence": [
-        "math-noise-2026-10-14"
+        "math-noise-2026-10-14",
+        "poisson-noise-2026-12-18"
       ],
       "summary": "37 noise cases and 11 regressions pass after fixing Poisson Seed editing; ordinary distributions pass independent properties.",
       "environment": "macOS arm64; JDK 25; headless Maven",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "math-window-generators",
@@ -5145,7 +5148,8 @@
       "evidence": [
         "histogram-restore-2026-10-14",
         "cursor-readings-2026-12-18",
-        "overview-lifecycle-2026-12-18"
+        "overview-lifecycle-2026-12-18",
+        "poisson-noise-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -5743,7 +5747,8 @@
         "editable-projects-2026-12-18",
         "square-wave-2026-12-18",
         "impulses-2026-12-18",
-        "peak-editor-2026-12-18"
+        "peak-editor-2026-12-18",
+        "poisson-noise-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6250,6 +6255,26 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "overview-lifecycle-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-poisson-counts",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Change the expected count from zero to a bright exposure",
+      "steps": [
+        "Choose Poisson Noise. Enter a zero mean and inspect both noise tabs.",
+        "Use the same seed with means 4, 709, 1000 and 100000. Inspect Histogram and FFT.",
+        "Save and reopen the bright exposure."
+      ],
+      "expected": "An all-zero input produces one visible bar. Larger means finish, preserve the count distribution and restore every sample.",
+      "scope": "Typed curve and image parameters, linked signals, distribution, timing and project checks.",
+      "summary": "Both tabs can move away from zero. Reopening retained the samples. A mean of 709 gave 709.17 in 65536 samples, up from 662.60.",
+      "environment": "macOS arm64, JDK 25, fixed seeds.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "poisson-noise-2026-12-18"
       ]
     }
   ],
@@ -8820,6 +8845,18 @@
         "docs/audit/evidence/2026-12-18-overview-lifecycle.md",
         "scripts/OverviewDesktopCheck.java",
         "src/test/java/signals/core/OverviewLifecycleWorkflowTest.java"
+      ]
+    },
+    "poisson-noise-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, Maven, one disposable macOS window and separate seeded timings.",
+      "summary": "Counts now have the expected mean and variance at and above the former overflow boundary, including 100000. A single integer bar is centered on zero.",
+      "limits": "Seeded examples, bounded distribution checks, typed edits, Swing events and project reopen. No Windows or physical input verification.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-poisson-noise.md",
+        "scripts/NoiseDesktopCheck.java",
+        "src/test/java/signals/core/PoissonNoiseWorkflowTest.java",
+        "src/main/resources/functiondoc/poissonnoise.html"
       ]
     }
   },

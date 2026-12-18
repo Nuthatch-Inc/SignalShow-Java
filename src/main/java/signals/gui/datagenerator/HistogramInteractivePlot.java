@@ -1,6 +1,5 @@
 package signals.gui.datagenerator;
 
-import java.awt.event.MouseEvent;
 import java.awt.geom.Rectangle2D;
 
 import signals.core.Constants;
@@ -14,7 +13,7 @@ import signals.gui.plot.PlottingMath;
 import signals.operation.Histogram;
 
 @SuppressWarnings("serial")
-public class HistogramInteractivePlot extends AnalyticInteractivePlot {
+public class HistogramInteractivePlot extends NoiseInteractivePlot {
 
 	@Override
 	public void GUIEventOccurred(GUIEvent e) {
@@ -23,7 +22,7 @@ public class HistogramInteractivePlot extends AnalyticInteractivePlot {
 
 	public HistogramInteractivePlot(GUIEventBroadcaster broadcaster,
 			Descriptor modifiedDescriptor, EditAnalyticFunctionTermPanel editor) {
-		super(broadcaster, modifiedDescriptor, editor);
+		super(broadcaster, modifiedDescriptor, editor, true);
 		graphic = new HistogramPlotGraphic( null, null );
 	}
 
@@ -33,58 +32,6 @@ public class HistogramInteractivePlot extends AnalyticInteractivePlot {
 	}
 	
 	public void setBorder() {};
-	
-	public void dragCenter( MouseEvent e ) {
-
-		PlottingMath plottingMath = graphic.getPlottingMath();
-		double newCenter = plottingMath.plotToMathX( e.getX() );
-
-		if ( newCenter >= plottingMath.getXWindowMax() ) {
-
-			double oldCenter = currentFunction.getCenter(); 
-			newCenter = oldCenter + PlottingMath.windowNudgeScalar*(Math.abs(oldCenter));
-			plottingMath.setXWindowMax(newCenter);
-
-		} else if( newCenter <= plottingMath.getXWindowMin() ) {
-
-			double oldCenter = currentFunction.getCenter(); 
-			newCenter = oldCenter - PlottingMath.windowNudgeScalar*(Math.abs(oldCenter));
-			plottingMath.setXWindowMin(newCenter);
-
-		} 
-		currentFunction.setCenter(newCenter); 
-		repaint();
-		editor.setCenter( newCenter );
-	}
-
-	public void dragAmplitude( MouseEvent e ) {
-
-		PlottingMath plottingMath = graphic.getPlottingMath();
-		double initAmplitude = plottingMath.plotToMathX( e.getX() );
-		double center = currentFunction.getCenter();
-		if ( initAmplitude > center ) {
-
-			double newAmplitude = 0; 
-			if ( initAmplitude >= plottingMath.getXWindowMax() ) {
-				
-				double oldAmplitude = currentFunction.getAmplitude(); 
-				newAmplitude = oldAmplitude + PlottingMath.windowNudgeScalar*(Math.abs(oldAmplitude));
-				plottingMath.setXWindowMax(center+newAmplitude);
-				
-			} else {
-				newAmplitude = initAmplitude - center;
-			}
-
-			currentFunction.setAmplitude(newAmplitude); 
-			repaint();
-			editor.setAmplitude( newAmplitude );
-
-		}
-	}
-	
-	public void updateWidth() {
-		hasWidth = false; 
-	}
 	
 	public class HistogramPlotGraphic extends AnalyticInteractivePlotGraphic {
 		
@@ -111,27 +58,36 @@ public class HistogramInteractivePlot extends AnalyticInteractivePlot {
 			repaint();
 		}
 
-		/* (non-Javadoc)
-		 * @see signals.gui.FunctionTerm1DThumbnailGraphic#createData()
-		 */
-		@Override
-		public void createData() {
-			
-			double[] rawData = ((NoiseFunctionTerm1D)function).create( rawDimension );
-			double[] rawExtrema = PlottingMath.extrema(rawData);
-			
-			if( ((NoiseFunctionTerm1D)function).isIntegerDefined() ) {
-				
-				data = Histogram.integerHistogram(rawData, (int)rawExtrema[0], (int)rawExtrema[1] ); 
-				indices = Histogram.integerBinIndices((int)rawExtrema[0], (int)rawExtrema[1]);
-				
+		private double lastEdge;
+
+		@Override public void createData() {
+			var noise = (NoiseFunctionTerm1D)function;
+			double[] samples = noise.create(rawDimension);
+			double[] range = PlottingMath.extrema(samples);
+			if (noise.isIntegerDefined()) {
+				int low = (int)range[0], high = (int)range[1];
+				data = Histogram.integerHistogram(samples, low, high);
+				indices = Histogram.integerBinIndices(low, high);
+				// Center the bar on the count, including a single bar at zero.
+				for (int k = 0; k < indices.length; k++) indices[k] -= .5;
+				lastEdge = high + .5;
 			} else {
-				
-				data = Histogram.histogram( rawData, NUM_BINS, rawExtrema[0], rawExtrema[1] ); 
-				indices = Histogram.binIndices(NUM_BINS, rawExtrema[0], rawExtrema[1]);
+				if (range[0] == range[1]) {
+					range[0] -= .5;
+					range[1] += .5;
+				}
+				data = Histogram.histogram(samples, NUM_BINS, range[0], range[1]);
+				indices = Histogram.binIndices(NUM_BINS, range[0], range[1]);
+				lastEdge = range[1];
 			}
 		}
-		
+
+		@Override public void setExtrema() {
+			indexExtrema = includeGuides(indices[0], lastEdge);
+			double tallest = Math.max(1, PlottingMath.extrema(data)[1]);
+			extrema = new double[]{-.05 * tallest, 1.05 * tallest};
+		}
+
 		public void setLines() {
 
 			int plotHeight = getLargeDimension().height;

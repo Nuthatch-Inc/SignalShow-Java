@@ -69,20 +69,12 @@ public class PlottingGraphics {
 		return graphic; 
 	}
 	
-	/**
-	 * Given plotting coordinates, creates a histogram filled graphic
-	 * that can be painted on a graph
-	 * @param x x-coordinates to plot
-	 * @param y y-coordinates to plot
-	 * @param y0 the y-coordinate of the origin in plotting coordinates
-	 * @return the graphic that can be painted using fill
-	 */
-	public static GeneralPath histogramGraphic( double[] x, double[] y, double y0 ) {
-		
+	/** Each integer count occupies a full unit, even for a single observed value. */
+	public static GeneralPath histogramGraphic(double[] x, double[] y, PlottingMath math) {
 		GeneralPath graphic = new GeneralPath();
-		
 		int dimension = x.length;
-		double gap = x[1]-x[0]; //TODO: can cause error for histogram graphic
+		double y0 = math.getOrigin()[1];
+		double gap = dimension > 1 ? x[1] - x[0] : math.xScaleFactor;
 		for( int i = 0; i < dimension; i++ ) {
 			
 			if( y[i] < y0 ) {

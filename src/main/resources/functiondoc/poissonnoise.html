@@ -1,30 +1,23 @@
 <html>
-
- <body>
- <h1>Poisson Noise</h1>
-
- <p>The Poisson probability law is an approximation to the binomial law for large numbers
-of rarely occurring events, i.e., n >> 1 and p ~= 0. The Poisson distribution
-has one parameter,  &#955;, which controls both the mean and the variance. As
-&#955; becomes large, the Poisson distribution more closely 
-resembles the Binomial distribution.</p>
-
- <p align="center"><img src="poissonnoise.png"></p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>&#955; mean and variance</li>
-<li>seed, the seed used for the pseudorandom number generator.</li>
+<body>
+<h1>Poisson Noise</h1>
+<p>Each sample counts events in one interval. For an image, think of
+each pixel counting the light it receives during an exposure.</p>
+<p>Set &#955; to 4 and open Histogram. The tallest bars usually lie
+near 3 and 4. Set &#955; to 0 to put every sample in a single bar
+at zero. The model has mean and variance &#955;, so the typical
+spread at 4 is about 2 counts. The values you measure vary from
+sample to sample.</p>
+<p align="center"><img src="poissonnoise.png"
+alt="The probability of k events equals exp(&#8722;&#955;) times &#955; to the power k divided by k factorial."></p>
+<ul>
+<li><b>&#955;</b> sets the expected count, from 0 to 100000.
+The mean can be fractional even though each count is a whole number.</li>
+<li><b>Seed</b> selects a sequence. Use the same seed, mean and size
+to repeat a measurement. Change only the seed to try another exposure.</li>
 </ul>
- 
- <p>Mean: &#955; </p>
- <p>Variance: &#955; </p>
- 
-    <p>Read more about the Poisson distribution at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Poisson_distribution" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/PoissonDistribution.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
-
- </body>
- </html>
+<p>Use Poisson Process to mark which intervals contain events.
+Poisson Noise keeps the number in each interval, including counts above 1.</p>
+<p><a href="https://mathworld.wolfram.com/PoissonDistribution.html">Poisson distribution at MathWorld</a></p>
+</body>
+</html>

@@ -663,7 +663,7 @@ public class PlotGraphic extends JPanel {
 				drawGraphic = null; 
 				break; 
 			case HISTOGRAM:
-				fillGraphic = PlottingGraphics.histogramGraphic(plotCoords[0], plotCoords[1], origin[1]); 
+				fillGraphic = PlottingGraphics.histogramGraphic(plotCoords[0], plotCoords[1], plottingMath);
 				drawGraphic = null; 
 				break;
 			case SMOOTH: 

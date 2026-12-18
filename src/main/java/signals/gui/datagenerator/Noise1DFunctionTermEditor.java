@@ -1,6 +1,5 @@
 package signals.gui.datagenerator;
 
-import java.awt.event.MouseEvent;
 import java.awt.geom.Rectangle2D;
 
 import javax.swing.JTabbedPane;
@@ -48,67 +47,15 @@ public class Noise1DFunctionTermEditor extends AnalyticFunctionTerm1DEditor {
 		dataPlot.setIndices( indices );
 	}
 	
-	public class DataPlot extends AnalyticInteractivePlot {
+	public class DataPlot extends NoiseInteractivePlot {
 
 		public DataPlot(GUIEventBroadcaster broadcaster,
 				GUIEvent.Descriptor modifiedDescriptor, EditAnalyticFunctionTermPanel editor) {
-			super(broadcaster, modifiedDescriptor, editor);
+			super(broadcaster, modifiedDescriptor, editor, false);
 			graphic = new DataPlotGraphic( null, null );
 		}
 		
 		public void setBorder() {};
-		
-		public void dragAmplitude( MouseEvent e ) {
-
-			PlottingMath plottingMath = graphic.getPlottingMath();
-			double initAmplitude = plottingMath.plotToMathY( e.getY() );
-			double center = currentFunction.getCenter();
-			if ( initAmplitude > center ) {
-
-				double newAmplitude = 0; 
-				if ( initAmplitude >= plottingMath.getYWindowMax() ) {
-					
-					double oldAmplitude = currentFunction.getAmplitude(); 
-					newAmplitude = oldAmplitude + PlottingMath.windowNudgeScalar*(Math.abs(oldAmplitude));
-					plottingMath.setYWindowMax(center+newAmplitude);
-					
-				} else {
-					newAmplitude = initAmplitude - center;
-				}
-
-				currentFunction.setAmplitude(newAmplitude); 
-				repaint();
-				editor.setAmplitude( newAmplitude );
-
-			}
-		}
-		
-		public void dragCenter( MouseEvent e ) {
-
-			PlottingMath plottingMath = graphic.getPlottingMath();
-			double newCenter = plottingMath.plotToMathY( e.getY() );
-
-			if ( newCenter >= plottingMath.getYWindowMax() ) {
-
-				double oldCenter = currentFunction.getCenter(); 
-				newCenter = oldCenter + PlottingMath.windowNudgeScalar*(Math.abs(oldCenter));
-				plottingMath.setYWindowMax(newCenter);
-
-			} else if( newCenter <= plottingMath.getYWindowMin() ) {
-
-				double oldCenter = currentFunction.getCenter(); 
-				newCenter = oldCenter - PlottingMath.windowNudgeScalar*(Math.abs(oldCenter));
-				plottingMath.setYWindowMin(newCenter);
-
-			} 
-			currentFunction.setCenter(newCenter); 
-			repaint();
-			editor.setCenter( newCenter );
-		}
-
-		public void updateWidth() {
-			hasWidth = false; 
-		}
 		
 		public class DataPlotGraphic extends AnalyticInteractivePlotGraphic {
 
@@ -117,6 +64,13 @@ public class Noise1DFunctionTermEditor extends AnalyticFunctionTerm1DEditor {
 				setPlotStyle( Constants.PlotStyle.SCATTER );
 			}
 			
+			@Override public void setExtrema() {
+				indexExtrema[0] = indices[0];
+				indexExtrema[1] = indices[indices.length-1];
+				double[] range = PlottingMath.extrema(data);
+				extrema = includeGuides(range[0], range[1]);
+			}
+
 			public void setLines() {
 
 				int plotWidth = getLargeDimension().width;
