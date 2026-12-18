@@ -1387,4 +1387,130 @@ class OperationEditingWorkflowTest {
             } finally { reopened.deconstruct(); }
         });
     }
+
+    private static javax.swing.JFormattedTextField pendingControl(CreateOperationSystemPanel panel,
+            boolean seed, String text) {
+        find(panel.calculator, HorizontalThumbnailList.class).setSelected(1);
+        var fields = new ArrayList<javax.swing.JFormattedTextField>();
+        collect(panel.operationPanel.getEditor(), javax.swing.JFormattedTextField.class, fields);
+        var field = fields.stream().filter(f -> (seed ? "Phase seed" : "Imaginary (b)")
+                .equals(f.getAccessibleContext().getAccessibleName())).findFirst().orElseThrow();
+        textFocus(field, true);
+        field.selectAll();
+        for (char c : text.toCharArray()) field.replaceSelection(String.valueOf(c));
+        return field;
+    }
+
+    @ParameterizedTest @CsvSource({"true,true,42", "true,true,42.5", "false,false,-4.25",
+            "true,false,-4.25", "false,false,-4.25e", "true,false,-4.25e"})
+    void linkedRecipientReadsTheSameSamplesBeforeAndAfterLateFocusLoss(
+            boolean image, boolean seed, String value, @TempDir Path folder) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var input = source(image, 1);
+            var op = seed ? hologram(true, false, false, true) : new signals.operation.ScaleOp(new ParameterBlock());
+            var system = chain(image, List.of(input), List.of(op), op.getPriority(), FUNCTION);
+            var intensity = new SquaredMagnitudeOp(new ParameterBlock());
+            var linked = chain(image, List.of(system), List.of(intensity), intensity.getPriority(), FUNCTION);
+            prepareLibrary(input, system, linked);
+            var panel = editor(image, system);
+            OperatorSystemToolBar toolbar = image ? new OperatorSystemToolBar2D(system) : new OperatorSystemToolBar1D(system);
+            toolbar.content = panel;
+            var field = pendingControl(panel, seed, value);
+            Function first;
+            try {
+                // Selecting a later library item drops the previous cache, then changes
+                // the toolbar. The recipient can ask for its result before removing Edit.
+                system.freeMemory();
+                toolbar.deconstruct();
+                first = linked.getFunction();
+                panel.saveStateToModel();
+            } finally {
+                panel.deconstruct();
+                textFocus(field, false);
+            }
+            Function expected;
+            if (seed) {
+                var reference = (PhaseDetourHologramOp) hologram(true, false, false, true);
+                reference.setPhaseSeed(value.equals("42") ? 42 : 1);
+                expected = reference.create(input);
+                assertEquals(reference.getPhaseSeed(), ((PhaseDetourHologramOp) op).getPhaseSeed());
+            } else {
+                var reference = new signals.operation.ScaleOp(new ParameterBlock());
+                reference.setValue(1, value.equals("-4.25") ? -4.25 : 0);
+                expected = reference.create(input);
+            }
+            assertWithIntensity(system, linked, new double[][]{expected.getReal(), expected.getImaginary()});
+            assertChannels(first, linked.getFunction().getReal(), linked.getFunction().getImaginary());
+            var file = folder.resolve("recipient.ssproj").toFile();
+            assertDoesNotThrow(() -> ProjectIO.output(file, linked).save());
+            var reopened = assertDoesNotThrow(() -> ProjectIO.open(file)).getLast().getFunction();
+            assertChannels(reopened, first.getReal(), first.getImaginary());
+        });
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"copy", "view", "expression"})
+    void readPendingPhaseSeedBeforeUsingOrLeavingItsResult(String action) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var input = source(true, 1);
+            var op = (PhaseDetourHologramOp) hologram(true, false, false, true);
+            var system = chain(true, List.of(input), List.of(op), op.getPriority(), FUNCTION);
+            prepareLibrary(input, system);
+            var panel = editor(true, system);
+            var toolbar = new OperatorSystemToolBar2D(system);
+            toolbar.content = panel;
+            var field = pendingControl(panel, true, "42");
+            try {
+                Function result;
+                if (action.equals("view")) result = toolbar.getResultForView();
+                else if (action.equals("copy")) {
+                    panel.saveButton.doClick(0);
+                    result = (Function) library.getSelectedItem();
+                } else {
+                    find(panel.calculator, HorizontalThumbnailList.class).setSelected(2);
+                    result = system.getFunction();
+                }
+                assertEquals(42, op.getPhaseSeed());
+                var reference = (PhaseDetourHologramOp) hologram(true, false, false, true);
+                reference.setPhaseSeed(42);
+                var expected = reference.create(input);
+                assertChannels(result, expected.getReal(), expected.getImaginary());
+            } finally {
+                textFocus(field, false);
+                toolbar.deconstruct();
+                panel.deconstruct();
+            }
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void unavailablePlotKeepsTheActiveIncompleteOperationAndItsEditor(boolean image) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var op = new signals.operation.ScaleOp(new ParameterBlock());
+            var system = chain(image, List.of(), List.of(op), op.getPriority());
+            prepareLibrary(source(image, 1), system);
+            var panel = editor(image, system);
+            OperatorSystemToolBar toolbar = image ? new OperatorSystemToolBar2D(system) {
+                @Override public void edit() { fail("Keep the existing 2D editor"); }
+            } : new OperatorSystemToolBar1D(system) {
+                @Override public void edit() { fail("Keep the existing 1D editor"); }
+            };
+            toolbar.content = panel;
+            var field = pendingControl(panel, false, "-4.25e");
+            try {
+                assertFalse(panel.saveButton.isEnabled());
+                toolbar.plot();
+                toolbar.plotFFT();
+                toolbar.plotHistogram();
+                toolbar.editButton.doClick(0);
+                assertEquals("-4.25e", field.getText());
+                assertEquals(1, system.getEditorColumn());
+                assertNull(system.getFunction());
+                assertTrue(toolbar.editButton.isSelected());
+            } finally {
+                textFocus(field, false);
+                toolbar.deconstruct();
+                panel.deconstruct();
+            }
+        });
+    }
 }

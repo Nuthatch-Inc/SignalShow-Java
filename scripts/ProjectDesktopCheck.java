@@ -60,6 +60,9 @@ public class ProjectDesktopCheck {
         return null;
     }
     static String choose(boolean save, String name, int answer) {
+        return choose(save, name, answer, answer == -2);
+    }
+    static String choose(boolean save, String name, int answer, boolean expectWarning) {
         JMenuItem item = action(save ? "Save Project…" : "Open Project…");
         check(item.isEnabled(), "menu enabled " + name);
         boolean[] saw = new boolean[3];
@@ -92,7 +95,7 @@ public class ProjectDesktopCheck {
         try { item.doClick(0); } finally { timer.stop(); }
         check(saw[0], "chooser opened");
         check(saw[1] == (answer==0 || answer==1), "expected replacement confirmation " + name);
-        check(saw[2] == (answer==-2), "unexpected failure "+name);
+        check(saw[2] == expectWarning, "unexpected failure "+name);
         return warning[0];
     }
     static void run() throws Exception {

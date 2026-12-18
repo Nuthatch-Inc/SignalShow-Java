@@ -39,8 +39,13 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 	JToggleButton profileButton; 
 
 	@Override
-	public void deconstruct() {
+	protected void finishEditing() {
 		if (editor != null) editor.finishEditing();
+	}
+
+	@Override
+	public void deconstruct() {
+		finishEditing();
 		editor = null;
 		widthSelector = null;
 		heightSelector = null;
@@ -68,7 +73,7 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 
 	public void editPartA() {
 		
-		if (editor != null) editor.finishEditing();
+		finishEditing();
 		openTab = EDIT_A;
 		showEditor( newStateA, ((Function2D)function).getPartA() ); 
 		newStateA = false; 
@@ -76,7 +81,7 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 
 	public void editPartB() {
 
-		if (editor != null) editor.finishEditing();
+		finishEditing();
 		openTab = EDIT_B;
 		showEditor( newStateB, ((Function2D)function).getPartB() ); 
 		newStateB = false; 
@@ -224,19 +229,19 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 	}
 
 	public void plotProfile() {
-
+		finishEditing();
 		ProfilePlot plot = new ProfilePlot(function);
 		setContent( plot, PROFILE );
 	}
 
 	public void plot() {
-
+		finishEditing();
 		Function2DOverviewPanel plot = new Function2DOverviewPanel(function);
 		setContent( plot, PLOT );
 	}
 
 	public void plotFFT() {
-
+		finishEditing();
 		Function transform = Transforms.fft2D(function,	false, Transforms.NORMALIZE_ROOT_N );
 		Function2DOverviewPanel plot = new Function2DOverviewPanel(transform);
 		setContent( plot, FFT );

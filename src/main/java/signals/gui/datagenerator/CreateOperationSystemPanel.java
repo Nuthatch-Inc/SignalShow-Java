@@ -2,11 +2,14 @@ package signals.gui.datagenerator;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -15,6 +18,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
 
 import signals.core.BinaryOperation;
 import signals.core.CombineOpsRule;
@@ -28,6 +32,7 @@ import signals.core.Operation;
 import signals.core.OperatorSystem;
 import signals.core.Savable;
 import signals.core.UnaryOperation;
+import signals.gui.ParameterEditor;
 import signals.gui.ResizablePane;
 
 @SuppressWarnings("serial")
@@ -119,6 +124,7 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 		saveButton = new JButton("Copy Result to Library");
 		saveButton.setToolTipText("Keep a separate copy of the current samples.");
 		saveButton.addActionListener(event -> {
+			finishEditing();
 			Function result = getFunction();
 			if (result != null) calculator.getLibrary().addItem(copySamples(result));
 		});
@@ -227,8 +233,30 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 
 	}
 
+	// A click can replace an editor before Swing sends its permanent focus loss.
+	// Let the current operation publish its last change while its listeners still
+	// invalidate the preview and any downstream results.
+	void finishEditing() {
+		if (initialized && operationPanel != null) finishEditors(operationPanel.editorHolder);
+	}
+
+	private static void finishEditors(Component view) {
+		if (view instanceof ParameterEditor field) {
+			field.finishEdit();
+		} else if (view instanceof JSpinner spinner && spinner.getEditor() instanceof JSpinner.DefaultEditor editor) {
+			try {
+				spinner.commitEdit();
+			} catch (ParseException invalid) {
+				editor.getTextField().setValue(spinner.getValue());
+			}
+		} else if (view instanceof Container group) {
+			for (Component child : group.getComponents()) finishEditors(child);
+		}
+	}
+
 	@Override
 	public void deconstruct() {
+		finishEditing();
 		initialized = false;
 		system = null;
 		calculator.deconstruct();
@@ -400,6 +428,7 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 
 			case NEW_SELECTED: // comes from calculator
 
+				finishEditing();
 				setListNew(e.getValue(0));
 				saveStateToModel();
 
@@ -407,6 +436,7 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 
 			case EXISTING_SELECTED: // comes from calculator
 
+				finishEditing();
 				setListExisting(e.getValue(0));
 				saveStateToModel();
 
@@ -414,6 +444,7 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 
 			case NON_SELECTED: // comes from calculator
 
+				finishEditing();
 				layout.show(contentPanel, BLANK_PANEL);
 				saveStateToModel();
 
@@ -421,6 +452,7 @@ public abstract class CreateOperationSystemPanel extends JPanel implements GUIEv
 
 			case SELECTED_CODE1:
 
+				finishEditing();
 				layout.show(contentPanel, FUNCTION_PANEL);
 				functionSelectorPanel.setCurrentFunction((FunctionProducer) e.getValue(0));
 				saveStateToModel();

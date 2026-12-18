@@ -3,14 +3,19 @@ package signals.action;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.File;
+import java.io.IOException;
+import java.text.ParseException;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.*;
+import java.util.function.BooleanSupplier;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import signals.core.Core;
 import signals.core.FunctionProducer;
 import signals.core.ProjectIO;
+import signals.gui.datagenerator.EditAnalyticFunctionTermPanel;
+import signals.gui.operation.OperationOptionsPanel;
 import signals.io.OutputFile;
 import signals.io.FileFailure;
 
@@ -45,23 +50,78 @@ public final class ProjectAction extends AbstractAction {
     @Override public void actionPerformed(ActionEvent e) {
         if (!isEnabled()) return;
         JFrame owner = Core.getFrame();
-        FunctionProducer selected = null;
-        if (saving) {
-            if (!(Core.getFunctionList().getSelectedItem() instanceof FunctionProducer item)) return;
-            selected = item;
-        }
+        Object selected = Core.getFunctionList().getSelectedItem();
+        if (saving && !(selected instanceof FunctionProducer)) return;
+        Component view = Core.getGUI().getContent();
+        var focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getPermanentFocusOwner();
+        var field = parameter(view, focus != null ? focus : owner.getMostRecentFocusOwner());
+        BooleanSupplier current = () -> selected == Core.getFunctionList().getSelectedItem()
+                && view == Core.getGUI().getContent() && (field == null || parameter(view, field) == field);
         JFileChooser chooser = new JFileChooser(Core.getIOOptions().getCurrentDirectory());
         chooser.setDialogTitle(saving ? "Save Selected Project and Its Inputs" : "Open Project");
         chooser.setFileFilter(new FileNameExtensionFilter("SignalShow project (*.ssproj)", EXTENSION));
-        int answer = saving ? chooser.showSaveDialog(owner) : chooser.showOpenDialog(owner);
-        if (answer != JFileChooser.APPROVE_OPTION) return;
-        File path = saving ? projectName(chooser.getSelectedFile()) : chooser.getSelectedFile();
         try {
-            if (saving) Core.getGUI().saveContent();
-            run(owner, path, selected);
+            int answer = saving ? chooser.showSaveDialog(owner) : chooser.showOpenDialog(owner);
+            if (answer != JFileChooser.APPROVE_OPTION) return;
+            File path = saving ? projectName(chooser.getSelectedFile()) : chooser.getSelectedFile();
+            OutputFile output = saving ? projectOutput(ProjectIO.output(path, (FunctionProducer) selected),
+                    field, current, Core.getGUI()::saveContent) : null;
+            run(owner, path, output);
         } catch (RuntimeException problem) {
             report(owner, "Finish editing the current calculation and try again.");
+        } finally {
+            if (field != null && current.getAsBoolean() && !field.isFocusOwner()) field.requestFocusInWindow();
         }
+    }
+
+    // Plot and histogram spinners only control the display. They do not belong to a project.
+    static JFormattedTextField parameter(Component view, Component focus) {
+        if (view == null || !(focus instanceof JFormattedTextField field) || !field.isEditable()) return null;
+        boolean parameter = false;
+        for (Component parent = field; parent != null; parent = parent.getParent()) {
+            if (!parent.isVisible() || !parent.isEnabled()) return null;
+            if (parent instanceof OperationOptionsPanel) parameter = true;
+            if (parent instanceof EditAnalyticFunctionTermPanel form)
+                parameter = !SwingUtilities.isDescendingFrom(field, form.getEditor());
+            if (parent == view) return parameter ? field : null;
+        }
+        return null;
+    }
+
+    // The chooser causes temporary focus loss, which does not commit a spinner.
+    // Defer publication until the worker has approval to create or replace the file.
+    static OutputFile projectOutput(OutputFile destination, JFormattedTextField field,
+            BooleanSupplier current, Runnable publish) {
+        return new OutputFile(destination.target(), temporary -> {
+            var edit = new FutureTask<Void>(() -> {
+                if (!current.getAsBoolean()) throw new IOException("Select the project again before saving.");
+                if (field != null) {
+                    try {
+                        field.commitEdit();
+                    } catch (ParseException invalid) {
+                        String name = field.getAccessibleContext().getAccessibleName();
+                        throw new IOException("Check the value in "
+                                + (name == null ? "the active field" : name.strip().replaceFirst(":$", ""))
+                                + " before saving.", invalid);
+                    }
+                }
+                publish.run();
+                return null;
+            });
+            if (SwingUtilities.isEventDispatchThread()) edit.run();
+            else SwingUtilities.invokeLater(edit);
+            try {
+                edit.get();
+            } catch (InterruptedException interrupted) {
+                edit.cancel(false);
+                Thread.currentThread().interrupt();
+                throw new IOException("Saving the project was interrupted.", interrupted);
+            } catch (ExecutionException failed) {
+                if (failed.getCause() instanceof IOException problem) throw problem;
+                throw new IOException("Finish editing the current calculation and try again.", failed.getCause());
+            }
+            destination.writer().write(temporary);
+        });
     }
 
     private void report(JFrame owner, String message) {
@@ -84,7 +144,7 @@ public final class ProjectAction extends AbstractAction {
         }
     }
 
-    private void run(JFrame owner, File file, FunctionProducer source) {
+    private void run(JFrame owner, File file, OutputFile output) {
         // Keep the editor stable while the worker streams the graph, including large
         // imported samples. A modal dialog keeps the event loop available for repaint.
         JDialog busy = new JDialog(owner, saving ? "Saving Project" : "Opening Project", true);
@@ -100,7 +160,7 @@ public final class ProjectAction extends AbstractAction {
         new SwingWorker<List<FunctionProducer>, Void>() {
             @Override protected List<FunctionProducer> doInBackground() throws Exception {
                 if (!saving) return ProjectIO.open(file);
-                return OutputFile.saveAll(List.of(ProjectIO.output(file, source)), files -> confirm(busy, file))
+                return OutputFile.saveAll(List.of(output), files -> confirm(busy, file))
                         ? List.of() : null;
             }
             @Override protected void done() {

@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 07:09 Pacific December 18 the weekly allowance had
-61% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 07:27 Pacific December 18 the weekly allowance had
+60% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -107,9 +107,13 @@ source and its links intact. Incomplete fields revert on the original term.
 [Expression keys](docs/audit/evidence/2026-12-18-calculator-keys.md) passed
 2,548 tests and all 25 packaged desktop checks. Both deletion keys and
 keypad arithmetic act on the selected row. Numeric fields retain their keys.
-The inventory covers 198 of 200 scenarios and all 136 numerical entries
-within the stated scopes. Next check pending operation settings during
-Save Project and on switching to a linked result.
+[Pending inputs](docs/audit/evidence/2026-12-18-pending-inputs.md)
+passed 2,601 tests and all 26 desktop workflows. The new focused-field
+workflow passed twice, before and after the other 25. Save validates a
+pending field after approval. Immediate plots and links settle their edits.
+The inventory covers 200 of 202 scenarios and all 136 numerical entries
+within the stated scopes. Next check pending entries during Duplicate and
+sample export.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then

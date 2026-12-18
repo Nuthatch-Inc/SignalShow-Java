@@ -38,7 +38,8 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 	public static final String ARGAND = "ARGAND";
 	JToggleButton argandButton; 
 
-	private void finishEditing() {
+	@Override
+	protected void finishEditing() {
 		if (editor != null) EditAnalyticFunctionTermPanel.finishEditing(editor.termPanel.getEditor());
 	}
 
@@ -211,7 +212,7 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 	}
 
 	public void plotArgand() {
-
+		finishEditing();
 		ArgandDiagram plot = new ArgandDiagram();
 		plot.setFunction( function );
 		setContent( plot, ARGAND );
@@ -219,13 +220,13 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 
 
 	public void plot() {
-
+		finishEditing();
 		Function1DOverviewPanel plot = new Function1DOverviewPanel(function); 
 		setContent( plot, PLOT ); 
 	}
 
 	public void plotFFT() {
-
+		finishEditing();
 		Function transform = Transforms.fft1D(function,	false, Transforms.NORMALIZE_ROOT_N );
 		Function1DOverviewPanel plot = new Function1DOverviewPanel(transform);
 		setContent( plot, FFT );

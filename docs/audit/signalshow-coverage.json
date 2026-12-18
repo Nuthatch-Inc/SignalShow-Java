@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified arithmetic keys, deletion and expression labels. Next check pending operation inputs during Save and editing linked systems.",
+    "state": "Verified pending parameters during project Save, operation changes and immediate plots. Next check Duplicate and sample export.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 07:07 Pacific, 61% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 07:27 Pacific, 60% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3262,11 +3262,12 @@
       "scope": "Native lifecycle on the named chirp fixtures; retained source edits, four profile channels and histogram layout. Not every display option or mathematical transform.",
       "evidence": [
         "profiles-2026-10-12",
-        "histogram-2026-10-12"
+        "histogram-2026-10-12",
+        "pending-inputs-2026-12-18"
       ],
       "summary": "All view transitions complete after source edits; saved data agrees with the edited chirp. Rectangular Profiles and Histogram display defects are fixed, with native screenshots and focused regressions.",
       "environment": "macOS arm64, JDK 25; native 128×64 and 256×256 chirps",
-      "reviewedOn": "2026-10-12"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-geometry",
@@ -5005,7 +5006,8 @@
       "scope": "Headless Swing actions and production publication; native Mac and Windows remain separate.",
       "evidence": [
         "calculator-grouping-2026-10-14",
-        "operation-revisits-2026-12-18"
+        "operation-revisits-2026-12-18",
+        "pending-inputs-2026-12-18"
       ],
       "summary": "BUG-057 fixed in creation and operation parsers. Actual grouping edits plus independent complex/nested formulas pass.",
       "environment": "macOS arm64; JDK 25; headless Maven",
@@ -5481,9 +5483,10 @@
       "summary": "Four ordinary both-origin Hologram Encoder/Phase Detour workflows pass; all 64 focused checks pass. Actual checkboxes, rendered previews, saved state, cached Intensity and reopening agree. No new production defect found.",
       "environment": "Java 25; headless Swing and actual model publication",
       "evidence": [
-        "hologram-options-2026-10-15"
+        "hologram-options-2026-10-15",
+        "pending-inputs-2026-12-18"
       ],
-      "reviewedOn": "2026-10-15"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "platform-native-typing-mac",
@@ -6012,7 +6015,8 @@
         "sinc-crossings-2026-12-18",
         "chirp-phase-2026-12-18",
         "fractional-delay-2026-12-18",
-        "compound-selection-2026-12-18"
+        "compound-selection-2026-12-18",
+        "pending-inputs-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6037,7 +6041,8 @@
         "parameter-precision-2026-12-18",
         "file-fidelity-2026-12-18",
         "sinc-crossings-2026-12-18",
-        "fractional-delay-2026-12-18"
+        "fractional-delay-2026-12-18",
+        "pending-inputs-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6179,7 +6184,8 @@
       "scope": "Both origins, 95-sample signals, 95 × 63 object, localized integer and decimal fields and separate JVM reopening.",
       "summary": "The grouped seed and zero rate are applied. The optional coordinate mode retains shared events. Six reopened projects reproduced every channel bit for bit.",
       "evidence": [
-        "seeded-signals-2026-12-18"
+        "seeded-signals-2026-12-18",
+        "pending-inputs-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -7094,7 +7100,8 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "compound-selection-2026-12-18",
-        "calculator-keys-2026-12-18"
+        "calculator-keys-2026-12-18",
+        "pending-inputs-2026-12-18"
       ]
     },
     {
@@ -7115,6 +7122,44 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "calculator-keys-2026-12-18"
+      ]
+    },
+    {
+      "id": "files-pending-save",
+      "area": "files",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Save the current entry without pressing Return",
+      "steps": [
+        "Change a phase seed to 42 and save without Return.",
+        "Try Cancel and declining replacement while editing Trials. Save with an incomplete Scale exponent, then correct it."
+      ],
+      "expected": "Confirming saves the current value. Invalid text keeps the original file intact. Cancellation restores the pending entry.",
+      "scope": "Typed entries, blank, fractional seed, exponent, nested controls, stale recipients, retry and reopen.",
+      "summary": "The seed reopened at 42. Declining replacement did not commit the pending trial count. The corrected result was 20 − 85i.",
+      "environment": "M4 Pro, JDK 25, Swing events, real focus and modal choosers in an isolated app.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "pending-inputs-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-pending-view",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Open a plot or linked calculation with an active numeric entry",
+      "steps": [
+        "Set Binomial Noise to 100 trials and mean 50. Type 20 over Trials.",
+        "Select FFT immediately. Save, reopen and inspect the source samples. Repeat with an invalid imaginary multiplier in a linked calculation."
+      ],
+      "expected": "The new distribution is constant at 20. A reverted invalid entry leaves no stale linked preview.",
+      "scope": "1D and 2D, operations and sources, delayed focus loss and valid fractional entries.",
+      "summary": "Plots used the committed sample array. Switching to the linked result kept the correct value after a delayed focus change.",
+      "environment": "M4 Pro, JDK 25, Swing events, real focus and modal choosers in an isolated app.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "pending-inputs-2026-12-18"
       ]
     }
   ],
@@ -9980,6 +10025,19 @@
         "docs/audit/evidence/2026-12-18-calculator-keys.md",
         "scripts/CompoundDesktopCheck.java",
         "src/test/java/signals/core/CalculatorKeyWorkflowTest.java"
+      ]
+    },
+    "pending-inputs-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, Swing events, real focus and modal choosers in an isolated app.",
+      "summary": "Tested edited and incomplete values on saving, refusing replacement, retry, switching views and reading linked results. All 26 desktop workflows passed.",
+      "limits": "Generated projects. Swing controls, menu actions and file dialogs. Physical keyboard and spoken feedback remain separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-pending-inputs.md",
+        "scripts/PendingDesktopCheck.java",
+        "src/test/java/signals/action/ProjectParameterWorkflowTest.java",
+        "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java",
+        "src/test/java/signals/core/PendingSourceViewWorkflowTest.java"
       ]
     }
   },

@@ -177,6 +177,16 @@ public abstract class FunctionToolBar extends DataGeneratorToolBar implements GU
         }
 	}
 
+	// A view can read the samples before Swing delivers focus loss to a
+	// spinner. Settle the current term while its channel still owns edits.
+	protected abstract void finishEditing();
+
+	@Override
+	public void plotHistogram() {
+		finishEditing();
+		super.plotHistogram();
+	}
+
 	public abstract String getPartAName();
 
 	public abstract void editPartA(); 

@@ -102,6 +102,24 @@ public class ParameterEditor extends JSpinner implements DocumentListener, Focus
 		};
 		textField.setFormatterFactory(new DefaultFormatterFactory(formatter));
 		textField.setColumns(cols);
+		// A macOS file chooser can report a permanent loss after it closes,
+		// followed immediately by return to this field. A transfer to another
+		// editor should still commit or revert in the usual Swing way.
+		textField.addFocusListener(new java.awt.event.FocusAdapter() {
+			private int previous = -1;
+
+			@Override public void focusLost(FocusEvent event) {
+				if (event.getCause() != FocusEvent.Cause.CLEAR_GLOBAL_FOCUS_OWNER || previous != -1) return;
+				previous = textField.getFocusLostBehavior();
+				textField.setFocusLostBehavior(JFormattedTextField.PERSIST);
+			}
+
+			@Override public void focusGained(FocusEvent event) {
+				if (previous == -1) return;
+				textField.setFocusLostBehavior(previous);
+				previous = -1;
+			}
+		});
 		return textField;
 	}
 
@@ -229,6 +247,8 @@ public class ParameterEditor extends JSpinner implements DocumentListener, Focus
 	}
 
 	public void focusLost(FocusEvent e) {
+		// A file dialog temporarily owns the keyboard. Cancel must keep a blank edit blank.
+		if (e.isTemporary() || e.getCause() == FocusEvent.Cause.CLEAR_GLOBAL_FOCUS_OWNER) return;
 
 		String text = textField.getText(); 
 		String trimmed = text.trim();

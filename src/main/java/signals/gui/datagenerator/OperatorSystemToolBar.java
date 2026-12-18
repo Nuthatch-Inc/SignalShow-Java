@@ -26,6 +26,8 @@ public abstract class OperatorSystemToolBar extends DataGeneratorToolBar {
 
 	@Override
 	public void deconstruct() {
+		// The incoming toolbar can read a linked calculation before this view is removed.
+		if (content instanceof CreateOperationSystemPanel editor) editor.finishEditing();
 		system = null;
 		super.deconstruct();
 	}
@@ -89,9 +91,13 @@ public abstract class OperatorSystemToolBar extends DataGeneratorToolBar {
 	/** Keep unavailable/incomplete results in their editable expression. */
 	protected Function getResultForView() {
 		Function result = getFunction();
+		if (result != null && content instanceof CreateOperationSystemPanel editor) {
+			editor.finishEditing();
+			result = getFunction();
+		}
 		if (result == null) {
 			editButton.setSelected(true);
-			edit();
+			if (!(content instanceof CreateOperationSystemPanel)) edit();
 		}
 		return result;
 	}
@@ -123,7 +129,7 @@ public abstract class OperatorSystemToolBar extends DataGeneratorToolBar {
 
 		public void actionPerformed(ActionEvent e) {
 
-			edit(); 
+			if (!(content instanceof CreateOperationSystemPanel)) edit();
 
 		}
 
