@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified Fractional Delay with periodic interpolation, Chirplet, saved edits and the desktop picker. Next check compound expressions and pending edits.",
+    "state": "Verified pending edits, calculator selection, library removal and saved expressions. Next check arithmetic, Backspace and keypad commands.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 06:52 Pacific, 63% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 06:59 Pacific, 62% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -4585,10 +4585,11 @@
       "scope": "Centered128×128 Gaussian/Rectangle/Sine terms, addition/multiplication/grouping/subtraction, edits and independent duplicate→Clip→Fourier Transform.",
       "summary": "All12 exports/196,608 complex samples pass; precedence/grouping and copied-term removal verified, original chain unchanged; clean log.",
       "evidence": [
-        "composite-chain-2026-10-13"
+        "composite-chain-2026-10-13",
+        "compound-selection-2026-12-18"
       ],
       "environment": "Native Mac arm64/JDK25 unchanged606-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-windowed-sign-chain",
@@ -5062,11 +5063,12 @@
       "expected": "The visible app retains and reopens the rebuilt chain, evaluates intended grouping and nesting, and stays responsive with operation inputs visible.",
       "scope": "Short native check of the three verified headless fixes; no soak or Windows claim.",
       "evidence": [
-        "calculator-native-2026-10-14"
+        "calculator-native-2026-10-14",
+        "compound-selection-2026-12-18"
       ],
       "summary": "Native creation grouping, prepend Real to Threshold, parameter edit and Clear/rebuild/reopen pass. Seven complex exports match independent formulas; no crash.",
       "environment": "macOS arm64; local packaged audit JAR; native CUA; independent Python verification",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-creation-defaults",
@@ -5872,7 +5874,8 @@
       "summary": "A 24-step 512 × 512 negation chain completed in a 96 MiB test JVM. Linked sums no longer walk every path to the same source while the result is retained.",
       "evidence": [
         "linked-caches-2026-12-18",
-        "image-correlation-memory-2026-12-18"
+        "image-correlation-memory-2026-12-18",
+        "compound-selection-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -6006,7 +6009,8 @@
         "file-fidelity-2026-12-18",
         "sinc-crossings-2026-12-18",
         "chirp-phase-2026-12-18",
-        "fractional-delay-2026-12-18"
+        "fractional-delay-2026-12-18",
+        "compound-selection-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6357,7 +6361,8 @@
       "scope": "Formula and library components, both signal dimensions, 96, 128 and 160 pixel library widths and a separate 64-input collection probe.",
       "summary": "The library no longer clips the last seven curves. A hundred move events yielded no spurious model edits. Collecting 64 eligible inputs marked 64 thumbnails for redraw, down from 2,080.",
       "evidence": [
-        "first-calculation-2026-12-18"
+        "first-calculation-2026-12-18",
+        "compound-selection-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -6458,7 +6463,8 @@
       "scope": "1D and 2D source editor actions, stored links and both sample exports. Mac packaged menus and FFT.",
       "summary": "The first six checks exposed an available signal despite invalid grouping. All nine regressions passed. An editable group remains in the channel until corrected.",
       "evidence": [
-        "source-expressions-2026-12-18"
+        "source-expressions-2026-12-18",
+        "compound-selection-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, packaged Swing with disposable homes.",
       "reviewedOn": "2026-12-18"
@@ -6744,7 +6750,8 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "complex-components-2026-12-18",
-        "chirp-phase-2026-12-18"
+        "chirp-phase-2026-12-18",
+        "compound-selection-2026-12-18"
       ]
     },
     {
@@ -7063,6 +7070,26 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "fractional-delay-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-pending-term-edit",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Keep a pending value with its original term",
+      "steps": [
+        "Create a Gaussian plus a cosine times a constant. Use amplitudes 2, 3 and 4.",
+        "Change the Gaussian to 7.2500. Select the cosine before committing. Try an incomplete exponent and select the plus.",
+        "Save the project and reopen. Remove the last term and the extra multiply sign."
+      ],
+      "expected": "The center changes from 14 to 19.25. The invalid edit reverts. After the repair the center is 10.25 and the original is unchanged.",
+      "scope": "95 samples, 33 by 19 image, focus events, edits across terms, linked Intensity and independent copies.",
+      "summary": "Both channels retained the intended edit. Moving between cells preserved unchanged samples, and removing a term kept the library item.",
+      "environment": "M4 Pro, JDK 25, isolated Swing components, desktop menu and library checks.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "compound-selection-2026-12-18"
       ]
     }
   ],
@@ -9906,6 +9933,17 @@
         "src/test/java/signals/core/FractionalDelayWorkflowTest.java",
         "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java",
         "src/main/resources/operationdoc/fractional-delay.html"
+      ]
+    },
+    "compound-selection-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, isolated Swing components, desktop menu and library checks.",
+      "summary": "Verified term ownership on focus loss, invalid entries, channel changes, deletion, new expressions, linked values and reopened copies. Measured six selections with requested FFT reads.",
+      "limits": "Swing events, generated projects, curve and image. The allocation probe measures the components and calculation on the event thread.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-compound-selection.md",
+        "scripts/CompoundDesktopCheck.java",
+        "src/test/java/signals/core/CompoundSelectionWorkflowTest.java"
       ]
     }
   },

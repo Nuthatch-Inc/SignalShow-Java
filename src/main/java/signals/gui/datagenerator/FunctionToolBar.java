@@ -97,6 +97,16 @@ public abstract class FunctionToolBar extends DataGeneratorToolBar implements GU
 		setContent(panel, openTab);
 	}
 
+	// Insertion and deletion also change the selection. Compare the actual
+	// expression before deciding that a selection is only navigation.
+	protected boolean selectionOnly(GUIEvent event) {
+		if (event.getDescriptor() != GUIEvent.Descriptor.EXISTING_SELECTED
+				&& event.getDescriptor() != GUIEvent.Descriptor.NON_SELECTED) return false;
+		if (!(event.getSource() instanceof DataGeneratorCalculator calculator)) return false;
+		var part = EDIT_A.equals(openTab) ? function.getPartA() : function.getPartB();
+		return Arrays.equals(calculator.getCodeList(), part.getCombineTermsRule().getInfix());
+	}
+
 	protected void sourceChanged() {
 		boolean wasComplete = plotButton.isEnabled();
 		updateViews();

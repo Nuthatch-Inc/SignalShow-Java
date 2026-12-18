@@ -76,6 +76,12 @@ public class HorizontalThumbnailList extends JTable {
 	}
 
 
+	// The selected cell is also the insertion point. A modifier-click on
+	// this single-selection row must not toggle away the insertion point.
+	@Override public void changeSelection(int row, int column, boolean toggle, boolean extend) {
+		super.changeSelection(row, column, false, extend);
+	}
+
 	public void setSelected( int index ) {
 		
 		setColumnSelectionInterval( index, index );
@@ -139,7 +145,8 @@ public class HorizontalThumbnailList extends JTable {
 	@SuppressWarnings("unchecked")
 	public void removeSelected() {
 		
-		int selectedIndex = getSelectedColumn(); 
+		int selectedIndex = getSelectedColumn();
+		if (selectedIndex < 0) return;
 		
 		TableColumn col = getColumnModel().getColumn(selectedIndex);
         int columnModelIndex = col.getModelIndex();
@@ -210,7 +217,8 @@ public class HorizontalThumbnailList extends JTable {
 	 */
 	public Object getSelectedItem() {
 		
-		return getValueAt( 0, getSelectedColumn() );
+		int column = getSelectedColumn();
+		return column < 0 ? null : getValueAt(0, column);
 	}
 	
 	/**
@@ -230,7 +238,8 @@ public class HorizontalThumbnailList extends JTable {
 	 */
 	public void insertAfterSelected( Object newEntry ) {
 		
-		int index = getSelectedColumn() + 1; 
+		int selected = getSelectedColumn();
+		int index = selected < 0 ? getColumnCount() : selected + 1;
 		Object[] data = { newEntry }; 	
 		addColumn(new TableColumn(model.getColumnCount()));
 		model.addColumn( null, data );

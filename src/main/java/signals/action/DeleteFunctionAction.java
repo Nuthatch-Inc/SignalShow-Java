@@ -10,7 +10,7 @@ import signals.io.ResourceLoader;
 @SuppressWarnings("serial")
 public class DeleteFunctionAction extends AbstractAction {
 	
-	static final String description = "Delete";
+	static final String description = "Remove from library";
 
 	public DeleteFunctionAction() {
 		

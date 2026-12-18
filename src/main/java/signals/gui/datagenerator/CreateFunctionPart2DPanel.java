@@ -43,6 +43,7 @@ public class CreateFunctionPart2DPanel extends JPanel implements GUIEventListene
 	// Broadcasters keep weak references, so retain the active forwarding listener.
 	private GUIEventListener termListener;
 	private boolean bindingTerm;
+	private boolean finishingTerm;
 
 	CreateDataGeneratorInterface termPanel; 
 	FunctionCalculator2D calculator; 
@@ -256,8 +257,19 @@ public class CreateFunctionPart2DPanel extends JPanel implements GUIEventListene
 
 	@Override
 	public void deconstruct() {
+		finishEditing();
 		disconnectTermEditor();
 		calculator.deconstruct();
+	}
+
+	void finishEditing() {
+		if (termBroadcaster == null || !(termPanel instanceof Component view)) return;
+		finishingTerm = true;
+		try {
+			EditAnalyticFunctionTermPanel.finishEditing(view);
+		} finally {
+			finishingTerm = false;
+		}
 	}
 
 	private void disconnectTermEditor() {
@@ -300,7 +312,14 @@ public class CreateFunctionPart2DPanel extends JPanel implements GUIEventListene
 		termListener = event -> {
 			if (termBroadcaster == events && !bindingTerm
 					&& event.getDescriptor() == GUIEvent.Descriptor.MODIFIED) {
-				broadcaster.broadcast(this, GUIEvent.Descriptor.MODIFIED, event.getValue(0));
+				if (finishingTerm) {
+					// The table already points to the next cell. The old term changed
+					// in place, so refresh it without replacing the selected term.
+					calculator.refreshList();
+					broadcaster.broadcast(this, GUIEvent.Descriptor.NOTIFY);
+				} else {
+					broadcaster.broadcast(this, GUIEvent.Descriptor.MODIFIED, event.getValue(0));
+				}
 			}
 		};
 		events.addGUIEventListener(termListener);
@@ -401,7 +420,8 @@ public class CreateFunctionPart2DPanel extends JPanel implements GUIEventListene
 
 	public void GUIEventOccurred(GUIEvent e) {
 
-		if( e.getSource().equals(this) ) return; 
+		if( e.getSource().equals(this) ) return;
+		if (e.getSource() == calculator) finishEditing();
 
 		switch( e.getDescriptor() ) {
 

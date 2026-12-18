@@ -43,6 +43,16 @@ public class ParameterEditor extends JSpinner implements DocumentListener, Focus
 		oldVal = textField.getText();
 	}
 
+	/** Finish pending typing before the same editor starts showing a different term. */
+	public void finishEdit() {
+		if (oldVal.equals(textField.getText())) return; // Already applied by the live preview.
+		try {
+			commitEdit();
+		} catch (ParseException invalid) {
+			textField.setValue(getValue());
+		}
+	}
+
 	/** Use for a value that also changes another field's legal range. */
 	public void updateOnCommit() {
 		textField.getDocument().removeDocumentListener(this);

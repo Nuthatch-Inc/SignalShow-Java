@@ -1,6 +1,8 @@
 package signals.gui.datagenerator;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
 
 import javax.swing.Box;
 import javax.swing.JComponent;
@@ -36,6 +38,7 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 	protected JPanel paramPanel;
 	protected JPanel plotPanel;
 	ParameterEditor[] textFields;
+	private long fieldGeneration;
 	AnalyticFunctionTerm currentFunction;
 	
 	GUIEventBroadcaster broadcaster; 
@@ -132,8 +135,19 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 	
 	public void addSelectors() {};
 
+	/** Settle every visible or tabbed numeric form before it loses its term. */
+	static void finishEditing(Component view) {
+		if (view instanceof EditAnalyticFunctionTermPanel form) {
+			if (form.textFields != null) for (var field : form.textFields) field.finishEdit();
+			form.fieldGeneration++;
+		} else if (view instanceof Container group) {
+			for (Component child : group.getComponents()) finishEditing(child);
+		}
+	}
+
 	public void setFunctionTerm(DataGenerator newTerm) {
-		
+		if (currentFunction != newTerm) finishEditing(this);
+
 		boolean needsetup = currentFunction == null
 				? newTerm instanceof DataFunctionTerm1D || newTerm instanceof NoiseFunctionTerm1D
 				: currentFunction.getClass() != newTerm.getClass();
@@ -160,6 +174,12 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 		SpinnerNumberModel[] spinnerModels = currentFunction.getSpinnerModels();
 		int numPairs = labels.length;
 		textFields = new ParameterEditor[numPairs];
+		// A focus-loss commit can arrive after this panel has rebound to a
+		// different term. Only the current controls can change that term.
+		long generation = ++fieldGeneration;
+		ParameterUser controls = (index, value) -> {
+			if (fieldGeneration == generation) parameterChanged(index, value);
+		};
 	
 		for (int i = 0; i < numPairs; i++) {
 			String name = labels[i];
@@ -182,7 +202,7 @@ public abstract class EditAnalyticFunctionTermPanel extends JPanel implements Pa
 			}
 			JLabel l = new JLabel(name + ": ", JLabel.TRAILING);
 			paramPanel.add(l);
-			textFields[i] = new ParameterEditor( 3, model, i, this ); //3 columns 
+			textFields[i] = new ParameterEditor(3, model, i, controls);
 			textFields[i].setLabel(l);
 			paramPanel.add(textFields[i]);
 		}

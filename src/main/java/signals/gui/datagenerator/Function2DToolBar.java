@@ -40,6 +40,7 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 
 	@Override
 	public void deconstruct() {
+		if (editor != null) editor.finishEditing();
 		editor = null;
 		widthSelector = null;
 		heightSelector = null;
@@ -67,14 +68,16 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 
 	public void editPartA() {
 		
-		openTab = EDIT_A; 
+		if (editor != null) editor.finishEditing();
+		openTab = EDIT_A;
 		showEditor( newStateA, ((Function2D)function).getPartA() ); 
 		newStateA = false; 
 	}
 
 	public void editPartB() {
 
-		openTab = EDIT_B; 
+		if (editor != null) editor.finishEditing();
+		openTab = EDIT_B;
 		showEditor( newStateB, ((Function2D)function).getPartB() ); 
 		newStateB = false; 
 	}
@@ -240,6 +243,7 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 	}
 
 	public void GUIEventOccurred(GUIEvent e) {
+		if (selectionOnly(e)) return;
 
 		if( e.getDescriptor().equals(GUIEvent.Descriptor.INDICES_MODIFIED_2D)) {
 

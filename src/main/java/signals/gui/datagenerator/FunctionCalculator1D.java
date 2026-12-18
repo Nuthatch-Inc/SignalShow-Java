@@ -142,6 +142,7 @@ public class FunctionCalculator1D extends DataGeneratorCalculator {
 	public void setFunctionTerm1D( FunctionTerm1D updatedTerm ) {
 
 		CalculatorListItem selectedItem = (CalculatorListItem) list.getSelectedItem();
+		if (selectedItem == null || selectedItem.getCode() != CombineTermsRule.FUNCTION_TERM) return;
 		selectedItem.setGraphic( new FunctionTerm1DThumbnailGraphic( updatedTerm, indices ) );
 		selectedItem.setValue( updatedTerm );
 		list.repaint();
@@ -212,7 +213,11 @@ public class FunctionCalculator1D extends DataGeneratorCalculator {
 	public void GUIEventOccurred(GUIEvent e) {
 
 		if( e.getSource().equals(this) ) return; 
-		if( adjusting ) return; 
+		if (adjusting) {
+			// A pending commit still belongs to the term being left.
+			if (e.getDescriptor() == GUIEvent.Descriptor.MODIFIED) setIndices(indices);
+			return;
+		}
 
 		switch( e.getDescriptor() ) {
 

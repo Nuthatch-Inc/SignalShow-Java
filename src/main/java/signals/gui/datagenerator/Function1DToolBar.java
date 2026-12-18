@@ -38,8 +38,13 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 	public static final String ARGAND = "ARGAND";
 	JToggleButton argandButton; 
 
+	private void finishEditing() {
+		if (editor != null) EditAnalyticFunctionTermPanel.finishEditing(editor.termPanel.getEditor());
+	}
+
 	@Override
 	public void deconstruct() {
+		finishEditing();
 		editor = null;
 		dimensionSelector = null;
 		zeroCenteredCheckBox = null;
@@ -77,7 +82,8 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 
 	public void editPartA() {
 
-		openTab = EDIT_A; 
+		finishEditing();
+		openTab = EDIT_A;
 		showEditor( newStateA, ((Function1D)function).getPartA() ); 
 		newStateA = false; 
 		setShowableState( openTab ); 
@@ -85,7 +91,8 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 
 	public void editPartB() {
 
-		openTab = EDIT_B; 
+		finishEditing();
+		openTab = EDIT_B;
 		showEditor( newStateB, ((Function1D)function).getPartB() ); 
 		newStateB = false; 
 		setShowableState( openTab ); 
@@ -231,6 +238,7 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 	}
 
 	public void GUIEventOccurred(GUIEvent e) {
+		if (selectionOnly(e)) return;
 
 		if( e.getDescriptor().equals(GUIEvent.Descriptor.INDICES_MODIFIED_1D)) {
 

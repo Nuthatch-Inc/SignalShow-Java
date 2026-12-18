@@ -274,8 +274,11 @@ public class GUI {
 	private JPanel createVariableToolBar() {
 
 		JPanel variableToolBar = new JPanel();
-		variableToolBar.add(new JButton(duplicateFunctionAction));
-		variableToolBar.add(new JButton(deleteFunctionAction));
+		for (var action : new AbstractAction[]{duplicateFunctionAction, deleteFunctionAction}) {
+			var button = new JButton(action);
+			button.getAccessibleContext().setAccessibleName(button.getToolTipText());
+			variableToolBar.add(button);
+		}
 		return variableToolBar;
 	}
 

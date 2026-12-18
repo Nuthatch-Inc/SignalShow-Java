@@ -118,6 +118,7 @@ public class CreateFunctionTerm1DPanel extends CreateDataGeneratorPanel {
 
 		case NON_SELECTED: //comes from calculator
 
+			EditAnalyticFunctionTermPanel.finishEditing(editor);
 			showContent( false ); 
 
 			break; 
