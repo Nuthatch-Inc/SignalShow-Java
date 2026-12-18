@@ -5,7 +5,6 @@ import java.awt.image.renderable.ParameterBlock;
 import signals.core.CombineOpsRule;
 import signals.core.DataGeneratorTypeModel;
 import signals.core.Function;
-import signals.core.FunctionFactory;
 import signals.core.UnaryOperation;
 
 public class DerivativeOp1D extends UnaryOperation {
@@ -27,20 +26,12 @@ public class DerivativeOp1D extends UnaryOperation {
 	}
 	
 	
-	public Function create( Function input ) {
-		
-		double[] real = input.getReal(); 
-		double[] imag = input.getImaginary(); 
-		
-		boolean zeroCentered = input.isZeroCentered();
-		
-		String name = "d/dx(" + input.getCompactDescriptor() + ")"; 
-	
-		double[] realOut = CalculusOperations.derivative(real);
-		double[] imagOut = CalculusOperations.derivative(imag);
-		
-		return FunctionFactory.createFunction1D( realOut, imagOut, zeroCentered, name ); 
-			
+	@Override
+	public Function create(Function input) {
+		String name = "Derivative [backward, first sample zero](" + input.getCompactDescriptor() + ")";
+		return sampledResult(input,
+				CalculusOperations.derivative(input.getReal()),
+				CalculusOperations.derivative(input.getImaginary()), name);
 	}
 		
 

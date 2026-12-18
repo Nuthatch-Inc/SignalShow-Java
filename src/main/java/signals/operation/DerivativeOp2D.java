@@ -6,7 +6,6 @@ import signals.core.CombineOpsRule;
 import signals.core.DataGeneratorTypeModel;
 import signals.core.Function;
 import signals.core.Function2D;
-import signals.core.FunctionFactory;
 import signals.core.UnaryOperation;
 import signals.gui.operation.DirectionOptionsPanel;
 import signals.gui.operation.OperationOptionsPanel;
@@ -31,25 +30,15 @@ public class DerivativeOp2D extends UnaryOperation implements Directional2DOpera
 		x = true; 
 	}
 	
-	public Function create( Function input ) {
-		
-		double[] real = input.getReal(); 
-		double[] imag = input.getImaginary(); 
-		
-		boolean zeroCentered = input.isZeroCentered();
-		
-		String prefix = x ? "d/dx(" : "d/dy(";
-		String name = prefix + input.getCompactDescriptor() + ")"; 
-		
-		int x_dimension = ((Function2D)input).getDimensionX();
-		int y_dimension = ((Function2D)input).getDimensionY();
-	
-		double[] realOut = CalculusOperations.derivative2D(real, x_dimension, y_dimension, x );
-		double[] imagOut = CalculusOperations.derivative2D(imag, x_dimension, y_dimension, x );
-
-		return FunctionFactory.createFunction2D( realOut, imagOut, zeroCentered, name, 
-				x_dimension, y_dimension ); 
-			
+	@Override
+	public Function create(Function input) {
+		String rule = x ? "X, backward, left edge zero" : "Y, backward, bottom edge zero";
+		String name = "Derivative [" + rule + "](" + input.getCompactDescriptor() + ")";
+		Function2D image = (Function2D)input;
+		int width = image.getDimensionX(), height = image.getDimensionY();
+		return sampledResult(input,
+				CalculusOperations.derivative2D(input.getReal(), width, height, x),
+				CalculusOperations.derivative2D(input.getImaginary(), width, height, x), name);
 	}
 
 	@Override

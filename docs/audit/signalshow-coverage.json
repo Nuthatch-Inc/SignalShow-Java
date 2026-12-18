@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified complex coefficients, plot names, signed results and Help in both editors. Next check cumulative sums at threshold crossings and finite differences at boundaries.",
+    "state": "Verified running sums through threshold and first differences in both editors. Next check demo normalization, odd heights and mismatched sizes.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 05:07 Pacific, 71% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 05:16 Pacific, 70% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -236,16 +236,19 @@
       "source": "src/main/java/signals/operation/DerivativeOp1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent physical reflection, polynomial differences/sums, translation edits and complex chains on 32/64 samples with both origins. Source arrays preserved.",
-      "remaining": "Broader parameters, generated equations and help review; no native UI check.",
+      "scope": "Backward first differences with an initial zero, signed complex tones and Nyquist. Left starting sample.",
+      "remaining": "Windows, VoiceOver and physical controls remain separate.",
       "evidence": [
-        "math-coordinates-1d-2026-10-14"
-      ]
+        "math-coordinates-1d-2026-10-14",
+        "discrete-calculus-2026-12-18"
+      ],
+      "notApplicable": "Unit spacing and the starting edge are fixed. This operation has no adjustable parameters.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:IntegralOp1D",
@@ -255,16 +258,19 @@
       "source": "src/main/java/signals/operation/IntegralOp1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "not-applicable",
+        "handbook": "verified"
       },
-      "scope": "Independent physical reflection, polynomial differences/sums, translation edits and complex chains on 32/64 samples with both origins. Source arrays preserved.",
-      "remaining": "Broader parameters, generated equations and help review; no native UI check.",
+      "scope": "Inclusive sums, signed tones, cancellation, a default threshold at 0.5 and 96 previously generated files. Left starting sample.",
+      "remaining": "Windows, VoiceOver and physical controls remain separate.",
       "evidence": [
-        "math-coordinates-1d-2026-10-14"
-      ]
+        "math-coordinates-1d-2026-10-14",
+        "discrete-calculus-2026-12-18"
+      ],
+      "notApplicable": "Unit spacing and the starting edge are fixed. This operation has no adjustable parameters.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:ReverseOp1D",
@@ -950,18 +956,20 @@
       "source": "src/main/java/signals/operation/DerivativeOp2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Actual 2D option controls also checked on a 32×16 complex Gaussian, both origins, with linked Intensity and reopening.",
-      "remaining": "Further parameter combinations, generated equations and handbook review remain separate; native GUI was not exercised in this round.",
+      "scope": "Backward first differences with an initial zero, signed complex tones and Nyquist. Both origins, X and Y, direction controls and rectangular images.",
+      "remaining": "Windows, VoiceOver and physical controls remain separate.",
       "evidence": [
         "directional-reuse-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
-        "usage-options-2026-10-14"
-      ]
+        "usage-options-2026-10-14",
+        "discrete-calculus-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:IntegralOp2D",
@@ -971,17 +979,19 @@
       "source": "src/main/java/signals/operation/IntegralOp2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence.",
-      "remaining": "Further parameter combinations, generated equations and handbook review remain separate; native GUI was not exercised in this round.",
+      "scope": "Inclusive sums, signed tones, cancellation, a default threshold at 0.5 and 96 previously generated files. Both origins, X and Y, direction controls and rectangular images.",
+      "remaining": "Windows, VoiceOver and physical controls remain separate.",
       "evidence": [
         "directional-reuse-2026-10-13",
-        "math-coordinates-spectral-2026-10-14"
-      ]
+        "math-coordinates-spectral-2026-10-14",
+        "discrete-calculus-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:ReverseOp2D",
@@ -6634,6 +6644,26 @@
       "evidence": [
         "complex-components-2026-12-18"
       ]
+    },
+    {
+      "id": "usage-integral-threshold",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Locate the first sample that reaches half a unit",
+      "steps": [
+        "Create a constant 0.05 and apply Derivative, then replace it with Integral.",
+        "Check the tenth value. On an image, change X to Y and count from the bottom.",
+        "Choose Threshold in a second system. Keep the default 0.5. Save and reopen the linked calculation."
+      ],
+      "expected": "The derivative stays at zero. Each tenth value reaches exactly 0.5 and turns the mask on. The saved calculation retains the direction.",
+      "scope": "Real 32-sample input and a complex 17 by 13 image. Both origins in programmatic tests.",
+      "summary": "Verified both packaged editors, visible Help and plot labels, all channels and independent reopened links. Previously the mask switched at the eleventh sample.",
+      "environment": "M4 Pro, JDK 25, 800 by 600 Swing editors in isolated homes.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "discrete-calculus-2026-12-18"
+      ]
     }
   ],
   "evidence": {
@@ -9349,6 +9379,20 @@
         "src/main/resources/operationdoc/phase.html",
         "src/main/resources/operationdoc/sgn.html"
       ]
+    },
+    "discrete-calculus-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, 800 by 600 Swing editors in isolated homes.",
+      "summary": "Ten steps of 0.05 reached 0.5 at sample ten on both axes. Verified 72,000 prefixes, 96 prior files, tone responses, derivatives, Help, selected directions and saved Threshold links.",
+      "limits": "Derivative boundary differs in Chirplet. 2D comparison by source and Help. Rare high precision recalculation can cost more time.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-discrete-calculus.md",
+        "scripts/CalculusDesktopCheck.java",
+        "src/test/java/signals/core/MathDiscreteCalculusTest.java",
+        "src/test/java/signals/core/CalculusWorkflowTest.java",
+        "src/main/resources/operationdoc/derivative.html",
+        "src/main/resources/operationdoc/integral.html"
+      ]
     }
   },
   "limitations": [
@@ -9780,6 +9824,25 @@
       ],
       "evidence": [
         "complex-components-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "effabbf32e56bb4bc8294a39318b5f3402f0471b"
+    },
+    {
+      "id": "derivative-first-sample",
+      "title": "Boundary and direction of the first derivative",
+      "signalshow": "Java uses the current sample minus its predecessor and sets the first difference to zero. Integral sums from the left in X or the bottom in Y.",
+      "chirplet": "1D Derivative starts with a circular central difference. Open Backward first uses a forward difference at the initial sample. 2D Integral accumulates both axes.",
+      "effect": "For matching 1D derivatives choose Backward first and turn off circular boundaries. Compare from the second sample on. In Java sum in X and then Y for the unnormalized rectangle integral.",
+      "chirpletSource": "src/lib/signals/operations/unary/DerivativeOp.js",
+      "mathIds": [
+        "unary1DList:DerivativeOp1D",
+        "unary2DList:DerivativeOp2D",
+        "unary1DList:IntegralOp1D",
+        "unary2DList:IntegralOp2D"
+      ],
+      "evidence": [
+        "discrete-calculus-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "chirpletRevision": "effabbf32e56bb4bc8294a39318b5f3402f0471b"

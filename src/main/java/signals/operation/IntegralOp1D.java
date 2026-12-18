@@ -5,7 +5,6 @@ import java.awt.image.renderable.ParameterBlock;
 import signals.core.CombineOpsRule;
 import signals.core.DataGeneratorTypeModel;
 import signals.core.Function;
-import signals.core.FunctionFactory;
 import signals.core.UnaryOperation;
 
 public class IntegralOp1D extends UnaryOperation {
@@ -24,20 +23,12 @@ public class IntegralOp1D extends UnaryOperation {
 		super(paramBlock, CombineOpsRule.UNARY_OP_TIER_2);
 	}
 	
-	public Function create( Function input ) {
-		
-		double[] real = input.getReal(); 
-		double[] imag = input.getImaginary(); 
-		
-		boolean zeroCentered = input.isZeroCentered();
-		
-		String name = "Integral(" + input.getCompactDescriptor() + ")"; 
-	
-		double[] realOut = CalculusOperations.integral(real);
-		double[] imagOut = CalculusOperations.integral(imag);
-		
-		return FunctionFactory.createFunction1D( realOut, imagOut, zeroCentered, name ); 
-			
+	@Override
+	public Function create(Function input) {
+		String name = "Integral [inclusive running sum](" + input.getCompactDescriptor() + ")";
+		return sampledResult(input,
+				CalculusOperations.integral(input.getReal()),
+				CalculusOperations.integral(input.getImaginary()), name);
 	}
 
 	public void initTypeModel(DataGeneratorTypeModel model) {

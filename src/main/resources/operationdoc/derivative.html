@@ -1,17 +1,34 @@
 <html>
+<body>
+<h1>Derivative</h1>
+<p>Measure the change per sample. Subtract the preceding value from the
+current one. The first difference is zero because there is no preceding
+sample. The two ends stay separate.</p>
 
- <body>
- <h1>Derivative</h1>
+<p><b>Try it.</b> The values 2, 5, 1, 4 give 0, 3, &#8722;4, 3.
+Apply Integral to those differences and you get 0, 3, &#8722;1, 2.
+Add the first input value, 2, to recover the original signal.</p>
 
- <p>Numerical differentiation takes the difference between consecutive array elements.</p>
- 
-  <p>For 2D differentiation, select the x or y direction.</p>
-  
-   <p>Read more about numerical differentiation at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Numerical_differentiation" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/NumericalDifferentiation.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
+<p><b>1D.</b> Start at the left edge. For index n above zero,
+g[n] = f[n] &#8722; f[n &#8722; 1]. SignalShow uses unit sample spacing
+and treats real and imaginary parts separately.</p>
+<p><b>2D.</b> X-Direction runs left to right in each row.
+Y-Direction runs bottom to top in each column. The entire left edge
+or bottom edge is zero. Zero-Centered changes the coordinate labels
+and leaves the starting edge in place.</p>
 
- </body>
- </html>
+<p><b>Frequency.</b> A constant gives zero everywhere. For a complex
+tone that advances by angle a per sample, each difference after the
+first multiplies the tone by 1 &#8722; cos(a) + i sin(a). Reversing the
+frequency reverses the imaginary sign. At the Nyquist frequency the
+alternating samples double after the first zero.</p>
+
+<p>Chirplet starts with circular central differences in 1D.
+Choose <b>Backward first</b> to match SignalShow after the first
+sample. Chirplet uses a neighbor at the first sample too.</p>
+
+<p>More on numerical differentiation at
+<a href="https://en.wikipedia.org/wiki/Numerical_differentiation" target="_blank">Wikipedia</a>
+and <a href="https://mathworld.wolfram.com/NumericalDifferentiation.html" target="_blank">Wolfram MathWorld</a>.</p>
+</body>
+</html>

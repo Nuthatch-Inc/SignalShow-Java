@@ -1,17 +1,30 @@
 <html>
+<body>
+<h1>Integral</h1>
+<p>Keep a running sum including the current sample. Start with the
+first value and add each following value. SignalShow uses unit
+spacing and leaves the sum unnormalized. Real and imaginary parts
+accumulate separately.</p>
 
- <body>
- <h1>Numerical Integral</h1>
+<p><b>Try it.</b> The values 2, 5, 1, 4 give 2, 7, 8, 12.
+Apply Derivative and you get 0, 5, 1, 4. Derivative always starts
+with zero.</p>
 
- <p>Computes the cumulative numerical integral of the input.</p>
- 
-  <p>For 2D functions, select x or y direction.</p>
- 
-<p>Read more about numerical integration at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Numerical_integration" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/NumericalIntegration.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
+<p><b>1D.</b> Start at the left edge. Each output F[n] sums f[0]
+through f[n]. A constant c gives c, 2c, 3c and so on. An alternating
+signal 1, &#8722;1, 1, &#8722;1 gives 1, 0, 1, 0.</p>
 
- </body>
- </html>
+<p><b>2D.</b> X-Direction starts a new sum at the left of each row.
+Y-Direction starts at the bottom of each column and moves up.
+Zero-Centered leaves those starting edges in place.</p>
+
+<p>For a summed-area table, apply Integral twice, first in X and
+then in Y. Each value then sums the rectangle from the lower left
+through that pixel. This is the calculation Chirplet performs in
+one 2D Integral with Normalize off.</p>
+
+<p>More on numerical integration at
+<a href="https://en.wikipedia.org/wiki/Numerical_integration" target="_blank">Wikipedia</a>
+and <a href="https://mathworld.wolfram.com/NumericalIntegration.html" target="_blank">Wolfram MathWorld</a>.</p>
+</body>
+</html>

@@ -17,108 +17,126 @@ public class CalculusOperations {
 		
 	}
 	
-	public static double[] derivative( double[] input ) {
-		
-		int dimension = input.length; 
-		double[] output = new double[dimension]; 
-		
-		for( int i = dimension - 1; i > 0; i-- ) {
-			
-			output[i] = input[i] - input[i-1];  
-		}
-	
-		return output;	
-		
-	} 
-	
-	public static double[] integral( double[] input ) {
-		
-		int dimension = input.length; 
-		double[] output = ArrayUtilities.clone( input );
-		
-		for( int i = 1; i < dimension; i++ ) {
-			
-			output[i] += output[i-1];  
-		}
-	
-		return output;	
-		
-	} 
-	
-	/**
-	 * Performs an integral in one direction only
-	 * @param input
-	 * @param xDimension
-	 * @param yDimension
-	 * @param x : true if the derivative should be done in the x-direction
-	 * @return
-	 */
-	public static double[] integral2D( double[] input, int x_dimension, int y_dimension, boolean x ) {
-		
-		double[][] expanded = ArrayUtilities.expand(input, x_dimension, y_dimension);
-		
-		if( x ) {
-			
-			for( int j = 0; j < y_dimension; ++ j ) { //for each row
-				
-				for( int i = 1; i < x_dimension; i++ ) {
-					
-					expanded[j][i] += expanded[j][i-1];   
-				}
-			}
-			
-		} else {
-			
-			for( int i = 0; i < x_dimension; ++ i ) { //for each column
-				
-				for( int j = y_dimension - 2; j >= 0; j-- ) { //take derivative in y-direction
-					
-					expanded[j][i] += expanded[j+1][i]; 
-				}
-			}
-			
-		}
-		
-		return ArrayUtilities.flatten( expanded ); 
-		
+	/** Backward difference at unit spacing, with a zero at the first sample. */
+	public static double[] derivative(double[] input) {
+		return derivative2D(input, input.length, 1, true);
 	}
-	
-	/**
-	 * Performs a derivative in one direction only
-	 * @param input
-	 * @param xDimension
-	 * @param yDimension
-	 * @param x : true if the derivative should be done in the x-direction
-	 * @return
-	 */
-	public static double[] derivative2D( double[] input, int x_dimension, int y_dimension, boolean x ) {
-		
-		double[][] expanded = ArrayUtilities.expand(input, x_dimension, y_dimension);
-		double[][] output = new double[y_dimension][x_dimension]; 
-		
-		if( x ) {
-			
-			for( int j = 0; j < y_dimension; ++ j ) { //for each row
-				
-				for( int i = x_dimension - 1; i > 0; i-- ) { //take derivative in x-direction
-					
-					output[j][i] = expanded[j][i] - expanded[j][i-1];  
-				}
+
+	public static double[] integral(double[] input) {
+		return integral2D(input, input.length, 1, true);
+	}
+
+	public static double[] derivative2D(double[] input, int width, int height, boolean x) {
+		double[] result = new double[width * height];
+		if (x) {
+			for (int row = 0; row < height; row++) {
+				int start = row * width;
+				for (int k = start + 1; k < start + width; k++) result[k] = input[k] - input[k - 1];
 			}
-			
 		} else {
-			
-			for( int i = 0; i < x_dimension; ++ i ) { //for each column
-				
-				for( int j = 0; j < (y_dimension-1); j++ ) { //take derivative in y-direction
-					
-					output[j][i] = expanded[j][i] - expanded[j+1][i]; 
+			// The next lower sample occupies the row below in top-first storage.
+			for (int k = 0; k < result.length - width; k++) result[k] = input[k] - input[k + width];
+		}
+		return result;
+	}
+
+	/** Prefixes run from the left or from the bottom, regardless of axis labels. */
+	public static double[] integral2D(double[] input, int width, int height, boolean x) {
+		double[] result = new double[width * height];
+		if (x) {
+			for (int row = 0; row < height; row++) prefix(input, result, row * width, 1, width);
+		} else {
+			for (int col = 0; col < width; col++) prefix(input, result, result.length - width + col, -width, height);
+		}
+		return result;
+	}
+
+	// TwoSum recovers the rounding error of a finite addition.
+	private static double residual(double a, double b, double sum) {
+		double part = sum - a;
+		return (a - (sum - part)) + (b - part);
+	}
+
+	// Retain the low part of each sum. If bits lost from that correction
+	// could change the rounded answer, finish the line at full precision.
+	private static void prefix(double[] input, double[] output, int start, int step, int count) {
+		if (count == 0) return;
+		double sum = output[start] = input[start];
+		if (!Double.isFinite(sum)) {
+			nonfiniteTail(input, output, start, step, count);
+			return;
+		}
+		double correction = 0, tail = 0, bound = 0;
+		for (int n = 1, pos = start + step; n < count; n++, pos += step) {
+			double value = input[pos];
+			double next = sum + value;
+			if (!Double.isFinite(next)) {
+				if (!Double.isFinite(value)) nonfiniteTail(input, output, pos, step, count - n);
+				else widePrefix(input, output, start, step, count, n);
+				return;
+			}
+			double error = residual(sum, value, next);
+			if (error != 0) {
+				if (!Double.isFinite(error)) {
+					widePrefix(input, output, start, step, count, n);
+					return;
+				}
+				double adjusted = correction + error;
+				double low = residual(correction, error, adjusted);
+				correction = adjusted;
+				if (low != 0) {
+					double combined = tail + low;
+					double omitted = residual(tail, low, combined);
+					if (omitted != 0) bound = Math.nextUp(bound + Math.abs(omitted));
+					tail = combined;
 				}
 			}
-			
+			sum = next;
+			double total = correction == 0 ? sum : sum + correction;
+			if (tail != 0 || bound != 0) {
+				double low = residual(sum, correction, total);
+				double extra = low + tail;
+				double omitted = residual(low, tail, extra);
+				double rounded = total + extra;
+				if (omitted != 0 || bound != 0) {
+					// The nearest midpoint can be closer just below a power of two.
+					double margin = Math.ulp(Math.nextDown(Math.abs(rounded))) * .5;
+					double limit = Math.nextUp(Math.abs(residual(total, extra, rounded)) + Math.abs(omitted));
+					if (!Double.isFinite(rounded) || limit + bound >= margin) {
+						widePrefix(input, output, start, step, count, n);
+						return;
+					}
+				}
+				total = rounded;
+			}
+			output[pos] = total;
 		}
-		
-		return ArrayUtilities.flatten( output ); 
-		
+	}
+
+	// After the first nonfinite input, normal floating point addition
+	// determines the remainder of the line.
+	private static void nonfiniteTail(double[] input, double[] output, int pos, int step, int count) {
+		double total = output[pos] = input[pos];
+		for (int left = count - 1; left > 0; left--) {
+			pos += step;
+			total += input[pos];
+			output[pos] = total;
+		}
+	}
+
+	// Reconstruct exact binary input values only on ambiguous lines, including
+	// prefixes that overflow and later return to range. Leave earlier outputs
+	// in place so their signed zeros remain intact.
+	private static void widePrefix(double[] input, double[] output, int start, int step, int count, int from) {
+		var sum = java.math.BigDecimal.ZERO;
+		for (int pos = start, n = 0; n < count; n++, pos += step) {
+			double value = input[pos];
+			if (!Double.isFinite(value)) {
+				nonfiniteTail(input, output, pos, step, count - n);
+				return;
+			}
+			if (value != 0) sum = sum.add(new java.math.BigDecimal(value));
+			if (n >= from) output[pos] = sum.doubleValue();
+		}
 	}
 }
