@@ -4,12 +4,12 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.image.renderable.ParameterBlock;
 import java.util.ArrayList;
 
 import javax.swing.AbstractAction;
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -115,19 +115,33 @@ public class CreateFunctionPart2DPanel extends JPanel implements GUIEventListene
 
 		disconnectTermEditor();
 
-		//button panel 
-		JPanel buttonPanel = new JPanel();
-		buttonPanel.setLayout( new GridLayout( 2, 2, 10, 10 ));
-		buttonPanel.add( new JButton( new XYTermAction() ));
-		buttonPanel.add( new JButton( new PolarTermAction() ));
-		buttonPanel.add( new JButton( new NoiseTermAction() ));
-		buttonPanel.add( new JButton( new ImageTermAction() ));
-		buttonPanel.add( new JButton( new AnalyticTermAction() ));
-		buttonPanel.setBorder( BorderFactory.createEmptyBorder(50, 125, 50, 125));
+		// Keep the original margins when space permits. Each 120px icon
+		// includes its own caption, so clipping also hides the choice's name.
+		var buttonPanel = new JPanel(new GridLayout(2, 0, 10, 10)) {
+			@Override public Insets getInsets() {
+				if (getComponentCount() == 0) return super.getInsets();
+				var cell = getComponent(0).getPreferredSize();
+				int side = Math.clamp((getWidth() - 3 * cell.width - 20) / 2, 0, 125);
+				int top = Math.clamp((getHeight() - 2 * cell.height - 10) / 2, 0, 50);
+				return new Insets(top, side, top, side);
+			}
+		};
+		buttonPanel.add(choice(new XYTermAction(), "Multiply a function of x by a function of y"));
+		buttonPanel.add(choice(new PolarTermAction(), "Multiply a function of radius by a function of angle"));
+		buttonPanel.add(choice(new NoiseTermAction(), "Noise"));
+		buttonPanel.add(choice(new ImageTermAction(), "Image"));
+		buttonPanel.add(choice(new AnalyticTermAction(), "Aperture"));
 		contentPanel.removeAll(); 
 		contentPanel.add( buttonPanel, BorderLayout.CENTER); 
 		contentPanel.revalidate(); 
 		contentPanel.repaint(); 
+	}
+
+	private static JButton choice(AbstractAction action, String name) {
+		var button = new JButton(action);
+		button.setToolTipText(name);
+		button.getAccessibleContext().setAccessibleName(name);
+		return button;
 	}
 
 	public void setFunctionPart2D( FunctionPart2D part ) {

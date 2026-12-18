@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Typed phase and linked samples survived part switches and project reopening. Next check the five choices for a new image and generated equations.",
+    "state": "All five image family choices have names and opened the expected editor. Next compare generated equations with calculations.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 02:23 Pacific, 83% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 02:30 Pacific, 83% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -2943,9 +2943,10 @@
         "arithmetic-2026-10-13",
         "import-edit-2026-10-13",
         "polar-chain-2026-10-13",
-        "parameter-precision-2026-12-18"
+        "parameter-precision-2026-12-18",
+        "new-image-choices-2026-12-18"
       ],
-      "summary": "All five creation families have representative native parameter, Plot/Edit and linked-operation evidence. New aperture/noise and polar chains save correct current outputs without exceptions.",
+      "summary": "All five creation families have representative native parameter, Plot/Edit and linked-operation evidence. New aperture/noise and polar chains save correct current outputs without exceptions. The initial five choices have accessible names and open the expected editor even in the compact layout.",
       "environment": "macOS arm64, JDK25; 472-test package",
       "reviewedOn": "2026-12-18"
     },
@@ -5143,7 +5144,8 @@
       "environment": "macOS arm64; JDK 25; headless Swing accessibility",
       "evidence": [
         "accessibility-2026-10-15",
-        "parameter-precision-2026-12-18"
+        "parameter-precision-2026-12-18",
+        "new-image-choices-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -8674,6 +8676,17 @@
         "scripts/ImageDesktopCheck.java",
         "src/test/java/signals/gui/ParameterEditorTest.java",
         "src/test/java/signals/core/AccessibleCreationWorkflowTest.java"
+      ]
+    },
+    "new-image-choices-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "Mac M4 Pro, JDK 25. Packaged Swing and headless layout tests.",
+      "summary": "Five blank action names replaced with the function families shown in the button pictures. All five captions fit at 800 × 600 and 1280 × 720. Each created the expected term.",
+      "limits": "Programmatic activation and Swing context. No VoiceOver, physical keyboard or Windows check.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-image-choices.md",
+        "scripts/ImageDesktopCheck.java",
+        "src/test/java/signals/core/CreationDefaultsWorkflowTest.java"
       ]
     }
   },

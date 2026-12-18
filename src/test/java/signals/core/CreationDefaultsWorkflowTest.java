@@ -9,11 +9,14 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.stream.Stream;
+import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JPanel;
 import javax.swing.JComboBox;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -43,6 +46,35 @@ class CreationDefaultsWorkflowTest {
         Core c = Core.get();
         c.functionCreationOptions = creation; c.displayOptions = display;
         c.colors = colors; c.borders = borders; c.dataGeneratorCollections = generators;
+    }
+
+    @Test void everyNewImageChoiceHasAMeaningfulNameAndRoomForTheLabel() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var panel = new CreateFunctionPart2DPanel(new GUIEventBroadcaster(), true);
+            try {
+                var choices = (JPanel) ((JPanel) field(panel, "contentPanel")).getComponent(0);
+                var names = new java.util.HashSet<String>();
+                assertEquals(5, choices.getComponentCount());
+                for (var c : choices.getComponents()) {
+                    JButton b = assertInstanceOf(JButton.class, c);
+                    String name = b.getAccessibleContext().getAccessibleName();
+                    assertNotNull(name);
+                    assertFalse(name.isBlank(), b.getAction().getClass().getSimpleName());
+                    assertTrue(names.add(name), name);
+                    assertEquals(name, b.getToolTipText());
+                    assertTrue(b.isFocusable());
+                }
+                for (int[] size : new int[][]{{610, 322}, {773, 362}, {1093, 442}}) {
+                    choices.setSize(size[0], size[1]);
+                    choices.doLayout();
+                    for (var c : choices.getComponents()) {
+                        assertTrue(c.getWidth() >= c.getPreferredSize().width, c.getBounds().toString());
+                        assertTrue(c.getHeight() >= c.getPreferredSize().height, c.getBounds().toString());
+                        assertTrue(new java.awt.Rectangle(choices.getSize()).contains(c.getBounds()));
+                    }
+                }
+            } finally { panel.deconstruct(); }
+        });
     }
 
     static Stream<Arguments> imageEdits() {

@@ -6,7 +6,7 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 02:23 Pacific December 18 the weekly allowance had
+`check_usage: true`. At 02:30 Pacific December 18 the weekly allowance had
 83% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
@@ -36,8 +36,10 @@ at that point tracked 169 scenarios, 166 checked. [File recovery](docs/audit/evi
 passed with 128 and 160 MiB test heaps. The package passed 2,116 tests.
 167 of 169 scenarios now have checks. [Editable numbers](docs/audit/evidence/2026-12-18-parameter-precision.md)
 kept the same complex samples on commit and reopen. All 2,121 tests and
-the extended image desktop check passed. Next inspect the accessible
-names of the five image creation choices and compare generated equations.
+the extended image desktop check passed. The five [new image choices](docs/audit/evidence/2026-12-18-image-choices.md)
+now have names and fit the tested compact windows. The package passed
+2,122 tests and the revised desktop check. Next compare displayed
+equations with the definitions used for calculation.
 Physical keyboard, VoiceOver and Windows remain separate.
 
 ## Earlier scopes

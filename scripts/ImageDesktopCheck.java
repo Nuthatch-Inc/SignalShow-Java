@@ -30,7 +30,41 @@ public class ImageDesktopCheck extends ProjectDesktopCheck {
             sampledProfile();
             importTiff();
             phasePrecision();
+            chooseImageFamily();
         });
+    }
+
+    static void chooseImageFamily() {
+        String[] labels = {"Multiply a function of x by a function of y",
+                "Multiply a function of radius by a function of angle", "Noise", "Image", "Aperture"};
+        Class<?>[] terms = {XYFunctionTerm2D.class, PolarFunctionTerm2D.class,
+                GaussianNoiseFunctionTerm2D.class, ZeroFunctionTerm2D.class, CylinderFunctionTerm2D.class};
+        var frame = Core.getFrame();
+        var original = frame.getSize();
+        for (int i = 0; i < labels.length; i++) {
+            frame.setSize(i < 3 ? new Dimension(800,600) : new Dimension(1280,720));
+            action(i % 2 == 0 ? "New 2D Function from Real and Imaginary Parts"
+                    : "New 2D Function from Magnitude and Phase").doClick(0);
+            frame.validate();
+            for (String label : labels) {
+                var button = require(label);
+                var ax = button.getAccessibleContext();
+                var pref = button.getPreferredSize();
+                var bounds = button.getVisibleRect();
+                check(label.equals(ax.getAccessibleName()) && button.isFocusable()
+                        && ax.getAccessibleAction().getAccessibleActionCount() > 0, label);
+                check(bounds.width >= pref.width && bounds.height >= pref.height,
+                        "clipped caption " + label + " " + bounds + " expected " + pref);
+            }
+            click(labels[i]);
+            var result = (Function2D) Core.getFunctionList().getSelectedItem();
+            var termsA = result.getPartA().getTermsList();
+            check(termsA.size()==1 && terms[i].isInstance(termsA.getFirst()), "selected " + labels[i]);
+            check(result.getFunction() != null, "editable image " + labels[i]);
+            Core.removeSelectedFromMainList();
+        }
+        frame.setSize(original);
+        System.out.println("PASS 5 named image choices at compact and laptop sizes and all 5 editor actions");
     }
 
     static void repairSignals() {
