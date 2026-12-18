@@ -42,7 +42,7 @@ public class CalculusOperations {
 	}
 
 	// TwoSum recovers the rounding error of a finite addition.
-	private static double residual(double a, double b, double sum) {
+	static double residual(double a, double b, double sum) {
 		double part = sum - a;
 		return (a - (sum - part)) + (b - part);
 	}

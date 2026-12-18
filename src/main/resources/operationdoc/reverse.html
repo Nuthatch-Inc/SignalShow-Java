@@ -1,11 +1,21 @@
 <html>
+<body>
+<h1>Reverse</h1>
+<p>Reflect the signal about position 0. At x, read the original value
+at &minus;x. If that position lies outside the grid, wrap by the number of
+samples. The sample at zero stays in place. The real and imaginary
+parts move together.</p>
 
- <body>
- <h1>Reverse</h1>
+<p><b>Try it.</b> Starting with 1, 2, 3, 4 gives 1, 4, 3, 2 with either
+origin. On an even grid the sample half a period from zero also stays
+in place.</p>
 
- <p>Reverses the order of the elements of the input function.</p>
- 
- <p>For 2D functions, select x or y direction.</p>
+<p>With five samples, start with 1, 2, 3, 4, 5. Turn on
+<b>Zero-Centered</b> to get 5, 4, 3, 2, 1. With the origin at the
+left edge, the same input gives 1, 5, 4, 3, 2.</p>
 
- </body>
- </html>
+<p>For an image, select <b>X-Direction</b> to reflect across x = 0 or <b>Y-Direction</b>
+to reflect across y = 0. Only the selected coordinate changes.
+Applying the same reversal twice restores the input.</p>
+</body>
+</html>

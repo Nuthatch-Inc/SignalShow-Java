@@ -6,7 +6,7 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 10:16 Pacific December 18 the weekly allowance had
+`check_usage: true`. At 10:21 Pacific December 18 the weekly allowance had
 46% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
@@ -171,9 +171,14 @@ on the desktop.
 passed 2,861 tests. Every displayed name finds the right entry, and
 Difference and FFT worked in packaged searches on both grids. A separate
 exercise found 31 residuals in 32 expected zero components of a sine
-and cosine pair. Check their signs and reciprocals alongside convolution.
-The inventory covers 214 of 216 scenarios and all 136 numerical entries
-within the stated scopes.
+and cosine pair.
+
+[Periodic products](docs/audit/evidence/2026-12-18-periodic-products.md)
+passed 2,904 tests. All five earlier projects held their expected values
+through Plot, Save Project and reopening. In 832 matched Java and Chirplet
+chains, the Java two-tap product left no false peaks. Check exact sine
+and cosine nodes next. The inventory covers 215 of 217 scenarios and
+all 136 numerical entries within the stated scopes.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then

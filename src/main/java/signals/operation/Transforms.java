@@ -173,6 +173,11 @@ public class Transforms {
 			int width, int height, boolean centered, boolean correlate, boolean temporaryRight) {
 		checkGrid(ar, ai, width, height);
 		checkGrid(br, bi, width, height);
+		return CircularProduct.apply(ar, ai, br, bi, width, height, centered, correlate, temporaryRight);
+	}
+
+	static double[][] fftProduct(double[] ar, double[] ai, double[] br, double[] bi,
+			int width, int height, boolean centered, boolean correlate, boolean temporaryRight) {
 		GridTransform forward = new GridTransform(width, height, centered, false);
 		double[][] a = forward.apply(ar, ai, NORMALIZE_NONE, false);
 		boolean shared = ar == br && ai == bi;

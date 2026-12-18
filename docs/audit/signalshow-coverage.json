@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified selector search, Sine identification and FFT lookup. Next measure exact nodes of sine and cosine with Signum and Invert.",
+    "state": "Verified periodic filters, channel scales, translated data and reflection with older projects. Next test sine and cosine in Signum and Invert.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 10:16 Pacific, 46% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 10:21 Pacific, 46% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -61,7 +61,8 @@
         "complex-components-2026-12-18",
         "pointwise-edits-2026-12-18",
         "sinc-crossings-2026-12-18",
-        "chirp-phase-2026-12-18"
+        "chirp-phase-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "notApplicable": "The operation has no adjustable parameters.",
       "reviewedOn": "2026-12-18"
@@ -86,7 +87,8 @@
         "arbitrary-fft-2026-12-17",
         "image-correlation-memory-2026-12-18",
         "circular-products-2026-12-18",
-        "rectangular-fft-2026-12-18"
+        "rectangular-fft-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "notApplicable": "AutoCorrelate uses a single input with no adjustable parameters."
@@ -305,8 +307,10 @@
       "remaining": "Broader parameters, generated equations and help review; no native UI check.",
       "evidence": [
         "math-coordinates-1d-2026-10-14",
-        "odd-grid-coordinates-2026-12-17"
-      ]
+        "odd-grid-coordinates-2026-12-17",
+        "periodic-products-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:ClipOp",
@@ -458,7 +462,8 @@
       "evidence": [
         "math-coordinates-1d-2026-10-14",
         "whole-sample-translate-2026-12-18",
-        "fractional-delay-2026-12-18"
+        "fractional-delay-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -478,7 +483,8 @@
       "scope": "Signed periodic delay, exact whole shifts, odd and even lengths, negative Nyquist, both origins, exposed controls, Help, downstream calculations and project copies.",
       "remaining": "Physical keyboard, native Windows layout and phase loss from repeated floating-point transforms remain separate.",
       "evidence": [
-        "fractional-delay-2026-12-18"
+        "fractional-delay-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -501,7 +507,8 @@
         "math-complex-2026-10-14",
         "scaled-complex-2026-12-17",
         "pointwise-edits-2026-12-18",
-        "sinc-crossings-2026-12-18"
+        "sinc-crossings-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -706,7 +713,8 @@
         "image-correlation-memory-2026-12-18",
         "circular-products-2026-12-18",
         "filter-demonstrations-2026-12-18",
-        "rectangular-fft-2026-12-18"
+        "rectangular-fft-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -732,7 +740,8 @@
         "image-correlation-memory-2026-12-18",
         "circular-products-2026-12-18",
         "filter-demonstrations-2026-12-18",
-        "rectangular-fft-2026-12-18"
+        "rectangular-fft-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -788,7 +797,8 @@
         "math-complex-2026-10-14",
         "complex-components-2026-12-18",
         "pointwise-edits-2026-12-18",
-        "chirp-phase-2026-12-18"
+        "chirp-phase-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "notApplicable": "The operation has no adjustable parameters."
@@ -815,7 +825,8 @@
         "image-correlation-memory-2026-12-18",
         "library-repaint-2026-12-18",
         "circular-products-2026-12-18",
-        "rectangular-fft-2026-12-18"
+        "rectangular-fft-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "notApplicable": "AutoCorrelate uses a single input with no adjustable parameters."
@@ -1271,7 +1282,8 @@
         "math-complex-2026-10-14",
         "scaled-complex-2026-12-17",
         "pointwise-edits-2026-12-18",
-        "sinc-crossings-2026-12-18"
+        "sinc-crossings-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1538,7 +1550,8 @@
         "image-correlation-memory-2026-12-18",
         "circular-products-2026-12-18",
         "filter-demonstrations-2026-12-18",
-        "rectangular-fft-2026-12-18"
+        "rectangular-fft-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1566,7 +1579,8 @@
         "image-correlation-memory-2026-12-18",
         "circular-products-2026-12-18",
         "filter-demonstrations-2026-12-18",
-        "rectangular-fft-2026-12-18"
+        "rectangular-fft-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -2985,7 +2999,8 @@
         "sample-import-2026-12-18",
         "alignment-and-samples-2026-12-18",
         "data-terms-2026-12-18",
-        "sample-bars-2026-12-18"
+        "sample-bars-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -3067,7 +3082,8 @@
       "scope": "Programmatic; eight samples or 4×2, no native editor.",
       "evidence": [
         "workflow-regressions-2026-10-12",
-        "sample-bars-2026-12-18"
+        "sample-bars-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "summary": "Production factories retain both channels and geometry in the tested cases.",
       "environment": "macOS arm64; Oracle JDK 25+37; Maven; headless Swing controls",
@@ -4236,7 +4252,8 @@
         "demo-calculations-2026-10-13",
         "circular-products-2026-12-18",
         "filter-demonstrations-2026-12-18",
-        "rectangular-fft-2026-12-18"
+        "rectangular-fft-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "environment": "macOS arm64/JDK 25; final 529-test package",
       "reviewedOn": "2026-12-18"
@@ -4341,7 +4358,8 @@
       "summary": "All98,304 complex samples from12 native exports match independent references; live source and operator edits propagate. Native controls remained usable; six separate JDK accessibility exceptions recorded.",
       "evidence": [
         "spatial-filtering-2026-10-13",
-        "rectangular-fft-2026-12-18"
+        "rectangular-fft-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "environment": "macOS arm64/JDK25;567-test native package",
       "reviewedOn": "2026-12-18"
@@ -4609,10 +4627,11 @@
       "scope": "Centered64×128 distinct real/imaginary Cartesian rectangles→Auto Correlate→Scale→Real; geometry/amplitude and complex gain edits.",
       "summary": "All10 exports/81,920 complex samples pass direct spatial-sum, energy and complex gain/extraction checks; clean log.",
       "evidence": [
-        "autocorrelation-chain-2026-10-13"
+        "autocorrelation-chain-2026-10-13",
+        "periodic-products-2026-12-18"
       ],
       "environment": "Native Mac arm64/JDK25 unchanged606-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-multiterm-composition-chain",
@@ -4992,11 +5011,12 @@
       "expected": "Correct complex channels and normal mathematical relationships.",
       "scope": "Source-led automated checks; no rare-edge sweep or native acceptance.",
       "evidence": [
-        "math-data-scaling-2026-10-14"
+        "math-data-scaling-2026-10-14",
+        "periodic-products-2026-12-18"
       ],
       "summary": "Four original clipping failures corrected; eight new sampled-data/chain cases and 23 regressions pass.",
       "environment": "macOS arm64; JDK 25; headless Maven",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "math-image-resources",
@@ -5593,7 +5613,8 @@
       "scope": "Code-only synthetic data through production math; no native interaction.",
       "evidence": [
         "code-math-2026-11-05",
-        "circular-products-2026-12-18"
+        "circular-products-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "summary": "Java slot alignment preserved in both operand orders.",
       "environment": "Java 25; headless",
@@ -6150,7 +6171,8 @@
       "summary": "Both uniform and explicit-coordinate sampling preserve odd widths. The width field identifies the full span.",
       "evidence": [
         "grid-controls-2026-12-18",
-        "sample-bars-2026-12-18"
+        "sample-bars-2026-12-18",
+        "periodic-products-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, headless Swing, Maven 3.9.11, Node 25.3.0 and packaged OpenCV",
       "reviewedOn": "2026-12-18"
@@ -7165,7 +7187,8 @@
       "environment": "M4 Pro, JDK 25, local Chirplet Shift, isolated 800 by 600 desktop and headless tests.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "fractional-delay-2026-12-18"
+        "fractional-delay-2026-12-18",
+        "periodic-products-2026-12-18"
       ]
     },
     {
@@ -7519,6 +7542,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "find-operations-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-exact-filter-support",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Locate a filtered impulse under Signum and Invert",
+      "steps": [
+        "Place complex impulses at 2 and 3. Apply Convolve, then Signum or Invert.",
+        "Save Project and reopen it. Try a short filter on a sampled recording with a translated grid."
+      ],
+      "expected": "The output has one peak at 5. Positions with no contribution stay zero, including after nonlinear operations.",
+      "scope": "Curves, images, generated samples and old files. Separate run of 832 chains using matched Chirplet conventions.",
+      "summary": "Reopened Signum and Invert plots preserved the only contributing position and all components of each saved result.",
+      "environment": "macOS, JDK 25. Headless, mounted Swing and packaged application. Additional comparison against Chirplet JavaScript operations.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "periodic-products-2026-12-18"
       ]
     }
   ],
@@ -10560,6 +10602,18 @@
         "docs/audit/evidence/2026-12-18-find-operations.md",
         "src/test/java/signals/core/DataGeneratorSelectionTest.java",
         "src/main/java/signals/core/DataGeneratorCollections.java"
+      ]
+    },
+    "periodic-products-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS, JDK 25. Headless, mounted Swing and packaged application. Additional comparison against Chirplet JavaScript operations.",
+      "summary": "Empty positions stayed exactly zero after two-tap filters. The remaining peak was 1 − i for Signum and (4 + 7i)/65 for Invert at x = 5. Five old projects saved to identical bytes. At length 4096, the impulse product fell from 149.2 to 10.0 microseconds. Two very weak channels took a second transform.",
+      "limits": "No blanket guarantee of exact cancellations inside dense support. Timing measures the calculation on this Mac. JavaScript comparison uses matched normalization and wrapping.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-periodic-products.md",
+        "src/test/java/signals/core/CircularSupportWorkflowTest.java",
+        "src/test/java/signals/core/SampledTimeWorkflowTest.java",
+        "src/main/java/signals/operation/CircularProduct.java"
       ]
     }
   },

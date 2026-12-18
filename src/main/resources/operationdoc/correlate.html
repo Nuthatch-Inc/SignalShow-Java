@@ -37,8 +37,10 @@ a full period of cosine keeps its amplitude. Turn off Wrap Around to
 treat values beyond the grid as zero.</p>
 
 <p>Use <b>Next step</b> to follow the moving reference.
-<b>Finish calculation</b> computes all positions at once using Fourier
-transforms. Its last few digits can differ from those of the individual sums.
+<b>Finish calculation</b> computes all positions at once. SignalShow
+adds the products directly when only a few sample pairs contribute.
+For larger sums it uses Fourier transforms, so the last few digits
+can differ from those of the individual steps.
 <b>Copy Result to Library</b> keeps the samples. If you choose
 <b>Copy Partial Result</b> during playback, the positions still to come
 contain zeros.</p>
