@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified preview orientation, thumbnail edges and small matrix allocation. Next compare FFT bars with cursor readings.",
+    "state": "Verified indexed bars, offset labels and data interpolation against independent DFT sums. Next check nested result names after editing.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 09:36 Pacific, 50% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 09:51 Pacific, 48% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -36,7 +36,8 @@
         "arbitrary-fft-2026-12-17",
         "fft-rotate-labels-2026-12-18",
         "sampling-boundaries-2026-12-18",
-        "rectangular-fft-2026-12-18"
+        "rectangular-fft-2026-12-18",
+        "sample-bars-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -2977,7 +2978,8 @@
         "grid-controls-2026-12-18",
         "sample-import-2026-12-18",
         "alignment-and-samples-2026-12-18",
-        "data-terms-2026-12-18"
+        "data-terms-2026-12-18",
+        "sample-bars-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -3058,11 +3060,12 @@
       "expected": "All original samples and dimensions survive cache regeneration.",
       "scope": "Programmatic; eight samples or 4×2, no native editor.",
       "evidence": [
-        "workflow-regressions-2026-10-12"
+        "workflow-regressions-2026-10-12",
+        "sample-bars-2026-12-18"
       ],
       "summary": "Production factories retain both channels and geometry in the tested cases.",
       "environment": "macOS arm64; Oracle JDK 25+37; Maven; headless Swing controls",
-      "reviewedOn": "2026-10-12"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "arithmetic-1d",
@@ -6135,7 +6138,8 @@
       "scope": "Production math, headless Swing and local Node probes. Native and browser interaction remain open.",
       "summary": "Both uniform and explicit-coordinate sampling preserve odd widths. The width field identifies the full span.",
       "evidence": [
-        "grid-controls-2026-12-18"
+        "grid-controls-2026-12-18",
+        "sample-bars-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, headless Swing, Maven 3.9.11, Node 25.3.0 and packaged OpenCV",
       "reviewedOn": "2026-12-18"
@@ -6575,7 +6579,8 @@
         "cursor-readings-2026-12-18",
         "overview-lifecycle-2026-12-18",
         "image-guides-2026-12-18",
-        "spectrum-previews-2026-12-18"
+        "spectrum-previews-2026-12-18",
+        "sample-bars-2026-12-18"
       ]
     },
     {
@@ -6924,7 +6929,8 @@
       "environment": "M4 Pro, JDK 25, 800 by 600 Swing editors in disposable homes, English and German formats.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "pointwise-edits-2026-12-18"
+        "pointwise-edits-2026-12-18",
+        "sample-bars-2026-12-18"
       ]
     },
     {
@@ -7441,6 +7447,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "image-previews-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-indexed-bar-cursor",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Select the visible bar of a 1D Fourier peak",
+      "steps": [
+        "Import a 16-sample complex tone with four turns. Use FFT, expand Magnitude, choose Bar Plot and turn on the cursor.",
+        "Drag through both quarters of the peak, step right and back and resize. Compare the index range with the source."
+      ],
+      "expected": "Both sides of the peak show bin 4 and magnitude 4. The centered grid ends at +7.",
+      "scope": "Two desktop sizes, with additional signed and odd grids, tiny steps, value offsets and π labels in component tests.",
+      "summary": "The cursor now reads (4, 4) throughout the visible peak and no extra bin appears on resize. A signed pair of small bars spans 328 pixels on the shorter desktop.",
+      "environment": "macOS, JDK 25. Mounted Swing plots and isolated desktop application.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "sample-bars-2026-12-18"
       ]
     }
   ],
@@ -10449,6 +10474,17 @@
       "sources": [
         "docs/audit/evidence/2026-12-18-image-previews.md",
         "src/test/java/signals/core/ImageOrientationWorkflowTest.java"
+      ]
+    },
+    "sample-bars-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS, JDK 25. Mounted Swing plots and isolated desktop application.",
+      "summary": "Both sides of the FFT bar and both arrow actions selected the same bin. Small values and signed axis numbers stayed readable on resize. A separate 24-case comparison agreed with direct complex sums through a linked FFT and project reopen.",
+      "limits": "Generated curves, centered and corner origins. Indexed bars have a different meaning from counts in the Histogram view. Swing actions were sent locally.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-sample-bars.md",
+        "src/test/java/signals/core/IndexedBarWorkflowTest.java",
+        "src/test/java/signals/core/OffsetAxisWorkflowTest.java"
       ]
     }
   },

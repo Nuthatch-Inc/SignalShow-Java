@@ -12,13 +12,16 @@ import java.awt.event.MouseMotionAdapter;
 import java.awt.geom.GeneralPath;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.JPanel;
 
 import signals.core.Constants;
 import signals.core.Core;
 import signals.core.Constants.PlotStyle;
+import signals.core.StringConversions;
 import signals.gui.GUIDimensions;
 
 @SuppressWarnings("serial")
@@ -52,6 +55,7 @@ public class PlotGraphic extends JPanel {
 	//tick mark information
 	protected ArrayList<String> ticksXLabels, ticksYLabels;
 	protected ArrayList<Integer> ticksXLocations, ticksYLocations;
+	private int sideTickColumn;
 
 	//extrema of all data 
 	protected double[] xExtrema, yExtrema; 
@@ -133,7 +137,7 @@ public class PlotGraphic extends JPanel {
 	 */
 	public void setPiScaledYAxis(boolean piScaledYAxis) {
 		this.piScaledYAxis = piScaledYAxis;
-		dirtyTickMarks = true;
+		setDirty();
 		repaint();
 	}
 
@@ -264,6 +268,17 @@ public class PlotGraphic extends JPanel {
 		
 	}
 
+	// Ticks belong to samples. A bar can add space beyond the first
+	// and last samples without introducing another time or frequency bin.
+	private double[] dataBoundsX() {
+		if (dataSequences.isEmpty()) return xExtrema;
+		double[] bounds = dataSequences.getFirst().getXExtrema();
+		for (int i = 1; i < dataSequences.size(); i++) {
+			bounds = plottingMath.compareExtrema(bounds, dataSequences.get(i).getXExtrema());
+		}
+		return bounds;
+	}
+
 	/**
 	 * Sets the window to be a bounding box around the plots
 	 *
@@ -281,25 +296,28 @@ public class PlotGraphic extends JPanel {
 			return;
 		}
 
-		xExtrema = dataSequences.get( 0 ).getXExtrema(); 
+		xExtrema = dataBoundsX();
 		yExtrema = dataSequences.get( 0 ).getYExtrema(); 
 
 		for( int i=1; i < dataSequences.size(); i++ ) {
 
-			xExtrema = plottingMath.compareExtrema( xExtrema, dataSequences.get(i).getXExtrema() );
 			yExtrema = plottingMath.compareExtrema( yExtrema, dataSequences.get(i).getYExtrema() );
 		}
 
 		xExtrema = PlottingMath.contrastAdjustExtrema( xExtrema, 1 );
 		yExtrema = PlottingMath.contrastAdjustExtrema( yExtrema, 1 );
 
-		// Histogram bars start at zero and extend one bin beyond their last x value.
+		// A Bar Plot centers each bar on a sample. A value histogram
+		// measures a count in the interval starting at each left edge.
 		boolean hasHistogram = false;
 		for (DataSequence sequence : dataSequences) {
 			if (sequence.getPlotStyle() == PlotStyle.HISTOGRAM) {
 				hasHistogram = true;
 				double[] bins = sequence.getXData();
-				if (bins.length > 1) {
+				if (indexedXAxis && bins.length > 0) {
+					xExtrema[0] = Math.min(xExtrema[0], bins[0] - .5);
+					xExtrema[1] = Math.max(xExtrema[1], bins[bins.length - 1] + .5);
+				} else if (bins.length > 1) {
 					xExtrema[1] = Math.max(xExtrema[1], bins[bins.length - 1] + bins[1] - bins[0]);
 				}
 			}
@@ -307,7 +325,8 @@ public class PlotGraphic extends JPanel {
 		if (hasHistogram) {
 			yExtrema[0] = Math.min(0, yExtrema[0]);
 			yExtrema[1] = Math.max(0, yExtrema[1]);
-			double padding = Math.max(1, yExtrema[1] - yExtrema[0]) * 0.05;
+			double span = yExtrema[1] - yExtrema[0];
+			double padding = (indexedXAxis ? span : Math.max(1, span)) * 0.05;
 			yExtrema[0] -= padding;
 			yExtrema[1] += padding;
 		}
@@ -391,7 +410,8 @@ public class PlotGraphic extends JPanel {
 
 			// Only create tick marks if we have valid extrema
 			if (xExtrema != null && yExtrema != null) {
-				if(indexedXAxis) plottingMath.createTicksX( xExtrema ); else plottingMath.createTicksX();
+				if (indexedXAxis) plottingMath.createTicksX(autofitOn ? dataBoundsX() : xExtrema);
+				else plottingMath.createTicksX();
 				plottingMath.createTicksY( piScaledYAxis );
 			}
 			dirtyTickMarks = false;
@@ -417,17 +437,70 @@ public class PlotGraphic extends JPanel {
 	}
 
 	public void createTickMarks() {
-
 		setTickMarkLocations();
-
-		ticksXLocations = plottingMath.getTicksXLocations();
 		ticksYLocations = plottingMath.getTicksYLocations();
+		ticksYLabels = plottingMath.getTicksYLabels();
 
-		tickMarksX = PlottingGraphics.createTicksX( ticksXLocations, origin[1] );
-		tickMarksY = PlottingGraphics.createTicksY( ticksYLocations, origin[0] );	
+		// Keep the true zero line at its data coordinate. When zero is
+		// offscreen, only the sample marks move to the nearest edge.
+		sideTickColumn = 0;
+		double row = origin[1];
+		int top = plottingMath.getOffset(), bottom = getHeight() - top - 1;
+		if (indexedXAxis && top < bottom && (row < top || row > bottom)) {
+			row = Math.clamp(row, top, bottom);
+			fitVerticalTicks(top, bottom);
+			if (autofitOn) reserveSideLabels(top);
+		}
+		ticksXLocations = plottingMath.getTicksXLocations();
+		ticksXLabels = plottingMath.getTicksXLabels();
+		tickMarksX = PlottingGraphics.createTicksX(ticksXLocations, row);
+		tickMarksY = PlottingGraphics.createTicksY(ticksYLocations, sideTickColumn > 0 ? sideTickColumn : origin[0]);
+	}
 
-		ticksXLabels = plottingMath.getTicksXLabels(); 
-		ticksYLabels = plottingMath.getTicksYLabels(); 
+	// Keep the vertical scale clear of both the trace and the sample
+	// labels. Add only the missing margin, mapped through the same window
+	// as the mouse, the cursor and the data.
+	private void reserveSideLabels(int margin) {
+		var font = getFontMetrics(Core.getDisplayOptions().getAxisFont());
+		sideTickColumn = margin - 5;
+		for (String text : ticksYLabels) {
+			sideTickColumn = Math.max(sideTickColumn, font.stringWidth(text) + 9);
+		}
+		int extra = sideTickColumn + 5 - margin;
+		if (extra == 0) return;
+		if (extra >= plottingMath.getWidth() - 1) {
+			sideTickColumn = 0;
+			return;
+		}
+		double space = (xExtrema[1] - xExtrema[0]) * extra / (plottingMath.getWidth() - 1 - extra);
+		plottingMath.setWindow(xExtrema[0] - space, xExtrema[1], yExtrema[0], yExtrema[1]);
+		origin = plottingMath.getOrigin();
+		plottingMath.createTicksX(dataBoundsX());
+	}
+
+	// A narrow offset range (for example, 101 to 102) can fall entirely
+	// between two multiples of the normal tick interval. Use the same
+	// endpoint labels in scientific notation for very large offsets.
+	private void fitVerticalTicks(int top, int bottom) {
+		double unit = piScaledYAxis ? Math.PI : 1;
+		double high = yExtrema[1] / unit, low = yExtrema[0] / unit;
+		double peak = Math.max(Math.abs(high), Math.abs(low));
+		if (peak < 1e6) {
+			int visible = 0;
+			for (int y : ticksYLocations) {
+				if (y >= top && y <= bottom) visible++;
+			}
+			if (visible >= 2) return;
+		}
+		var format = new DecimalFormat(peak < .01 || peak >= 1e6 ? "0.###E0" : "0.####");
+		String a = format.format(high), b = format.format(low);
+		if (a.equals(b)) {
+			a = StringConversions.parameter(high);
+			b = StringConversions.parameter(low);
+		}
+		String suffix = piScaledYAxis ? "π" : "";
+		ticksYLocations = new ArrayList<>(List.of(top, bottom));
+		ticksYLabels = new ArrayList<>(List.of(a + suffix, b + suffix));
 	}
 
 	public void createCursor() {
@@ -514,26 +587,41 @@ public class PlotGraphic extends JPanel {
 		}
 	}
 
-	public void drawTickMarks( Graphics2D g2 ) {
+	public void drawTickMarks(Graphics2D g2) {
+		if (!tickMarksOn) return;
+		g2.draw(tickMarksX);
+		g2.draw(tickMarksY);
+		g2.setFont(Core.getDisplayOptions().getAxisFont());
 
-		if( tickMarksOn ) {
-
-	
-			g2.draw( tickMarksX ); 
-			g2.draw( tickMarksY );
-			g2.setFont(Core.getDisplayOptions().getAxisFont());
-
-			for( int i = 0; i < ticksYLabels.size(); i++ ) { 
-
-				g2.drawString(ticksYLabels.get( i ), (int)origin[0] + 10, ticksYLocations.get( i ));
-
+		var font = g2.getFontMetrics();
+		int top = plottingMath.getOffset(), bottom = getHeight() - top - 1;
+		int baseline = (int)origin[1] + 20;
+		if (indexedXAxis) {
+			// Put labels in the margin above a wholly negative curve.
+			// Keep the bottom labels and long signed indices inside the panel.
+			baseline = origin[1] <= top ? Math.max(font.getAscent(), top - 6 - font.getDescent())
+					: (int)Math.min(origin[1] + 20, getHeight() - 1 - font.getDescent());
+		}
+		for (int i = 0; i < ticksYLabels.size(); i++) {
+			String text = ticksYLabels.get(i);
+			int x = (int)origin[0] + 10, y = ticksYLocations.get(i);
+			if (indexedXAxis) {
+				if (y < top - 1 || y > bottom || text.equals("0") && ticksXLabels.contains("0")) continue;
+				int width = font.stringWidth(text);
+				x = sideTickColumn > 0 ? sideTickColumn - width - 7
+						: Math.clamp(x, 1, Math.max(1, getWidth() - width - 1));
+				y = Math.clamp(y + font.getAscent() / 2, top + font.getAscent(), bottom - font.getDescent());
 			}
-			for( int i = 0; i < ticksXLabels.size(); i++ ) { 
-
-				g2.drawString( ticksXLabels.get( i ), ticksXLocations.get( i ), (int)origin[1] + 20 );
-
+			g2.drawString(text, x, y);
+		}
+		for (int i = 0; i < ticksXLabels.size(); i++) {
+			String text = ticksXLabels.get(i);
+			int x = ticksXLocations.get(i);
+			if (indexedXAxis) {
+				int width = font.stringWidth(text);
+				x = Math.clamp(x + (text.equals("0") ? 4 : -width / 2), 1, Math.max(1, getWidth() - width - 1));
 			}
-
+			g2.drawString(text, x, baseline);
 		}
 	}
 
@@ -573,10 +661,11 @@ public class PlotGraphic extends JPanel {
 
 		if( dirtyDimension ) calculateDimension();
 		
-		refreshGridLines(); 
+		// Fitting tick labels can reserve a left margin for the data.
+		refreshTickMarks();
+		refreshGridLines();
 		for( DataSequence dataSequence : dataSequences ) dataSequence.refreshGraphics();
-		refreshAxes(); 
-		refreshTickMarks(); 
+		refreshAxes();
 		refreshCursor(); 
 		
 		//paint the background
@@ -663,7 +752,7 @@ public class PlotGraphic extends JPanel {
 				drawGraphic = null; 
 				break; 
 			case HISTOGRAM:
-				fillGraphic = PlottingGraphics.histogramGraphic(plotCoords[0], plotCoords[1], plottingMath);
+				fillGraphic = PlottingGraphics.barGraphic(plotCoords[0], plotCoords[1], plottingMath, indexedXAxis);
 				drawGraphic = null; 
 				break;
 			case SMOOTH: 
@@ -755,9 +844,12 @@ public class PlotGraphic extends JPanel {
 		 * @param plotStyle the plotStyle to set
 		 */
 		public void setPlotStyle(Constants.PlotStyle plotStyle) {
+			if (this.plotStyle == plotStyle) return;
+			boolean refit = this.plotStyle == PlotStyle.HISTOGRAM || plotStyle == PlotStyle.HISTOGRAM;
 			this.plotStyle = plotStyle;
-			setDirty(); 
-			repaint(); 
+			if (refit && autofitOn && plottingMath != null) autofit();
+			else setDirty();
+			repaint();
 		}
 
 		/**

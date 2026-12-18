@@ -71,30 +71,21 @@ public class PlottingGraphics {
 	
 	/** Each integer count occupies a full unit, even for a single observed value. */
 	public static GeneralPath histogramGraphic(double[] x, double[] y, PlottingMath math) {
-		GeneralPath graphic = new GeneralPath();
-		int dimension = x.length;
-		double y0 = math.getOrigin()[1];
-		double gap = dimension > 1 ? x[1] - x[0] : math.xScaleFactor;
-		for( int i = 0; i < dimension; i++ ) {
-			
-			if( y[i] < y0 ) {
-			
-				graphic.append( new Rectangle2D.Double( 
-					x[i], y[i], gap, y0 - y[i]  ), false ); 
-				
-			} else { //value is negative: draw down from axis to point
-				
-				graphic.append( new Rectangle2D.Double( 
-					x[i], y0, gap, y[i] - y0  ), false ); 
-				
-			}
-			
-		}
-	
-		return graphic;
-		
+		return barGraphic(x, y, math, false);
 	}
-	
+
+	static GeneralPath barGraphic(double[] x, double[] y, PlottingMath math, boolean centered) {
+		GeneralPath graphic = new GeneralPath();
+		double y0 = math.getOrigin()[1];
+		double gap = x.length > 1 ? x[1] - x[0] : math.xScaleFactor;
+		double offset = centered ? gap / 2 : 0;
+		for (int i = 0; i < x.length; i++) {
+			graphic.append(new Rectangle2D.Double(x[i] - offset, Math.min(y0, y[i]),
+					gap, Math.abs(y0 - y[i])), false);
+		}
+		return graphic;
+	}
+
 	/**
 	 * Given plotting coordinates, creates a step draw graphic
 	 * that can be painted on a graph
