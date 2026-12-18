@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 07:47 Pacific December 18 the weekly allowance had
-58% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 08:10 Pacific December 18 the weekly allowance had
+56% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -118,8 +118,13 @@ check twice. A pending seed and trial count reached both channels.
 tests and all 27 packaged desktop checks. An out-of-bounds line produces a
 zero curve. Back inside the grid the resized guide and the exported complex
 samples matched the chosen cut.
-The inventory covers 202 of 204 scenarios and all 136 numerical entries
-within the stated scopes. Next inspect FFT peak visibility and repeated views.
+[Spectrum previews](docs/audit/evidence/2026-12-18-spectrum-previews.md)
+passed all 2,661 tests and 28 packaged desktop checks. A bright bin now
+remains visible when the image is shrunk. Real, imaginary, magnitude
+and phase report the same frequency when bins share a screen pixel.
+The inventory covers 203 of 205 scenarios and all 136 numerical entries
+within the stated scopes. Next compare image file depths and check the
+frequency demos.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then

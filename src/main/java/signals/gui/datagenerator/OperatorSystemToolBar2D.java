@@ -1,10 +1,8 @@
 package signals.gui.datagenerator;
 
 import signals.core.Core;
-import signals.core.Function;
 import signals.core.OperatorSystem;
-import signals.gui.plot.Function2DOverviewPanel;
-import signals.operation.Transforms;
+import signals.operation.FourierTransformOp;
 
 @SuppressWarnings("serial")
 public class OperatorSystemToolBar2D extends OperatorSystemToolBar {
@@ -15,22 +13,15 @@ public class OperatorSystemToolBar2D extends OperatorSystemToolBar {
 
 	@Override
 	public void plot() {
-		Function result = getResultForView();
+		var result = getResultForView();
 		if (result == null) return;
-		Function2DOverviewPanel plot = new Function2DOverviewPanel(result);
-		Core.getGUI().setContent(plot); 
-		setContent( plot, PLOT ); 
+		var last = system.getCombineOpsRule().getFinalOperation();
+		showImage(result, PLOT, last instanceof FourierTransformOp fft && !fft.isInverse());
 	}
 
 	@Override
 	public void plotFFT() {
-		
-		Function result = getResultForView();
-		if (result == null) return;
-		Function transform = Transforms.fft2D(result,	false, Transforms.NORMALIZE_ROOT_N );
-		Function2DOverviewPanel plot = new Function2DOverviewPanel(transform);
-		Core.getGUI().setContent(plot); 
-		setContent( plot, FFT );
+		showImage(getResultForView(), FFT);
 	}
 
 	@Override

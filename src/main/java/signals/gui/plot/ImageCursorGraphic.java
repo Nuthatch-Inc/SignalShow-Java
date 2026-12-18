@@ -58,9 +58,47 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 	
 	}
 	
-	@Override
-	public void deconstruct() {
-		// TODO Auto-generated method stub
+	private SpectrumPreview spectrum;
+	private SpectrumPreview.Pixels peaks;
+
+	void setSpectrum(SpectrumPreview spectrum) {
+		if (this.spectrum != null && spectrum == null) imageAxesPanel.setToolTipText(null);
+		this.spectrum = spectrum;
+	}
+
+	@Override public void display(double[] data) {
+		if (spectrum == null) {
+			peaks = null;
+			super.display(data);
+			return;
+		}
+		renderSpectrum(data, true);
+		display();
+	}
+
+	private void renderSpectrum(double[] samples, boolean autoscale) {
+		peaks = spectrum.fit(sampleGrid);
+		image = imageMath.getPeakImage(peaks, samples, autoscale);
+		// A tooltip on the thumbnail canvas would intercept the click that expands it.
+		if (imageCursorPanel != null && imageCursorPanel.hasToolBar) {
+			imageAxesPanel.setToolTipText("With the cursor on, click to read a bin. Shared pixels use the bin with the greatest magnitude.");
+		}
+	}
+
+	@Override protected boolean renderedAtPreviewSize() { return spectrum != null; }
+
+	@Override protected void previewSizeChanged() {
+		setDirty();
+		if (spectrum != null && data != null) {
+			renderSpectrum(data, false);
+			imagePanel.set(image);
+			imageAxesPanel.repaint();
+		}
+	}
+
+	@Override public void deconstruct() {
+		peaks = null;
+		spectrum = null;
 		super.deconstruct();
 	}
 	
@@ -136,14 +174,14 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 	}
 	
 	public void dragCursorX(MouseEvent e) {
-		if (e.getX() < 0 || e.getX() >= displayDimension.width) return;
+		if (e.getX() < 0 || e.getX() >= plottingMath.getWidth()) return;
 		int position = sampleGrid.columnAt(e.getX());
 		if (imageCursorPanel != null) imageCursorPanel.setCursorLocationX(position);
 		else setCursorLocationX(position);
 	}
 
 	public void dragCursorY(MouseEvent e) {
-		if (e.getY() < 0 || e.getY() >= displayDimension.height) return;
+		if (e.getY() < 0 || e.getY() >= plottingMath.getHeight()) return;
 		int position = sampleGrid.rowAt(e.getY());
 		if (imageCursorPanel != null) imageCursorPanel.setCursorLocationY(position);
 		else setCursorLocationY(position);
@@ -206,15 +244,15 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 		public void createCursorX() { 
 
 			double plotCursorX = sampleGrid.pixelX(cursorLocationX - sampleGrid.origin());
-			cursorX = PlottingGraphics.yAxis( displayDimension.height, plotCursorX, 0 );
-			cursorBoxX = new Rectangle2D.Double( plotCursorX-3, 0, 6, displayDimension.height );
+			cursorX = PlottingGraphics.yAxis(plottingMath.getHeight(), plotCursorX, 0);
+			cursorBoxX = new Rectangle2D.Double(plotCursorX - 3, 0, 6, plottingMath.getHeight());
 		}
 
 		public void createCursorY() { 
 
 			double plotCursorY = sampleGrid.pixelY(cursorLocationY - sampleGrid.origin());
-			cursorY = PlottingGraphics.xAxis( displayDimension.width, plotCursorY, 0 );
-			cursorBoxY = new Rectangle2D.Double( 0, plotCursorY-3, displayDimension.width, 6 );
+			cursorY = PlottingGraphics.xAxis(plottingMath.getWidth(), plotCursorY, 0);
+			cursorBoxY = new Rectangle2D.Double(0, plotCursorY - 3, plottingMath.getWidth(), 6);
 		}
 
 	}
@@ -270,6 +308,16 @@ public class ImageCursorGraphic extends InteractiveImageGraphic implements Decon
 	}
 
 	public class CursorMouseListener extends MouseAdapter {
+		@Override public void mouseClicked(MouseEvent e) {
+			if (!cursorOn || peaks == null || imageCursorPanel == null
+					|| e.getButton() != MouseEvent.BUTTON1 || e.isPopupTrigger()) return;
+			int bin = peaks.binAt(e.getX(), e.getY());
+			if (bin < 0) return;
+			imageCursorPanel.setCursorLocationX(sampleGrid.origin() + sampleGrid.firstX() + bin % x_dimension);
+			imageCursorPanel.setCursorLocationY(sampleGrid.origin() + sampleGrid.firstY()
+					+ y_dimension - 1 - bin / x_dimension);
+		}
+
 		@Override public void mousePressed(MouseEvent e) {
 			if (!cursorOn || e.getButton() != MouseEvent.BUTTON1 || e.isPopupTrigger()) return;
 			draggingCursorX = cursorBoxX.contains(e.getPoint());

@@ -36,6 +36,14 @@ cycles upward. Each axis uses its own length for the phase. A peak at
 (4, &minus;1) on a 16 by 8 grid means 4 cycles across and one cycle
 down. The same point reads (4, 7) when both axes start at zero.</p>
 
+<p><b>Reading a small spectrum.</b> Several frequency bins can share
+one screen pixel. All four views show the bin with the largest magnitude
+there. For equal magnitudes, the higher row wins, then the leftmost
+column. Enlarge a plot, turn on the cursor and click a peak to read
+its bin. Use the arrow keys to inspect neighboring bins one at a time.
+The grayscale range covers the whole channel. Changing the view leaves
+every original sample available for calculations and export.</p>
+
 <p><b>Plot of Result</b> shows the calculation with your choices.
 <b>FFT of Result</b> applies another forward transform with Divide by
 &#8730;N. The FFT view of an ordinary signal also uses this default.</p>

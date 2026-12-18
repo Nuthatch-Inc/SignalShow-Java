@@ -134,23 +134,27 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 		return spinner;
 	}
 
-	private boolean fitPreview;
+	private int minimumPreviewSide;
 
 	/** Pin the natural size so shrinking the preview cannot collapse the next layout. */
 	public void fitPreviewToEditor() {
-		if (hasAxes && !fitPreview) {
+		fitPreviewToEditor(144);
+	}
+
+	void fitPreviewToEditor(int side) {
+		if (hasAxes && minimumPreviewSide == 0) {
 			setPreferredSize(getPreferredSize());
-			setMinimumSize(new Dimension(Math.max(330, getPreferredSize().width - displayDimension.width + 144), 184));
-			fitPreview = true;
+			setMinimumSize(new Dimension(side + Math.max(186, getPreferredSize().width - displayDimension.width), side + 40));
+			minimumPreviewSide = side;
 		}
 	}
 
 	@Override public void doLayout() {
-		if (fitPreview) {
+		if (minimumPreviewSide > 0) {
 			int side = displayDimension.width;
 			Dimension full = getPreferredSize();
 			int reduction = Math.max(full.width - getWidth(), full.height - getHeight());
-			side = Math.max(144, side - Math.max(0, reduction));
+			side = Math.max(minimumPreviewSide, side - Math.max(0, reduction));
 			if (side != plottingMath.getWidth()) {
 				plottingMath.setWidth(side);
 				plottingMath.setHeight(side);
@@ -166,6 +170,8 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 	}
 
 	protected void previewSizeChanged() {}
+
+	protected boolean renderedAtPreviewSize() { return false; }
 
 	public void deconstruct() {
 		image = null;
@@ -289,8 +295,10 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 
 	public void setupAxes() {
 		if (x_dimension <= 0 || y_dimension <= 0) return;
-		sampleGrid = ImageSampleGrid.fit(x_dimension, y_dimension, zeroCentered, displayDimension,
-				plottingMath.getWidth(), plottingMath.getHeight());
+		sampleGrid = renderedAtPreviewSize()
+				? ImageSampleGrid.fitSpectrum(x_dimension, y_dimension, zeroCentered, plottingMath.getWidth())
+				: ImageSampleGrid.fit(x_dimension, y_dimension, zeroCentered, displayDimension,
+						plottingMath.getWidth(), plottingMath.getHeight());
 
 		if( hasAxes ) {
 
@@ -338,7 +346,8 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 			super.paintComponent(g);
 
 			//paint the image
-			if (plottingMath.getWidth() == displayDimension.width && plottingMath.getHeight() == displayDimension.height) {
+			if (renderedAtPreviewSize()
+					|| plottingMath.getWidth() == displayDimension.width && plottingMath.getHeight() == displayDimension.height) {
 				imagePanel.paintComponent(g);
 			} else {
 				// The preview may shrink. Keep the source pixels and grayscale range intact.

@@ -15,6 +15,18 @@ public record ImageSampleGrid(int columns, int rows, int firstX, int firstY, int
                 centered ? (height + spanY) / 2 : height);
     }
 
+    /** A spectrum is rendered directly to the visible pixels. Fit it once, so a
+     *  one-to-one display cannot lose a row through two rounds of resizing. */
+    static ImageSampleGrid fitSpectrum(int w, int h, boolean centered, int side) {
+        int extent = Math.max(w, h);
+        int width = Math.max(1, (int)((long)side * w / extent));
+        int height = Math.max(1, (int)((long)side * h / extent));
+        int left = centered ? (side - width) / 2 : 0;
+        int top = centered ? (side - height) / 2 : side - height;
+        return new ImageSampleGrid(w, h, centered ? -w / 2 : 0, centered ? -h / 2 : 0,
+                centered ? extent / 2 : 0, (double)width / w, (double)height / h, left, top + height);
+    }
+
     public double pixelX(double x) { return left + (x - firstX + .5) * xScale - .5; }
     public double pixelY(double y) { return bottom - (y - firstY + .5) * yScale - .5; }
 

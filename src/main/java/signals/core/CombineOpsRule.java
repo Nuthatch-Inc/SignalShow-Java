@@ -285,6 +285,11 @@ public class CombineOpsRule {
 		return infix_rule;
 	}
 
+	/** Parentheses and prefix operators can put the outermost operation first in the editor. */
+	public Operation getFinalOperation() {
+		return postfixOps == null || postfixOps.isEmpty() ? null : postfixOps.getLast();
+	}
+
 	// TODO: method to get equation
 
 }

@@ -21,7 +21,9 @@ import javax.swing.KeyStroke;
 import signals.core.Core;
 import signals.core.Deconstructable;
 import signals.core.Function;
+import signals.gui.plot.Function2DOverviewPanel;
 import signals.gui.plot.HistogramCursorPanel;
+import signals.operation.Transforms;
 import signals.io.ResourceLoader;
 
 @SuppressWarnings("serial")
@@ -138,6 +140,21 @@ public abstract class DataGeneratorToolBar extends JToolBar implements Deconstru
 	public abstract void plot();
 
 	public abstract void plotFFT();
+
+	/** Keep the current inspection, including its cursor and scale, on a repeated click. */
+	protected void showImage(Function input, String tab) {
+		showImage(input, tab, false);
+	}
+
+	protected void showImage(Function input, String tab, boolean inputIsSpectrum) {
+		if (input == null) return;
+		boolean transform = FFT.equals(tab);
+		boolean spectrum = transform || inputIsSpectrum;
+		if (tab.equals(openTab) && content instanceof Function2DOverviewPanel current
+				&& current.isCurrent(input, spectrum)) return;
+		Function image = transform ? Transforms.fft2D(input, false, Transforms.NORMALIZE_ROOT_N) : input;
+		setContent(new Function2DOverviewPanel(input, image, spectrum), tab);
+	}
 	
 	public abstract Function getFunction(); 
 

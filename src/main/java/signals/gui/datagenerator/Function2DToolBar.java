@@ -24,9 +24,7 @@ import signals.core.Function;
 import signals.core.Function2D;
 import signals.core.FunctionPart2D;
 import signals.gui.IconCache;
-import signals.gui.plot.Function2DOverviewPanel;
 import signals.gui.plot.ProfilePlot;
-import signals.operation.Transforms;
 
 @SuppressWarnings("serial")
 public abstract class Function2DToolBar extends FunctionToolBar {
@@ -236,15 +234,12 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 
 	public void plot() {
 		finishEditing();
-		Function2DOverviewPanel plot = new Function2DOverviewPanel(function);
-		setContent( plot, PLOT );
+		showImage(function, PLOT);
 	}
 
 	public void plotFFT() {
 		finishEditing();
-		Function transform = Transforms.fft2D(function,	false, Transforms.NORMALIZE_ROOT_N );
-		Function2DOverviewPanel plot = new Function2DOverviewPanel(transform);
-		setContent( plot, FFT );
+		showImage(function, FFT);
 	}
 
 	public void GUIEventOccurred(GUIEvent e) {

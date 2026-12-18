@@ -106,6 +106,10 @@ public class ImageDisplayMath {
 		}
 
 
+		setAutoScale(min, max);
+	}
+
+	private void setAutoScale(double min, double max) {
 		if( adjustExtrema ) {
 
 			double[] extremaToAdjust = { min, max }; //need to check for other bands in image
@@ -190,6 +194,10 @@ public class ImageDisplayMath {
 
 	public static RenderedImage data2Image( double[] data, int xDimension, int yDimension ) {
 
+		return data2Image(data, xDimension, yDimension, 0, 0);
+	}
+
+	private static RenderedImage data2Image(double[] data, int xDimension, int yDimension, int left, int top) {
 		DataBufferDouble dbuffer = new DataBufferDouble( data, data.length );
 		
 //		SampleModel sampleModel = RasterFactory.createBandedSampleModel( 
@@ -199,11 +207,21 @@ public class ImageDisplayMath {
 		SampleModel sampleModel = ImageModelCache.getSampleModelDouble(xDimension, yDimension);
 		ColorModel colorModel = ImageModelCache.getColorModelDouble(xDimension, yDimension); 
 		
-		Raster raster = RasterFactory.createWritableRaster(sampleModel, dbuffer, new Point( 0,0) );
-		TiledImage image = new TiledImage(0,0,xDimension,yDimension,0,0, sampleModel, colorModel); 
+		Raster raster = RasterFactory.createWritableRaster(sampleModel, dbuffer, new Point(left, top));
+		TiledImage image = new TiledImage(left, top, xDimension, yDimension, left, top, sampleModel, colorModel);
 		image.setData( raster );
 
 		return image;
+	}
+
+	RenderedImage getPeakImage(SpectrumPreview.Pixels preview, double[] channel, boolean autoscale) {
+		resizedImage = data2Image(preview.sample(channel), preview.width(), preview.height(), preview.left(), preview.top());
+		if (autoscale) {
+			// Keep the grayscale range of the full channel, including bins hidden by stronger neighbors.
+			double[] range = PlottingMath.extrema(channel);
+			setAutoScale(range[0], range[1]);
+		}
+		return getScaledImage();
 	}
 
 	public static RenderedImage data2Image( byte[] data, int xDimension, int yDimension ) {

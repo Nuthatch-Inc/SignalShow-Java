@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Confirmed profile recovery, exported complex samples and guide placement. Next check visibility and speed of rectangular Fourier displays.",
+    "state": "Verified rectangular FFT inspection from thumbnail to exact component and project file. Next check single frequencies in the demos and high-depth image inputs.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 07:47 Pacific, 58% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 08:10 Pacific, 56% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -5151,7 +5151,8 @@
       "scope": "32×16 analytic input, both origins; headless Swing/editor path with independent expected samples. Native and Windows checks remain separate.",
       "evidence": [
         "usage-options-2026-10-14",
-        "fft-rotate-labels-2026-12-18"
+        "fft-rotate-labels-2026-12-18",
+        "spectrum-previews-2026-12-18"
       ],
       "summary": "Both origins pass with actual operation controls, independent channel expectations, cached Intensity and editor reopening.",
       "environment": "macOS arm64; JDK 25; headless Swing",
@@ -5336,7 +5337,8 @@
       "evidence": [
         "image-cursor-2026-10-14",
         "cursor-readings-2026-12-18",
-        "image-guides-2026-12-18"
+        "image-guides-2026-12-18",
+        "spectrum-previews-2026-12-18"
       ],
       "summary": "BUG-067 fixed: stale cursor values after channel/options/source edits; four ordinary image-growth cases threw array bounds exceptions. All 43 affected checks pass.",
       "environment": "macOS arm64; JDK 25; headless actual overview/cursor/option controls",
@@ -5379,7 +5381,8 @@
       "environment": "macOS arm64; JDK 25; actual headless toolbar/editor/overview controls",
       "evidence": [
         "fourier-view-2026-10-14",
-        "fft-rotate-labels-2026-12-18"
+        "fft-rotate-labels-2026-12-18",
+        "spectrum-previews-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -5928,7 +5931,8 @@
       "summary": "BUG-088 fixed. All 12 toolbar cases passed, including both origins, asymmetric images and a 1D phase ramp.",
       "evidence": [
         "arbitrary-fft-2026-12-17",
-        "fft-rotate-labels-2026-12-18"
+        "fft-rotate-labels-2026-12-18",
+        "spectrum-previews-2026-12-18"
       ],
       "environment": "macOS arm64, Java 25, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -6523,7 +6527,8 @@
       "evidence": [
         "cursor-readings-2026-12-18",
         "overview-lifecycle-2026-12-18",
-        "image-guides-2026-12-18"
+        "image-guides-2026-12-18",
+        "spectrum-previews-2026-12-18"
       ]
     },
     {
@@ -6542,7 +6547,8 @@
       "environment": "macOS arm64, JDK 25, generated inputs.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "overview-lifecycle-2026-12-18"
+        "overview-lifecycle-2026-12-18",
+        "spectrum-previews-2026-12-18"
       ]
     },
     {
@@ -7207,6 +7213,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "image-profiles-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-fft-peak-pixel",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Inspect two frequency bins at the same pixel",
+      "steps": [
+        "Add two centered 1024 by 512 tones at (−3,7) and (−2,7) in a four to one amplitude ratio with phase π/4.",
+        "Expand the magnitude spectrum, click the shared peak and move one bin right. Inspect all components and repeat FFT."
+      ],
+      "expected": "The stronger tone sets the displayed bin in all four panels. One step selects its neighbor. Repeating FFT keeps the display options.",
+      "scope": "Measured painting and cursor at 800 by 600 and 1200 by 900. Also verified odd, corner and thin rectangular grids.",
+      "summary": "Both tone amplitudes matched. No blank magnitude rasters in the 64-case headless comparison. Saved and exported coefficients stayed at the original resolution.",
+      "environment": "M4 Pro, JDK 25, local test patterns, headless layout and native Swing windows in disposable homes.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "spectrum-previews-2026-12-18"
       ]
     }
   ],
@@ -10109,6 +10134,19 @@
         "docs/audit/evidence/2026-12-18-image-profiles.md",
         "scripts/ProfileDesktopCheck.java",
         "src/test/java/signals/core/ImageProfileWorkflowTest.java"
+      ]
+    },
+    "spectrum-previews-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, local test patterns, headless layout and native Swing windows in disposable homes.",
+      "summary": "Peaks survived downsampling. Every component reported the chosen bin. One arrow selected a weaker neighbor. A repeat retained cursor and square/log settings. Source edits recomputed.",
+      "limits": "Direct FFT and forward FFT result. This preview represents one sample per pixel. The frequency demos and physical display remain separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-spectrum-previews.md",
+        "scripts/SpectrumDesktopCheck.java",
+        "src/test/java/signals/core/FourierViewWorkflowTest.java",
+        "src/test/java/signals/gui/plot/SpectrumPreviewTest.java",
+        "src/main/resources/operationdoc/fft.html"
       ]
     }
   },
