@@ -34,8 +34,8 @@ public class SaveFunctionAction extends AbstractAction {
 			pending.validate();
 			var result = source.getFunction();
 			if (result == null) {
-				throw new IOException(source instanceof Function
-						? "Finish editing the signal before exporting its samples."
+				throw new IOException(source instanceof Function signal
+						? signal.editProblem()
 						: "Complete the calculation before exporting its samples.");
 			}
 			SaveFunctionDialog dialog = complex ? new SaveComplexDialog(result)

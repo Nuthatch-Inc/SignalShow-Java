@@ -15,7 +15,7 @@ SCRIPTS = ROOT / "scripts"
 # The two memory stress tests have separate fixture and heap requirements.
 CHECKS = ("Project", "Image", "Wave", "Impulse", "Peak", "Cursor", "Overview", "Noise", "Handle",
           "Rotation", "Fourier", "Translate", "Circular", "Components", "Calculus", "Convolution", "Pointwise", "Sampling", "Export",
-          "FrequencyImages", "Histogram", "Sinc", "Chirp", "Delay", "Compound", "Pending", "Profile", "Spectrum", "Product", "Rectangular")
+          "FrequencyImages", "Histogram", "Sinc", "Chirp", "Delay", "Compound", "Pending", "Profile", "Spectrum", "Product", "Rectangular", "DataTerm")
 
 
 def check_idle():

@@ -128,6 +128,8 @@ public class ComplexIO {
 
 	public static OutputFile output(File file, Function function) {
 		return new OutputFile(file, temp -> {
+			String problem = function.editProblem();
+			if (problem != null) throw new IOException(problem);
 			try (BufferedWriter writer = Files.newBufferedWriter(temp.toPath())) {
 				int columns;
 				if (function instanceof Function1D signal) {

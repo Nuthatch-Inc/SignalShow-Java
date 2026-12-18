@@ -6,6 +6,9 @@ import java.lang.ref.SoftReference;
 import java.util.Objects;
 import java.util.List;
 
+import signals.functionterm.DataFunctionTerm1D;
+import signals.functionterm.DataFunctionTerm2D;
+import signals.functionterm.SeparableFunctionTerm2D;
 import signals.gui.ThumbnailGraphic;
 import signals.gui.ThumbnailProducer;
 import signals.gui.datagenerator.FunctionToolBar;
@@ -85,12 +88,45 @@ public abstract class Function implements ThumbnailProducer, Showable, FunctionP
 		List<?> getTermsList();
 
 		default String problem() {
-			return getCombineTermsRule().problem(getTermsList().size());
+			var terms = getTermsList();
+			String syntax = getCombineTermsRule().problem(terms.size());
+			if (syntax != null) return syntax;
+			// A Data placeholder draws as zero while the student chooses a file.
+			// It is distinct from an unused channel or a file containing zeros.
+			for (int i = 0; i < terms.size(); i++) {
+				Object term = terms.get(i);
+				String axis = "";
+				if (term instanceof SeparableFunctionTerm2D product) {
+					if (unloaded(product.getFunctionTerm1DA())) axis = product.getPartAName();
+					else if (unloaded(product.getFunctionTerm1DB())) axis = product.getPartBName();
+					else continue;
+				} else if (!unloaded(term)) continue;
+				return "Load samples for Data term " + (i + 1)
+						+ (axis.isEmpty() ? "" : " (" + axis + ")") + " or remove it.";
+			}
+			return null;
+		}
+
+		private static boolean unloaded(Object term) {
+			return term instanceof DataFunctionTerm1D curve && !curve.hasData()
+					|| term instanceof DataFunctionTerm2D image && !image.hasData();
 		}
 	}
 
 	public abstract Part getPartA();
 	public abstract Part getPartB();
+
+	/** Identify the source and channel even when saving a downstream calculation. */
+	public String editProblem() {
+		String message = getPartA().problem();
+		boolean first = message != null;
+		if (!first) message = getPartB().problem();
+		if (message == null) return null;
+		boolean polar = this instanceof MagPhaseFunction1D || this instanceof MagPhaseFunction2D;
+		String channel = polar ? (first ? "Magnitude" : "Phase") : (first ? "Real Part" : "Imaginary Part");
+		String name = getDescriptor();
+		return channel + " — " + message + (name == null || name.isBlank() ? "" : "\nSignal “" + name + "”");
+	}
 
 	/** Keep the editable definition in the library, withholding unfinished samples. */
 	@Override public Function getFunction() {

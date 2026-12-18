@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified rectangular FFTs, linked convolutions and the packaged plot views. Next check unfinished Data terms in calculations.",
+    "state": "Verified Data chooser cancellation, blocked writes, zero imports and reopening both dimensions. Next check edges in resized sampled images.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 09:06 Pacific, 52% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 09:13 Pacific, 52% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -1968,7 +1968,8 @@
         "import-editors-2026-12-17",
         "editable-projects-2026-12-18",
         "sample-import-2026-12-18",
-        "image-guides-2026-12-18"
+        "image-guides-2026-12-18",
+        "data-terms-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -2972,7 +2973,8 @@
         "editable-projects-2026-12-18",
         "grid-controls-2026-12-18",
         "sample-import-2026-12-18",
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "data-terms-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -6053,7 +6055,8 @@
         "chirp-phase-2026-12-18",
         "fractional-delay-2026-12-18",
         "compound-selection-2026-12-18",
-        "pending-inputs-2026-12-18"
+        "pending-inputs-2026-12-18",
+        "data-terms-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6079,7 +6082,8 @@
         "file-fidelity-2026-12-18",
         "sinc-crossings-2026-12-18",
         "fractional-delay-2026-12-18",
-        "pending-inputs-2026-12-18"
+        "pending-inputs-2026-12-18",
+        "data-terms-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6368,7 +6372,8 @@
       "scope": "Headless Swing from file selection through project reopening. Native dialogs, keyboard focus and Windows remain open.",
       "summary": "A controlled worker interruption and late result exercised the shared panel on the Swing event thread.",
       "evidence": [
-        "sample-import-2026-12-18"
+        "sample-import-2026-12-18",
+        "data-terms-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -7148,7 +7153,8 @@
       "evidence": [
         "compound-selection-2026-12-18",
         "calculator-keys-2026-12-18",
-        "pending-inputs-2026-12-18"
+        "pending-inputs-2026-12-18",
+        "data-terms-2026-12-18"
       ]
     },
     {
@@ -7208,7 +7214,8 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "pending-inputs-2026-12-18",
-        "copy-export-2026-12-18"
+        "copy-export-2026-12-18",
+        "data-terms-2026-12-18"
       ]
     },
     {
@@ -7228,7 +7235,8 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "copy-export-2026-12-18",
-        "sample-ranges-2026-12-18"
+        "sample-ranges-2026-12-18",
+        "data-terms-2026-12-18"
       ]
     },
     {
@@ -7363,6 +7371,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "rectangular-fft-2026-12-18"
+      ]
+    },
+    {
+      "id": "files-unfinished-data",
+      "area": "files",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Cancel a Data load and recover without losing a previous file",
+      "steps": [
+        "Choose Data in the real channel and cancel the text chooser. Try replacing an existing project and exporting samples.",
+        "Load an actual file of zeros. Inspect Plot and FFT, save and reopen."
+      ],
+      "expected": "Only loaded samples contribute to a completed signal. The old file stays intact until repair.",
+      "scope": "1D and 2D, plus model checks of linked systems and separable products.",
+      "summary": "The channel and term were identified. An earlier 625 survived a blocked save. Real or imaginary zeros restored a linked result of 256 or 81.",
+      "environment": "macOS, JDK 25. Isolated 800 × 600 Swing desktop and offline tests.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "data-terms-2026-12-18"
       ]
     }
   ],
@@ -10338,6 +10365,18 @@
         "scripts/RectangularDesktopCheck.java",
         "src/test/java/signals/core/MixedRadixWorkflowTest.java",
         "src/test/java/signals/core/MathSpectralOperationsTest.java"
+      ]
+    },
+    "data-terms-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS, JDK 25. Isolated 800 × 600 Swing desktop and offline tests.",
+      "summary": "An unfilled Data term keeps the graph editable while withholding results. Two linked squared magnitudes agreed after repair. Cancelling the file chooser preserved the previous project and a real file of zeros reopened correctly.",
+      "limits": "Generated curve, image, four product children and linked operations. Physical keyboard, speech output and Windows remain open.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-data-terms.md",
+        "scripts/DataTermDesktopCheck.java",
+        "src/test/java/signals/core/SourceExpressionWorkflowTest.java",
+        "src/test/java/signals/gui/datagenerator/SampleLoadWorkflowTest.java"
       ]
     }
   },

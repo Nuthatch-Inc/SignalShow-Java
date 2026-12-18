@@ -83,7 +83,10 @@ public final class ProjectIO {
         }
         require(ids.size() < MAX_ITEMS, "Too many linked calculations in this project.");
         ids.put(item, -1);
-        if (item instanceof OperatorSystem system) {
+        if (item instanceof Function source) {
+            String problem = source.editProblem();
+            require(problem == null, problem);
+        } else if (item instanceof OperatorSystem system) {
             for (var input : system.getInputList()) collect(input);
         }
         ids.put(item, nodes.size());

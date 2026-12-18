@@ -5,6 +5,7 @@ import static signals.core.CombineTermsRule.*;
 
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.image.renderable.ParameterBlock;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,6 +21,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import signals.functionterm.*;
+import signals.io.ComplexIO;
 import signals.gui.Borders;
 import signals.gui.HorizontalThumbnailList;
 import signals.gui.VerticalThumbnailList;
@@ -49,9 +52,9 @@ class SourceExpressionWorkflowTest extends MathAuditSupport {
         return image ? FunctionFactory.createFunction2D(real,imaginary,true,"image",64,32)
                 : FunctionFactory.createFunction1D(real,imaginary,true,"curve");
     }
-    private OperatorSystem intensity(Function source) {
+    private OperatorSystem intensity(FunctionProducer source) {
         var op = (SquaredMagnitudeOp)new SquaredMagnitudeOp().getDefaultInstance();
-        if (source instanceof Function2D) return unary(source,op);
+        if (source instanceof Function2D || source instanceof OperatorSystem2D) return unary(source,op);
         var ops = new ArrayList<Operation>(List.of(op));
         return new OperatorSystem1D(new CombineOpsRule(new int[]{op.getPriority(),1},ops),
                 new ArrayList<>(List.of(source)), ops);
@@ -74,6 +77,115 @@ class SourceExpressionWorkflowTest extends MathAuditSupport {
         assertNull(input.getFunction(),"No direct sample export from the unfinished signal");
         assertNull(input.clone().getFunction(),"A duplicate should keep the unfinished group");
         assertEquals(25, ProjectIO.open(path.toFile()).getLast().getFunction().getReal()[0],1e-10);
+    }
+
+    @ParameterizedTest @CsvSource({"false,false", "false,true", "true,false", "true,true"})
+    void unloadedDataCannotReplaceSavedOutputsOrFeedCachedCalculations(boolean image, boolean second)
+            throws Exception {
+        var input = source(image);
+        input.setDescriptor("source 3");
+        var result = intensity(input);
+        var downstream = intensity(result);
+        var project = temporary.resolve("lesson.ssproj").toFile();
+        var export = temporary.resolve("samples.txt").toFile();
+        ProjectIO.output(project, downstream).save();
+        ComplexIO.write(export, input);
+        var projectBytes = Files.readAllBytes(project.toPath());
+        var sampleBytes = Files.readAllBytes(export.toPath());
+        assertEquals(625, downstream.getFunction().getReal()[0], 1e-10);
+
+        var rule = CombineTermsRule.getDefaultRule();
+        if (input instanceof Function1D curve) {
+            var data = (DataFunctionTerm1D)new DataFunctionTerm1D().getDefaultInstance();
+            var part = new FunctionPart1D(new ArrayList<>(List.of(data)), rule);
+            if (second) curve.setPartB(part); else curve.setPartA(part);
+        } else {
+            var flat = (Function2D)input;
+            var data = (DataFunctionTerm2D)new DataFunctionTerm2D().getDefaultInstance();
+            var part = new FunctionPart2D(new ArrayList<>(List.of(data)), rule);
+            if (second) flat.setPartB(part); else flat.setPartA(part);
+        }
+        var message = assertThrows(IOException.class, () -> ProjectIO.output(project, downstream).save()).getMessage();
+        assertAll(
+                () -> assertTrue(message.contains("source 3"), message),
+                () -> assertTrue(message.contains(second ? "Imaginary Part" : "Real Part"), message),
+                () -> assertTrue(message.contains("Data term 1"), message),
+                () -> assertNull(input.getFunction()),
+                () -> assertNull(input.clone().getFunction()),
+                () -> assertNull(downstream.getFunction()),
+                () -> assertNull(result.getFunction()),
+                () -> assertThrows(IOException.class, () -> ComplexIO.write(export, input)));
+        assertArrayEquals(projectBytes, Files.readAllBytes(project.toPath()));
+        assertArrayEquals(sampleBytes, Files.readAllBytes(export.toPath()));
+        assertEquals(625, ProjectIO.open(project).getLast().getFunction().getReal()[0], 1e-10);
+
+        // Loading an actual zero channel must unlock the same downstream graph.
+        var terms = (second ? input.getPartB() : input.getPartA()).getTermsList();
+        if (input instanceof Function1D curve) {
+            ((DataFunctionTerm1D)terms.getFirst()).getParamBlock().addSource(new double[64]);
+            if (second) curve.setPartB(curve.getPartB()); else curve.setPartA(curve.getPartA());
+        } else {
+            var flat = (Function2D)input;
+            ((DataFunctionTerm2D)terms.getFirst()).getParamBlock().addSource(new double[64 * 32]).addSource(64).addSource(32);
+            if (second) flat.setPartB(flat.getPartB()); else flat.setPartA(flat.getPartA());
+        }
+        double expected = second ? 81 : 256;
+        assertEquals(expected, downstream.getFunction().getReal()[0], 1e-10);
+        ProjectIO.output(project, downstream).save();
+        assertEquals(expected, ProjectIO.open(project).getLast().getFunction().getReal()[0], 1e-10);
+    }
+
+    @ParameterizedTest @CsvSource({"false,false", "false,true", "true,false", "true,true"})
+    void pendingSubtermsBlockProductsUntilTheLiveChildHasSamples(boolean polar, boolean second) throws Exception {
+        var input = (Function2D)source(true);
+        var constant = (FunctionTerm1D)new ConstantFunctionTerm1D().getDefaultInstance();
+        var data = (DataFunctionTerm1D)new DataFunctionTerm1D().getDefaultInstance();
+        var block = new ParameterBlock().addSource(constant).addSource(constant);
+        SeparableFunctionTerm2D product = polar ? new PolarFunctionTerm2D(block) : new XYFunctionTerm2D(block);
+        var terms = new ArrayList<>(input.getPartB().getTermsList());
+        terms.add(product);
+        var part = new FunctionPart2D(terms, new CombineTermsRule(new int[]{FUNCTION_TERM, ADD, FUNCTION_TERM}));
+        input.setPartB(part);
+        var linked = intensity(input);
+        assertNotNull(linked.getFunction());
+
+        // Choosing another child in the editor leaves the original parameter block alone.
+        if (second) product.setFunctionTerm1DB(data); else product.setFunctionTerm1DA(data);
+        input.setPartB(part);
+        assertNull(linked.getFunction());
+        String missing = second ? product.getPartBName() : product.getPartAName();
+        assertTrue(part.problem().contains(missing), part.problem());
+        assertTrue(part.problem().contains("Data term 2"), part.problem());
+        var file = temporary.resolve("product.ssproj").toFile();
+        assertThrows(IOException.class, () -> ProjectIO.output(file, linked).save());
+        assertFalse(file.exists());
+
+        data.getParamBlock().addSource(new double[32]);
+        input.setPartB(part);
+        assertNull(part.problem());
+        assertEquals(25, linked.getFunction().getReal()[0], 1e-10);
+        ProjectIO.output(file, linked).save();
+        assertArrayEquals(linked.getFunction().getReal(), ProjectIO.open(file).getLast().getFunction().getReal());
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void saveNamesTheMissingMagnitudeOrPhaseChannel(boolean image) {
+        Function signal;
+        if (image) {
+            var magnitude = (Function2D)FunctionFactory.createMagPhaseZeroFunction2D();
+            var data = (DataFunctionTerm2D)new DataFunctionTerm2D().getDefaultInstance();
+            magnitude.setPartA(new FunctionPart2D(new ArrayList<>(List.of(data)), CombineTermsRule.getDefaultRule()));
+            signal = magnitude;
+        } else {
+            var phase = (Function1D)FunctionFactory.createMagPhaseZeroFunction1D();
+            var data = (DataFunctionTerm1D)new DataFunctionTerm1D().getDefaultInstance();
+            phase.setPartB(new FunctionPart1D(new ArrayList<>(List.of(data)), CombineTermsRule.getDefaultRule()));
+            signal = phase;
+        }
+        var file = temporary.resolve("magnitude-phase.ssproj").toFile();
+        var message = assertThrows(IOException.class, () -> ProjectIO.output(file, signal).save()).getMessage();
+        assertTrue(message.contains(image ? "Magnitude" : "Phase"), message);
+        assertFalse(file.exists());
     }
 
     @Test void anUnusedChannelIsStillZero() {

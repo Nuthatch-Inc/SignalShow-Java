@@ -3,6 +3,7 @@ package signals.gui.datagenerator;
 import static org.junit.jupiter.api.Assertions.*;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.event.ActionEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.lang.reflect.Field;
@@ -17,6 +18,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import javax.imageio.ImageIO;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JComponent;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,10 +27,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import signals.core.*;
 import signals.functionterm.*;
 import signals.gui.Borders;
 import signals.gui.Colors;
+import signals.gui.TextListItem;
 import signals.gui.plot.Indices;
 import signals.io.ImageImport;
 import signals.io.TextImport;
@@ -262,6 +267,90 @@ class SampleLoadWorkflowTest {
             assertArrayEquals(new double[]{1, 2, 3, 4}, ((DataFunctionTerm1D)panel.currentFunction).getOriginalData());
             if (replace) assertFalse(original.hasData());
         });
+    }
+
+    private static <T> T component(Component root, Class<T> type) {
+        if (type.isInstance(root)) return type.cast(root);
+        if (root instanceof Container panel) for (Component child : panel.getComponents()) {
+            T found = component(child, type);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private static void choose(Component view, Class<?> type) {
+        var palette = component(view, DataGeneratorSelectorPanel.class).getList();
+        for (int i = 0; i < palette.getModel().getSize(); i++) {
+            if (((TextListItem)palette.getModel().getElementAt(i)).getValue() == type) {
+                palette.setSelectedIndex(i);
+                return;
+            }
+        }
+        fail("Missing choice " + type);
+    }
+
+    @ParameterizedTest @CsvSource({"false,false", "false,true", "true,false", "true,true"})
+    void choosingDataHoldsResultsUntilLoadedOrRemoved(boolean image, boolean remove) throws Exception {
+        var file = Files.writeString(directory.resolve("zero.txt"), image ? "2 2 0 0 0 0" : "0 0 0 0").toFile();
+        var ready = new CountDownLatch(1);
+        var loading = new AtomicBoolean();
+        var bar = edt(() -> {
+            var input = image ? FunctionFactory.createZeroFunction2D() : FunctionFactory.createZeroFunction1D();
+            FunctionToolBar toolbar = image ? new ReImFunction2DToolBar(input) {
+                @Override public void setContent(Component c, String tab) { content = c; }
+                @Override protected void refreshLibrary() { if (loading.get()) ready.countDown(); }
+            } : new ReImFunction1DToolBar(input) {
+                @Override public void setContent(Component c, String tab) { content = c; }
+                @Override protected void refreshLibrary() { if (loading.get()) ready.countDown(); }
+            };
+            toolbar.editPartA();
+            choose(toolbar.content, image ? DataFunctionTerm2D.class : DataFunctionTerm1D.class);
+            return toolbar;
+        });
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                assertNull(bar.getFunction().getFunction());
+                assertFalse(bar.plotButton.isEnabled());
+                assertFalse(bar.fftButton.isEnabled());
+                assertTrue(item((Container)bar.content, JButton.class, "Load Text File").isVisible());
+                assertNotNull(item((Container)bar.content, JLabel.class, "Real Part — Load samples for Data term 1 or remove it."));
+                if (remove) {
+                    var calculator = component(bar.content, DataGeneratorCalculator.class);
+                    String key = image ? "BACK_SPACE" : "DELETE";
+                    Object binding = calculator.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
+                            .get(KeyStroke.getKeyStroke(key));
+                    var action = calculator.getActionMap().get(binding);
+                    assertTrue(action.isEnabled());
+                    action.actionPerformed(new ActionEvent(calculator, 0, key));
+                } else {
+                    loading.set(true);
+                    if (image) component(bar.content, DataFunctionTerm2DEditor.class).loadFilePanel.load(file, TextImport::read2D);
+                    else component(bar.content, DataFunctionTerm1DEditor.class).loadFilePanel.load(file, TextImport::read1D);
+                }
+            });
+            if (!remove) waitFor(ready);
+            var source = edt(() -> {
+                assertTrue(bar.plotButton.isEnabled());
+                assertTrue(bar.fftButton.isEnabled());
+                var result = bar.getFunction().getFunction();
+                assertNotNull(result);
+                if (!remove) {
+                    var data = result.getPartA().getTermsList().getFirst();
+                    if (image) assertTrue(((DataFunctionTerm2D)data).hasData());
+                    else assertTrue(((DataFunctionTerm1D)data).hasData());
+                }
+                return result;
+            });
+            var target = directory.resolve("resolved.ssproj").toFile();
+            ProjectIO.output(target, source).save();
+            var reopened = ProjectIO.open(target).getLast().getFunction();
+            assertArrayEquals(new double[source.getReal().length], reopened.getReal());
+        } finally {
+            SwingUtilities.invokeAndWait(() -> {
+                if (bar.content instanceof Deconstructable editor) editor.deconstruct();
+                bar.deconstruct();
+            });
+        }
     }
 
     @Test void malformedRasterKeepsBothLoadChoicesAndTheEditedTerm() throws Exception {
