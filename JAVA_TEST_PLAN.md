@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 02:04 Pacific December 18 the weekly allowance had
-85% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 02:14 Pacific December 18 the weekly allowance had
+84% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -32,8 +32,10 @@ The [source editor repair](docs/audit/evidence/2026-12-18-repair-source-signals.
 at `cf2bde1` passed all 2,095 tests and both desktop checks.
 The [library previews and 2048 × 1024 desktop example](docs/audit/evidence/2026-12-18-library-repaint.md)
 passed 2,114 tests and three packaged desktop exercises. The matrix now
-tracks 169 scenarios, 166 checked. Next investigate low-memory handling
-in a bounded, disposable process and review remaining release priorities.
+at that point tracked 169 scenarios, 166 checked. [File recovery](docs/audit/evidence/2026-12-18-memory-recovery.md)
+passed with 128 and 160 MiB test heaps. The package passed 2,116 tests.
+167 of 169 scenarios now have checks. Next fix the parameter precision
+loss seen in the Constant phase editor and compare the saved samples.
 Physical keyboard, VoiceOver and Windows remain separate.
 
 ## Earlier scopes

@@ -71,6 +71,11 @@ final class ProjectStream {
         if (reading()) {
             // Only regular local files reach this stream. Reject short payloads before allocation.
             require(in.available() >= (long) size * Double.BYTES, "The embedded sample data is incomplete.");
+            // All decoded channels remain in the graph. Reject an impossible
+            // allocation before it exhausts the heap, independent of file size.
+            long sampleBytes = (2L * MAX_SAMPLES - samplesLeft) * Double.BYTES;
+            require(sampleBytes < Runtime.getRuntime().maxMemory(),
+                    "This project needs more memory than SignalShow can use here. Open a smaller project.");
             data = new double[size];
         }
         // Keep NaN payloads and signed zeros intact in imported data.

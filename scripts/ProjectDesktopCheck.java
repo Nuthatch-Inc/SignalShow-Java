@@ -59,10 +59,11 @@ public class ProjectDesktopCheck {
         }
         return null;
     }
-    static void choose(boolean save, String name, int answer) {
+    static String choose(boolean save, String name, int answer) {
         JMenuItem item = action(save ? "Save Project…" : "Open Project…");
         check(item.isEnabled(), "menu enabled " + name);
         boolean[] saw = new boolean[3];
+        String[] warning = {null};
         var timer = new Timer(25, event -> {
             for (Window w : Window.getWindows()) if (w instanceof JDialog d && d.isShowing()) {
                 JFileChooser chooser = find(w, JFileChooser.class);
@@ -80,6 +81,7 @@ public class ProjectDesktopCheck {
                         saw[1] = true; pane.setValue(answer);
                     } else {
                         saw[2] = true;
+                        warning[0] = String.valueOf(pane.getMessage());
                         System.out.println("message " + d.getTitle()+" "+pane.getMessage());
                         pane.setValue(JOptionPane.OK_OPTION);
                     }
@@ -91,6 +93,7 @@ public class ProjectDesktopCheck {
         check(saw[0], "chooser opened");
         check(saw[1] == (answer==0 || answer==1), "expected replacement confirmation " + name);
         check(saw[2] == (answer==-2), "unexpected failure "+name);
+        return warning[0];
     }
     static void run() throws Exception {
         Core.get().launchMainGUI();

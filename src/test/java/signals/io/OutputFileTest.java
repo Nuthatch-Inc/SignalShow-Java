@@ -45,6 +45,27 @@ class OutputFileTest {
         assertOnlyFile(old);
     }
 
+    @Test void workerMemoryFailureAfterStagingDoesNotReplaceTheOriginal() throws IOException {
+        var old = Files.writeString(directory.resolve("real.txt"), "before");
+        var next = directory.resolve("imaginary.txt");
+        var first = new OutputFile(old.toFile(), temp -> Files.writeString(temp.toPath(), "new"));
+        var second = new OutputFile(next.toFile(), temp -> {
+            Files.writeString(temp.toPath(), "partial");
+            throw new OutOfMemoryError("simulated image encoding");
+        });
+        var failure = assertThrows(OutOfMemoryError.class, () ->
+            OutputFile.saveAll(List.of(first,second), existing -> true));
+        assertEquals("before",Files.readString(old));
+        assertOnlyFile(old);
+        var wrapped = new java.util.concurrent.CompletionException(failure);
+        String advice = FileFailure.writing(wrapped, "wrong folder");
+        assertTrue(advice.contains("memory") && advice.contains("try again"));
+        assertFalse(advice.contains("folder"));
+        assertEquals("wrong folder",FileFailure.writing(new IOException("disk"),"wrong folder"));
+        first.save();
+        assertEquals("new",Files.readString(old));
+    }
+
     @Test void lateFilesAndChangesAreNotOverwritten() throws IOException {
         var path = directory.resolve("result.txt");
         var output = new OutputFile(path.toFile(), temp -> {

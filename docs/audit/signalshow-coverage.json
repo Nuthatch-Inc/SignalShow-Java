@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified repeated thumbnails, thin images and one bounded larger Mac workload. Next check low-memory recovery in a separate capped process",
+    "state": "The Mac file recovery check passed in two capped processes. Next check precision of numeric edits and generated equations",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 02:04 Pacific, 85% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 02:14 Pacific, 84% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3272,11 +3272,12 @@
       "expected": "Cancellation preserves current work; success/error reporting matches the actual file.",
       "scope": "Temporary 256×256 constant images on macOS; missing-folder save failure. Windows, interrupted writes and atomic replacement remain outside this evidence.",
       "evidence": [
-        "dialogs-2026-10-13"
+        "dialogs-2026-10-13",
+        "memory-recovery-2026-12-18"
       ],
       "summary": "Native cancellation preserves current/source data; explicit overwrite verified. Complex save failure now retains its dialog and recovers without disabling menus. CSV retry also passes.",
       "environment": "macOS arm64/JDK 25; 497-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "files-editable-definitions",
@@ -3486,18 +3487,19 @@
       "area": "memory",
       "title": "Controlled low-memory failure and recovery",
       "priority": "P2",
-      "status": "deferred",
+      "status": "checked",
       "steps": [
         "Use a separate deliberately capped JVM and disposable input.",
         "Trigger a bounded allocation failure and inspect recovery, error handling and saved-data integrity."
       ],
       "expected": "Distinguish recoverable Java exceptions from native crashes; preserve user work where supported.",
-      "scope": "Deliberate failure testing after normal workflows.",
-      "evidence": [],
-      "summary": "Not yet verified in the stated scope.",
-      "environment": "Target environment to be recorded with results",
-      "reviewedOn": null,
-      "reason": "Ordinary crash reproduction and working baseline come first; no destructive stress run yet."
+      "scope": "One valid project, isolated Swing processes, generated samples, explicit RAM limits. Export and text import failures were simulated separately.",
+      "evidence": [
+        "memory-recovery-2026-12-18"
+      ],
+      "summary": "128 MiB refused the file before allocating the second channel. With 160 MiB and a 32 MiB occupied buffer the worker reported a real allocation failure. Both preserved the earlier project and supported retry.",
+      "environment": "Mac M4 Pro, JDK 25. One 512 MiB preparation process and two isolated 128 and 160 MiB desktop sessions.",
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "component-2d-search",
@@ -5446,10 +5448,11 @@
       "scope": "Headless Swing controls, actual file plans and encoders. Native prompts and physical storage failures remain open.",
       "summary": "BUG-082 fixed. All selected parts write with the intended names. Screen shots support four decodable formats. Identical constant channels retain a common gray level.",
       "evidence": [
-        "files-recovery-2026-12-17"
+        "files-recovery-2026-12-17",
+        "memory-recovery-2026-12-18"
       ],
       "environment": "macOS arm64, Java 25, headless Swing",
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-principal-square-root",
@@ -5728,7 +5731,8 @@
       "scope": "Packaged Swing test driving its own menu and dialog objects. Private temporary home.",
       "summary": "Every sample of 3 + 4i produced 2 + i. A damaged file left six entries, including the same active calculation.",
       "evidence": [
-        "editable-projects-2026-12-18"
+        "editable-projects-2026-12-18",
+        "memory-recovery-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -5969,7 +5973,8 @@
       "scope": "Headless Swing from file selection through project reopening. Native dialogs, keyboard focus and Windows remain open.",
       "summary": "Blank and nonfinite inputs, localized numbers, edited width, factor, plot selection and project restoration passed.",
       "evidence": [
-        "sample-import-2026-12-18"
+        "sample-import-2026-12-18",
+        "memory-recovery-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -8642,6 +8647,19 @@
         "scripts/LargeImageDesktopCheck.java",
         "src/test/java/signals/core/ThumbnailWorkflowTest.java"
       ]
+    },
+    "memory-recovery-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "Mac M4 Pro, JDK 25. One 512 MiB preparation process and two isolated 128 and 160 MiB desktop sessions.",
+      "summary": "A 128 MiB sample payload opened in a larger heap. Both limited desktops kept their active input and previous save after refusing it. New saves reopened with all 128 pairs.",
+      "limits": "One controlled allocation failure and an impossible-size check. Injected partial-write and sample reader errors. No general JVM, crash or rendering recovery claim.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-memory-recovery.md",
+        "docs/audit/evidence/ConstrainedProject.java",
+        "scripts/LowMemoryDesktopCheck.java",
+        "src/test/java/signals/io/OutputFileTest.java",
+        "src/test/java/signals/gui/datagenerator/SampleLoadWorkflowTest.java"
+      ]
     }
   },
   "limitations": [
@@ -8650,7 +8668,7 @@
       "title": "Dense arrays and intermediate results require substantial memory",
       "basis": "measurement",
       "impact": "Memory scales with pixel count and the number of retained source/result/channel arrays. Doubling both image dimensions multiplies one array’s payload by four. FFTs and other operations may allocate additional buffers.",
-      "scope": "Short native three-source/two-operation workload measured through 1024 square. After-fix heap checkpoints 71.4/184.2/493.0 MiB; overall sampled RSS peak 1411.6 MiB. Not general capacity certification. A separate 1024-square autocorrelation allocated about 16 MiB per headless calculation, down from 48 MiB. One packaged desktop autocorrelation of 2048 × 1024 used up to 626 MiB sampled heap and 849 MiB resident.",
+      "scope": "Short native three-source/two-operation workload measured through 1024 square. After-fix heap checkpoints 71.4/184.2/493.0 MiB; overall sampled RSS peak 1411.6 MiB. Not general capacity certification. A separate 1024-square autocorrelation allocated about 16 MiB per headless calculation, down from 48 MiB. One packaged desktop autocorrelation of 2048 × 1024 used up to 626 MiB sampled heap and 849 MiB resident. File load recovery was verified in capped Mac processes. Other kinds of exhaustion remain open.",
       "next": "Observed retired-editor retention is corrected in the matched Constant/Cylinder native run. Verify additional ordinary image families, imported-data lifetimes and Windows before broader capacity claims. The obsolete 2 GiB launcher cap remains removed.",
       "evidence": [
         "memory-source-2026-10-12",
@@ -8658,7 +8676,8 @@
         "memory-usage-2026-10-13",
         "preview-memory-resumed-2026-10-13",
         "image-correlation-memory-2026-12-18",
-        "library-repaint-2026-12-18"
+        "library-repaint-2026-12-18",
+        "memory-recovery-2026-12-18"
       ]
     },
     {

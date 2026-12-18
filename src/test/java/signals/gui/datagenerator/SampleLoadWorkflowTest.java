@@ -168,6 +168,33 @@ class SampleLoadWorkflowTest {
         if (factor) assertEquals(1.5, restored.getScaleFactor());
     }
 
+    @Test void failedAllocationGivesAnAccessibleExplanationAndAllowsRetry() throws Exception {
+        File valid=Files.writeString(directory.resolve("numbers.txt"), "2 3 5 7").toFile();
+        var panel=edt(this::curve);
+        var widget=(DataFunctionTerm1DEditor)panel.getEditor();
+        var target=(DataFunctionTerm1D)panel.currentFunction;
+        File previous=Core.getIOOptions().getCurrentDirectory();
+        var error=new CountDownLatch(1);
+        JLabel label=edt(()->item(widget.loadFilePanel,JLabel.class,""));
+        SwingUtilities.invokeAndWait(()->{
+            label.addPropertyChangeListener("text",e->{
+                if (e.getNewValue().toString().contains("body")) error.countDown();
+            });
+            widget.loadFilePanel.load(valid,f->{ throw new java.io.IOException("decoder",new OutOfMemoryError()); });
+        });
+        waitFor(error);
+        SwingUtilities.invokeAndWait(()->{
+            assertFalse(target.hasData());
+            assertEquals(previous,Core.getIOOptions().getCurrentDirectory());
+            assertTrue(label.getText().contains("memory"));
+            assertTrue(label.getAccessibleContext().getAccessibleName().contains("smaller"));
+            assertTrue(item(widget,JButton.class,"Load Text File").isEnabled());
+            widget.loadFilePanel.load(valid,TextImport::read1D);
+        });
+        waitFor(published);
+        SwingUtilities.invokeAndWait(()->assertArrayEquals(new double[]{2,3,5,7},target.getOriginalData()));
+    }
+
     @Test void badInputKeepsTheChoiceAndAllowsRetryWithAnotherFile() throws Exception {
         File invalid = Files.writeString(directory.resolve("invalid.txt"), "1 2 bad 4").toFile();
         File valid = Files.writeString(directory.resolve("fixed.txt"), "1 2 3 4").toFile();

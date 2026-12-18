@@ -17,6 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
 import signals.core.Core;
+import signals.io.FileFailure;
 
 /** A cancellable import owned by the selected empty Data term. All UI callbacks run on the EDT. */
 @SuppressWarnings("serial")
@@ -101,6 +102,7 @@ final class SampleLoadPanel<T> extends JPanel {
         else if (cause instanceof IOException && !(cause instanceof FileSystemException)
                 && cause.getMessage() != null) message = cause.getMessage();
         else message = "Cannot read this file. Check the file and try again.";
+        message = FileFailure.reading(cause, message);
         String safe = message.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
         status.setText("<html><body style='width:160px'>" + safe + "</body></html>");
         status.getAccessibleContext().setAccessibleName(message);

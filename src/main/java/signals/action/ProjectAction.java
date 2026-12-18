@@ -12,6 +12,7 @@ import signals.core.Core;
 import signals.core.FunctionProducer;
 import signals.core.ProjectIO;
 import signals.io.OutputFile;
+import signals.io.FileFailure;
 
 /** Save the selected graph or append an opened graph to the library. */
 @SuppressWarnings("serial")
@@ -110,7 +111,10 @@ public final class ProjectAction extends AbstractAction {
                     if (!saving) Core.addProjectToMainList(project);
                     Core.getIOOptions().setCurrentDirectory(file.getAbsoluteFile().getParentFile());
                 } catch (ExecutionException problem) {
-                    report(owner, file.getName() + "\n" + problem.getCause().getMessage());
+                    Throwable cause = problem.getCause();
+                    String message = saving ? FileFailure.writing(cause, cause.getMessage())
+                            : FileFailure.reading(cause, cause.getMessage());
+                    report(owner, file.getName() + "\n" + message);
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
                     report(owner, "The file operation stopped. Please try again.");

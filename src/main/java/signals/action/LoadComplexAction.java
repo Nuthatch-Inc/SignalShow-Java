@@ -13,6 +13,7 @@ import javax.swing.SwingWorker;
 import signals.core.Core;
 import signals.core.Function;
 import signals.io.ComplexIO;
+import signals.io.FileFailure;
 import signals.io.ResourceLoader;
 
 @SuppressWarnings("serial")
@@ -63,8 +64,9 @@ public class LoadComplexAction extends AbstractAction {
 					add(function);
 					Core.getIOOptions().setCurrentDirectory(selected.getAbsoluteFile().getParentFile());
 				} catch (ExecutionException failure) {
-					showError("Could not open " + selected.getName() + ".\n" + failure.getCause().getMessage()
-							+ "\nCheck the file or choose another export.");
+					Throwable cause = failure.getCause();
+					showError("Could not open " + selected.getName() + ".\n" + FileFailure.reading(cause,
+							cause.getMessage() + "\nCheck the file or choose another export."));
 				} catch (InterruptedException interrupted) {
 					Thread.currentThread().interrupt();
 					showError("The import was interrupted. Please try again.");

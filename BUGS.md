@@ -970,3 +970,4 @@ Fixed in the local source build. The links give inputs, checks and remaining lim
 | BUG-129 | Repainting unchanged library images repeatedly rescaled full-size data. Reuse the displayed pixels until the data or view size changes. | [Repaint](docs/audit/evidence/2026-12-18-library-repaint.md) |
 | BUG-130 | Edited large thumbnails shrank to small size. Keep the requested dimensions for signal and term previews. | [Previews](docs/audit/evidence/2026-12-18-library-repaint.md) |
 | BUG-131 | Thin images could fail to scale or lose the entire gradient. Keep at least one displayed pixel on the short axis and extend the edge for interpolation. | [Thin images](docs/audit/evidence/2026-12-18-library-repaint.md) |
+| BUG-132 | A failed project open reported “Java heap space” without guidance. Check total embedded samples and explain how to recover from a worker failure. | [Memory and files](docs/audit/evidence/2026-12-18-memory-recovery.md) |

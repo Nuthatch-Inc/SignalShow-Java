@@ -21,6 +21,7 @@ import javax.swing.SwingUtilities;
 import signals.core.Core;
 import signals.io.ImageWriter.ImageType;
 import signals.io.OutputFile;
+import signals.io.FileFailure;
 
 @SuppressWarnings("serial")
 public abstract class SaveDialog extends DialogTemplate {
@@ -61,7 +62,8 @@ public abstract class SaveDialog extends DialogTemplate {
 			return result.getNow(false);
 		} catch (IOException | InvalidPathException | CompletionException failure) {
 			Throwable cause = failure instanceof CompletionException ? failure.getCause() : failure;
-			JOptionPane.showMessageDialog(this, cause.getMessage() + "\nCheck the filename and folder, then try again.",
+			JOptionPane.showMessageDialog(this, FileFailure.writing(cause,
+					cause.getMessage() + "\nCheck the filename and folder, then try again."),
 					"Export Incomplete", JOptionPane.ERROR_MESSAGE);
 			return false;
 		}
