@@ -78,6 +78,20 @@ public final class TextImport {
         if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Import cancelled.");
     }
 
+    // Ambiguous in dot-grouping locales. "1.234" can denote 1234, but neither
+    // "0.125" nor "1.2E7" is a grouped integer. Strict DecimalFormat can mistake
+    // the exponent marker for a digit when checking the group length.
+    static boolean couldBeGroupedInteger(String word) {
+        int point = word.length() - 4;
+        if (point < 1 || point > 4 || word.charAt(point) != '.') return false;
+        int first = word.startsWith("-") || word.startsWith("+") ? 1 : 0;
+        if (point <= first || point > first + 3 || word.charAt(first) == '0') return false;
+        for (int i = first; i < word.length(); i++) {
+            if (i != point && !Character.isDigit(word.charAt(i))) return false;
+        }
+        return true;
+    }
+
     /** Consume bounded chunks even when a complete signal occupies a single line. */
     private static final class Tokens {
         private final Reader input;
@@ -138,14 +152,11 @@ public final class TextImport {
         }
 
         double sample(String word, int number) throws IOException {
-            // Preserve Scanner's local grouping (e.g. German 1.234 means 1234).
-            // A leading zero cannot start a group. 0.125 stays a decimal.
-            if (groupedDots && word.indexOf('.') > 0) {
-                int first = word.startsWith("-") || word.startsWith("+") ? 1 : 0;
-                if (word.charAt(first) >= '1' && word.charAt(first) <= '9') {
-                    Number sample = localized(word, local);
-                    if (sample != null && Double.isFinite(sample.doubleValue())) return sample.doubleValue();
-                }
+            // Prefer local grouping only for an ambiguous plain decimal. Numbers
+            // with multiple separators take the localized fallback below.
+            if (groupedDots && couldBeGroupedInteger(word)) {
+                Number sample = localized(word, local);
+                if (sample != null && Double.isFinite(sample.doubleValue())) return sample.doubleValue();
             }
             try {
                 // A Java suffix such as 1D may be the header of a complex file.

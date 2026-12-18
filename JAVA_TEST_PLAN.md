@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 05:59 Pacific December 18 the weekly allowance had
-67% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 06:04 Pacific December 18 the weekly allowance had
+66% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -81,9 +81,13 @@ returns zero. Reopening an operation can change comparisons with zero.
 [Sampling and odd filter sizes](docs/audit/evidence/2026-12-18-sampling-boundaries.md)
 passed with 2,437 tests and ten packaged desktop exercises. At period one
 the demo keeps the last frequency at its original strength.
-The inventory covers 187 of 189 scenarios and all 135 numerical entries
-within the stated scopes. Next verify text exports across languages, large
-project transfers and cancellation of a paired image export.
+[Portable text exports and faster project files](docs/audit/evidence/2026-12-18-file-fidelity.md)
+passed with 2,443 tests and ten packaged checks. Existing bare 1.234 in
+a German text file still means 1234. New TXT exports encode the decimal
+as 1.2340. Reopening project files preserves the original bits.
+The inventory covers 189 of 191 scenarios and all 135 numerical entries
+within the stated scopes. Next check the position of DC in the frequency
+demo, the cutoff circles and reconstruction at small window sizes.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then

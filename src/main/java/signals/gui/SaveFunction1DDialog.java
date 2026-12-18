@@ -8,6 +8,7 @@ import java.util.List;
 
 import signals.core.Constants.Part;
 import signals.core.Function1D;
+import signals.io.ImageWriter;
 import signals.io.ImageWriter.ImageType;
 import signals.io.OutputFile;
 
@@ -30,7 +31,7 @@ public class SaveFunction1DDialog extends SaveFunctionDialog {
 				try (BufferedWriter writer = Files.newBufferedWriter(temp.toPath())) {
 					for (double sample : signal.getPart(part)) {
 						writer.write('\n');
-						writer.write(Double.toString(sample));
+						writer.write(ImageWriter.textSample(sample));
 					}
 				}
 			}));

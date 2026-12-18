@@ -62,6 +62,25 @@ public class ImageWriter {
 		return new OutputFile(file, temp -> encode(temp, scaledImage(function, part, minValue, maxValue), type));
 	}
 
+	/** One range for both channels. OutputFile runs these writes serially after confirmation. */
+	public static final class PairedImages {
+		private final Function2D image;
+		private double[] range;
+
+		public PairedImages(Function2D image) {
+			this.image = image;
+		}
+
+		public OutputFile output(File file, Part part, ImageType type) {
+			return new OutputFile(file, temp -> {
+				if (range == null) {
+					range = calculateSharedMinMax(image, new Part[] { Part.REAL_PART, Part.IMAGINARY_PART });
+				}
+				encode(temp, scaledImage(image, part, range[0], range[1]), type);
+			});
+		}
+	}
+
 	private static BufferedImage scaledImage(Function2D function, Part part, Double minValue, Double maxValue) {
 		double[] data = function.getPart(part);
 		RenderedImage tiledImage = ImageDisplayMath.data2Image(data, function.getDimensionX(), function.getDimensionY());
@@ -225,6 +244,13 @@ public class ImageWriter {
 		}
 	}
 
+	/** A decimal like 1.234 also denotes a grouped integer in some locales.
+	 * Keep TXT portable without changing how the Data editors read local files. */
+	public static String textSample(double value) {
+		String token = Double.toString(value);
+		return TextImport.couldBeGroupedInteger(token) ? token + '0' : token;
+	}
+
 	private static void writeSamples(File file, Function2D function, Part part, ImageType type) throws IOException {
 		int width = function.getDimensionX();
 		int height = function.getDimensionY();
@@ -250,7 +276,8 @@ public class ImageWriter {
 				writer.write('\n');
 				for (int x = 0; x < width; x++) {
 					if (csv && x > 0) writer.write(',');
-					writer.write(Double.toString(data[i++]));
+					double value = data[i++];
+					writer.write(csv ? Double.toString(value) : textSample(value));
 					if (!csv) writer.write(' ');
 				}
 			}

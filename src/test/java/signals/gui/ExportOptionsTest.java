@@ -39,8 +39,10 @@ import signals.core.Function2D;
 import signals.core.FunctionCreationOptions;
 import signals.core.FunctionFactory;
 import signals.core.IOOptions;
+import signals.core.RealImagFunction2D;
 import signals.io.ImageWriter.ImageType;
 import signals.io.OutputFile;
+import signals.io.TextImport;
 
 /** Headless coverage of the controls and output plans used by the modal export dialogs. */
 class ExportOptionsTest {
@@ -197,6 +199,70 @@ class ExportOptionsTest {
             assertEquals(directory.resolve("Study.jpg").toFile(), shot.destination(null));
             shot.acceptSelection(directory.resolve("Study.2").toFile());
             assertEquals(directory.resolve("Study.2.jpg").toFile(), shot.destination(null));
+            return null;
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void textChannelsRemainPortableAcrossNumberFormats(boolean image) throws Exception {
+        double[] real = {1.234, -23.456, 123.456, 1234.567, -0.125, 1.234e-7, -1.234e13, 9.876,
+                1, 10, -0.0, Double.MIN_VALUE, 1.0e7, 1.2e8, 123.555, Double.MAX_VALUE};
+        double[] imaginary = Arrays.stream(real).map(x -> -x).toArray();
+        Locale original = Locale.getDefault(Locale.Category.FORMAT);
+        try {
+            Locale.setDefault(Locale.Category.FORMAT, Locale.US);
+            onEdt(() -> {
+                var panel = new ExportOptions(preferences, "Wave", true, submit, ImageType.TEXT);
+                panel.parts.get(Part.IMAGINARY_PART).setSelected(true);
+                var outputs = image
+                        ? SaveFunction2DDialog.outputs(panel, (Function2D) FunctionFactory.createFunction2D(
+                                real, imaginary, true, "Wave", 4, 4))
+                        : SaveFunction1DDialog.outputs(panel, (Function1D) FunctionFactory.createFunction1D(
+                                real, imaginary, true, "Wave"));
+                assertTrue(await(panel.save(outputs, preferences, files -> fail())));
+                return null;
+            });
+            for (Locale locale : List.of(Locale.US, Locale.GERMANY, Locale.ITALY, Locale.FRANCE,
+                    Locale.forLanguageTag("es-ES"))) {
+                Locale.setDefault(Locale.Category.FORMAT, locale);
+                for (Part part : List.of(Part.REAL_PART, Part.IMAGINARY_PART)) {
+                    var file = directory.resolve("Wave_" + part + ".txt").toFile();
+                    double[] samples = image ? TextImport.read2D(file).values() : TextImport.read1D(file);
+                    assertArrayEquals(part == Part.REAL_PART ? real : imaginary, samples, locale + " " + part);
+                }
+            }
+        } finally {
+            Locale.setDefault(Locale.Category.FORMAT, original);
+        }
+    }
+
+    @Test void pairedRangeWaitsForConfirmationAndRunsOffSwing() throws Exception {
+        Path prior = Files.writeString(directory.resolve("Pair_REAL_PART.png"), "prior");
+        Path other = directory.resolve("Pair_IMAGINARY_PART.png");
+        onEdt(() -> {
+            var source = (Function2D) FunctionFactory.createFunction2D(
+                    new double[] {-2, -1, -2, -1}, new double[] {0, 1, 0, 1}, false, "Pair", 2, 2);
+            var image = new RealImagFunction2D(source.getPartA(), source.getPartB(), "Pair", 2, 2, false) {
+                int reads;
+                boolean sampledOnSwing;
+                @Override public double[] getPart(signals.core.Constants.Part part) {
+                    reads++;
+                    sampledOnSwing |= SwingUtilities.isEventDispatchThread();
+                    return super.getPart(part);
+                }
+            };
+            var panel = new ExportOptions(preferences, "Pair", true, submit, ImageType.values());
+            panel.parts.get(Part.IMAGINARY_PART).setSelected(true);
+            panel.format.setSelectedItem(".png");
+            var outputs = SaveFunction2DDialog.outputs(panel, image);
+            assertFalse(await(panel.save(outputs, preferences, files -> false)));
+            assertEquals("prior", Files.readString(prior));
+            assertFalse(Files.exists(other));
+            assertEquals(0, image.reads);
+            assertTrue(await(panel.save(outputs, preferences, files -> true)));
+            assertFalse(image.sampledOnSwing);
+            assertEquals(85, ImageIO.read(prior.toFile()).getRaster().getSample(1, 0, 0));
+            assertEquals(170, ImageIO.read(other.toFile()).getRaster().getSample(0, 0, 0));
             return null;
         });
     }

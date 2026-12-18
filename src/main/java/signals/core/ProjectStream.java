@@ -1,6 +1,7 @@
 package signals.core;
 
 import java.io.*;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.CRC32C;
 
@@ -17,6 +18,7 @@ final class ProjectStream {
     private final CRC32C checksum;
     private long samplesLeft = 2L * MAX_SAMPLES;
     private long textLeft = 4L << 20;
+    private byte[] sampleBlock;
 
     ProjectStream(DataInputStream in, DataOutputStream out, CRC32C checksum) {
         this.in = in;
@@ -78,11 +80,20 @@ final class ProjectStream {
                     "This project needs more memory than SignalShow can use here. Open a smaller project.");
             data = new double[size];
         }
-        // Keep NaN payloads and signed zeros intact in imported data.
-        if (reading()) {
-            for (int i = 0; i < size; i++) data[i] = Double.longBitsToDouble(in.readLong());
-        } else {
-            for (double x : data) out.writeLong(Double.doubleToRawLongBits(x));
+        // Send blocks through the checksum stream. The big-endian view preserves
+        // the original raw-bit layout, including signed zeros and NaN payloads.
+        int bytes = Math.min(size, 8192) * Double.BYTES;
+        if (sampleBlock == null || sampleBlock.length < bytes) sampleBlock = new byte[bytes];
+        var view = ByteBuffer.wrap(sampleBlock).asDoubleBuffer();
+        for (int offset = 0; offset < size; offset += view.capacity()) {
+            int n = Math.min(view.capacity(), size - offset);
+            if (reading()) {
+                in.readFully(sampleBlock, 0, n * Double.BYTES);
+                view.get(0, data, offset, n);
+            } else {
+                view.put(0, data, offset, n);
+                out.write(sampleBlock, 0, n * Double.BYTES);
+            }
         }
         return data;
     }

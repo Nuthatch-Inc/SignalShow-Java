@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 # The two memory stress tests have separate fixture and heap requirements.
 CHECKS = ("Project", "Image", "Wave", "Impulse", "Peak", "Cursor", "Overview", "Noise", "Handle",
-          "Rotation", "Fourier", "Translate", "Circular", "Components", "Calculus", "Convolution", "Pointwise", "Sampling")
+          "Rotation", "Fourier", "Translate", "Circular", "Components", "Calculus", "Convolution", "Pointwise", "Sampling", "Export")
 
 
 def check_idle():

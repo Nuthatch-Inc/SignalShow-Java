@@ -46,6 +46,8 @@ class TextImportTest {
             assertArrayEquals(new double[]{1.5, -.002, 2.75, 4}, TextImport.read1D(file("1,5 -2,0e-3 2.75 +4")));
             assertArrayEquals(new double[]{1234, 1250, -.125, 1234.5},
                     TextImport.read1D(file("1.234 +1,25e+3 -0.125 1.234,5")));
+            assertArrayEquals(new double[]{1.0e7, -1.2e3, 1.234e3, -1.2e-3, 1234567, -123450, 0.125, 12.3456},
+                    TextImport.read1D(file("1.0E7 -1.2e+3 +1.234e3 -1.2E-3 1.234.567 -1.234,5e+2 0.125 12.3456")));
             var invalid = file("+-1,25");
             assertThrows(IOException.class, () -> TextImport.read1D(invalid));
         } finally {

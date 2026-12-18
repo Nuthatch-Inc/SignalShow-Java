@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified full-band sampling, filter edges, committed width and source resizing. Next verify regional exports, project streams and declining a paired export.",
+    "state": "Verified portable component exports, cancelled image pairs and faster project transfers. Next verify 2D frequency locations, flat spectra and narrow layouts.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 05:59 Pacific, 67% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 06:04 Pacific, 66% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3441,11 +3441,12 @@
       "scope": "Native ordinary 256×256 sources and operation results; format-specific exact/lossy verification. Other options and Windows remain open. TIFF/BMP release file handles after export; repeated rename/read/delete checks and all612 CI tests pass on Mac and Windows.",
       "evidence": [
         "exports-2026-10-13",
-        "github-publication-2026-10-13"
+        "github-publication-2026-10-13",
+        "file-fidelity-2026-12-18"
       ],
       "summary": "Native ring-mask TIFF/PNG/BMP pixels match exactly; JPEG decodes with expected lossy edges. Complex CSV/text samples pass; duplicate suffix and negative shared-scale defects fixed and verified in the rebuilt app.",
       "environment": "macOS arm64/JDK25; 491-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "files-dialogs",
@@ -3462,7 +3463,8 @@
       "scope": "Temporary 256×256 constant images on macOS; missing-folder save failure. Windows, interrupted writes and atomic replacement remain outside this evidence.",
       "evidence": [
         "dialogs-2026-10-13",
-        "memory-recovery-2026-12-18"
+        "memory-recovery-2026-12-18",
+        "file-fidelity-2026-12-18"
       ],
       "summary": "Native cancellation preserves current/source data; explicit overwrite verified. Complex save failure now retains its dialog and recovers without disabling menus. CSV retry also passes.",
       "environment": "macOS arm64/JDK 25; 497-test package",
@@ -5687,7 +5689,8 @@
       "summary": "BUG-082 fixed. All selected parts write with the intended names. Screen shots support four decodable formats. Identical constant channels retain a common gray level.",
       "evidence": [
         "files-recovery-2026-12-17",
-        "memory-recovery-2026-12-18"
+        "memory-recovery-2026-12-18",
+        "file-fidelity-2026-12-18"
       ],
       "environment": "macOS arm64, Java 25, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -5786,10 +5789,11 @@
       "scope": "Controls, worker, modal event loop, output staging and generated files. Packaged native presentation remains open.",
       "summary": "The old flow could add a second channel suffix and change CSV to PNG. The 1024 × 1024 batch now lets Swing handle events for both formats.",
       "evidence": [
-        "export-responsive-2026-12-17"
+        "export-responsive-2026-12-17",
+        "file-fidelity-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-scaled-arithmetic",
@@ -5958,7 +5962,8 @@
         "poisson-noise-2026-12-18",
         "binomial-and-compact-2026-12-18",
         "image-guides-2026-12-18",
-        "noise-controls-2026-12-18"
+        "noise-controls-2026-12-18",
+        "file-fidelity-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -5980,7 +5985,8 @@
       "evidence": [
         "editable-projects-2026-12-18",
         "memory-recovery-2026-12-18",
-        "parameter-precision-2026-12-18"
+        "parameter-precision-2026-12-18",
+        "file-fidelity-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6224,7 +6230,8 @@
       "summary": "Blank and nonfinite inputs, localized numbers, edited width, factor, plot selection and project restoration passed.",
       "evidence": [
         "sample-import-2026-12-18",
-        "memory-recovery-2026-12-18"
+        "memory-recovery-2026-12-18",
+        "file-fidelity-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -6244,7 +6251,8 @@
       "scope": "Headless Swing from file selection through project reopening. Native dialogs, keyboard focus and Windows remain open.",
       "summary": "Exact pixel counts, size limits, channels, orientation, retained settings and project samples passed.",
       "evidence": [
-        "sample-import-2026-12-18"
+        "sample-import-2026-12-18",
+        "file-fidelity-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -6831,6 +6839,44 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "sampling-boundaries-2026-12-18"
+      ]
+    },
+    {
+      "id": "files-portable-txt-parts",
+      "area": "files",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Reopen separate TXT channels under different number conventions",
+      "steps": [
+        "Export both channels of a curve and a grid with 1.234 and 1.0E7 in the data.",
+        "Read both files under US, German, Italian, French and Spanish number formats."
+      ],
+      "expected": "The numbers retain their signs and magnitudes. German grouping and comma decimals remain readable.",
+      "scope": "16 samples, 4 by 4 image, paired channel dialogs, signed zero and exponents.",
+      "summary": "Both dimensions passed through the export menu. Existing files with an ambiguous bare grouped integer still follow local conventions.",
+      "environment": "M4 Pro, JDK 25, disposable local files and Swing windows. Five number formats.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "file-fidelity-2026-12-18"
+      ]
+    },
+    {
+      "id": "files-cancel-image-pair",
+      "area": "files",
+      "priority": "P1",
+      "status": "checked",
+      "title": "Decline replacing the first file in a paired PNG export",
+      "steps": [
+        "Choose a filename with an existing real part.",
+        "Cancel replacement and inspect both destinations. Save both images under a new name."
+      ],
+      "expected": "The original remains intact and no second file appears. Both new images share a single brightness scale.",
+      "scope": "Native menu, existing local file and planning costs for a 4096 by 4096 image.",
+      "summary": "No samples were read on cancellation. Shared scaling mapped −1 and zero to 85 and 170 in the two new files.",
+      "environment": "M4 Pro, JDK 25, disposable local files and Swing windows. Five number formats.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "file-fidelity-2026-12-18"
       ]
     }
   ],
@@ -9601,6 +9647,19 @@
         "scripts/SamplingDesktopCheck.java",
         "src/test/java/signals/core/SamplingDemoWorkflowTest.java",
         "src/test/java/signals/core/FrequencyDemoWorkflowTest.java"
+      ]
+    },
+    "file-fidelity-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, disposable local files and Swing windows. Five number formats.",
+      "summary": "The packaged export menu wrote complex channels that the Data readers recovered in five locales. Verified canceling a paired image export, a shared brightness scale and byte-identical project transfers.",
+      "limits": "Old unmarked decimals can still be ambiguous. Project timings depend on local storage and caching.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-file-fidelity.md",
+        "scripts/ExportDesktopCheck.java",
+        "src/test/java/signals/gui/ExportOptionsTest.java",
+        "src/test/java/signals/io/TextImportTest.java",
+        "src/test/java/signals/core/ProjectSampleStreamTest.java"
       ]
     }
   },

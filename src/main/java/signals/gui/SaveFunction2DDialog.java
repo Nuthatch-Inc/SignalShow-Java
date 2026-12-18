@@ -27,17 +27,20 @@ public class SaveFunction2DDialog extends SaveFunctionDialog {
 		ImageType format = options.type();
 
 		// BUG-005. The paired channel images must use a common brightness range.
-		double[] range = null;
+		ImageWriter.PairedImages pair = null;
 		if (format != ImageType.TEXT && format != ImageType.CSV
 				&& selected.contains(Part.REAL_PART) && selected.contains(Part.IMAGINARY_PART)) {
-			range = ImageWriter.calculateSharedMinMax(image, new Part[] { Part.REAL_PART, Part.IMAGINARY_PART });
+			pair = new ImageWriter.PairedImages(image);
 		}
 
 		var outputs = new ArrayList<OutputFile>();
 		for (Part part : selected) {
-			boolean shared = range != null && (part == Part.REAL_PART || part == Part.IMAGINARY_PART);
-			outputs.add(ImageWriter.channelOutput(options.destination(part), image, part, format,
-					shared ? range[0] : null, shared ? range[1] : null));
+			var target = options.destination(part);
+			if (pair != null && (part == Part.REAL_PART || part == Part.IMAGINARY_PART)) {
+				outputs.add(pair.output(target, part, format));
+			} else {
+				outputs.add(ImageWriter.channelOutput(target, image, part, format, null, null));
+			}
 		}
 		return outputs;
 	}
