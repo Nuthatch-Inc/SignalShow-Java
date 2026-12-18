@@ -32,29 +32,20 @@ public class ArrayMath {
 	 * Invert
 	 */
 	public static double[][] invert(double[] real, double[] imaginary) {
-
-		int dimension = real.length;
-
-		double[] outR = new double[dimension];
-		double[] outI = new double[dimension];
-
-		// question add overflow checks
-		for (int i = 0; i < dimension; i++) {
-
-			double denom = magnitude(real[i], imaginary[i]);
-
-			denom = (denom > 1E70) ? 0 : (denom * denom);
-
-			if (denom != 0) {
-
-				outR[i] = real[i] / denom;
-				outI[i] = -imaginary[i] / denom;
+		double[] outR = new double[real.length];
+		double[] outI = new double[real.length];
+		for (int i = 0; i < real.length; i++) {
+			double x = real[i], y = imaginary[i];
+			if (x == 0 && y == 0) continue; // SignalShow keeps zero samples masked.
+			double squared = x * x + y * y;
+			if (squared >= Double.MIN_NORMAL && Double.isFinite(squared)) {
+				outR[i] = x / squared;
+				outI[i] = -y / squared;
+			} else {
+				scaledQuotient(1, 0, x, y, outR, outI, i);
 			}
 		}
-
-		double[][] output = { outR, outI };
-		return output;
-
+		return new double[][] {outR, outI};
 	}
 
 	public static double min(double[] array) {
@@ -204,78 +195,86 @@ public class ArrayMath {
 	}
 
 	public static double[][] divide(double[] real1, double[] imag1, double[] real2, double[] imag2) {
-
-		int dimension = real1.length;
-
-		double[] realOut = new double[dimension];
-		double[] imagOut = new double[dimension];
-
-		for (int i = 0; i < dimension; i++) {
-
-			double denom = real2[i] * real2[i] + imag2[i] * imag2[i];
-
-			if (denom != 0) {
-
-				realOut[i] = (real1[i] * real2[i] + imag1[i] * imag2[i]) / denom;
-				imagOut[i] = (imag1[i] * real2[i] - real1[i] * imag2[i]) / denom;
-
-			} else if ((i >= 1) && (i < dimension - 1)) { // i% - 1 >= 0 AND i% + 1 <= N% - 1
-
-				// ~ dreal1 = array1r(i% + 1) - array1r(i% - 1)
-				double dreal1 = real1[i + 1] - real1[i - 1];
-				// ~ dimag1 = array1i(i% + 1) - array1i(i% - 1)
-				double dimag1 = imag1[i + 1] - imag1[i - 1];
-				// ~ dreal2 = array2r(i% + 1) - array2r(i% - 1)
-				double dreal2 = real2[i + 1] - real2[i - 1];
-				// ~ dimag2 = array2i(i% + 1) - array2i(i% - 1)
-				double dimag2 = imag2[i + 1] - imag2[i - 1];
-				// ~ numer1# = dreal1 * dreal2 + dimag1 * dimag2
-				double numer1 = dreal1 * dreal2 + dimag1 * dimag2;
-				// ~ numer2# = dimag1 * dreal2 - dreal1 * dimag2
-				double numer2 = dimag1 * dreal2 - dreal1 * dimag2;
-				// ~ denom# = dreal2 * dreal2 + dimag2 * dimag2
-				denom = dreal2 * dreal2 + dimag2 * dimag2;
-				// ~ IF denom# <> 0 THEN
-				if (denom != 0) {
-					// ~ Real = xsng!(numer1# / denom#)
-					realOut[i] = numer1 / denom;
-					// ~ Imag = xsng!(numer2# / denom#)
-					imagOut[i] = numer2 / denom;
-				}
-
+		double[] real = new double[real1.length];
+		double[] imag = new double[real1.length];
+		for (int i = 0; i < real1.length; i++) {
+			double a = real1[i], b = imag1[i], c = real2[i], d = imag2[i];
+			if (c == 0 && d == 0) {
+				// Preserve the centered difference estimate at an interior zero.
+				if (i == 0 || i == real1.length - 1) continue;
+				a = real1[i + 1] - real1[i - 1];
+				b = imag1[i + 1] - imag1[i - 1];
+				c = real2[i + 1] - real2[i - 1];
+				d = imag2[i + 1] - imag2[i - 1];
+				if (c == 0 && d == 0) continue;
 			}
+			double squared = c * c + d * d;
+			double r = a * c + b * d;
+			double j = b * c - a * d;
+			if (squared >= Double.MIN_NORMAL && Double.isFinite(squared)
+					&& Double.isFinite(r) && Double.isFinite(j)
+					&& (squared >= 1 || (Math.abs(r) >= Double.MIN_NORMAL && Math.abs(j) >= Double.MIN_NORMAL))) {
+				real[i] = r / squared;
+				imag[i] = j / squared;
+			} else {
+				scaledQuotient(a, b, c, d, real, imag, i);
+			}
+		}
+		return new double[][] {real, imag};
+	}
 
-		} // end loop
+	/** Use powers of two to scale products that could overflow or underflow. */
+	private static void scaledQuotient(double a, double b, double c, double d,
+			double[] real, double[] imag, int i) {
+		if (d == 0) {
+			real[i] = a / c;
+			imag[i] = b / c;
+			return;
+		}
+		if (c == 0) {
+			real[i] = b / d;
+			imag[i] = -a / d;
+			return;
+		}
+		int exponent = Math.getExponent(Math.max(Math.abs(c), Math.abs(d)));
+		double x = Math.scalb(c, -exponent), y = Math.scalb(d, -exponent);
+		double squared = x * x + y * y;
+		real[i] = scaledComponent(a, c, b, d, squared, 2 * exponent);
+		imag[i] = scaledComponent(b, c, -a, d, squared, 2 * exponent);
+	}
 
-		double[][] output = { realOut, imagOut };
-		return output;
-
-	} // divide
-
-	/*
-	 * Magnitude
+	/**
+	 * Divide a sum of two products by a scaled squared modulus. Each component
+	 * needs its own exponent when the real and imaginary magnitudes differ greatly.
 	 */
-	public static double magnitude(double inreal, double inimag) {
+	private static double scaledComponent(double a, double b, double c, double d,
+			double squared, int squaredExponent) {
+		if (a == 0 && c == 0) return 0;
+		int ea = Math.getExponent(a), ec = Math.getExponent(c);
+		int exponent = Math.max(a == 0 ? Integer.MIN_VALUE : ea + Math.getExponent(b),
+				c == 0 ? Integer.MIN_VALUE : ec + Math.getExponent(d));
+		double first = a == 0 ? 0 : Math.scalb(a, -ea) * Math.scalb(b, ea - exponent);
+		double second = c == 0 ? 0 : Math.scalb(c, -ec) * Math.scalb(d, ec - exponent);
+		return Math.scalb((first + second) / squared, exponent - squaredExponent);
+	}
 
-		double magnitude = inreal * inreal + inimag * inimag;
-		// question: precision
-		return ((magnitude > 3E76) ? 1.7E38 : Math.sqrt(magnitude));
+	public static double magnitude(double real, double imaginary) {
+		double squared = real * real + imaginary * imaginary;
+		if (squared >= Double.MIN_NORMAL && Double.isFinite(squared)) return Math.sqrt(squared);
+		return Math.hypot(real, imaginary);
+	}
 
+	// Display phase and Complement Filter have historically ignored
+	// components below this absolute threshold. Complex powers use their
+	// separate principal argument and keep small nonzero components.
+	static double phaseComponent(double value) {
+		return Math.abs(value) >= 1E-10 ? value : 0;
 	}
 
 	public static double phase(double real, double imag) {
-
-		double threshold = 1E-10;
-
-		double dreal = 0;
-		double dimag = 0;
+		double dreal = phaseComponent(real);
+		double dimag = phaseComponent(imag);
 		double dphase = 0;
-
-		if (Math.abs(real) >= threshold)
-			dreal = real;
-
-		if (Math.abs(imag) >= threshold)
-			dimag = imag;
 
 		if (dreal != 0)
 			dphase = Math.atan(dimag / dreal);
@@ -301,49 +300,9 @@ public class ArrayMath {
 		return dphase;
 	}
 
-	public static double[] phase(double real[], double[] imag) {
-
-		int dimension = real.length;
-		double threshold = 1E-10;
-		double phase[] = new double[dimension];
-
-		for (int i = 0; i < dimension; ++i) {
-
-			double dreal = 0;
-			double dimag = 0;
-			double dphase = 0;
-
-			if (Math.abs(real[i]) >= threshold)
-				dreal = real[i];
-
-			if (Math.abs(imag[i]) >= threshold)
-				dimag = imag[i];
-
-			if (dreal != 0)
-				dphase = Math.atan(dimag / dreal);
-
-			if ((dreal < 0) && (dimag == 0))
-				dphase = -Math.PI;
-
-			if ((dreal < 0) && (dimag < 0))
-				dphase = dphase - Math.PI;
-
-			if ((dreal < 0) && (dimag > 0))
-				dphase = dphase + Math.PI;
-
-			if ((dreal == 0) && (dimag > 0))
-				dphase = Math.PI / 2.0;
-
-			if ((dreal >= 0) && (dimag == 0))
-				dphase = 0;
-
-			if ((dreal == 0) && (dimag < 0))
-				dphase = -Math.PI / 2.0;
-
-			phase[i] = dphase;
-
-		}
-
+	public static double[] phase(double[] real, double[] imag) {
+		double[] phase = new double[real.length];
+		for (int i = 0; i < phase.length; i++) phase[i] = phase(real[i], imag[i]);
 		return phase;
 	}
 
@@ -353,8 +312,7 @@ public class ArrayMath {
 		double magnitude[] = new double[dimension];
 
 		for (int i = 0; i < dimension; i++) {
-			double magSq = imaginary[i] * imaginary[i] + real[i] * real[i];
-			magnitude[i] = (magSq > 3E76) ? 1.7E38 : Math.sqrt(magSq);
+			magnitude[i] = magnitude(real[i], imaginary[i]);
 		}
 
 		return magnitude;
@@ -374,107 +332,161 @@ public class ArrayMath {
 
 	}
 
+	// Reflect i about the physical origin modulo n. For an odd centered
+	// axis, twice the origin is n-1. Otherwise it is zero modulo n.
+	private static int reflectedIndex(int i, int n, boolean centered) {
+		if (centered && (n & 1) != 0) return n - 1 - i;
+		return i == 0 ? 0 : n - i;
+	}
+
 	public static double[] reverse(double[] array) {
-
-		int dimension = array.length;
-		double[] reversed = new double[dimension];
-
-		reversed[0] = array[0];
-
-		for (int i = 1; i < dimension; i++) {
-
-			reversed[i] = array[dimension - i];
-		}
-
-		return reversed;
-
+		return reverse(array, false);
 	}
 
-	public static double[] reverse2D(double[] input, int x_dimension, int y_dimension, boolean x) {
-
-		// Reverse in increasing physical y, then restore top-to-bottom image storage.
-		// Reversing stored row indices directly moves y=0 by two samples.
-		double[][] expanded = ArrayUtilities.y_swap_expand(input, x_dimension, y_dimension);
-		double[][] output = new double[y_dimension][x_dimension];
-
-		if (x) {
-
-			for (int j = 0; j < y_dimension; ++j) { // for each row
-
-				output[j][0] = expanded[j][0];
-
-				for (int i = 1; i < x_dimension; ++i) { // reversal in x-direction
-
-					output[j][i] = expanded[j][x_dimension - i];
-				}
-			}
-
-		} else {
-
-			for (int i = 0; i < x_dimension; ++i) {
-
-				output[0][i] = expanded[0][i];
-			}
-
-			for (int j = 1; j < y_dimension; ++j) {// for each column
-
-				for (int i = 0; i < x_dimension; ++i) { // reversal in y-direction
-
-					output[j][i] = expanded[y_dimension - j][i];
-				}
-			}
-
+	public static double[] reverse(double[] array, boolean centered) {
+		double[] result = new double[array.length];
+		for (int i = 0; i < array.length; i++) {
+			result[i] = array[reflectedIndex(i, array.length, centered)];
 		}
-
-		return ArrayUtilities.y_swap_flatten(output);
+		return result;
 	}
 
-	/*
-	 * CmplxPower
+	public static double[] reverse2D(double[] input, int width, int height, boolean horizontal) {
+		return reverse2D(input, width, height, horizontal, false);
+	}
+
+	public static double[] reverse2D(double[] input, int width, int height, boolean horizontal, boolean centered) {
+		double[] result = new double[input.length];
+		for (int row = 0; row < height; row++) {
+			int offset = row * width;
+			if (horizontal) {
+				for (int x = 0; x < width; x++) {
+					result[offset + x] = input[offset + reflectedIndex(x, width, centered)];
+				}
+			} else {
+				// Physical y increases from the bottom, while storage starts at the top.
+				int source = height - 1 - reflectedIndex(height - 1 - row, height, centered);
+				System.arraycopy(input, source * width, result, offset, width);
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * Principal root with argument in (-pi, pi]. Use the larger root component
+	 * first, then 2uv = y, so tiny offsets from the real axis survive rounding.
 	 */
-	public static double[][] complexPower(double[] real, double[] imag, double realpower, double imagpower) {
-
-		int dimension = real.length;
-
-		if ((realpower == 1) && (imagpower == 0)) {
-
-			double[][] output = { real, imag };
-			return output;
-
-		}
-
-		if ((realpower == -1) && (imagpower == 0)) {
-
-			return (invert(real, imag));
-		}
-
-		double[][] log = logarithm(real, imag);
-
-		double[] pwrR = new double[dimension];
-		double[] pwrI = new double[dimension];
-
-		for (int i = 0; i < dimension; i++) {
-
-			// logarithm() is log-magnitude for cepstrum; a complex power also needs phase.
-			double angle = phase(real[i], imag[i]);
-			pwrR[i] = realpower * log[0][i] - imagpower * angle;
-			pwrI[i] = imagpower * log[0][i] + realpower * angle;
-
-		}
-
-		double[][] exp = exponent(pwrR, pwrI);
-
-		for (int i = 0; i < dimension; i++) {
-
-			if (real[i] == 0 && imag[i] == 0) {
-
-				exp[0][i] = 0;
-				exp[1][i] = 0;
+	public static double[][] principalSquareRoot(double[] real, double[] imaginary) {
+		double[] u = new double[real.length];
+		double[] v = new double[real.length];
+		for (int i = 0; i < real.length; i++) {
+			double x = real[i], y = imaginary[i];
+			if (y == 0) {
+				// Both signs of zero on the negative real axis select +i sqrt(|x|).
+				if (x < 0) v[i] = Math.sqrt(-x);
+				else if (x != 0) u[i] = Math.sqrt(x);
+			} else if (Double.isInfinite(y)) {
+				u[i] = Double.POSITIVE_INFINITY;
+				v[i] = y;
+			} else if (Double.isInfinite(x) && Double.isFinite(y)) {
+				if (x > 0) u[i] = x;
+				else v[i] = Math.copySign(Double.POSITIVE_INFINITY, y);
+			} else if (x == 0) {
+				double abs = Math.abs(y);
+				u[i] = abs < 2 * Double.MIN_NORMAL ? Math.sqrt(abs) / Math.sqrt(2) : Math.sqrt(abs / 2);
+				v[i] = Math.copySign(u[i], y);
+			} else {
+				// Normalize before forming |z| + |x| to avoid overflow and underflow.
+				double scale = Math.max(Math.abs(x), Math.abs(y));
+				double ratio = Math.min(Math.abs(x), Math.abs(y)) / scale;
+				double radius = Math.sqrt(1 + ratio * ratio);
+				double major = Math.sqrt(scale) * Math.sqrt((radius + Math.abs(x) / scale) / 2);
+				double minor = Math.abs(y) / (2 * major);
+				u[i] = x > 0 ? major : minor;
+				v[i] = Math.copySign(x > 0 ? minor : major, y);
 			}
 		}
+		return new double[][] {u, v};
+	}
 
-		return exp;
+	/** Principal z^(a+ib). Retain SignalShow's zero-mask and reciprocal conventions. */
+	public static double[][] complexPower(double[] real, double[] imag, double a, double b) {
+		if (b == 0) {
+			if (a == .5) return principalSquareRoot(real, imag);
+			if (a == 1) return new double[][] {real, imag};
+			if (a == -1) return invert(real, imag);
+		}
 
+		double[] outReal = new double[real.length];
+		double[] outImag = new double[real.length];
+		for (int i = 0; i < real.length; i++) {
+			double x = real[i], y = imag[i];
+			if (x == 0 && y == 0) continue;
+
+			if (b == 0 && a == 2) {
+				// Cartesian squaring keeps exact axes, including (-i)^2 = -1.
+				outReal[i] = Math.abs(x) == Math.abs(y) ? 0 : (x - y) * (x + y);
+				outImag[i] = Math.abs(x) < Math.abs(y) ? (2 * x) * y : x * (2 * y);
+				continue;
+			}
+			if (b == 0 && (x == 0 || y == 0 || Math.abs(x) == Math.abs(y))
+					&& exactRayPower(x, y, a, outReal, outImag, i)) continue;
+
+			// Display phase suppresses tiny components. A power must keep their sign
+			// on either side of the branch cut and use +pi on the cut itself.
+			double angle = x < 0 && y == 0 ? Math.PI : Math.atan2(y, x);
+			double squared = x * x + y * y;
+			double logRadius;
+			if (squared >= Double.MIN_NORMAL && Double.isFinite(squared)) {
+				logRadius = .5 * Math.log(squared);
+			} else {
+				double scale = Math.max(Math.abs(x), Math.abs(y));
+				double ratio = Math.min(Math.abs(x), Math.abs(y)) / scale;
+				logRadius = Math.log(scale) + .5 * Math.log1p(ratio * ratio);
+			}
+			double magnitude = Math.exp(a * logRadius - b * angle);
+			double phase = a * angle + b * logRadius;
+			outReal[i] = magnitude * Math.cos(phase);
+			outImag[i] = magnitude * Math.sin(phase);
+		}
+		return new double[][] {outReal, outImag};
+	}
+
+	/**
+	 * Keep exact axes and diagonals for real powers of samples on those rays.
+	 * A tiny residual could reverse a subsequent root on the negative real axis.
+	 */
+	private static boolean exactRayPower(double x, double y, double power,
+			double[] outReal, double[] outImag, int i) {
+		// Measure the result in eighth turns (pi/4), reducing the exponent first.
+		double turns;
+		if (y == 0) turns = x < 0 ? 4 * (power % 2) : 0;
+		else if (x == 0) turns = Math.copySign(2, y) * (power % 4);
+		else turns = Math.copySign(x < 0 ? 3 : 1, y) * (power % 8);
+		if (turns != Math.rint(turns)) return false;
+
+		double magnitude;
+		if (x == 0 || y == 0) {
+			magnitude = Math.pow(Math.abs(y == 0 ? x : y), power);
+		} else {
+			double squared = (2 * x) * x;
+			magnitude = Double.isFinite(squared) && squared >= Double.MIN_NORMAL
+					? Math.pow(squared, power / 2) : Math.exp(power * (Math.log(Math.abs(x)) + .5 * Math.log(2)));
+		}
+
+		int octant = ((int) turns) & 7;
+		switch (octant) {
+			case 0 -> outReal[i] = magnitude;
+			case 2 -> outImag[i] = magnitude;
+			case 4 -> outReal[i] = -magnitude;
+			case 6 -> outImag[i] = -magnitude;
+			default -> {
+				double component = magnitude / Math.sqrt(2);
+				outReal[i] = octant == 3 || octant == 5 ? -component : component;
+				outImag[i] = octant > 4 ? -component : component;
+			}
+		}
+		return true;
 	}
 
 	/**

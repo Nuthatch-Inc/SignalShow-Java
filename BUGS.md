@@ -912,3 +912,27 @@ Windows remains unverified for this continuation.
 - Title: Rebuilding arithmetic on sampled images overwrote the source samples
 - Status: fixed locally; code-only regression checks, 2026-11-05
 - Arithmetic now reuses only intermediate arrays it owns; calculation preserves both inputs even when the original image shares a term between channels. Six addition, subtraction and multiplication cases reproduced the damage. See docs/audit/evidence/2026-11-05-code-math.md.
+
+## December 17–18 release audit
+
+Fixed in the local source build. The links give inputs, checks and remaining limits.
+
+| ID | Observed problem and fix | Evidence |
+| --- | --- | --- |
+| BUG-081 | Incomplete complex files could enter the library or fail without recovery. Validate the two channels and keep the editor usable after a read error. | [File workflows](docs/audit/evidence/2026-12-17-file-workflows.md) |
+| BUG-082 | Exports could replace the wrong file, show inconsistent channel ranges or stop responding. Check final names, stage writes and move encoding off Swing. | [File workflows](docs/audit/evidence/2026-12-17-file-workflows.md), [Browse and responsiveness](docs/audit/evidence/2026-12-17-export-responsiveness.md) |
+| BUG-083 | Every library selection forced garbage collection. Retain cache release and let the JVM schedule collection. | [Selection timing](docs/audit/evidence/2026-12-18-projects.md) |
+| BUG-084 | Square Root and Power ½ disagreed on complex signals. Use the principal root for both and keep Componentwise Square Root available. | [Root checks](docs/audit/evidence/2026-12-17-principal-root.md) |
+| BUG-085 | The two-sample axis could append tick labels until the heap filled. Require a positive step and forward progress. | [Small plots](docs/audit/evidence/2026-12-17-import-editors.md) |
+| BUG-086 | Changing the origin could shrink an import to 2 × 2. Include its own dimensions in the pickers and label odd axes fully. | [Import editors](docs/audit/evidence/2026-12-17-import-editors.md) |
+| BUG-087 | Renaming a signal left old labels in linked results and exports. Update the displayed name through the save path. | [Names](docs/audit/evidence/2026-12-17-import-editors.md) |
+| BUG-088 | Non-power-of-two transforms could crash. Use Bluestein for each affected axis and reuse its plan. | [FFT checks](docs/audit/evidence/2026-12-17-arbitrary-fft.md) |
+| BUG-089 | A centered 2 × 8 impulse produced the wrong sign. Use explicit index shifts for the chosen origin. | [FFT checks](docs/audit/evidence/2026-12-17-arbitrary-fft.md) |
+| BUG-090 | Reverse displaced zero on centered odd axes. Reflect each coordinate about the chosen origin. | [Odd grids](docs/audit/evidence/2026-12-17-odd-grid-coordinates.md) |
+| BUG-091 | Centered polar angles and radii used the wrong row on odd heights. Use the actual zero row. | [Odd grids](docs/audit/evidence/2026-12-17-odd-grid-coordinates.md) |
+| BUG-092 | A small polar grid could exceed its radius buffer. Use the required extent for small and rectangular grids. | [Odd grids](docs/audit/evidence/2026-12-17-odd-grid-coordinates.md) |
+| BUG-093 | A magnitude ceiling and intermediate overflow distorted reciprocals, quotients and powers. Scale the arithmetic and preserve exact axis cases. | [Numerical checks](docs/audit/evidence/2026-12-17-scaled-arithmetic.md) |
+| BUG-094 | The Complement Filter stepper showed fractional orders that the model truncated. Edit whole orders. | [Order control](docs/audit/evidence/2026-12-17-complement-filter.md) |
+| BUG-095 | High filter orders repeated work per pixel and could overflow the counter. Evaluate the geometric sum directly. | [Filter timing](docs/audit/evidence/2026-12-17-complement-filter.md) |
+| BUG-096 | Repeated inputs could cause exponential revisits. A cleared reference could return null. Share the current evaluation and retain each valid read. | [Linked results](docs/audit/evidence/2026-12-18-linked-caches.md) |
+| BUG-100 | A selected demo offered inapplicable export commands. File actions now follow the selected item. The new Open shortcut also stays distinct from New 1D Mathematical System. | [Packaged menu checks](docs/audit/evidence/2026-12-18-projects.md) |

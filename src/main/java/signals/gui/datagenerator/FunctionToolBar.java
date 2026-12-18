@@ -1,10 +1,14 @@
 package signals.gui.datagenerator;
 
 import java.awt.event.ActionEvent;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 import javax.swing.AbstractAction;
+import javax.swing.JComboBox;
 import javax.swing.JToggleButton;
 
+import signals.core.Core;
 import signals.core.Function;
 import signals.io.ResourceLoader;
 
@@ -70,6 +74,20 @@ public abstract class FunctionToolBar extends DataGeneratorToolBar implements GU
 		return true; 
 	}
 	
+	/** Keep imported or calculated sizes visible without changing the creation presets. */
+	protected static JComboBox<Integer> dimensionSelector(int selected, int... dimensions) {
+		var choices = new ArrayList<>(Arrays.asList(Core.getFunctionCreationOptions().getAvailableDimensions()));
+		if (!choices.contains(selected)) choices.add(selected);
+		for (int value : dimensions) if (!choices.contains(value)) choices.add(value);
+		JComboBox<Integer> selector = new JComboBox<>(choices.toArray(Integer[]::new));
+		selector.setSelectedItem(selected);
+		return selector;
+	}
+
+	protected void refreshLibrary() {
+		Core.getFunctionList().refresh();
+	}
+
 	public void setNewState( boolean tf ) {
 		
 		newStateA = newStateB = tf; 

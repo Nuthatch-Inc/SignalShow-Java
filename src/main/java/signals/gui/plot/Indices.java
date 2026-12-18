@@ -3,7 +3,7 @@ package signals.gui.plot;
 import java.lang.ref.SoftReference;
 import java.util.HashMap;
 
-import signals.operation.ArrayUtilities;
+import signals.core.PolarFunctionMath;
 
 /**
  * Creates and stores indices
@@ -77,8 +77,7 @@ public class Indices {
 		SoftReference indices = null; 
 		if( !angleIndices.containsKey(key) || angleIndices.get(key).get() == null  ) {
 			
-			indices = new SoftReference( zeroCentered ? createAngleIndicesZeroCentered(x_dimension, y_dimension) : 
-				createAngleIndicesZeroStart(x_dimension, y_dimension) ); 
+			indices = new SoftReference(createAngles(x_dimension, y_dimension, zeroCentered));
 			angleIndices.put( key, indices );
 			
 		} else indices = angleIndices.get(key); 
@@ -93,7 +92,7 @@ public class Indices {
 		SoftReference indices = null; 
 		if( !sliceRadius.containsKey(key) || sliceRadius.get(key).get() == null  ) {
 			
-			indices = new SoftReference( createSliceRadius( x_dimension, y_dimension, zeroCentered ) ); 
+			indices = new SoftReference(PolarFunctionMath.sliceRadius(x_dimension, y_dimension, zeroCentered));
 			sliceRadius.put( key, indices );
 			
 		} else indices = sliceRadius.get(key); 
@@ -117,123 +116,39 @@ public class Indices {
 		
 	}
 	
-	/**
-	 * 
-	 * @param x_dimension
-	 * @param y_dimension
-	 * @return
-	 */
-	private static double[] createAngleIndicesZeroStart( int x_dimension, int y_dimension ) {
-		double[] angle = new double[x_dimension * y_dimension];
-		for (int row = 0; row < y_dimension; row++) {
-			// Match the bottom-left origin used by radial and Cartesian samples.
-			int y = y_dimension - 1 - row;
-			for (int x = 0; x < x_dimension; x++) {
-				// Retain the existing convention at the undefined polar origin.
-				angle[row * x_dimension + x] = x == 0 && y == 0
-						? 90 : Math.toDegrees(Math.atan2(y, x));
+	private static double[] createAngles(int width, int height, boolean centered) {
+		double[] angles = new double[width * height];
+		if (!centered) {
+			for (int row = 0; row < height; row++) {
+				int y = height - 1 - row;
+				for (int x = 0; x < width; x++) {
+					angles[row * width + x] = Math.toDegrees(Math.atan2(y, x));
+				}
+			}
+			angles[(height - 1) * width] = 90;
+			return angles;
+		}
+
+		// The origin is counted from the bottom. On even axes the negative
+		// half extends one sample farther than the positive half.
+		int originX = width / 2, originRow = height - 1 - height / 2;
+		for (int y = 0; y <= height / 2; y++) {
+			int upper = (originRow - y) * width, lower = (originRow + y) * width;
+			for (int x = 0; x <= width / 2; x++) {
+				int left = originX - x, right = originX + x;
+				// Evaluate one angle per quadrant group. SignalShow assigns
+				// 90° to the undefined origin and 180° to the negative x axis.
+				double angle = x == 0 ? 90 : Math.toDegrees(Math.atan((double) y / x));
+				if (upper >= 0) {
+					if (right < width) angles[upper + right] = angle;
+					if (x > 0) angles[upper + left] = 180 - angle;
+				}
+				if (y > 0) {
+					if (right < width) angles[lower + right] = -angle;
+					if (x > 0) angles[lower + left] = angle - 180;
+				}
 			}
 		}
-		return angle;
+		return angles;
 	}
-
-	/**
-	 * calculates the angle given x and y indices
-	 * @param xIndices
-	 * @param yIndices
-	 * @return
-	 */
-	private static double[] createAngleIndicesZeroCentered( int x_dimension, int y_dimension ) {
-	
-		double[][] angle = new double[x_dimension][y_dimension]; 
-	
-		int center_x = x_dimension / 2; 
-		int center_y = y_dimension / 2 - 1;
-	
-		int max_dimension = Math.max( x_dimension, y_dimension ) / 2;
-		
-		double scale = 180.0 / ( Math.PI );
-		
-		for( int y = 1; y <= max_dimension; y++ ) {
-	
-			for( int x = 1; x <= max_dimension; x++ ) {
-	
-				//first quadrant
-				double theta_I = Math.atan( (double)y / (double)x );
-				if( (center_x+x) < x_dimension && (center_y-y) >= 0)
-				angle[center_x+x][center_y-y] = theta_I * scale;
-	
-				//second quadrant
-				if( (center_x-y) > -1 && (center_y-x) > -1) {
-					double theta_II = theta_I + Math.PI/2.;
-					angle[center_x-y][center_y-x] = theta_II * scale;
-				}
-	
-				//third quadrant
-				if( (center_x+y) < x_dimension && (center_y+x) < y_dimension) {
-					double theta_III = theta_I - Math.PI/2.;
-					angle[center_x+y][center_y+x] = theta_III * scale;
-				}
-	
-				//fourth quadrant
-				if( (center_x-x) >=0 && (center_y+y) < y_dimension ) {
-					double theta_IV = theta_I - Math.PI;
-					angle[center_x-x][center_y+y] = theta_IV * scale;
-				}
-	
-			}
-		}
-	
-		//vertical 
-		for( int y = 0; y < center_y; y++ ) {
-	
-			angle[center_x][center_y-y-1] = 90;
-		}
-		
-		for( int y = 0; y <= center_y; y++ ) {
-		
-			angle[center_x][center_y+y+1] = -90;
-		}
-	
-		//horizontal
-		for( int x = 0; x < center_x; x++ ) {
-			angle[center_x+x][center_y] = 0;
-		}
-		
-		for( int x = 0; x < center_x; x++ ) {
-		
-			angle[center_x-x-1][center_y] = 180;
-		}
-		
-		angle[center_x][center_y] = 90; //??? what to do with this center pixel???
-	
-		return ArrayUtilities.flattenTranspose(angle); 
-
-	}
-	
-	private static double[] createSliceRadius( int x_dimension, int y_dimension, boolean zeroCentered ) {
-		
-		int max_x = ( zeroCentered ? x_dimension/2 : x_dimension );
-		int max_y = ( zeroCentered ? y_dimension/2 : y_dimension );
-	
-		int max_dimension = Math.max( max_x, max_y ); 
-		int dimension = max_dimension * max_dimension / 2 + 2*max_dimension;
-	
-		double[] r = new double[dimension];
-	
-		int idx = 0; 
-	
-		for( int y = 0; y <= max_dimension; ++y ) {
-	
-			for( int x = 0; x <= y; ++x ) {
-	
-				r[idx++] = Math.sqrt( y*y + x*x );
-			}
-		}
-	
-		return r;
-	}
-
 }
-
-

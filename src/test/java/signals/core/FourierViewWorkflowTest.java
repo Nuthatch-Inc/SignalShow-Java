@@ -12,9 +12,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import signals.gui.Borders;
 import signals.gui.datagenerator.EditImageFunctionTermPanel;
+import signals.gui.datagenerator.ReImFunction1DToolBar;
 import signals.gui.datagenerator.ReImFunction2DToolBar;
 import signals.gui.plot.DisplayCursorPanel;
+import signals.gui.plot.Function1DOverviewPanel;
 import signals.gui.plot.Function2DOverviewPanel;
+import signals.gui.plot.PlotGraphic;
 import signals.operation.SquaredMagnitudeOp;
 
 /** Ordinary channel edits must reach both the FFT view and an existing operation chain. */
@@ -30,7 +33,8 @@ class FourierViewWorkflowTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"128,64,true", "64,128,true", "128,64,false", "64,128,false"})
+    @CsvSource({"128,64,true", "64,128,true", "128,64,false", "64,128,false",
+            "95,63,true", "95,64,false", "64,95,true", "63,95,false"})
     void channelEditsAndViewRevisitsKeepFourierCoefficientsAndLinkedIntensityCurrent(
             int width,int height,boolean centered) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
@@ -96,7 +100,46 @@ class FourierViewWorkflowTest extends MathAuditSupport {
         }
     }
 
-    private static void press(Toolbar toolbar,String text) {
+    @ParameterizedTest
+    @CsvSource({"95,true", "95,false", "96,true", "96,false"})
+    void oneDimensionalFftPlotKeepsEveryFrequencyAndPhaseOnRevisit(int n, boolean centered) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            double[] impulse = new double[n], imaginary = new double[n];
+            impulse[index(1, 0, n, 1, centered)] = 1;
+            SignalToolbar toolbar = new SignalToolbar(FunctionFactory.createFunction1D(impulse, imaginary, centered, "delay"));
+            try {
+                for (int visit = 0; visit < 2; visit++) {
+                    press(toolbar, "FFT");
+                    assertInstanceOf(Function1DOverviewPanel.class, toolbar.visible());
+                    DisplayCursorPanel[] plots = field(toolbar.visible(), "plots");
+                    for (int channel = 0; channel < 4; channel++) {
+                        PlotGraphic graphic = field(plots[channel], "graphic");
+                        var data = graphic.getDataSequences().getFirst();
+                        assertEquals(n, data.getYData().length);
+                        for (int k = 0; k < n; k++) {
+                            int frequency = x(k, n, centered);
+                            assertEquals(frequency, data.getXData()[k]);
+                            double phase = -2 * Math.PI * frequency / n;
+                            double value = data.getYData()[k];
+                            switch (channel) {
+                                case 0 -> assertEquals(Math.cos(phase) / Math.sqrt(n), value, 1e-11);
+                                case 1 -> assertEquals(Math.sin(phase) / Math.sqrt(n), value, 1e-11);
+                                case 2 -> assertEquals(1 / Math.sqrt(n), value, 1e-11);
+                                // ±π are the same phase at Nyquist.
+                                case 3 -> assertEquals(0, Math.IEEEremainder(value - phase, 2 * Math.PI), 1e-11);
+                            }
+                        }
+                    }
+                    press(toolbar, "Plot");
+                    DisplayCursorPanel[] plotsAfter = field(toolbar.visible(), "plots");
+                    PlotGraphic real = field(plotsAfter[0], "graphic");
+                    assertArrayEquals(impulse, real.getDataSequences().getFirst().getYData());
+                }
+            } finally { toolbar.close(); }
+        });
+    }
+
+    private static void press(Container toolbar,String text) {
         for(Component c:toolbar.getComponents()) if(c instanceof JToggleButton button && text.equals(button.getText())) {
             button.doClick(0); return;
         }
@@ -122,6 +165,16 @@ class FourierViewWorkflowTest extends MathAuditSupport {
     }
 
     /** Only supplies the JFrame destination and library repaint; all math, events and views are real. */
+    private static class SignalToolbar extends ReImFunction1DToolBar {
+        SignalToolbar(Function source) { super(source); }
+        @Override public void setContent(Component c,String tab) {
+            if(content instanceof Deconstructable previous) previous.deconstruct();
+            content=c; openTab=tab; setShowableState(tab);
+        }
+        Component visible() { return content; }
+        void close() { if(content instanceof Deconstructable previous) previous.deconstruct(); deconstruct(); }
+    }
+
     private static class Toolbar extends ReImFunction2DToolBar {
         int refreshes;
         Toolbar(Function source) { super(source); }

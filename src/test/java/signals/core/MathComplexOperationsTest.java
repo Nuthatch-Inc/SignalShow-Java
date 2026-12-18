@@ -56,7 +56,7 @@ class MathComplexOperationsTest extends MathAuditSupport {
         }
         // Preserve the documented componentwise square root on ordinary nonnegative channels.
         Function positive=new AbsoluteValueOp(new ParameterBlock()).create(input);
-        Function root=new SquareRootOp(new ParameterBlock()).create(positive);
+        Function root=new ComponentwiseSquareRootOp(new ParameterBlock()).create(positive);
         for(int i=0;i<real.length;i++) {
             assertEquals(Math.sqrt(Math.abs(real[i])),root.getReal()[i],1e-9);
             assertEquals(Math.sqrt(Math.abs(imag[i])),root.getImaginary()[i],1e-9);

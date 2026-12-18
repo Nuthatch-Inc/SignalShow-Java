@@ -2,6 +2,22 @@
 
 ## Active scope
 
+December 17–18. Juliet requested a continuing usability, performance and
+mathematics audit, the earlier Chirplet parity recommendations, local check-ins
+on main and a release report. She authorized native Java testing in addition to
+model checks. No publication requested. Baseline `23e18e7`.
+`check_usage: true`. At 00:26 Pacific December 18 the weekly allowance had
+92% remaining. Follow the Continuous Audit usage procedure
+in the sibling checkout.
+
+The [project and release check](docs/audit/evidence/2026-12-18-projects.md)
+records the 1,802-test package and the Swing dialog run. The next checks cover
+odd sampled widths, rectangle handles, quarter turns and seed controls. Keep
+the [14 comparisons](docs/audit/index.html#chirplet-differences) current and
+distinguish tested Swing behavior from real keyboard and platform acceptance.
+
+## Earlier scopes
+
 November 5: Juliet requested a **code-only mathematical audit**, using audited
 Chirplet code for comparison where the contracts match. Use synthetic signals
 and images, analytic expectations, actual production operators and headless tests.

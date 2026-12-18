@@ -3,11 +3,18 @@ package signals.core;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.awt.image.renderable.ParameterBlock;
+import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+
+import javax.swing.Action;
+import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +24,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import signals.action.LoadComplexAction;
 import signals.gui.Colors;
 import signals.io.ComplexIO;
 import signals.operation.RealOp;
@@ -29,6 +37,7 @@ class ComplexDataWorkflowTest {
   private FunctionCreationOptions previousCreation;
   private DisplayOptions previousDisplay;
   private Colors previousColors;
+  private IOOptions previousIO;
 
   @BeforeEach
   void setUp() {
@@ -36,6 +45,8 @@ class ComplexDataWorkflowTest {
     previousCreation = core.functionCreationOptions;
     previousDisplay = core.displayOptions;
     previousColors = core.colors;
+    previousIO = core.ioOptions;
+    core.ioOptions = new IOOptions();
     core.functionCreationOptions = new FunctionCreationOptions();
     core.displayOptions = new DisplayOptions();
     core.colors = new Colors();
@@ -47,6 +58,7 @@ class ComplexDataWorkflowTest {
     core.functionCreationOptions = previousCreation;
     core.displayOptions = previousDisplay;
     core.colors = previousColors;
+    core.ioOptions = previousIO;
   }
 
   @ParameterizedTest
@@ -176,6 +188,136 @@ class ComplexDataWorkflowTest {
     Path retry = directory.resolve("corrected result.txt");
     assertDoesNotThrow(() -> ComplexIO.write(retry.toFile(), source));
     assertSameSamples(source, ComplexIO.read(retry.toFile()));
+  }
+
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+    "3D 2 2\ntrue\nMarker\n1 2 3 4\n5 6 7 8",
+    "1D 0\nfalse\nEmpty\n", "1D -1\nfalse\nNegative\n",
+    "2D 65536 65536\ntrue\nWrapped\n", "2D 2\nfalse\nMissing height\n",
+    "1D 2\nmaybe\nOrigin\n1 2 3 4", "1D 2\nfalse\n",
+    "2D 2 2\ntrue\nShort image\n1 2 3 4\n5 6 7",
+    "1D 2\nfalse\nMalformed\n1 2 x 4", "1D 2\nfalse\nExtra\n1 2 3 4 5"
+  })
+  void invalidComplexDataCanBeCorrectedAndRetried(String contents, @TempDir Path directory) throws IOException {
+    Path file = directory.resolve("damaged.txt");
+    Files.writeString(file, contents);
+    var failure = assertThrows(UncheckedIOException.class, () -> ComplexIO.read(file.toFile()));
+    assertFalse(failure.getMessage().isBlank());
+
+    Files.writeString(file, "1D 2\r\nTRUE\r\nÉcho 1\r\n\t-2.5e-5 3\r\n\r\n0 +4.5E1\r\n");
+    Function restored = ComplexIO.read(file.toFile());
+    assertEquals("Écho 1", restored.getDescriptor());
+    assertTrue(restored.isZeroCentered());
+    assertArrayEquals(new double[] {-2.5e-5, 3}, restored.getReal(), 0);
+    assertArrayEquals(new double[] {0, 45}, restored.getImaginary(), 0);
+  }
+
+  @Test
+  void missingFileRaisesAnActionableFailure(@TempDir Path directory) {
+    Path file = directory.resolve("removed.txt");
+    var failure = assertThrows(UncheckedIOException.class, () -> ComplexIO.read(file.toFile()));
+    assertTrue(failure.getMessage().contains("removed.txt"));
+  }
+
+
+  @ParameterizedTest
+  @CsvSource({"true,true,1", "false,true,1", "true,false,1", "false,false,1",
+              "true,true,3", "false,true,3", "true,false,3", "false,false,3"})
+  void readsSingleChannelSamplesAndOddRectangles(boolean centered, boolean imaginaryOnly, int height,
+                                                   @TempDir Path directory) throws IOException {
+    double[] values = new double[5 * height];
+    Arrays.setAll(values, i -> (i - 2) * .125);
+    double[] zero = new double[values.length];
+    double[] real = imaginaryOnly ? zero : values;
+    double[] imaginary = imaginaryOnly ? values : zero;
+    var text = new StringBuilder(height == 1 ? "1D 5" : "2D 5 3");
+    text.append("\n").append(centered).append("\nSaved samples\n");
+    for (double[] part : new double[][] {real, imaginary}) {
+      for (double sample : part) text.append(sample).append(' ');
+      text.append('\n');
+    }
+    Path file = Files.writeString(directory.resolve("original.txt"), text);
+    Function restored = ComplexIO.read(file.toFile());
+    assertEquals(centered, restored.isZeroCentered());
+    assertArrayEquals(real, restored.getReal(), 0);
+    assertArrayEquals(imaginary, restored.getImaginary(), 0);
+    ComplexIO.write(file.toFile(), restored);
+    assertSameSamples(restored, ComplexIO.read(file.toFile()));
+  }
+
+  @Test
+  void failedReplacementLeavesPreviousSamplesIntact(@TempDir Path directory) throws IOException {
+    Path file = Files.writeString(directory.resolve("sample.txt"), "1D 2\ntrue\noriginal\n1 2 3 4");
+    Function source = ComplexIO.read(file.toFile());
+    source.setEquation("two\nlines");
+    assertThrows(IOException.class, () -> ComplexIO.write(file.toFile(), source));
+    assertEquals("original", ComplexIO.read(file.toFile()).getDescriptor());
+    source.setEquation("retry");
+    ComplexIO.write(file.toFile(), source);
+    assertSameSamples(source, ComplexIO.read(file.toFile()));
+  }
+
+
+  @Test
+  void importActionCancelsReportsFailureAndRetriesOnTheEventThread(@TempDir Path directory) throws Exception {
+    class ImportAction extends LoadComplexAction {
+      File choice;
+      int additions;
+      boolean respondedOnEdt;
+      CompletableFuture<Object> response = new CompletableFuture<>();
+      @Override protected File chooseFile() { return choice; }
+      @Override protected void add(Function function) {
+        additions++;
+        respondedOnEdt = SwingUtilities.isEventDispatchThread();
+        response.complete(function);
+      }
+      @Override protected void showError(String error) {
+        respondedOnEdt = SwingUtilities.isEventDispatchThread();
+        response.complete(error);
+      }
+    }
+    var action = new ImportAction();
+    Object originalLabel = action.getValue(Action.NAME);
+    SwingUtilities.invokeAndWait(() -> {
+      action.actionPerformed(null);
+      assertTrue(action.isEnabled());
+      assertFalse(action.response.isDone());
+    });
+    assertNull(Core.getIOOptions().getCurrentDirectory());
+
+    Path file = Files.writeString(directory.resolve("samples.txt"), "1D 2\ntrue\nIncomplete\n1 2 3");
+    action.choice = file.toFile();
+    SwingUtilities.invokeAndWait(() -> {
+      action.actionPerformed(null);
+      assertFalse(action.isEnabled());
+      action.actionPerformed(null); // A second command during loading cannot enqueue another import.
+    });
+    String error = assertInstanceOf(String.class, action.response.get(5, TimeUnit.SECONDS));
+    assertTrue(error.contains("samples.txt"));
+    assertTrue(error.contains("imaginary sample 2"));
+    assertTrue(action.respondedOnEdt);
+    assertEquals(0, action.additions);
+    assertNull(Core.getIOOptions().getCurrentDirectory());
+
+    Files.writeString(file, "1D 2\ntrue\nFixed\n1 2 3 4");
+    action.response = new CompletableFuture<>();
+    SwingUtilities.invokeAndWait(() -> {
+      assertTrue(action.isEnabled());
+      assertEquals(originalLabel, action.getValue(Action.NAME));
+      action.actionPerformed(null);
+    });
+    Function result = assertInstanceOf(Function1D.class, action.response.get(5, TimeUnit.SECONDS));
+    SwingUtilities.invokeAndWait(() -> {
+      assertTrue(action.respondedOnEdt);
+      assertEquals(1, action.additions);
+      assertTrue(action.isEnabled());
+      assertEquals(originalLabel, action.getValue(Action.NAME));
+      assertEquals(directory.toFile(), Core.getIOOptions().getCurrentDirectory());
+      assertArrayEquals(new double[] {1, 2}, result.getReal());
+      assertArrayEquals(new double[] {3, 4}, result.getImaginary());
+    });
   }
 
   private static void assertSameSamples(Function source, Function reopened) {

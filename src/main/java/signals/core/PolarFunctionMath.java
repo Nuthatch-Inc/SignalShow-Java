@@ -1,99 +1,55 @@
 package signals.core;
 
-import signals.operation.ArrayUtilities;
-
 public class PolarFunctionMath {
 
-	public static double[] reflect( double[] eigth, int x_dimension, int y_dimension, boolean zeroCentered ) {
-	
-		return( zeroCentered ? PolarFunctionMath.refelectZeroCentered( eigth, x_dimension, y_dimension ) : 
-			PolarFunctionMath.reflectZeroStart( eigth, x_dimension, y_dimension ) );
+	// Sort |x| and |y| so rotations and reflections can share one radial
+	// evaluation. Row m contains (m,0) through (m,min(m,shortAxis)).
+	// A rectangle never needs the rest of the enclosing square.
+	private static int rowStart(int m, int shortAxis) {
+		int end = Math.min(m, shortAxis);
+		return Math.toIntExact((end + 1L) * (2L * m - end) / 2);
 	}
 
-	public static double[] refelectZeroCentered( double[] eigth, int x_dimension, int y_dimension ) {
-	
-		int center_x = x_dimension/2; 
-		int center_y = y_dimension/2;
-	
-		int max_dimension = Math.max( center_x, center_y ); 
-		
-		center_y -= 1;
-	
-		double[][] data = new double[x_dimension][y_dimension];
-	
-		int idx = 0; 
-		for( int y = 0; y <= max_dimension; ++y ) {
-	
-			for( int x = 0; x <= y; ++x ) {
-	
-				double value = eigth[idx++];
-	
-				//lower portion of first quadrant
-				if( (center_x+x) < x_dimension && (center_y-y) >= 0 )
-					data[center_x+x][center_y-y] = value;
-	
-				//upper portion of first quadrant
-				if( (center_x+y) < x_dimension && (center_y-x) >= 0 )
-					data[center_x+y][center_y-x] = value; 
-	
-	
-				//upper portion of second quadrant
-				if( (center_x-y) >= 0 && (center_y-x) >= 0 )
-					data[center_x-y][center_y-x] = value; 
-	
-				//lower portion of second quadrant
-				if( (center_x-x) >= 0 && (center_y-y) >= 0 )
-					data[center_x-x][center_y-y] = value;	
-	
-	
-				//lower portion of third quadrant
-				if( (center_x-y) >= 0 && (center_y+x) < y_dimension )
-					data[center_x-y][center_y+x] = value; 
-	
-				//upper portion of third quadrant
-				if( (center_x-x) >= 0 && (center_y+y) < y_dimension )
-					data[center_x-x][center_y+y] = value;			
-	
-	
-				//lower portion of fourth quadrant
-				if( (center_x+y) < x_dimension && (center_y+x) < y_dimension )
-					data[center_x+y][center_y+x] = value; 
-	
-				//upper portion of fourth quadrant
-				if( (center_x+x) < x_dimension && (center_y+y) < y_dimension )
-					data[center_x+x][center_y+y] = value;
-	
+	public static double[] sliceRadius(int width, int height, boolean centered) {
+		int maxX = centered ? width / 2 : width - 1;
+		int maxY = centered ? height / 2 : height - 1;
+		int longAxis = Math.max(maxX, maxY), shortAxis = Math.min(maxX, maxY);
+		double[] radii = new double[rowStart(longAxis + 1, shortAxis)];
+		int k = 0;
+		for (int m = 0; m <= longAxis; m++) {
+			for (int n = 0; n <= Math.min(m, shortAxis); n++) {
+				radii[k++] = Math.sqrt((double) m * m + (double) n * n);
 			}
 		}
-	
-		return ArrayUtilities.flattenTranspose(data); 
+		return radii;
 	}
 
-	public static double[] reflectZeroStart( double[] half, int x_dimension, int y_dimension ) {
-	
-		int dimension = Math.max( x_dimension, y_dimension ); 
-	
-		double[][] data = new double[x_dimension][y_dimension];
-	
-		int idx = 0; 
-	
-		for( int y = 0; y < dimension; ++y ) {
-	
-			for( int x = 0; x <= y; ++x ) {
-	
-				double value = half[idx++];
-	
-				//upper portion of first quadrant
-				if( x < x_dimension && (y_dimension-1-y) >= 0 )
-					data[x][y_dimension-1-y] = value;
-	
-				//upper portion of first quadrant
-				if( y < x_dimension && (y_dimension-1-x) >= 0 )
-					data[y][y_dimension-1-x] = value; 
+	public static double[] reflect(double[] values, int width, int height, boolean centered) {
+		int originX = centered ? width / 2 : 0, originY = centered ? height / 2 : 0;
+		int maxX = centered ? originX : width - 1;
+		int maxY = centered ? originY : height - 1;
+		int longAxis = Math.max(maxX, maxY), shortAxis = Math.min(maxX, maxY);
+		// Accept callers passing a full triangular slice as in older versions.
+		if (values.length > rowStart(longAxis + 1, shortAxis)) shortAxis = longAxis;
+		int[] starts = new int[longAxis + 1];
+		for (int m = 0; m < starts.length; m++) starts[m] = rowStart(m, shortAxis);
+		double[] output = new double[width * height];
+		for (int row = 0; row < height; row++) {
+			int y = Math.abs(height - 1 - row - originY);
+			for (int col = 0; col < width; col++) {
+				int x = Math.abs(col - originX);
+				output[row * width + col] = values[starts[Math.max(x, y)] + Math.min(x, y)];
 			}
 		}
-	
-		return ArrayUtilities.flattenTranspose(data);
+		return output;
+	}
+
+	public static double[] refelectZeroCentered(double[] values, int width, int height) {
+		return reflect(values, width, height, true);
+	}
+
+	public static double[] reflectZeroStart(double[] values, int width, int height) {
+		return reflect(values, width, height, false);
 	}
 
 	/**

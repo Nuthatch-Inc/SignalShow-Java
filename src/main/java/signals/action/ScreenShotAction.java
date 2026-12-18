@@ -1,7 +1,6 @@
 package signals.action;
 
 import java.awt.Component;
-import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.event.ActionEvent;
 import java.awt.image.BufferedImage;
@@ -15,7 +14,7 @@ import signals.io.ResourceLoader;
 @SuppressWarnings("serial")
 public class ScreenShotAction extends AbstractAction {
 	
-	static final String description = "Save Screen Shot"; 
+	static final String description = "Save Screen Shot…";
 	static int numshots; 
 	
 	public ScreenShotAction() {
@@ -25,19 +24,15 @@ public class ScreenShotAction extends AbstractAction {
 
 	public void actionPerformed(ActionEvent arg0) {
 
-		Component c = Core.getGUI().getContent();
-        if( c== null ) return; 
-        Dimension d = c.getSize(); 
-        BufferedImage screenshot = new BufferedImage( d.width, d.height, BufferedImage.TYPE_INT_RGB);
-        Graphics g = screenshot.getGraphics(); 
-        c.paint(g); 
-        
-        numshots++; 
-        
-        SaveImageDialog dialog = new SaveImageDialog( Core.getFrame(), description, screenshot, 
-        		"screenshot" + numshots ); 
-        dialog.display();
-        
+		Component content = Core.getGUI().getContent();
+		if (content == null || content.getWidth() == 0 || content.getHeight() == 0) return;
+		BufferedImage screenshot = new BufferedImage(content.getWidth(), content.getHeight(), BufferedImage.TYPE_INT_RGB);
+		Graphics graphics = screenshot.getGraphics();
+		try {
+			content.paint(graphics);
+		} finally {
+			graphics.dispose();
+		}
+		new SaveImageDialog(Core.getFrame(), "Save Screen Shot", screenshot, "screenshot" + ++numshots).display();
 	}
-
 }

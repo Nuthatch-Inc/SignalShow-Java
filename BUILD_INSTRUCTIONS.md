@@ -1,64 +1,44 @@
-# Build Instructions
+# Build SignalShow for Java
 
-## Essential Maven Commands
+Use a JDK 25 installation and Maven 3.8 or newer. Check `mvn -version`
+to see which JDK Maven uses. Run the commands below at the repository root.
 
-**Clean and compile from scratch:**
-```bash
-mvn clean compile
-```
-- `clean` deletes the `target/` directory (removes old compiled files)
-- `compile` compiles all Java source files to `target/classes/`
+## Set up Java Advanced Imaging
 
-**Build the executable JAR file:**
-```bash
-mvn package
-```
-- This runs `compile` plus creates the JAR file in `target/signalshow-1.0.0-SNAPSHOT.jar`
-- This is what you need to run the application
+If your Maven repository lacks JAI 1.1.3, install the two bundled JARs once.
 
-**Skip tests during packaging (faster):**
-```bash
-mvn package -DskipTests
+```sh
+mvn install:install-file -Dfile=legacy-build/jai_core.jar \
+  -DgroupId=javax.media.jai -DartifactId=jai-core -Dversion=1.1.3 -Dpackaging=jar
+mvn install:install-file -Dfile=legacy-build/jai_codec.jar \
+  -DgroupId=javax.media.jai -DartifactId=jai-codec -Dversion=1.1.3 -Dpackaging=jar
 ```
 
-**Run the application:**
-```bash
+## Test and run
+
+```sh
+mvn -Djava.awt.headless=true package
 ./run.sh
 ```
-- This script checks if the JAR exists, builds it if needed, then runs it
 
-## Common Workflow
+Maven runs the tests and creates the executable
+`target/signalshow-<version>.jar`. The version comes from `pom.xml`.
+After a source change, run the package command again before using
+`./run.sh`. The script reuses a JAR if one already exists. Use
+`mvn -Djava.awt.headless=true test` for the tests alone.
 
-**After making code changes:**
-```bash
-mvn package -DskipTests && ./run.sh
+## Optional Swing file check on macOS
+
+Quit the previous instance first. This integration check opens a test window
+and drives its File menu and dialogs in the test process. It writes only to
+a fresh temporary home. Use the current executable JAR from the package step.
+
+```sh
+project_jar=$(find target -maxdepth 1 -name 'signalshow-*.jar' -print -quit)
+test_home=$(mktemp -d "${TMPDIR:-/tmp}/swing-check-XXXXXXXX")
+java -Duser.home="$test_home" -cp "$project_jar" scripts/ProjectDesktopCheck.java
 ```
 
-**Full clean build:**
-```bash
-mvn clean package -DskipTests
-```
-
-## Key Points
-
-- **`mvn compile`** is NOT enough to run the app - it only compiles classes but doesn't create the JAR
-- **`mvn package`** is what you need - it compiles AND creates the runnable JAR
-- The app runs from the JAR file, not directly from compiled classes
-- `target/` directory contains all build output (can be safely deleted with `mvn clean`)
-
-## Other Useful Commands
-
-**Run tests:**
-```bash
-mvn test
-```
-
-**See dependency tree:**
-```bash
-mvn dependency:tree
-```
-
-**Install to local Maven repository:**
-```bash
-mvn install
-```
+The test checks project names, cancellation, replacement, linked samples,
+menu availability and error recovery. It exits with the test frame closed.
+A keyboard or screen reader check uses a different path.

@@ -22,9 +22,6 @@ public class DeleteFunctionAction extends AbstractAction {
 	public void actionPerformed(ActionEvent arg0) {
 		
 		Core.removeSelectedFromMainList();
-		System.runFinalization(); 
-		System.gc(); 
-
 	}
 
 }

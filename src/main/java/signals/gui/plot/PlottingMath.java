@@ -343,6 +343,12 @@ public class PlottingMath {
 		return zeroCentered;
 	}
 
+	// Each step must move to a distinct pixel. Tiny images and panels under
+	// layout can otherwise keep adding the same tick until the heap fills.
+	private static boolean validGap(double gap, double origin) {
+		return gap >= 1 && Double.isFinite(gap) && origin + gap > origin && origin - gap < origin;
+	}
+
 	/**
 	 * Finds the locations for the tick marks along the X-axis. Initializes ticksXLocations and ticksXLabels
 	 * @param indexExtrema ticks are placed at natural locations given the indices
@@ -353,7 +359,7 @@ public class PlottingMath {
 		ticksXLabels = new ArrayList<String>();
 
 		double max = Math.max( Math.abs( indexExtrema[0] ), Math.abs( indexExtrema[1] ) ); 
-		double size = Math.ceil(max/4.0);
+		double size = Math.max(1, Math.ceil(max / 4.0));
 
 		double gap = size * xScaleFactor;
 		int maxX = width + 2 * offset;
@@ -363,7 +369,8 @@ public class PlottingMath {
 
 		//draw tick mark at origin
 		ticksXLocations.add( (int)origin[0] ); 
-		ticksXLabels.add( "0" ); 
+		ticksXLabels.add( "0" );
+		if (!validGap(gap, origin[0])) return;
 
 		//draw positive x tick marks
 		while( markX <= maxX ) {
@@ -401,14 +408,15 @@ public class PlottingMath {
 		ticksYLabels = new ArrayList<String>();
 
 		double max = Math.max( Math.abs( indexExtrema[0] ), Math.abs( indexExtrema[1] ) ); 
-		double size = Math.round(max/4);
+		double size = Math.max(1, Math.ceil(max / 4.0));
 
 		double gap = size * yScaleFactor;
 		int maxY = height + 2 * offset; 
 
 		//draw tick mark at origin
 		ticksYLocations.add( (int)origin[1] ); 
-		ticksYLabels.add( "0" ); 
+		ticksYLabels.add( "0" );
+		if (!validGap(gap, origin[1])) return;
 
 		//draw negative y tick marks
 		double label = -size; 
@@ -473,6 +481,7 @@ public class PlottingMath {
 		formatter.setMaximumFractionDigits( power >= 0  ? 0 : (int)Math.abs( power ) );
 
 		double gap = size * xScaleFactor;
+		if (!validGap(gap, origin[0])) return;
 		int maxX = width + 2 * offset;
 		double label = size; 
 
@@ -537,7 +546,8 @@ public class PlottingMath {
 
 		//draw tick mark at origin
 		ticksYLocations.add( (int)origin[1] ); 
-		ticksYLabels.add( "0" ); 
+		ticksYLabels.add( "0" );
+		if (!validGap(gap, origin[1])) return;
 
 		//draw negative y tick marks
 		double markY = origin[1] + gap; 

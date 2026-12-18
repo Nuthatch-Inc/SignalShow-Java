@@ -1,49 +1,22 @@
 package signals.gui;
 
 import java.io.IOException;
-
-import javax.swing.JOptionPane;
+import java.util.List;
 
 import signals.core.Function;
 import signals.io.ComplexIO;
 import signals.io.ImageWriter.ImageType;
+import signals.io.OutputFile;
 
 @SuppressWarnings("serial")
 public class SaveComplexDialog extends SaveFunctionDialog {
 
-	Function function; 
-
-	public SaveComplexDialog( Function function ) {
-		super("Save Complex Data", function.getDescriptor());
-		this.function = function;
+	public SaveComplexDialog(Function function) {
+		super("Export Complex Samples", function, false, ImageType.TEXT);
 	}
 
 	@Override
-	public boolean commitSettings() {
-
-		try {
-			ComplexIO.write(getSelectedFile("", ".txt"), function);
-			return true;
-		} catch (IOException e) {
-			// Keep this dialog open so the filename can be corrected or cancelled.
-			JOptionPane.showMessageDialog(this, "Data was not saved.",
-					"File I/O Error", JOptionPane.ERROR_MESSAGE);
-			return false;
-		}
+	List<OutputFile> outputs() throws IOException {
+		return List.of(ComplexIO.output(options.destination(null), function));
 	}
-
-
-	@Override
-	public void dispose() {
-		super.dispose();
-		// Native accessibility can outlive a closed dialog; release its sample data.
-		function = null;
-	}
-
-	@Override
-	public ImageType getDefaultType() {
-
-		return ImageType.TEXT;
-	}
-
 }

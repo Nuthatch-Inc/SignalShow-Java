@@ -1,89 +1,77 @@
 package signals.gui;
 
 import java.awt.BorderLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.Dimension;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.InvalidPathException;
+import java.util.List;
+import java.util.concurrent.CompletionException;
+import java.util.stream.Collectors;
 
-import javax.swing.JButton;
-import javax.swing.JFileChooser;
+import javax.swing.Action;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
+import javax.swing.JOptionPane;
+import javax.swing.JProgressBar;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
 
 import signals.core.Core;
-import signals.io.Utils;
 import signals.io.ImageWriter.ImageType;
+import signals.io.OutputFile;
 
 @SuppressWarnings("serial")
 public abstract class SaveDialog extends DialogTemplate {
 
-	File selectedFile;
-	JTextField filePathField;
-	JButton fileButton;
-	protected JPanel contentPanel;
-	protected JPanel pathPanel;
+	final ExportOptions options;
 
-	public SaveDialog(JFrame frame, String title, String defaultName) {
+	SaveDialog(JFrame frame, String title, String defaultName, boolean separateParts, ImageType... types) {
 		super(frame, title);
-		
-		pathPanel = new JPanel();
-		pathPanel.setBorder(Core.getBorders().getBuffer());
-		contentPanel = new JPanel( new BorderLayout() );  
-		upperPanel.add(pathPanel, BorderLayout.NORTH);
-		addContentPanel( contentPanel, BorderLayout.CENTER );
-		
-		File cd = Core.getIOOptions().getCurrentDirectory(); 
-		JFileChooser fc = ( cd == null ) ? new JFileChooser() : new JFileChooser( cd );
-		cd = fc.getCurrentDirectory(); 
-		final String defaultFilename = cd.getPath() + '/'+ defaultName;
-		
-		filePathField = new JTextField( defaultFilename, 30 ); 
-		fileButton = new JButton(IconCache.getIcon("/guiIcons/open.png")); 
-		fileButton.addActionListener( new ActionListener() {
-	
-			public void actionPerformed(ActionEvent arg0) {
-				
-				File cd = Core.getIOOptions().getCurrentDirectory(); 
-				JFileChooser fc = ( cd == null ) ? new JFileChooser(): new JFileChooser( cd );
-				cd = fc.getCurrentDirectory(); 
-				fc.setSelectedFile(new File(filePathField.getText())); 
-				
-				int returnVal = fc.showSaveDialog(Core.getFrame());
-				if( returnVal == JFileChooser.APPROVE_OPTION ) {
-				
-					selectedFile = fc.getSelectedFile();
-				    cd = fc.getCurrentDirectory(); 
-		            if( cd != null ) Core.getIOOptions().setCurrentDirectory( cd );
-		            		   
-		            String name = selectedFile.getPath();
-		            filePathField.setText(name); 
-		       
-				}
-				
-			}
-			
-		} ); 
-		
-		JPanel filenamePanel = new JPanel(new BorderLayout()); 
-		filenamePanel.add( new JLabel("Base Filename: "), BorderLayout.WEST ); 
-		filenamePanel.add( filePathField, BorderLayout.CENTER ); 
-		filenamePanel.add( fileButton, BorderLayout.EAST ); 
-		pathPanel.add(filenamePanel); 
-
+		okAction.putValue(Action.NAME, "Export");
+		options = new ExportOptions(Core.getIOOptions(), defaultName, separateParts, okAction, types);
+		options.setBorder(Core.getBorders().getBuffer());
+		addContentPanel(options, BorderLayout.CENTER);
+		getRootPane().registerKeyboardAction(new CancelAction(), KeyStroke.getKeyStroke("ESCAPE"),
+				JComponent.WHEN_IN_FOCUSED_WINDOW);
 	}
 
-	public File getSelectedFile(String Partname, String extension) {
-	
-		if( Partname.length() >= 1 ) Partname = "_" + Partname; 
-		String name = Utils.getNameNoExtension(filePathField.getText()) + Partname + extension;
-		return new File( name );
+	abstract List<OutputFile> outputs() throws IOException;
+
+	@Override
+	public final boolean commitSettings() {
+		try {
+			var outputs = outputs();
+			// Keep the editor and selection stable while the worker streams the files.
+			var busy = new JDialog(this, "Exporting", true);
+			busy.setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+			var progress = new JProgressBar();
+			progress.setIndeterminate(true);
+			progress.setStringPainted(true);
+			progress.setString(outputs.size() == 1 ? outputs.getFirst().target().getName() : outputs.size() + " files");
+			progress.setPreferredSize(new Dimension(320, 30));
+			busy.add(progress);
+			busy.pack();
+			busy.setLocationRelativeTo(this);
+			var result = options.save(outputs, Core.getIOOptions(), files -> confirmReplacement(busy, files));
+			result.whenCompleteAsync((saved, error) -> busy.dispose(), SwingUtilities::invokeLater);
+			busy.setVisible(true);
+			// Completion closes the modal loop. Never wait on Swing, even if the window was closed externally.
+			return result.getNow(false);
+		} catch (IOException | InvalidPathException | CompletionException failure) {
+			Throwable cause = failure instanceof CompletionException ? failure.getCause() : failure;
+			JOptionPane.showMessageDialog(this, cause.getMessage() + "\nCheck the filename and folder, then try again.",
+					"Export Incomplete", JOptionPane.ERROR_MESSAGE);
+			return false;
+		}
 	}
-	
-	public void setSelectedFile( String text ) {
-		filePathField.setText( text );
+
+	private boolean confirmReplacement(JDialog owner, List<File> files) {
+		String paths = files.stream().map(File::getPath).collect(Collectors.joining("\n"));
+		String prompt = files.size() == 1 ? "Replace this existing file?" : "Replace these existing files?";
+		String[] choices = {"Replace", "Cancel"};
+		return JOptionPane.showOptionDialog(owner, prompt + "\n" + paths, "Confirm Replacement",
+				JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, choices, choices[1]) == 0;
 	}
-	
-	public abstract ImageType getDefaultType(); 
 }

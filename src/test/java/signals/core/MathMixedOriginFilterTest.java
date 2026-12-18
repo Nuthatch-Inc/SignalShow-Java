@@ -11,7 +11,8 @@ import signals.operation.*;
 /** Java deliberately aligns storage slots; coordinate-preserving input placement is a separate convention. */
 class MathMixedOriginFilterTest extends MathAuditSupport {
     @ParameterizedTest
-    @CsvSource({"32,1,true","32,1,false","32,16,true","16,32,false"})
+    @CsvSource({"32,1,true","32,1,false","32,16,true","16,32,false",
+            "95,1,true","95,1,false","95,63,true","95,63,false","64,95,true","64,95,false"})
     void mixedOriginsKeepTheEstablishedFirstOperandGrid(int w,int h,boolean centered) {
         double[][] a=new double[2][w*h],b=new double[2][w*h];
         for (int i=0;i<w*h;i++) {

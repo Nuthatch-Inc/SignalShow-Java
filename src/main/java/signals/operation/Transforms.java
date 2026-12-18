@@ -184,94 +184,24 @@ public class Transforms {
 		
 	} 
 
-	public static double[][] computeFFT2D( double[] re, double[] im, boolean zeroCentered, boolean inverse,
-			int x_dimension, int y_dimension, int normalization ) {
-
-		double[][] real = ArrayUtilities.y_swap_expand( re, x_dimension, y_dimension );
-		double[][] imaginary = ArrayUtilities.y_swap_expand( im, x_dimension, y_dimension );
-
-		if( zeroCentered ) { 
-
-			real = ArrayUtilities.checkerBoard( real );
-			imaginary = ArrayUtilities.checkerBoard( imaginary );
+	public static double[][] computeFFT2D(double[] re, double[] im, boolean zeroCentered, boolean inverse,
+			int width, int height, int normalization) {
+		if (width <= 0 || height <= 0 || (long) width * height != re.length || im.length != re.length) {
+			throw new IllegalArgumentException("Both FFT channels must match the positive image dimensions.");
 		}
-		
-		int lg_x_dimension = (int)( Math.log( x_dimension ) / Math.log( 2 ) ); 
-		int lg_y_dimension = (int)( Math.log( y_dimension ) / Math.log( 2 ) ); 
-
-		//
-		// FFT of each row
-		//
-
-		double[] realCoef = FFTCoefficients.getReal(x_dimension, inverse);
-		double[] imagCoef = FFTCoefficients.getImaginary(x_dimension, inverse);
-
-		double[][] temp; 
-		
-		for( int i = 0; i < y_dimension; ++i ) {
-
-			temp = butterfly(real[i], imaginary[i], realCoef, 
-					imagCoef, lg_x_dimension, x_dimension); 
-
-			real[i] = temp[0]; 
-			imaginary[i] = temp[1];
+		double[] outReal = new double[re.length], outImag = new double[im.length];
+		FftPlan rows = new FftPlan(width, zeroCentered, inverse);
+		for (int offset = 0; offset < re.length; offset += width) {
+			rows.transform(re, im, outReal, outImag, offset, 1);
 		}
 
-		//transpose
-		real = ArrayUtilities.transpose( real ); 
-		imaginary = ArrayUtilities.transpose( imaginary ); 
-
-		//
-		// FFT of each column (rows of transposed array)
-		//
-
-		if( x_dimension != y_dimension ) {
-
-			realCoef = FFTCoefficients.getReal(y_dimension, inverse);
-			imagCoef = FFTCoefficients.getImaginary(y_dimension, inverse);
+		// Raster order starts at the top. Read and write each column from
+		// the bottom, so increasing physical Y agrees with increasing frequency.
+		FftPlan columns = width == height ? rows : new FftPlan(height, zeroCentered, inverse);
+		for (int x = 0; x < width; x++) {
+			columns.transform(outReal, outImag, outReal, outImag, re.length - width + x, -width);
 		}
-
-		for( int i = 0; i < x_dimension; ++i ) {
-
-			temp = butterfly(real[i], imaginary[i], realCoef, 
-					imagCoef, lg_y_dimension, y_dimension); 
-
-			real[i] = temp[0]; 
-			imaginary[i] = temp[1];
-		}
-
-		//transpose
-		real = ArrayUtilities.transpose( real ); 
-		imaginary = ArrayUtilities.transpose( imaginary );
-		
-		if( zeroCentered ) { 
-
-			real = ArrayUtilities.checkerBoard( real );
-			imaginary = ArrayUtilities.checkerBoard( imaginary );
-		}
-
-		re = ArrayUtilities.y_swap_flatten( real );
-		real = null; //set to null to conserve memory
-		im = ArrayUtilities.y_swap_flatten( imaginary );
-		imaginary = null; 
-		
-		if( normalization == NORMALIZE_N ) { 
-			
-			double normalizer = x_dimension*y_dimension;
-			re = ArrayUtilities.normalize( re, normalizer ); 
-			im = ArrayUtilities.normalize( im, normalizer ); 
-			
-		} else if ( normalization == NORMALIZE_ROOT_N ) {
-		
-			Double normalizer = Math.sqrt(x_dimension)*Math.sqrt(y_dimension);
-			re = ArrayUtilities.normalize( re, normalizer ); 
-			im = ArrayUtilities.normalize( im, normalizer );
-			
-		}
-
-		double[][] output = { re, im }; 
-		return output;
- 
+		return scaleFFT(outReal, outImag, normalization);
 	}
 
 	public static double[][] bitReverseCopy( double[][] array, int numBitsCol, int numBitsRow ) {
@@ -298,110 +228,42 @@ public class Transforms {
 
 	} 
 
-	public static double[][] computeFFT1D( double[] real, double[] imaginary, 
-			boolean zeroCentered, boolean inverse, int normalization ) {
-
-		int dimension = real.length;
-
-		double[] realCoef = FFTCoefficients.getReal(dimension, inverse);
-		double[] imagCoef = FFTCoefficients.getImaginary(dimension, inverse);
-
-		int lgDimension = (int)( Math.log( dimension ) / Math.log( 2 ) ); 
-
-		//checkerboard if necessary
-		if( zeroCentered ) { 
-
-			real = swapHalves( real ); 
-			imaginary = swapHalves( imaginary );
+	public static double[][] computeFFT1D(double[] real, double[] imaginary,
+			boolean zeroCentered, boolean inverse, int normalization) {
+		if (real.length == 0 || real.length != imaginary.length) {
+			throw new IllegalArgumentException("Both FFT channels must have the same positive length.");
 		}
-
-		double[][] temp = butterfly( real, imaginary, realCoef, imagCoef, lgDimension, dimension );
-		real = temp[0]; 
-		imaginary = temp[1];
-
-		//checkerboard if necessary
-		if( zeroCentered ) { 
-
-			real = swapHalves( real ); 
-			imaginary = swapHalves( imaginary );
-		}
-		
-		if( normalization == NORMALIZE_N ) { 
-			
-			real = ArrayUtilities.normalize( real, dimension ); 
-			imaginary = ArrayUtilities.normalize( imaginary, dimension ); 
-			
-		} else if ( normalization == NORMALIZE_ROOT_N ) {
-		
-			real = ArrayUtilities.normalize( real, Math.sqrt( dimension ) ); 
-			imaginary = ArrayUtilities.normalize( imaginary, Math.sqrt( dimension ) ); 
-			
-		}
-
-		double[][] output = { real, imaginary }; 
-		return output;
-
+		int n = real.length;
+		double[] outReal = new double[n], outImag = new double[n];
+		FftPlan plan = new FftPlan(n, zeroCentered, inverse);
+		plan.transform(real, imaginary, outReal, outImag, 0, 1);
+		return scaleFFT(outReal, outImag, normalization);
 	}
 
-	public static double[][] butterfly( double[] real, double[] imaginary, double[] realCoef, 
-			double[] imagCoef, int lgDimension, int dimension ) {
-
-		//set up the values so that they are ready in a handy order
-		real  = bitReverseCopy( real, lgDimension ); 
-		imaginary = bitReverseCopy( imaginary, lgDimension );
-
-		int idx = 0; 
-		int s, m, mOver2, j, k, kPlusMOver2;
-		double oReal, oImaginary, eReal, eImaginary;
-
-		for( s = 1; s <= lgDimension; s++ ) { //s is the power of 2 currently being worked on
-
-			m = 1 << s; //m is a power of 2 from 2 to n
-			mOver2 = m >> 1; 
-
-			for( j = 0; j < mOver2; j++ ) {
-
-				for( k = j; k < dimension; k += m ) { //one butterfly
-
-					kPlusMOver2 = k + mOver2;
-
-					oReal = ( realCoef[idx] * real[ kPlusMOver2 ] ) - 
-					( imagCoef[idx] * imaginary[ kPlusMOver2 ] ); 
-					oImaginary = ( realCoef[idx] * imaginary[ kPlusMOver2 ] ) + 
-					( imagCoef[idx++] * real[ kPlusMOver2 ] );
-
-					//get the second input
-					eReal = real[ k ];
-					eImaginary = imaginary[ k ];
-
-					//set the sum
-					real[k] = eReal + oReal; 
-					imaginary[k] = eImaginary + oImaginary;
-
-					//set the difference
-					real[ kPlusMOver2 ] = eReal - oReal; 
-					imaginary[ kPlusMOver2 ] = eImaginary - oImaginary; 
-
-				} //end k loop 
-
-			} //end j loop
-
-		} //end s loop
-
-		double[][] output = { real, imaginary }; 
-		return output;
+	private static double[][] scaleFFT(double[] real, double[] imaginary, int normalization) {
+		if (normalization == NORMALIZE_N || normalization == NORMALIZE_ROOT_N) {
+			double divisor = normalization == NORMALIZE_N ? real.length : Math.sqrt(real.length);
+			ArrayUtilities.normalize(real, divisor);
+			ArrayUtilities.normalize(imaginary, divisor);
+		}
+		return new double[][] { real, imaginary };
 	}
 
+	public static double[][] butterfly(double[] real, double[] imaginary, double[] realCoef,
+			double[] imagCoef, int lgDimension, int dimension) {
+		double[] outReal = bitReverseCopy(real, lgDimension);
+		double[] outImag = bitReverseCopy(imaginary, lgDimension);
+		FftPlan.butterflies(outReal, outImag, realCoef, imagCoef);
+		return new double[][] { outReal, outImag };
+	}
 
-	public static double[] swapHalves( double[] input ) {
-
-		int half_dimension = input.length >> 1;
-			double[] output = new double[input.length];
-
-			System.arraycopy( input, 0, output, half_dimension, half_dimension ); 
-			System.arraycopy(input, half_dimension, output, 0, half_dimension );
-
-			return output;
+	/** Rotate a centered sequence to put its physical origin first. */
+	public static double[] swapHalves(double[] input) {
+		int origin = input.length / 2, tail = input.length - origin;
+		double[] output = new double[input.length];
+		System.arraycopy(input, origin, output, 0, tail);
+		System.arraycopy(input, 0, output, tail, origin);
+		return output;
 	}
 
 	public static double[] bitReverseCopy( double[] array, int numBits ) {

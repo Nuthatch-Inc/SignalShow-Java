@@ -30,7 +30,7 @@ import signals.operation.Transforms;
 @SuppressWarnings("serial")
 public abstract class Function2DToolBar extends FunctionToolBar {
 
-	JComboBox widthSelector, heightSelector; 
+	JComboBox<Integer> widthSelector, heightSelector;
 	JCheckBox zeroCenteredCheckBox;
 	JTextField nameTextField; 
 	CreateFunctionPart2DPanel editor; 
@@ -122,12 +122,8 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 
 		});
 
-		//dimension selector
-		widthSelector = new JComboBox( Core.getFunctionCreationOptions().getAvailableDimensions() ); 
-		heightSelector = new JComboBox( Core.getFunctionCreationOptions().getAvailableDimensions() ); 
-
-		widthSelector.setSelectedIndex( Core.getFunctionCreationOptions().dimensionToIndex(width) );
-		heightSelector.setSelectedIndex( Core.getFunctionCreationOptions().dimensionToIndex(height) );
+		widthSelector = dimensionSelector(width, height);
+		heightSelector = dimensionSelector(height, width);
 
 		zeroCenteredCheckBox = new JCheckBox( "Zero-Centered"); 
 
@@ -139,17 +135,18 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 
 				if( e.getSource().equals(widthSelector)) {
 
-					heightSelector.setSelectedIndex(widthSelector.getSelectedIndex());
+					heightSelector.setSelectedItem(widthSelector.getSelectedItem());
 					return; 
 				}
 
 				int indexX = widthSelector.getSelectedIndex();
-				int indexY = heightSelector.getSelectedIndex(); 
-				Integer[] availableDimensions = Core.getFunctionCreationOptions().getAvailableDimensions();
-				Core.getFunctionCreationOptions().setDimensionXIndex2D(indexX); 
-				Core.getFunctionCreationOptions().setDimensionYIndex2D(indexY);
-				int width = availableDimensions[indexX];
-				int height = availableDimensions[indexY];
+				int indexY = heightSelector.getSelectedIndex();
+				var options = Core.getFunctionCreationOptions();
+				int presets = options.getAvailableDimensions().length;
+				if (indexX >= 0 && indexX < presets) options.setDimensionXIndex2D(indexX);
+				if (indexY >= 0 && indexY < presets) options.setDimensionYIndex2D(indexY);
+				int width = (Integer) widthSelector.getSelectedItem();
+				int height = (Integer) heightSelector.getSelectedItem();
 
 				boolean zeroCentered = zeroCenteredCheckBox.isSelected(); 
 				Core.getFunctionCreationOptions().setZeroCentered2D(zeroCentered);
@@ -265,11 +262,6 @@ public abstract class Function2DToolBar extends FunctionToolBar {
 
 		}
 
-	}
-
-	/** Repaint the desktop library after publishing the edited image. */
-	protected void refreshLibrary() {
-		Core.getFunctionList().refresh();
 	}
 
 	public void textChanged() {

@@ -31,7 +31,7 @@ import signals.operation.Transforms;
 @SuppressWarnings("serial")
 public abstract class Function1DToolBar extends FunctionToolBar {
 
-	JComboBox dimensionSelector;
+	JComboBox<Integer> dimensionSelector;
 	CreateFunctionPart1DPanel editor; 
 	JCheckBox zeroCenteredCheckBox;
 	JTextField nameTextField; 
@@ -71,7 +71,7 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 
 	public void createGlobalOptions() {
 
-		dimensionSelector = new JComboBox( Core.getFunctionCreationOptions().getAvailableDimensions() ); 
+		dimensionSelector = new JComboBox<>(Core.getFunctionCreationOptions().getAvailableDimensions());
 		zeroCenteredCheckBox = new JCheckBox( "Zero-Centered"); 
 	}
 
@@ -126,10 +126,7 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 
 		});
 
-		//dimension selector
-		dimensionSelector = new JComboBox( Core.getFunctionCreationOptions().getAvailableDimensions() ); 
-		dimensionSelector.setSelectedIndex( Core.getFunctionCreationOptions().dimensionToIndex(dimension) );
-
+		dimensionSelector = dimensionSelector(dimension);
 		zeroCenteredCheckBox = new JCheckBox( "Zero-Centered"); 
 
 		zeroCenteredCheckBox.setSelected( function.isZeroCentered() ); 
@@ -139,9 +136,9 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 			public void actionPerformed(ActionEvent e) {
 
 				int index = dimensionSelector.getSelectedIndex();
-				Integer[] availableDimensions = Core.getFunctionCreationOptions().getAvailableDimensions();
-				Core.getFunctionCreationOptions().setDimensionIndex1D(index); 
-				int dimension = availableDimensions[index];
+				var options = Core.getFunctionCreationOptions();
+				if (index >= 0 && index < options.getAvailableDimensions().length) options.setDimensionIndex1D(index);
+				int dimension = (Integer) dimensionSelector.getSelectedItem();
 				boolean zeroCentered = zeroCenteredCheckBox.isSelected(); 
 
 				double[] indices = Indices.indices1D( dimension, zeroCentered );
@@ -151,7 +148,7 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 				//update function
 				function.setZeroCentered(zeroCentered); 
 				((Function1D)function).setDimension(dimension);
-				Core.getGUI().getFunctionList().refresh();
+				refreshLibrary();
 
 			}
 		};
@@ -179,8 +176,7 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 		JPanel main = new JPanel( new BorderLayout() ); 
 		main.add( editor, BorderLayout.CENTER ); 
 		main.add( globalOptionsPanel, BorderLayout.NORTH );
-		Core.getGUI().setContent(main); 
-		content = main; 
+		setContent(main, openTab);
 	}
 
 	public void addButtons() {
@@ -247,12 +243,12 @@ public abstract class Function1DToolBar extends FunctionToolBar {
 			if( openTab.equals(EDIT_A ) ){
 
 				((Function1D)function).setPartA(((CreateFunctionPart1DPanel)editor).getFunctionPart1D());  
-				Core.getFunctionList().refresh(); 
+				refreshLibrary();
 
 			} else if( openTab.equals(EDIT_B ) ){
 
 				((Function1D)function).setPartB(((CreateFunctionPart1DPanel)editor).getFunctionPart1D());
-				Core.getFunctionList().refresh();
+				refreshLibrary();
 
 			}
 

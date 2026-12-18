@@ -230,8 +230,14 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 			//both axes have the same scale: the scale of the larger of the dimensions
 			int dimension = Math.max( x_dimension, y_dimension );
 
-			double x1 = zeroCentered ? -dimension / 2 : 0; 
-			double x2 = zeroCentered ? dimension / 2 - 1 : dimension -1;
+			// Count the displayed indices from the lower endpoint. A centered
+			// odd-sized axis has the same number of samples on either side of zero.
+			double x1 = zeroCentered ? -dimension / 2 : 0;
+			double x2 = x1 + dimension - 1;
+			if (dimension == 1) {
+				x1 = -.5;
+				x2 = .5;
+			}
 
 			double[] extrema = { x1, x2 }; 
 

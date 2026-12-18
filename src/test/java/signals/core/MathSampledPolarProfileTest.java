@@ -32,6 +32,10 @@ class MathSampledPolarProfileTest extends MathAuditSupport {
     static Stream<Arguments> cases() {
         return Stream.of(false, true).flatMap(angular -> Stream.of(Constants.CROP_MODE, Constants.SCALE_AND_PAD_MODE)
                 .flatMap(mode -> Stream.of(
+                        Arguments.of(95, 63, true, angular, mode),
+                        Arguments.of(95, 63, false, angular, mode),
+                        Arguments.of(64, 95, true, angular, mode),
+                        Arguments.of(64, 95, false, angular, mode),
                         Arguments.of(128, 64, true, angular, mode),
                         Arguments.of(128, 64, false, angular, mode),
                         Arguments.of(64, 128, true, angular, mode),
@@ -92,8 +96,10 @@ class MathSampledPolarProfileTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"true,false", "false,false", "true,true", "false,true"})
-    void editorModesAndCombinedPreviewUseTheSameProfileDomain(boolean centered, boolean angular) throws Exception {
+    @CsvSource({"128,64,true,false", "128,64,false,false", "128,64,true,true", "128,64,false,true",
+            "95,63,true,false", "95,63,false,false", "95,63,true,true", "95,63,false,true"})
+    void editorModesAndCombinedPreviewUseTheSameProfileDomain(int width, int height,
+            boolean centered, boolean angular) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             Core core = Core.get(); Borders previousBorders = core.borders;
             DataGeneratorCollections previousGenerators = core.dataGeneratorCollections;
@@ -102,7 +108,7 @@ class MathSampledPolarProfileTest extends MathAuditSupport {
                 DataFunctionTerm1D term = data(REAL, Constants.CROP_MODE);
                 PolarFunctionTerm2D polar = (PolarFunctionTerm2D) part(term, angular).getTermsList().get(0);
                 CreateFunctionTerm2DPolarPanel panel = new CreateFunctionTerm2DPolarPanel(new GUIEventBroadcaster(), true);
-                panel.setIndices(128, 64, centered); panel.setListExisting(polar);
+                panel.setIndices(width, height, centered); panel.setListExisting(polar);
                 List<CreateAnalyticSubTerm1DPanel> subparts = new ArrayList<>();
                 collect(panel, CreateAnalyticSubTerm1DPanel.class, subparts);
                 EditAnalyticFunctionTerm1DPanel editor = (EditAnalyticFunctionTerm1DPanel)
@@ -114,7 +120,7 @@ class MathSampledPolarProfileTest extends MathAuditSupport {
                 assertEquals(1.25, term.getAmplitude()); assertEquals(center, term.getCenter());
                 assertEquals(halfWidth, term.getWidth());
                 List<ModeSelector> selectors = new ArrayList<>(); collect(editor, ModeSelector.class, selectors);
-                int referenceDimension = angular ? (centered ? 360 : 90) : 64;
+                int referenceDimension = angular ? (centered ? 360 : 90) : Math.max(width, height) / 2;
                 boolean referenceCentered = angular && centered;
                 for (int mode : new int[]{Constants.SCALE_AND_PAD_MODE, Constants.CROP_MODE}) {
                     panel.setSelectedIndex(angular ? 1 : 0);
@@ -133,19 +139,19 @@ class MathSampledPolarProfileTest extends MathAuditSupport {
                         assertEquals(expected(REAL, indices[i], mode, center, halfWidth, 1.25,
                                 referenceDimension, referenceCentered), values[i], 1e-10);
                     }
-                    double[] image = ((PolarFunctionTerm2D) panel.getDataGenerator()).create(128, 64, centered);
-                    for (int row = 0; row < 64; row++) for (int col = 0; col < 128; col++) {
-                        int px = x(col, 128, centered), py = y(row, 64, centered);
+                    double[] image = ((PolarFunctionTerm2D) panel.getDataGenerator()).create(width, height, centered);
+                    for (int row = 0; row < height; row++) for (int col = 0; col < width; col++) {
+                        int px = x(col, width, centered), py = y(row, height, centered);
                         double coordinate = angular ? (px == 0 && py == 0 ? 90 : Math.toDegrees(Math.atan2(py, px)))
                                 : Math.hypot(px, py);
                         assertEquals(expected(REAL, coordinate, mode, center, halfWidth, 1.25,
-                                referenceDimension, referenceCentered), image[row * 128 + col], 1e-10);
+                                referenceDimension, referenceCentered), image[row * width + col], 1e-10);
                     }
                 }
                 CreateFunctionTerm2DPolarPanel reopened = new CreateFunctionTerm2DPolarPanel(new GUIEventBroadcaster(), true);
-                reopened.setIndices(128, 64, centered); reopened.setListExisting(panel.getDataGenerator());
-                assertArrayEquals(((PolarFunctionTerm2D) panel.getDataGenerator()).create(128, 64, centered),
-                        ((PolarFunctionTerm2D) reopened.getDataGenerator()).create(128, 64, centered));
+                reopened.setIndices(width, height, centered); reopened.setListExisting(panel.getDataGenerator());
+                assertArrayEquals(((PolarFunctionTerm2D) panel.getDataGenerator()).create(width, height, centered),
+                        ((PolarFunctionTerm2D) reopened.getDataGenerator()).create(width, height, centered));
             } finally {
                 core.borders = previousBorders; core.dataGeneratorCollections = previousGenerators;
             }

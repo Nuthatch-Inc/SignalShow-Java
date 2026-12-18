@@ -1,5 +1,6 @@
 package signals.io;
 
+import java.util.Locale;
 import javax.swing.ImageIcon;
 
 /* Utils.java is used by FileChooserDemo2.java. */
@@ -13,7 +14,7 @@ public class Utils {
         int i = extensionIndex(s);
 
         if (i >= 0) {
-            ext = s.substring(i+1).toLowerCase();
+            ext = s.substring(i+1).toLowerCase(Locale.ROOT);
         }
         return ext;
     }

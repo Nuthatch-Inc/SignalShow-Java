@@ -58,7 +58,10 @@ public class DataGeneratorCollections {
 	
 			String longName = StringProcess.classNameConvert(item.getName()).toLowerCase();
 			
-			Scanner scanner  = new Scanner( longName );
+			String searchTerms = longName;
+			if (item == ExponentOp.class) searchTerms += " power";
+			if (item == SquareRootOp.class) searchTerms += " sqrt";
+			Scanner scanner = new Scanner(searchTerms);
 			
 			//add the long name
 			ArrayList<Class<? extends DataGenerator>> sublist = map.get(longName); 
@@ -233,6 +236,7 @@ public class DataGeneratorCollections {
 		unary1DList.add( ReverseOp1D.class );
 		unary1DList.add( ClipOp.class );
 		unary1DList.add( SquareRootOp.class );
+		unary1DList.add( ComponentwiseSquareRootOp.class );
 		unary1DList.add( ThresholdOp.class );
 		unary1DList.add( MagnitudeOp.class );
 		unary1DList.add( SquaredMagnitudeOp.class );
@@ -278,6 +282,7 @@ public class DataGeneratorCollections {
 		unary2DList.add( ReverseOp2D.class );
 		unary2DList.add( ClipOp.class );
 		unary2DList.add( SquareRootOp.class );
+		unary2DList.add( ComponentwiseSquareRootOp.class );
 		unary2DList.add( ThresholdOp.class );
 		unary2DList.add( MagnitudeOp.class );
 		unary2DList.add( SquaredMagnitudeOp.class );

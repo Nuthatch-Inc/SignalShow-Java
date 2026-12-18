@@ -1,164 +1,58 @@
-# SignalShow
+# SignalShow for Java
 
-## Overview
+Create a signal or image, change its parameters and inspect its Fourier
+transform. A calculation stays linked to its inputs, so you can change
+a source and compare the new answer.
 
-SignalShow is an educational signal processing application, originally built in Java Swing. This proposal explores modernizing it for web and desktop platforms.
+These instructions apply to the current source build. Earlier releases,
+including 1.2.7, predate editable projects.
 
-**Vision**: "SignalShow is to DSP what Desmos is to algebra"
+## Try a signal
 
-**Status**: Early prototype phase
+1. In **1D**, open **New 1D Predefined Complex Function** and choose
+   **New 1D Complex Exponential**. Inspect the real and imaginary curves.
+2. Choose **New 1D Mathematical System** in **1D**. Use **New Unary
+   Operation** to insert **FFT**. Select the exponential as its input.
+   Inspect which frequency has the peak.
+3. Select the original signal in the library on the left and change its
+   period, X₀. Return to the calculation and see how the peak moved.
+4. With the calculation selected, choose **File → Save Project…**. Open the
+   resulting `.ssproj` file with **File → Open Project…**. The calculation
+   and its inputs appear together at the end of the library.
 
-### Versions
+## Which file should I use?
 
-1. **Web Version** - Browser-based prototype in React/Plotly.js
-2. **Desktop Version** - Proposed Tauri app with optional Julia backend
-3. **Java Version** - Original Swing GUI with 80+ functions (legacy)
+| I want to… | Command in File | What I can reopen |
+| --- | --- | --- |
+| Keep editing my work | Save Project… | The selected signal or system, its operations and every linked input. Shared inputs remain shared. |
+| Move samples between programs | Export Complex Samples… | Both channels, dimensions, origin and label. Use Import Complex Samples… to load them as sampled data. |
+| Work with a component such as magnitude | Export Function as Data or Image… | A separate file for each selected part. |
+| Show the current view | Save Screen Shot… | A picture of the view. |
 
----
+Opening a project leaves the earlier library entries in place. The new
+project has its own copies of the inputs. Select the *calculation* before
+saving to keep its entire chain. Saving only the source leaves out downstream
+calculations. Demo windows support screenshots. To save the signals behind
+a demo, select their library entries.
 
-## Web Prototype
+Square Root now gives the principal complex root. For example,
+the root of 3 + 4i is 2 + i. Power with exponent ½ gives the same answer.
+Choose **Componentwise Square Root** to work on each channel separately.
 
-**Repository**: `/nuthatch-desktop`
+## Build and test
 
-### Features
+Use JDK 25 and Maven. [Build instructions](BUILD_INSTRUCTIONS.md) cover
+the bundled Java Advanced Imaging libraries, tests, executable JAR and
+the optional Swing file workflow.
 
-- 4 signal types: Sine, Cosine, Chirp, Gaussian
-- Interactive waveform visualization (Plotly.js)
-- FFT analysis
-- Window functions: Hanning, Hamming, Blackman
-- 5 educational demos
-- JSON export
-- Responsive 3-column layout
-
-### Components
-
-- **SignalDisplay** - Interactive waveform plots
-- **FunctionGenerator** - Signal parameter controls
-- **OperationsPanel** - FFT and windowing operations
-- **DemoGallery** - Educational examples
-
-### Development
-
-```bash
-cd /Users/julietfiss/src/nuthatch-desktop
-npm install
-npm run dev
-# Open http://localhost:5173
-```
-
-### Planned (Phase 2)
-
-- Rust/WebAssembly backend for performance
-- Additional signal types and operations
-- Advanced filtering
-- 3D visualizations
-
----
-
-## Java Desktop Version
-
-The original implementation with 80+ functions and 40+ operations, now using Maven.
-
-### Key Features
-
-- Analytic function generators (Gaussian, Chirp, Delta, Bessel, windows, noise models, etc.)
-- 1‑D / 2‑D interactive plotting (zoom, pan, overlays)
-- Frequency-domain and convolution operations
-- Educational demos (sampling, filtering, holography, more)
-- Modular operation architecture
-
-### Building with Maven
-
-```bash
-# Compile
-mvn clean compile
-
-# Run directly
-mvn exec:java
-
-# Or use convenience scripts
-./compile.sh    # Compile the project
-./run-maven.sh  # Run with Maven
-./package.sh    # Create executable JAR
-./run.sh        # Run from JAR
-```
-
-### Project Structure
-
-```
-src/main/java/           # Java source files
-  SignalShow.java        # Main entry point
-  signals/               # Application packages
-src/main/resources/      # Images, icons, documentation
-pom.xml                  # Maven configuration
-legacy-build/            # JAI dependencies (not in Maven Central)
-  jai_core.jar           # JAI core classes (installed to local Maven)
-  jai_codec.jar          # JAI codec classes (installed to local Maven)
-```
-
-### Prerequisites
-
-- Java Development Kit (JDK) 25+
-- Maven 3.8+
-- JAI libraries (automatically installed from `legacy-build/` directory)
-
-### First-Time Setup
-
-Install JAI dependencies to your local Maven repository:
-
-```bash
-mvn install:install-file -Dfile=legacy-build/jai_core.jar \
-  -DgroupId=javax.media.jai -DartifactId=jai-core \
-  -Dversion=1.1.3 -Dpackaging=jar
-
-mvn install:install-file -Dfile=legacy-build/jai_codec.jar \
-  -DgroupId=javax.media.jai -DartifactId=jai-codec \
-  -Dversion=1.1.3 -Dpackaging=jar
-```
-
----
-
-## Troubleshooting
-
-| Symptom                                             | Likely Cause                     | Resolution                                                                             |
-| --------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
-| `NoClassDefFoundError: javax/media/jai/PlanarImage` | JAI jars not on classpath        | Ensure classpath includes JAI jars. Remove any extracted `SignalShow/javax` directory. |
-| `SecurityException: sealing violation`              | Duplicate package definition     | Delete stray `javax/` directory.                                                       |
-| `UnsatisfiedLinkError` for JAI native libs          | Platform mismatch (x86 vs arm64) | Run under Rosetta with x86 JDK, or obtain arm64 native builds.                         |
-
-### Diagnostics
-
-List native libraries:
-
-```bash
-find . -type f \( -name "*.so" -o -name "*.dylib" -o -name "*.jnilib" -o -name "*.dll" \) -print
-```
-
-Check jar contents:
-
-```bash
-jar tf SignalShow/jai_core.jar | grep javax/media/jai/PlanarImage.class
-```
-
-Remove accidentally extracted classes:
-
-```bash
-rm -rf SignalShow/javax
-```
-
----
-
-## Extending the Application
-
-New analytic functions or operations can be added by creating classes under `signals/...` subpackages and wiring them into existing registries or menus.
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Commit changes with clear messages
-4. Open a pull request
+The application starts in `src/main/java/SignalShow.java`. Its models,
+generators, operations and interface are under `src/main/java/signals/`.
+The [testing matrix](docs/audit/index.html) links to numerical evidence,
+common workflows and differences from Chirplet. [JAVA_TEST_PLAN.md](JAVA_TEST_PLAN.md)
+tracks the current audit. The earlier Julia server notes in
+[QUICK_START.md](QUICK_START.md) describe a separate prototype.
 
 ## License
 
-Refer to LICENSE file or header comments in source. JAI libraries are bundled in binary form; their original licensing terms apply.
+Check source headers and the applicable license files before distributing
+a build. Bundled JAI libraries retain their original licensing terms.

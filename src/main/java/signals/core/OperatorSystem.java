@@ -36,9 +36,7 @@ public abstract class OperatorSystem implements ThumbnailProducer, FunctionProdu
 	
 	IconThumbnailGraphic graphic; 
 	
-	@SuppressWarnings("unchecked")
-	//soft reference to output object
-	SoftReference output; 
+	SoftReference<Function> output;
 	
 	String showState; 
 
@@ -140,38 +138,70 @@ public abstract class OperatorSystem implements ThumbnailProducer, FunctionProdu
 	}
 	
 	public void checkDirtyInputs() {
-		
-		if( output == null ) return; 
-		for( int i = 0; i < inputList.size(); i++ ) {
-			
-			Function input = inputList.get(i).getFunction();
+		if (output != null) currentOutput(new IdentityHashMap<>(4));
+	}
+
+	private Function currentOutput(IdentityHashMap<FunctionProducer, SoftReference<Function>> resolved) {
+		var reference = output;
+		Function cached = reference == null ? null : reference.get();
+		if (cached == null || inputID.size() != inputList.size()) {
+			output = null;
+			return null;
+		}
+		for (int i = 0; i < inputList.size(); i++) {
+			Function input = resolve(inputList.get(i), resolved);
 			if (input == null || inputID.get(i) == null || input.getID() != inputID.get(i)) {
 				output = null;
-				return; 
+				return null;
 			}
 		}
+		return cached;
 	}
-	
-	@SuppressWarnings("unchecked")
+
 	public Function getFunction() {
-		
-		checkDirtyInputs(); 
-		Function out = null; 
-		if( output == null || output.get() == null ) {
-			
-			out = combineOpsRule.combine(inputList);
-			if (out != null) {
-				// Remember the versions used by this result, including edited linked systems.
-				inputID.clear();
-				for (FunctionProducer input : inputList) {
-					inputID.add(input.getFunction().getID());
-				}
-			}
-			output = new SoftReference( out ); 
-			
-		} else out = (Function) output.get(); 
-		
-		return out; 
+		return resolve(this, new IdentityHashMap<>(4));
+	}
+
+	/** Reuse shared inputs within one request, checking for edits again on the next request. */
+	private static Function resolve(FunctionProducer source,
+			IdentityHashMap<FunctionProducer, SoftReference<Function>> resolved) {
+		if (source instanceof Function signal) return signal;
+		var previous = resolved.get(source);
+		if (previous != null) {
+			Function retained = previous.get();
+			if (retained != null) return retained;
+		} else if (resolved.containsKey(source)) {
+			return null; // An incomplete circular link has no value.
+		}
+		resolved.put(source, null);
+		// Keep only soft references so long image chains can release intermediate results.
+		if (source instanceof OperatorSystem system) {
+			Function result = system.evaluate(resolved);
+			if (result != null) resolved.put(source, system.output);
+			return result;
+		}
+		Function value = source.getFunction();
+		if (value != null) resolved.put(source, new SoftReference<>(value));
+		return value;
+	}
+
+	private Function evaluate(IdentityHashMap<FunctionProducer, SoftReference<Function>> resolved) {
+		Function cached = currentOutput(resolved);
+		if (cached != null) return cached;
+		var inputs = new ArrayList<FunctionProducer>(inputList.size());
+		for (FunctionProducer source : inputList) {
+			Function operand = resolve(source, resolved);
+			if (operand == null) return null;
+			inputs.add(operand);
+		}
+		Function result = combineOpsRule.combine(inputs);
+		if (result != null) {
+			// Record exactly the versions used, even when a soft reference has been reclaimed.
+			inputID.clear();
+			for (FunctionProducer input : inputs) inputID.add(input.getFunction().getID());
+			output = new SoftReference<>(result);
+		}
+		return result;
 	}
 
 	public void paintSmallGraphic(Graphics2D g) {

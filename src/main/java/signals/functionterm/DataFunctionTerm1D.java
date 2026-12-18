@@ -41,6 +41,11 @@ public class DataFunctionTerm1D extends AnalyticFunctionTerm1D {
 		return result;
 	}
 
+	/** Optional label supplied with imported data, before equation formatting. */
+	public String getDescriptor() {
+		return hasDescriptor ? descriptor : null;
+	}
+
 	public void setDescriptor(String descriptor) {
 		this.descriptor = descriptor;
 		hasDescriptor = true; 

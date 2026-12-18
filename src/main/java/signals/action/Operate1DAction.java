@@ -2,6 +2,7 @@ package signals.action;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.InputEvent;
 
 import javax.swing.AbstractAction;
 import javax.swing.KeyStroke;
@@ -18,8 +19,10 @@ public class Operate1DAction extends AbstractAction {
 	public Operate1DAction() {
 
 		super(description, ResourceLoader.createImageIcon("/guiIcons/MenuIconOp.png"));
-		putValue( ACCELERATOR_KEY, 
-				KeyStroke.getKeyStroke( KeyEvent.VK_O, ActionEvent.CTRL_MASK ) );
+		// Keep Control-O where Command-O opens projects. Else reserve Control-O for Open.
+		int modifier = InputEvent.CTRL_DOWN_MASK;
+		if (ProjectAction.shortcutMask() == modifier) modifier |= InputEvent.SHIFT_DOWN_MASK;
+		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_O, modifier));
 
 	}
 

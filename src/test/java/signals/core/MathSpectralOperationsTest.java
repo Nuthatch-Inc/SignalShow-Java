@@ -9,7 +9,11 @@ import signals.operation.*;
 /** Direct sums use physical coordinates, not the FFT or test copies of its orchestration. */
 class MathSpectralOperationsTest extends MathAuditSupport {
     @ParameterizedTest
-    @CsvSource({"16,8,true", "16,8,false", "8,16,true", "8,16,false"})
+    @CsvSource({"16,8,true", "16,8,false", "8,16,true", "8,16,false",
+            "1,5,true", "5,1,false", "2,8,true", "2,8,false", "8,2,true", "8,2,false",
+            "2,2,true", "2,2,false", "2,7,true", "2,7,false", "5,7,true", "5,7,false",
+            "9,4,true", "9,4,false", "4,11,true", "4,11,false", "7,7,true", "7,7,false",
+            "6,10,true", "6,10,false"})
     void actualFourierOperationMatchesDirectSumsInBothDirections(int w,int h,boolean centered) {
         double[][] a=fixture(w,h,centered,0);
         Function2D source=image(a[0],a[1],w,h,centered);
@@ -41,7 +45,11 @@ class MathSpectralOperationsTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"16,8,true", "16,8,false", "8,16,true", "8,16,false"})
+    @CsvSource({"16,8,true", "16,8,false", "8,16,true", "8,16,false",
+            "1,5,true", "5,1,false", "2,8,true", "2,8,false", "8,2,true", "8,2,false",
+            "2,2,true", "2,2,false", "2,7,true", "2,7,false", "5,7,true", "5,7,false",
+            "9,4,true", "9,4,false", "4,11,true", "4,11,false", "7,7,true", "7,7,false",
+            "6,10,true", "6,10,false"})
     void productionConvolutionAndCorrelationMatchDirectSpatialSums(int w,int h,boolean centered) {
         double[][] a=fixture(w,h,centered,0),b=fixture(w,h,centered,1);
         Function2D left=image(a[0],a[1],w,h,centered),right=image(b[0],b[1],w,h,centered);
@@ -60,7 +68,9 @@ class MathSpectralOperationsTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"32,true", "32,false", "64,true", "64,false"})
+    @CsvSource({"32,true", "32,false", "64,true", "64,false", "1,true", "1,false",
+            "2,true", "2,false", "3,true", "3,false", "95,true", "95,false",
+            "96,true", "96,false", "97,true", "97,false"})
     void oneDimensionalProductionTransformsAndSpatialOperationsMatchDirectSums(int n,boolean centered) {
         double[][] a=fixture(n,1,centered,0),b=fixture(n,1,centered,1);
         Function left=FunctionFactory.createFunction1D(a[0].clone(),a[1].clone(),centered,"left");

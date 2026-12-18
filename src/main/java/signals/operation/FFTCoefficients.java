@@ -1,153 +1,87 @@
 package signals.operation;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Creates and stores FFT twiddle factors
- * @author Juliet
- *
- */
+/** Shared radix-2 tables. Only power-of-two lengths enter the cache. */
 public class FFTCoefficients {
-	
-	protected HashMap<Integer, double[]> realCoefficients; 
-	protected HashMap<Integer, double[]> imagCoefficients; 
-	protected HashMap<Integer, int[]> bitReverseIndices; 
 
-	// Protected constructor is sufficient to suppress unauthorized calls to the constructor
-	protected FFTCoefficients() {
-		
-		realCoefficients = new HashMap<Integer, double[]>(); 
-		imagCoefficients = new HashMap<Integer, double[]>();
-		bitReverseIndices = new HashMap<Integer, int[]>();
-	}
+    private static final FFTCoefficients INSTANCE = new FFTCoefficients();
+    private final ConcurrentHashMap<Integer, Roots> roots = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, int[]> bitReverseIndices = new ConcurrentHashMap<>();
 
-	/**
-	 * SingletonHolder is loaded on the first execution of Singleton.getInstance() 
-	 * or the first access to SingletonHolder.instance , not before.
-	 */
-	private static class SingletonHolder { 
-		private final static FFTCoefficients INSTANCE = new FFTCoefficients();
-	}
+    protected FFTCoefficients() {}
 
-	public static FFTCoefficients getInstance() {
-		return SingletonHolder.INSTANCE;
-	}
-	
-	public static double[] getReal( int dimension, boolean inverse ) {
-		
-		return getInstance().getRealCoefficients(dimension, inverse);
-	}
-	
-	public static double[] getImaginary( int dimension, boolean inverse ) {
-		
-		return getInstance().getImaginaryCoefficients(dimension, inverse);
-	}
-	
-	public static int[] getBitReverseIndices( int dimension ) {
-		
-		return getInstance().calculateBitReverseIndices(dimension);
-	}
-	
-	public int[] calculateBitReverseIndices( int key ) {
-		 
-		if( !bitReverseIndices.containsKey(key) ) {
-			
-			createBitReverseIndices( key );
-		}
-		
-		return bitReverseIndices.get( key ); 
-	}
-	
-	public double[] getRealCoefficients( int dimension, boolean inverse ) {
-		
-		int key = inverse ? -dimension : dimension; 
-		if( !realCoefficients.containsKey(key) ) {
-			
-			createCoefficients( dimension, inverse );
-		}
-		
-		return realCoefficients.get( key );
-	}
-	
-	public double[] getImaginaryCoefficients( int dimension, boolean inverse ) {
-		
-		int key = inverse ? -dimension : dimension; 
-		if( !imagCoefficients.containsKey(key) ) {
-			
-			createCoefficients( dimension, inverse );
-		}
-		
-		return imagCoefficients.get( key );
-	}
-	
-	public void createBitReverseIndices( int dimension ) {
+    public static FFTCoefficients getInstance() {
+        return INSTANCE;
+    }
 
-		int lgDimension = (int)( Math.log( dimension ) / Math.log( 2 ) ); 
-		
-		int[] indices = new int[dimension]; 
+    // Every radix-2 stage uses a subset of the N/2 roots. Storing one copy
+    // per root keeps the cache linear and avoids evaluating large angles.
+    private static final class Roots {
+        final double[] real, forwardImaginary, inverseImaginary;
 
-		for( int i = 0; i < dimension; i++ ) {
+        Roots(int length) {
+            checkLength(length);
+            real = new double[length / 2];
+            forwardImaginary = new double[length / 2];
+            inverseImaginary = new double[length / 2];
+            for (int k = 0; k < real.length; k++) {
+                double phase = 2 * Math.PI * k / length;
+                real[k] = 4L * k == length ? 0 : Math.cos(phase);
+                inverseImaginary[k] = Math.sin(phase);
+                forwardImaginary[k] = -inverseImaginary[k];
+            }
+        }
+    }
 
-			int reversedIndex = reverseBits( i , lgDimension );
-			indices[i] = reversedIndex; 
-		} 
+    private static void checkLength(int length) {
+        if (length <= 0 || Integer.bitCount(length) != 1) {
+            throw new IllegalArgumentException("Radix-2 coefficients require a positive power of two.");
+        }
+    }
 
-		bitReverseIndices.put(dimension, indices); 
+    public static double[] getReal(int dimension, boolean inverse) {
+        return INSTANCE.getRealCoefficients(dimension, inverse);
+    }
 
-	} 
-	
-	/*
-	 * reverseBits: modified from http://svn.digium.com/view/djkrazy/fft.c?rev=2&view=markup
-	 */ 
-	public static int reverseBits( int initial, int numBits) {
+    public static double[] getImaginary(int dimension, boolean inverse) {
+        return INSTANCE.getImaginaryCoefficients(dimension, inverse);
+    }
 
-		int reversed = 0; 
+    public static int[] getBitReverseIndices(int dimension) {
+        return INSTANCE.calculateBitReverseIndices(dimension);
+    }
 
-		for( int i = 0; i < numBits; i++ ) {
-			reversed <<= 1;
-			reversed += ( initial & 1 );
-			initial >>= 1;
-		}
+    public int[] calculateBitReverseIndices(int length) {
+        return bitReverseIndices.computeIfAbsent(length, FFTCoefficients::reversedIndices);
+    }
 
-		return reversed;
+    public double[] getRealCoefficients(int dimension, boolean inverse) {
+        return roots.computeIfAbsent(dimension, Roots::new).real;
+    }
 
-	} //reverseBits
-	
-	public void createCoefficients( int dimension, boolean inverse ) {
-		
-		int multiplier = inverse ? 2 : -2; 
-		double twoPi = multiplier * Math.PI;
-		int lgDimension = (int)( Math.log( dimension ) / Math.log( 2 ) ); 
-		
-		int arraySize = dimension * lgDimension / 2;
-		
-		double[] realArray = new double[arraySize];
-		double[] imagArray = new double[arraySize];
-		int idx = 0; 
-		
-		for( int s = 1; s <= lgDimension; s++ ) { //s is the power of 2 currently being worked on
+    public double[] getImaginaryCoefficients(int dimension, boolean inverse) {
+        Roots table = roots.computeIfAbsent(dimension, Roots::new);
+        return inverse ? table.inverseImaginary : table.forwardImaginary;
+    }
 
-			int m = 1 << s; //m is a power of 2 from 2 to n
-			double twoPiOverM = twoPi / m; 
-			int mOver2 = m >> 1; 
+    private static int[] reversedIndices(int length) {
+        checkLength(length);
+        int bits = Integer.numberOfTrailingZeros(length);
+        int[] indices = new int[length];
+        for (int k = 0; k < length; k++) indices[k] = reverseBits(k, bits);
+        return indices;
+    }
 
-			for( int j = 0; j < mOver2; j++ ) {
+    public static int reverseBits(int value, int bits) {
+        return bits == 0 ? 0 : Integer.reverse(value) >>> (32 - bits);
+    }
 
-				for( int k = j; k < dimension; k += m ) { //one butterfly
+    public void createBitReverseIndices(int dimension) {
+        bitReverseIndices.put(dimension, reversedIndices(dimension));
+    }
 
-					double phase = twoPiOverM * k; 
-					realArray[idx] = Math.cos( phase ); 
-					imagArray[idx++] = Math.sin( phase );
-
-				} //end k loop 
-
-			} //end j loop
-
-		} //end s loop
-		
-		realCoefficients.put( inverse ? -dimension : dimension, realArray );
-		imagCoefficients.put( inverse ? -dimension : dimension, imagArray );
-	}
-	
+    public void createCoefficients(int dimension, boolean inverse) {
+        roots.put(dimension, new Roots(dimension));
+    }
 }
-

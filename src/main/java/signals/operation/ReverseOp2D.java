@@ -44,8 +44,8 @@ public class ReverseOp2D extends UnaryOperation implements Directional2DOperatio
 		int x_dimension = ((Function2D)input).getDimensionX();
 		int y_dimension = ((Function2D)input).getDimensionY();
 	
-		double[] realOut = ArrayMath.reverse2D(real, x_dimension, y_dimension, x );
-		double[] imagOut = ArrayMath.reverse2D(imag, x_dimension, y_dimension, x );
+		double[] realOut = ArrayMath.reverse2D(real, x_dimension, y_dimension, x, zeroCentered);
+		double[] imagOut = ArrayMath.reverse2D(imag, x_dimension, y_dimension, x, zeroCentered);
 
 		return FunctionFactory.createFunction2D( realOut, imagOut, zeroCentered, name, 
 				x_dimension, y_dimension ); 

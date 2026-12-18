@@ -4,42 +4,24 @@ import java.awt.event.ActionEvent;
 
 import javax.swing.AbstractAction;
 
-import signals.core.Core;
 import signals.core.Function;
-import signals.core.OperatorSystem;
 import signals.gui.SaveComplexDialog;
 import signals.io.ResourceLoader;
 
 @SuppressWarnings("serial")
 public class SaveComplexAction extends AbstractAction {
 
-	static final String description = "Save Complex Data";
+	static final String description = "Export Complex Samples…";
 
 	public SaveComplexAction() {
 
-		super( description, ResourceLoader.createImageIcon("/guiIcons/save.png") ); 
+		super( description, ResourceLoader.createImageIcon("/guiIcons/save.png") );
+		putValue(SHORT_DESCRIPTION, "Export the real and imaginary samples together, with the origin and dimensions.");
 
 	}
 
-	public void actionPerformed(ActionEvent e) {
-
-		if( Core.getGUI().getFunctionList().getListSize() > 0 ) {
-
-			Object function = Core.getGUI().getFunctionList().getSelectedItem(); 
-
-			if( function instanceof Function ) {
-				
-				(new SaveComplexDialog( (Function)function )).display();
-
-			} else if ( function instanceof OperatorSystem ) {
-
-				Function result = ((OperatorSystem) function).getFunction();
-				if (result != null) (new SaveComplexDialog(result)).display();
-
-			} 
-
-		}
-
+	@Override public void actionPerformed(ActionEvent e) {
+		Function result = SaveFunctionAction.selectedOutput();
+		if (result != null) new SaveComplexDialog(result).display();
 	}
-
 }

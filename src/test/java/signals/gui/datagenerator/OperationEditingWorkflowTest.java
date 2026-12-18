@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.JButton;
+import javax.swing.JSpinner;
 import javax.swing.AbstractButton;
 import javax.swing.JRadioButton;
 import javax.swing.JCheckBox;
@@ -31,6 +32,10 @@ import javax.swing.JList;
 import signals.gui.TextListItem;
 import signals.gui.ParameterEditor;
 import signals.operation.SquaredMagnitudeOp;
+import signals.operation.ComplementFilterOp;
+import signals.operation.SquareRootOp;
+import signals.operation.ComponentwiseSquareRootOp;
+import signals.operation.ExponentOp;
 import signals.operation.TimesOp;
 import signals.operation.PlusOp;
 import signals.operation.MinusOp;
@@ -74,6 +79,90 @@ class OperationEditingWorkflowTest {
         for (Map.Entry<Field, Object> entry : previousServices.entrySet())
             entry.getKey().set(Core.get(), entry.getValue());
         library = null;
+    }
+
+    @ParameterizedTest @CsvSource({"false,false", "false,true", "true,false", "true,true"})
+    void complementOrderChangesReachTheLinkedResultAndReopenedPanel(boolean image, boolean centered) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            int width = image ? 19 : 95, height = image ? 15 : 1;
+            int size = width * height;
+            int origin = (centered ? width / 2 : 0) + (height - 1 - (centered ? height / 2 : 0)) * width;
+            double[] constant = new double[size];
+            java.util.Arrays.fill(constant, 1);
+            Function input = image ? FunctionFactory.createFunction2D(constant, new double[size], centered,
+                    "constant", width, height) : FunctionFactory.createFunction1D(constant, new double[size], centered, "constant");
+            OperatorSystem chain = image ? new OperatorSystem2D() : new OperatorSystem1D();
+            Operation intensity = (Operation) new SquaredMagnitudeOp().getDefaultInstance();
+            OperatorSystem downstream = chain(image, List.of(chain), List.of(intensity), intensity.getPriority(), FUNCTION);
+            prepareLibrary(input, chain, downstream);
+            CreateOperationSystemPanel panel = editor(image, chain);
+            try {
+                button(panel.calculator, "New Unary Operation").doClick();
+                selectOperation(panel, ComplementFilterOp.class);
+                JSpinner spinner = find(panel.operationPanel.getEditor(), JSpinner.class);
+                for (int order : new int[]{1, 2, 5}) {
+                    if (order == 2) spinner.setValue(spinner.getNextValue());
+                    if (order == 5) {
+                        var field = ((JSpinner.DefaultEditor) spinner.getEditor()).getTextField();
+                        field.getAccessibleContext().getAccessibleEditableText().setTextContents("5");
+                    }
+                    // Unit DC gain and order+1 at all missing frequencies.
+                    double[][] expected = new double[2][size];
+                    java.util.Arrays.fill(expected[0], -order / Math.sqrt(size));
+                    expected[0][origin] += (order + 1) * Math.sqrt(size);
+                    assertWithIntensity(chain, downstream, expected);
+                }
+            } finally { panel.deconstruct(); }
+            CreateOperationSystemPanel reopened = editor(image, chain);
+            try {
+                find(reopened.calculator, HorizontalThumbnailList.class).setSelected(1);
+                JSpinner spinner = find(reopened.operationPanel.getEditor(), JSpinner.class);
+                assertEquals(5, spinner.getValue());
+            } finally { reopened.deconstruct(); }
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void searchAndSwitchBetweenPrincipalRootChannelRootsAndHalfPower(boolean image) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            double[] real = new double[512], imaginary = new double[512];
+            java.util.Arrays.fill(real, 3);
+            java.util.Arrays.fill(imaginary, 4);
+            Function input = image ? FunctionFactory.createFunction2D(real, imaginary, true, "z", 32, 16)
+                                   : FunctionFactory.createFunction1D(real, imaginary, true, "z");
+            OperatorSystem chain = image ? new OperatorSystem2D() : new OperatorSystem1D();
+            prepareLibrary(input, chain);
+            CreateOperationSystemPanel panel = editor(image, chain);
+            try {
+                button(panel.calculator, "New Unary Operation").doClick();
+                DataGeneratorSelectorPanel selector = panel.operationPanel.selector;
+                selector.textField.setText("sqrt");
+                assertEquals(SquareRootOp.class, chain.getOpList().getFirst().getClass());
+                assertEquals(2, chain.getFunction().getReal()[0]);
+                assertEquals(1, chain.getFunction().getImaginary()[0]);
+                selector.textField.setText("componentwise");
+                assertEquals(ComponentwiseSquareRootOp.class, chain.getOpList().getFirst().getClass());
+                assertEquals(Math.sqrt(3), chain.getFunction().getReal()[0]);
+                assertEquals(2, chain.getFunction().getImaginary()[0]);
+                assertTrue(chain.getFunction().getCompactDescriptor().contains("Componentwise"));
+                selector.textField.setText("power");
+                assertEquals(ExponentOp.class, chain.getOpList().getFirst().getClass());
+                List<ParameterEditor> fields = new ArrayList<>();
+                collect(panel.operationPanel.getEditor(), ParameterEditor.class, fields);
+                assertEquals(2, fields.size());
+                assertEquals("Real (a)", fields.get(0).getAccessibleContext().getAccessibleName());
+                assertEquals("Imaginary (b)", fields.get(1).getAccessibleContext().getAccessibleName());
+                editParameter(fields.get(0), "0.5", true);
+                assertEquals(2, chain.getFunction().getReal()[0]);
+                assertEquals(1, chain.getFunction().getImaginary()[0]);
+            } finally { panel.deconstruct(); }
+            CreateOperationSystemPanel reopened = editor(image, chain);
+            try {
+                assertEquals(.5, ((ExponentOp) chain.getOpList().getFirst()).getValue(0));
+                assertEquals(2, reopened.getFunction().getReal()[0]);
+                assertEquals(1, reopened.getFunction().getImaginary()[0]);
+            } finally { reopened.deconstruct(); }
+        });
     }
 
     @ParameterizedTest @ValueSource(booleans = {false, true})

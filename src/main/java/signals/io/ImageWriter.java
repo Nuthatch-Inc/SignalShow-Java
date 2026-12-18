@@ -2,20 +2,17 @@ package signals.io;
 
 import java.awt.image.BufferedImage;
 import java.awt.image.RenderedImage;
+import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Locale;
 
 import javax.imageio.ImageIO;
-import javax.media.jai.JAI;
 import javax.media.jai.PlanarImage;
-import javax.swing.JOptionPane;
 
-import signals.core.Core;
-import signals.core.Function;
-import signals.core.Function2D;
 import signals.core.Constants.Part;
+import signals.core.Function2D;
 import signals.gui.plot.ImageDisplayMath;
 
 public class ImageWriter {
@@ -49,14 +46,32 @@ public class ImageWriter {
 	public static boolean writeImage(File file, Function2D function, Part part, ImageType type,
 			Double minValue, Double maxValue) {
 
-		double[] data = ((Function) function).getPart(part);
+		if (type == null || type == ImageType.TEXT || type == ImageType.CSV) return false;
+		return save(channelOutput(file, function, part, type, minValue, maxValue));
+	}
+
+	/** Export one part in the selected format, sharing a range for paired channel images. */
+	public static OutputFile channelOutput(File file, Function2D function, Part part, ImageType type,
+			Double minValue, Double maxValue) {
+		if (type == ImageType.TEXT || type == ImageType.CSV) {
+			String extension = Utils.getExtension(file.getName());
+			File target = extension != null && type == extensionToType(extension)
+					? file : new File(file.getPath() + typeToExtension(type));
+			return new OutputFile(target, temp -> writeSamples(temp, function, part, type));
+		}
+		return new OutputFile(file, temp -> encode(temp, scaledImage(function, part, minValue, maxValue), type));
+	}
+
+	private static BufferedImage scaledImage(Function2D function, Part part, Double minValue, Double maxValue) {
+		double[] data = function.getPart(part);
 		RenderedImage tiledImage = ImageDisplayMath.data2Image(data, function.getDimensionX(), function.getDimensionY());
 
 		ImageDisplayMath disp = new ImageDisplayMath();
 		RenderedImage scaled;
 
 		// Fixed BUG-005: Use shared min/max for normalization if provided
-		if (minValue != null && maxValue != null) {
+		// Equal endpoints need the same contrast adjustment as a single constant channel.
+		if (minValue != null && maxValue != null && maxValue > minValue) {
 			disp.setMinValue(minValue);
 			disp.setMaxValue(maxValue);
 			scaled = disp.scale(tiledImage);
@@ -65,9 +80,7 @@ public class ImageWriter {
 		}
 
 		PlanarImage output = (PlanarImage) ImageDisplayMath.convertToDisplayType(scaled);
-		BufferedImage bi = output.getAsBufferedImage();
-
-		return writeImage(file, bi, type);
+		return output.getAsBufferedImage();
 	}
 
 	/**
@@ -83,7 +96,7 @@ public class ImageWriter {
 		double max = Double.NEGATIVE_INFINITY;
 
 		for (Part part : parts) {
-			double[] data = ((Function) function).getPart(part);
+			double[] data = function.getPart(part);
 			for (double value : data) {
 				if (value < min)
 					min = value;
@@ -180,185 +193,68 @@ public class ImageWriter {
 
 	public static boolean writeImage(File file, BufferedImage image, ImageType type) {
 
-		String path = file.getPath();
+		return save(imageOutput(file, image, type));
+	}
 
-		try {
-			switch (type) {
+	public static OutputFile imageOutput(File file, BufferedImage image, ImageType type) {
+		return new OutputFile(file, temp -> encode(temp, image, type));
+	}
 
-				case BMP:
-
-					// FileStore keeps its stream open until the rendered operation is disposed.
-					JAI.create("filestore", image, path, "BMP").dispose();
-
-					break;
-
-				case JPG:
-
-					ImageIO.write(image, "JPG", new File(path));
-
-					break;
-
-				case PNG:
-
-					ImageIO.write(image, "PNG", new File(path));
-
-					break;
-
-				case TIFF:
-
-					JAI.create("filestore", image, path, "TIFF").dispose();
-
-					break;
-
-				case TEXT:
-				case CSV:
-					// These formats are handled by writeText() and writeCSV() methods
-					return false;
-
-			}
-
-		} catch (Exception e) {
-
-			JOptionPane.showMessageDialog(Core.getFrame(),
-					"Image was not saved.",
-					"File I/O Error",
-					JOptionPane.ERROR_MESSAGE);
-
-			return false;
-
+	private static void encode(File file, BufferedImage image, ImageType type) throws IOException {
+		if (type == null || type == ImageType.TEXT || type == ImageType.CSV
+				|| !ImageIO.write(image, type.name(), file)) {
+			throw new IOException("This image cannot be saved in that format. Try PNG.");
 		}
-
-		return true;
 	}
 
 	public static boolean writeText(File file, Function2D function, Part part) {
-
-		String path = file.getPath();
-		String extension = Utils.getExtension(path);
-
-		if (extension == null || extension.trim().length() == 0 || ImageType.TEXT != extensionToType(extension)) {
-
-			path = path + typeToExtension(ImageType.TEXT);
-
-		}
-
-		// open the file
-		FileWriter writer = null;
-		try {
-
-			writer = new FileWriter(new File(path));
-
-			// write the dimension to the file
-			writer.write("" + function.getDimensionX() + " " + function.getDimensionY());
-
-			// write the data to the file
-			double[] data = ((Function) function).getPart(part);
-
-			int i = 0;
-
-			// for each row
-			for (int y = 0; y < function.getDimensionY(); ++y) {
-
-				// write a newline
-				writer.write('\n');
-
-				// for each col
-				for (int x = 0; x < function.getDimensionX(); ++x) {
-
-					writer.write("" + data[i++] + " ");
-
-				}
-
-			}
-
-			// close the file
-			writer.close();
-
-		} catch (IOException e) {
-			JOptionPane.showMessageDialog(Core.getFrame(),
-					"Data was not saved.",
-					"File I/O Error",
-					JOptionPane.ERROR_MESSAGE);
-			return false;
-		}
-
-		return true;
+		return save(channelOutput(file, function, part, ImageType.TEXT, null, null));
 	}
 
-	/**
-	 * Write function data to CSV (Comma-Separated Values) file.
-	 * CSV format is more suitable for spreadsheets and data analysis tools.
-	 * 
-	 * @param file     Output file
-	 * @param function Function to export
-	 * @param part     Which part to export (real, imaginary, magnitude, phase)
-	 * @return true if successful
-	 */
 	public static boolean writeCSV(File file, Function2D function, Part part) {
-
-		String path = file.getPath();
-		String extension = Utils.getExtension(path);
-
-		if (extension == null || extension.trim().length() == 0 || ImageType.CSV != extensionToType(extension)) {
-
-			path = path + typeToExtension(ImageType.CSV);
-
-		}
-
-		// open the file
-		FileWriter writer = null;
-		try {
-
-			writer = new FileWriter(new File(path));
-
-			// write CSV header with metadata
-			writer.write("# SignalShow 2D Function Export\n");
-			writer.write("# Dimensions: " + function.getDimensionX() + " x " + function.getDimensionY() + "\n");
-			writer.write("# Part: " + part.toString() + "\n");
-			writer.write("# Function: " + function.getDescriptor() + "\n");
-
-			// write column headers (x indices)
-			for (int x = 0; x < function.getDimensionX(); ++x) {
-				if (x > 0)
-					writer.write(",");
-				writer.write("" + x);
-			}
-			writer.write("\n");
-
-			// write the data to the file
-			double[] data = ((Function) function).getPart(part);
-
-			int i = 0;
-
-			// for each row (y)
-			for (int y = 0; y < function.getDimensionY(); ++y) {
-
-				// for each col (x)
-				for (int x = 0; x < function.getDimensionX(); ++x) {
-
-					if (x > 0)
-						writer.write(",");
-					writer.write("" + data[i++]);
-
-				}
-
-				// write a newline after each row
-				writer.write("\n");
-
-			}
-
-			// close the file
-			writer.close();
-
-		} catch (IOException e) {
-			JOptionPane.showMessageDialog(Core.getFrame(),
-					"Data was not saved.",
-					"File I/O Error",
-					JOptionPane.ERROR_MESSAGE);
-			return false;
-		}
-
-		return true;
+		return save(channelOutput(file, function, part, ImageType.CSV, null, null));
 	}
 
+	private static boolean save(OutputFile output) {
+		try {
+			output.save();
+			return true;
+		} catch (IOException error) {
+			// The boolean API has no UI. Export dialogs use OutputFile directly for details.
+			return false;
+		}
+	}
+
+	private static void writeSamples(File file, Function2D function, Part part, ImageType type) throws IOException {
+		int width = function.getDimensionX();
+		int height = function.getDimensionY();
+		boolean csv = type == ImageType.CSV;
+		try (BufferedWriter writer = Files.newBufferedWriter(file.toPath())) {
+			if (csv) {
+				writer.write("# SignalShow 2D Function Export\n");
+				writer.write("# Dimensions: " + width + " x " + height + "\n");
+				writer.write("# Part: " + part + "\n");
+				String name = function.getCompactDescriptor().replace('\n', ' ').replace('\r', ' ');
+				writer.write("# Function: " + name + "\n");
+				for (int x = 0; x < width; x++) {
+					if (x > 0) writer.write(',');
+					writer.write(Integer.toString(x));
+				}
+			} else {
+				writer.write(width + " " + height);
+			}
+
+			double[] data = function.getPart(part);
+			int i = 0;
+			for (int y = 0; y < height; y++) {
+				writer.write('\n');
+				for (int x = 0; x < width; x++) {
+					if (csv && x > 0) writer.write(',');
+					writer.write(Double.toString(data[i++]));
+					if (!csv) writer.write(' ');
+				}
+			}
+			if (csv) writer.write('\n');
+		}
+	}
 }

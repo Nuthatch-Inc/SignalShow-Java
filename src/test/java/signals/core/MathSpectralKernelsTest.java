@@ -10,7 +10,9 @@ import signals.operation.ComplementFilterOp;
 /** Direct physical-coordinate sums, with ordinary asymmetric complex signals. */
 class MathSpectralKernelsTest extends MathAuditSupport {
     @ParameterizedTest
-    @CsvSource({"32,1,true", "32,1,false", "64,1,true", "64,1,false", "16,8,true", "16,8,false", "8,16,true", "8,16,false"})
+    @CsvSource({"32,1,true", "32,1,false", "64,1,true", "64,1,false", "95,1,true", "96,1,false",
+            "16,8,true", "16,8,false", "8,16,true", "8,16,false", "7,11,true", "7,11,false",
+            "9,8,true", "9,8,false"})
     void magnitudeCepstrumUsesInverseTransformAndPreservesComplexQuefrency(int w,int h,boolean centered) {
         double[][] input=fixture(w,h,centered),spectrum=dft(input,w,h,centered,false,1);
         double[][] log=new double[2][w*h];
@@ -23,7 +25,9 @@ class MathSpectralKernelsTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"32,1,true", "32,1,false", "64,1,true", "64,1,false", "16,8,true", "16,8,false", "8,16,true", "8,16,false"})
+    @CsvSource({"32,1,true", "32,1,false", "64,1,true", "64,1,false", "95,1,true", "96,1,false",
+            "16,8,true", "16,8,false", "8,16,true", "8,16,false", "7,11,true", "7,11,false",
+            "9,8,true", "9,8,false"})
     void inverseCepstrumReconstructsTheMagnitudeSpectrumWithZeroPhase(int w,int h,boolean centered) {
         double[][] spectrum=dft(fixture(w,h,centered),w,h,centered,false,1);
         double[][] log=new double[2][w*h],magnitude=new double[2][w*h];
@@ -36,13 +40,15 @@ class MathSpectralKernelsTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"32,1,true", "32,1,false", "64,1,true", "64,1,false", "16,8,true", "16,8,false", "8,16,true", "8,16,false"})
+    @CsvSource({"32,1,true", "32,1,false", "64,1,true", "64,1,false", "95,1,true", "96,1,false",
+            "16,8,true", "16,8,false", "8,16,true", "8,16,false", "7,11,true", "7,11,false",
+            "9,8,true", "9,8,false"})
     void complementKernelMatchesTheFiniteInverseFilterSeries(int w,int h,boolean centered) {
         double[][] input=fixture(w,h,centered),spectrum=dft(input,w,h,centered,false,Math.sqrt(w*h));
         double peak=0;for(int k=0;k<w*h;k++)peak=Math.max(peak,Math.hypot(spectrum[0][k],spectrum[1][k]));
         Function source=source(input,w,h,centered);
         ComplementFilterOp op=new ComplementFilterOp(new ParameterBlock());
-        for(int order:new int[]{1,2,5}) {
+        for(int order:new int[]{0,1,2,5,8,9,128}) {
             double[][] filter=new double[2][w*h];
             for(int k=0;k<w*h;k++) {
                 double mag=Math.hypot(spectrum[0][k],spectrum[1][k]),gain=0;
@@ -56,7 +62,7 @@ class MathSpectralKernelsTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"16,8,true", "16,8,false", "8,16,true", "8,16,false"})
+    @CsvSource({"16,8,true", "16,8,false", "8,16,true", "8,16,false", "7,11,true", "7,11,false"})
     void forwardAndInverseCepstrumChainKeepsTheOriginalSpectrumMagnitude(int w,int h,boolean centered) {
         double[][] input=fixture(w,h,centered),spectrum=dft(input,w,h,centered,false,1);
         double[][] magnitude=new double[2][w*h];

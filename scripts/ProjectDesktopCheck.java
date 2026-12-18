@@ -1,0 +1,161 @@
+import java.awt.*;
+import java.io.*;
+import java.nio.file.*;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.concurrent.*;
+import javax.swing.*;
+import signals.core.*;
+import signals.operation.*;
+import signals.gui.datagenerator.*;
+
+/**
+ * In-process integration test of the packaged Swing menus, dialogs, editor and model.
+ * Uses only this JVM's test window and a disposable home. No external UI control.
+ */
+public class ProjectDesktopCheck {
+    static Path home;
+    static Throwable failure;
+    static void check(boolean ok, String step) {
+        if (!ok) throw new AssertionError(step);
+    }
+    static <T> T find(Component c, Class<T> type) {
+        if (type.isInstance(c)) return type.cast(c);
+        if (c instanceof Container parent) {
+            for (Component child : parent.getComponents()) {
+                T match = find(child, type);
+                if (match != null) return match;
+            }
+        }
+        return null;
+    }
+    static JMenuItem action(String name) {
+        var bar = Core.getFrame().getJMenuBar();
+        for (int i = 0; i < bar.getMenuCount(); ++i) {
+            var item = menu(bar.getMenu(i), name);
+            if (item != null) return item;
+        }
+        throw new AssertionError("Missing " + name);
+    }
+    static JMenuItem menu(JMenu m, String name) {
+        for (int j=0; j<m.getItemCount(); j++) {
+            JMenuItem item = m.getItem(j);
+            if (item != null && name.equals(item.getText())) return item;
+            if (item instanceof JMenu nested) {
+                var found = menu(nested, name);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+    static void choose(boolean save, String name, int answer) {
+        JMenuItem item = action(save ? "Save Project…" : "Open Project…");
+        check(item.isEnabled(), "menu enabled " + name);
+        boolean[] saw = new boolean[3];
+        var timer = new Timer(25, event -> {
+            for (Window w : Window.getWindows()) if (w instanceof JDialog d && d.isShowing()) {
+                JFileChooser chooser = find(w, JFileChooser.class);
+                if (chooser != null && !saw[0]) {
+                    saw[0] = true;
+                    if (name == null) { chooser.cancelSelection(); continue; }
+                    File file = home.resolve(name).toFile();
+                    chooser.setSelectedFile(file);
+                    check(file.equals(chooser.getSelectedFile()), "chooser selection");
+                    chooser.approveSelection();
+                }
+                JOptionPane pane = find(w, JOptionPane.class);
+                if (pane != null) {
+                    if (d.getTitle().equals("Replace Project")) {
+                        saw[1] = true; pane.setValue(answer);
+                    } else {
+                        saw[2] = true;
+                        System.out.println("message " + d.getTitle()+" "+pane.getMessage());
+                        pane.setValue(JOptionPane.OK_OPTION);
+                    }
+                }
+            }
+        });
+        timer.start();
+        try { item.doClick(0); } finally { timer.stop(); }
+        check(saw[0], "chooser opened");
+        check(saw[1] == (answer==0 || answer==1), "expected replacement confirmation " + name);
+        check(saw[2] == (answer==-2), "unexpected failure "+name);
+    }
+    static void run() throws Exception {
+        Core.get().launchMainGUI();
+        Core.getIOOptions().setCurrentDirectory(home.toFile());
+        check(!action("Save Project…").isEnabled(), "nothing to save");
+        check(action("Open Project…").isEnabled(), "can open empty");
+        choose(false, null, -1);
+        var list = Core.getFunctionList();
+        check(list.getListSize()==0,"cancel opening");
+        action("New 1D Complex Exponential").doClick(0);
+        Function1D one = (Function1D)list.getSelectedItem();
+        double[] original = one.getReal().clone();
+        choose(true,null,-1);
+        choose(true,"waves",-1);
+        Path file = home.resolve("waves.ssproj");
+        check(Files.isRegularFile(file), "extension");
+        byte[] bytes = Files.readAllBytes(file);
+        choose(true,"waves",JOptionPane.NO_OPTION);
+        check(Arrays.equals(bytes, Files.readAllBytes(file)), "declined overwrite");
+        choose(true,"waves.ssproj",JOptionPane.YES_OPTION);
+        choose(false,"waves.ssproj",-1);
+        check(list.getListSize()==2,"append");
+        var copy = (Function1D)list.getSelectedItem();
+        check(copy != one && copy.getType()==Constants.FunctionType.COMPLEX, "complex editor");
+        check(Arrays.equals(original,copy.getReal()),"initial complex signal");
+        System.out.println("PASS menu availability, chooser cancels, pre-defined complex signal, extension, decline/accept replacement and reopen");
+        int w=95,h=63;
+        var re = new double[w*h]; var im = new double[w*h]; Arrays.fill(re,3); Arrays.fill(im,4);
+        var input=FunctionFactory.createFunction2D(re,im,true,"mixed",w,h);
+        Core.addToMainList(input);
+        var operations=new ArrayList<Operation>(List.of(new SquareRootOp(null)));
+        var calc=new OperatorSystem2D(new CombineOpsRule(new int[]{6,1},operations),new ArrayList<>(List.of(input)),operations);
+        Core.addToMainList(calc);
+        check(calc.getFunction().getReal()[0]==2,"editor result before save");
+        choose(true,"complex-root",-1);
+        choose(false,"complex-root.ssproj",-1);
+        check(list.getListSize()==6,"root and one source only");
+        var restored=(OperatorSystem2D)list.getSelectedItem();
+        check(restored!=calc && restored.getInputList().getFirst()==list.getItemAt(4),"restored link");
+        check(Core.getGUI().getContent() instanceof CreateOperationSystem2DPanel, "editor visible");
+        check(restored.getOpList().getFirst() instanceof SquareRootOp,"principal root menu");
+        var image=(Function2D)restored.getFunction();
+        check(image.getDimensionX()==w && image.getDimensionY()==h && image.isZeroCentered(),"dimensions and origin");
+        for(int k=0;k<w*h;k++) check(image.getReal()[k]==2 && image.getImaginary()[k]==1,"root sample "+k);
+        list.setSelectedIndex(4);
+        check(list.getSelectedItem() instanceof Function2D,"editable input");
+        list.setSelectedIndex(5);
+        check(restored.getFunction().getReal()[0]==2,"return to calculation");
+        byte[] bad=Files.readAllBytes(home.resolve("complex-root.ssproj")); bad[bad.length-1]^=1;
+        Files.write(home.resolve("broken.ssproj"),bad);
+        choose(false,"broken.ssproj",-2);
+        check(list.getListSize()==6 && list.getSelectedItem()==restored,"preserve active editor after error");
+        action("Lissajou Figure").doClick(0);
+        for (String title : List.of("Save Project…", "Export Complex Samples…", "Export Function as Data or Image…"))
+            check(!action(title).isEnabled(), "demo disables " + title);
+        check(action("Save Screen Shot…").isEnabled(), "demo supports screenshots");
+        list.setSelectedIndex(5);
+        check(action("Save Project…").isEnabled() && action("Export Complex Samples…").isEnabled(),
+                "returning to the signal re-enables project and sample actions");
+        System.out.println("PASS selected demo and restored project menu states");
+        System.out.println("PASS 95 × 63 linked root, 5985 samples, switch source/result, damaged file recovery");
+    }
+    public static void main(String[] args) throws Exception {
+        home = Path.of(System.getProperty("user.home"));
+        try (var contents = Files.list(home)) {
+            if (!home.getFileName().toString().startsWith("swing-check-") || contents.findAny().isPresent())
+                throw new IllegalArgumentException("Use a fresh temporary swing-check- directory.");
+        }
+        Thread.ofPlatform().daemon().start(()->{try {Thread.sleep(45000);}catch(Exception e){return;}
+            System.err.println("Watchdog timeout"); System.exit(3);});
+        Thread.setDefaultUncaughtExceptionHandler((t,e)->{failure=e;e.printStackTrace();});
+        SwingUtilities.invokeAndWait(()->{
+            try {run();} catch(Throwable t){failure=t;t.printStackTrace();}
+            finally {for(Window w : Window.getWindows())w.dispose();}
+        });
+        System.exit(failure==null ? 0 : 1);
+    }
+}

@@ -1,70 +1,40 @@
 package signals.gui;
 
-import java.io.FileWriter;
+import java.io.BufferedWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 
-import javax.swing.JOptionPane;
-
-import signals.core.Core;
-import signals.core.Function;
-import signals.core.Function1D;
 import signals.core.Constants.Part;
+import signals.core.Function1D;
 import signals.io.ImageWriter.ImageType;
+import signals.io.OutputFile;
 
 @SuppressWarnings("serial")
 public class SaveFunction1DDialog extends SaveFunctionDialog {
 
-	Function1D function; 
-
-	public SaveFunction1DDialog( Function1D function ) {
-		super("Save 1D Data", function.getDescriptor());
-		this.function = function;
-
-		addPartSelectors();
-
+	public SaveFunction1DDialog(Function1D function) {
+		super("Export 1D Data", function, true, ImageType.TEXT);
 	}
 
 	@Override
-	public boolean commitSettings() {
+	List<OutputFile> outputs() throws IOException {
+		return outputs(options, (Function1D) function);
+	}
 
-		//open the file
-		FileWriter writer = null; 
-		try {
-
-			for( Part part : getSelectedParts() ) { 
-
-				writer = new FileWriter(getSelectedFile(part.toString(), ".txt"));
-
-				//write the data to the file
-				double[] data = ((Function)function).getPart(part); 
-				for( int i = 0; i < data.length; ++i ) {
-
-					writer.write("\n"+data[i]); 
+	static List<OutputFile> outputs(ExportOptions options, Function1D signal) throws IOException {
+		var outputs = new ArrayList<OutputFile>();
+		for (Part part : options.selectedParts()) {
+			outputs.add(new OutputFile(options.destination(part), temp -> {
+				try (BufferedWriter writer = Files.newBufferedWriter(temp.toPath())) {
+					for (double sample : signal.getPart(part)) {
+						writer.write('\n');
+						writer.write(Double.toString(sample));
+					}
 				}
-
-				//close the file
-				writer.close();
-
-			} 
-
-
-		} catch (IOException e) {
-			JOptionPane.showMessageDialog(Core.getFrame(),
-					"Data was not saved.",
-					"File I/O Error",
-					JOptionPane.ERROR_MESSAGE);
-			return false; 
-		} 
-
-
-		return true;
+			}));
+		}
+		return outputs;
 	}
-
-
-	@Override
-	public ImageType getDefaultType() {
-
-		return ImageType.TEXT;
-	}
-
 }

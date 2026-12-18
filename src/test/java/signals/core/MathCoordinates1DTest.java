@@ -10,7 +10,7 @@ import signals.operation.*;
 
 class MathCoordinates1DTest extends MathAuditSupport {
     @ParameterizedTest
-    @CsvSource({"32,true", "32,false", "64,true", "64,false"})
+    @CsvSource({"95,true", "95,false", "96,true", "96,false", "32,true", "32,false", "64,true", "64,false"})
     void reverseReflectsPhysicalCoordinatesAndPreservesTheOrigin(int n,boolean centered) {
         double[][] samples=samples(n,centered);
         Function source=FunctionFactory.createFunction1D(samples[0].clone(),samples[1].clone(),centered,"asymmetric polynomial");
@@ -21,12 +21,14 @@ class MathCoordinates1DTest extends MathAuditSupport {
             for(int channel=0;channel<2;channel++) expected[channel][col]=samples[channel][sourceCol];
         }
         assertSignal(reversed.getFunction(),expected,centered);
+        FourierTransformOp fft=new FourierTransformOp(new ParameterBlock());
+        assertSignal(fft.create(fft.create(source)),expected,centered);
         assertSignal(chain(reversed,new ReverseOp1D(new ParameterBlock())).getFunction(),samples,centered);
         assertSignal(source,samples,centered);
     }
 
     @ParameterizedTest
-    @CsvSource({"32,true", "32,false", "64,true", "64,false"})
+    @CsvSource({"95,true", "95,false", "96,true", "96,false", "32,true", "32,false", "64,true", "64,false"})
     void ordinaryTranslationEditsFeedComplexScaleWithAndWithoutWrap(int n,boolean centered) {
         double[][] samples=samples(n,centered);
         Function source=FunctionFactory.createFunction1D(samples[0].clone(),samples[1].clone(),centered,"translate fixture");
@@ -51,7 +53,7 @@ class MathCoordinates1DTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"32,true", "32,false", "64,true", "64,false"})
+    @CsvSource({"95,true", "95,false", "96,true", "96,false", "32,true", "32,false", "64,true", "64,false"})
     void derivativeUsesIncreasingXAndIntegralRecoversBothChannelsUpToConstant(int n,boolean centered) {
         double[][] samples=samples(n,centered),expected=new double[2][n],recovered=new double[2][n];
         Function source=FunctionFactory.createFunction1D(samples[0].clone(),samples[1].clone(),centered,"derivative fixture");
@@ -67,7 +69,7 @@ class MathCoordinates1DTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"32,true", "32,false", "64,true", "64,false"})
+    @CsvSource({"95,true", "95,false", "96,true", "96,false", "32,true", "32,false", "64,true", "64,false"})
     void integralMatchesClosedFormPolynomialSumsAndDerivativeRecoversSamples(int n,boolean centered) {
         double[][] samples=samples(n,centered),expected=new double[2][n],recovered={samples[0].clone(),samples[1].clone()};
         Function source=FunctionFactory.createFunction1D(samples[0].clone(),samples[1].clone(),centered,"integral fixture");

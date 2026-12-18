@@ -1,14 +1,17 @@
 <html>
-
- <body>
- <h1>Raise to Complex Power</h1>
-
- <p>Raise function to complex power a + bi.</p>
- 
-<p>Read more about complex exponentiation at:</p>
-<ul type="square">
-<li><a href="http://mathworld.wolfram.com/ComplexExponentiation.html" target="_blank">Wolfram MathWorld</a></li> 
+<body>
+<h1>Exponent</h1>
+<p>Raise each sample to the power a + bi. Set b to 0 for a real exponent.</p>
+<ul>
+<li>Set a = 2 and b = 0 to square a sample. For example,
+(3 + 4i)<sup>2</sup> = &minus;7 + 24i.</li>
+<li>Set a = 0.5 and b = 0 for the principal <b>Square Root</b>.
+For example, &minus;4 gives 2i.</li>
 </ul>
-
- </body>
- </html>
+<p>For a nonzero sample z, SignalShow uses exp((a + bi)(ln |z| + i&theta;)).
+The angle &theta; lies in (&minus;&pi;, &pi;]. An exactly negative real sample
+has angle +&pi;.</p>
+<p>SignalShow keeps zero samples at zero, including for zero and negative
+exponents. This preserves masked regions.</p>
+</body>
+</html>

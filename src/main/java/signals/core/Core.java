@@ -167,6 +167,14 @@ public class Core {
 			incrementNum2DFunctions();
 	}
 
+	public static void addProjectToMainList(java.util.List<FunctionProducer> project) {
+		for (var item : project) {
+			if (item instanceof Function1D) incrementNum1DFunctions();
+			else if (item instanceof Function2D) incrementNum2DFunctions();
+		}
+		getFunctionList().addProject(project);
+	}
+
 	public static void removeSelectedFromMainList() {
 
 		Object item = getFunctionList().getSelectedItem();
@@ -193,16 +201,12 @@ public class Core {
 		if (num1DFunctions == 1) {
 			Core.getGUI().setHasFunctions1D(true);
 		}
-		if (num2DFunctions == 0)
-			Core.getGUI().setHasFunctions(true);
 	}
 
 	public static void decrementNum1DFunctions() {
 		num1DFunctions--;
 		if (num1DFunctions == 0) {
 			Core.getGUI().setHasFunctions1D(false);
-			if (num2DFunctions == 0)
-				Core.getGUI().setHasFunctions(false);
 		}
 	}
 
@@ -214,8 +218,6 @@ public class Core {
 		num2DFunctions++;
 		if (num2DFunctions == 1) {
 			Core.getGUI().setHasFunctions2D(true);
-			if (num1DFunctions == 0)
-				Core.getGUI().setHasFunctions(true);
 		}
 	}
 
@@ -223,8 +225,6 @@ public class Core {
 		num2DFunctions--;
 		if (num2DFunctions == 0) {
 			Core.getGUI().setHasFunctions2D(false);
-			if (num1DFunctions == 0)
-				Core.getGUI().setHasFunctions(false);
 		}
 	}
 

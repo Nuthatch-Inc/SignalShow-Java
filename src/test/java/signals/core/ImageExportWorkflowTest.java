@@ -2,6 +2,7 @@ package signals.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -90,6 +91,7 @@ class ImageExportWorkflowTest {
             List<String> lines = Files.readAllLines(output);
             assertEquals(type == ImageType.TEXT ? "8 4" : "# Dimensions: 8 x 4",
                 lines.get(type == ImageType.TEXT ? 0 : 1));
+            if (type == ImageType.CSV) assertEquals("# Function: ordinary complex export", lines.get(3));
             double[] actual = lines.stream().skip(type == ImageType.TEXT ? 1 : 5)
                 .flatMap(line -> Arrays.stream(line.trim().split(type == ImageType.TEXT ? "\\s+" : ",")))
                 .mapToDouble(Double::parseDouble).toArray();
@@ -127,6 +129,58 @@ class ImageExportWorkflowTest {
         }
         assertEquals(ImageType.TIFF, ImageWriter.extensionToType("TIF"));
         assertEquals(ImageType.JPG, ImageWriter.extensionToType(".JPEG"));
+    }
+
+
+    @ParameterizedTest @EnumSource(value = ImageType.class, names = {"BMP", "TIFF", "PNG", "JPG"})
+    void screenShotExportsProduceDecodableColorImages(ImageType type) throws Exception {
+        var rgb = new BufferedImage(8, 4, BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < 4; y++) for (int x = 0; x < 8; x++)
+            rgb.setRGB(x, y, 0xff2255cc);
+        var path = directory.resolve("screenshot" + ImageWriter.typeToExtension(type));
+        assertTrue(ImageWriter.writeImage(path.toFile(), rgb, type));
+        var image = ImageIO.read(path.toFile());
+        assertEquals(8, image.getWidth());
+        assertEquals(4, image.getHeight());
+        for (int shift : new int[] {16, 8, 0}) {
+            assertEquals((rgb.getRGB(0, 0) >> shift) & 255, (image.getRGB(0, 0) >> shift) & 255,
+                         type == ImageType.JPG ? 3 : 0);
+        }
+    }
+
+    @Test void failedImageEncodingLeavesTheOriginalInPlace() throws Exception {
+        var path = Files.writeString(directory.resolve("old.jpg"), "previous file");
+        var alpha = new BufferedImage(8, 4, BufferedImage.TYPE_INT_ARGB);
+        assertFalse(ImageWriter.writeImage(path.toFile(), alpha, ImageType.JPG));
+        assertEquals("previous file", Files.readString(path));
+        assertFalse(ImageWriter.writeImage(path.toFile(), alpha, ImageType.TEXT));
+        assertFalse(ImageWriter.writeImage(path.toFile(), alpha, ImageType.CSV));
+        assertEquals("previous file", Files.readString(path));
+    }
+
+    @Test void noDialogOrUnexpectedOutputsOnMissingFolder() {
+        var path = directory.resolve("missing").resolve("new.png");
+        var rgb = new BufferedImage(8, 4, BufferedImage.TYPE_INT_RGB);
+        var function = function(new double[32], new double[32]);
+        assertFalse(ImageWriter.writeImage(path.toFile(), rgb, ImageType.PNG));
+        assertFalse(ImageWriter.writeCSV(path.toFile(), function, Part.REAL_PART));
+        assertFalse(ImageWriter.writeText(path.toFile(), function, Part.REAL_PART));
+        assertFalse(Files.exists(path.getParent()));
+    }
+
+
+    @Test void selectingBothIdenticalConstantPartsKeepsTheSinglePartBrightness() throws Exception {
+        double[] values = new double[32];
+        Arrays.fill(values, 3.0);
+        Function2D function = function(values, values);
+        double[] range = ImageWriter.calculateSharedMinMax(function, new Part[] { Part.REAL_PART, Part.IMAGINARY_PART });
+        var single = directory.resolve("single.png").toFile();
+        var paired = directory.resolve("paired.png").toFile();
+        assertTrue(ImageWriter.writeImage(single, function, Part.REAL_PART, ImageType.PNG));
+        assertTrue(ImageWriter.writeImage(paired, function, Part.REAL_PART, ImageType.PNG, range[0], range[1]));
+        int expected = ImageIO.read(single).getRaster().getSample(0, 0, 0);
+        assertEquals(128, expected, 1);
+        assertEquals(expected, ImageIO.read(paired).getRaster().getSample(0, 0, 0));
     }
 
     private static Function2D function(double[] real, double[] imaginary) {

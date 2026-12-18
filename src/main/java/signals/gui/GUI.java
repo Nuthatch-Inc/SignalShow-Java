@@ -58,7 +58,7 @@ public class GUI {
 	Component content;
 	Component toolBar;
 
-	AbstractAction deleteFunctionAction, duplicateFunctionAction, saveAction, screenshotAction,
+	AbstractAction saveProjectAction, deleteFunctionAction, duplicateFunctionAction, saveAction, screenshotAction,
 			operate1DAction, operate2DAction, convolve1DDemoAction, convolve2DDemoAction,
 			lissajouDemoAction, filtering1DDemoAction, filtering2DDemoAction,
 			frequencyLocations2DDemoAction, sampling1DDemoAction, saveComplexAction, loadComplexAction;
@@ -80,6 +80,7 @@ public class GUI {
 		deleteFunctionAction = new DeleteFunctionAction();
 		duplicateFunctionAction = new DuplicateFunctionAction();
 		saveAction = new SaveFunctionAction();
+		saveProjectAction = ProjectAction.save();
 		saveComplexAction = new SaveComplexAction();
 		loadComplexAction = new LoadComplexAction();
 		screenshotAction = new ScreenShotAction();
@@ -94,7 +95,6 @@ public class GUI {
 		frequencyLocations2DDemoAction = new FrequencyLocation2DDemoAction();
 		setHasFunctions1D(false);
 		setHasFunctions2D(false);
-		setHasFunctions(false);
 
 		frame = new SignalShowFrame("SignalShow");
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -141,8 +141,6 @@ public class GUI {
 		if (toolBar instanceof Deconstructable)
 			((Deconstructable) toolBar).deconstruct();
 		toolBar = null;
-		System.runFinalization();
-		System.gc();
 		refreshContent();
 	}
 
@@ -150,8 +148,6 @@ public class GUI {
 
 		mainPane.revalidate();
 		mainPane.repaint();
-		System.runFinalization();
-		System.gc();
 	}
 
 	public void setContent(Component c) {
@@ -168,8 +164,6 @@ public class GUI {
 		mainPane.add(c, BorderLayout.CENTER);
 		refreshContent();
 		content = c;
-		System.runFinalization();
-		System.gc();
 	}
 
 	public void setToolBar(Component c) {
@@ -228,6 +222,10 @@ public class GUI {
 		int height = screenres.height - 180;
 
 		functionList = new VerticalThumbnailList();
+		functionList.addListSelectionListener(event -> {
+			if (!event.getValueIsAdjusting()) refreshLibraryActions();
+		});
+		refreshLibraryActions();
 
 		JScrollPane scroll = new JScrollPane(functionList,
 				ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -275,10 +273,13 @@ public class GUI {
 		// file menu
 		JMenu fileMenu = new JMenu("File");
 
-		fileMenu.add(saveAction); // save function
-		fileMenu.add(screenshotAction); // save function
-		fileMenu.add(saveComplexAction);
+		fileMenu.add(ProjectAction.open());
+		fileMenu.add(saveProjectAction);
+		fileMenu.addSeparator();
 		fileMenu.add(loadComplexAction);
+		fileMenu.add(saveComplexAction);
+		fileMenu.add(saveAction);
+		fileMenu.add(screenshotAction);
 
 		// New 1D Menu
 		JMenu new1DMenu = new JMenu("1D");
@@ -379,18 +380,16 @@ public class GUI {
 		return functionList;
 	}
 
-	/*
-	 * Call this with TRUE as the parameter if the first function has been created
-	 * Call this with FALSE as the parameter if the last function has been deleted
-	 */
-	public void setHasFunctions(boolean tf) {
-
-		deleteFunctionAction.setEnabled(tf);
-		duplicateFunctionAction.setEnabled(tf);
-		saveAction.setEnabled(tf);
-		saveComplexAction.setEnabled(tf);
-		screenshotAction.setEnabled(tf);
-
+	// Demos support screenshots and library actions, but have no signal to export.
+	private void refreshLibraryActions() {
+		Object selected = functionList.getSelectedItem();
+		boolean signal = selected instanceof FunctionProducer;
+		deleteFunctionAction.setEnabled(selected != null);
+		duplicateFunctionAction.setEnabled(selected != null);
+		screenshotAction.setEnabled(selected != null);
+		saveAction.setEnabled(signal);
+		saveProjectAction.setEnabled(signal);
+		saveComplexAction.setEnabled(signal);
 	}
 
 	public void setHasFunctions1D(boolean tf) {

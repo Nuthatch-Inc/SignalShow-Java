@@ -8,7 +8,8 @@ import signals.operation.*;
 
 class MathCoordinates2DTest extends MathAuditSupport {
     @ParameterizedTest
-    @CsvSource({"32,16,true", "32,16,false", "16,32,true", "16,32,false"})
+    @CsvSource({"95,63,true", "95,63,false", "64,95,true", "64,95,false", "95,64,true", "95,64,false",
+            "32,16,true", "32,16,false", "16,32,true", "16,32,false"})
     void reversalNegatesPhysicalCoordinatesAndKeepsTheOrigin(int w, int h, boolean centered) {
         double[] real = new double[w*h], imag = new double[w*h];
         for (int row=0; row<h; row++) for (int col=0; col<w; col++) {
@@ -37,7 +38,8 @@ class MathCoordinates2DTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"128,64,true", "128,64,false", "64,128,true", "64,128,false"})
+    @CsvSource({"95,63,true", "95,63,false", "64,95,true", "64,95,false", "95,64,true", "95,64,false",
+            "128,64,true", "128,64,false", "64,128,true", "64,128,false"})
     void originImpulseStaysFixedAndDoubleFourierAgreesWithCoordinateReversal(int w,int h,boolean centered) {
         double[] real=new double[w*h],imag=new double[w*h];
         int origin=index(0,0,w,h,centered);real[origin]=2;imag[origin]=-3;
@@ -60,7 +62,8 @@ class MathCoordinates2DTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"32,16,true", "32,16,false", "16,32,true", "16,32,false"})
+    @CsvSource({"95,63,true", "95,63,false", "64,95,true", "64,95,false", "95,64,true", "95,64,false",
+            "32,16,true", "32,16,false", "16,32,true", "16,32,false"})
     void translationsMoveBothChannelsInTheSelectedPhysicalDirection(int w,int h,boolean centered) {
         double[] real=new double[w*h], imag=new double[w*h];
         for(int i=0;i<real.length;i++) { real[i]=i+.25; imag[i]=1-i*.5; }
@@ -82,7 +85,8 @@ class MathCoordinates2DTest extends MathAuditSupport {
     }
 
     @ParameterizedTest
-    @CsvSource({"32,16,true", "32,16,false", "16,32,true", "16,32,false"})
+    @CsvSource({"95,63,true", "95,63,false", "64,95,true", "64,95,false", "95,64,true", "95,64,false",
+            "32,16,true", "32,16,false", "16,32,true", "16,32,false"})
     void directionalCalculusUsesIncreasingXAndYForBothChannels(int w,int h,boolean centered) {
         double[] real=new double[w*h],imag=new double[w*h];
         for(int row=0;row<h;row++) for(int col=0;col<w;col++) {

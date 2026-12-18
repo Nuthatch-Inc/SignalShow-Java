@@ -11,122 +11,87 @@ import signals.core.Function1D;
 import signals.core.Function2D;
 import signals.core.FunctionFactory;
 import signals.core.UnaryOperation;
-import signals.gui.operation.ParameterOptionsPanel;
 import signals.gui.operation.OperationOptionsPanel;
+import signals.gui.operation.ParameterOptionsPanel;
 
 public class ExponentOp extends UnaryOperation implements ParametricOperation {
-	
+	private double exponentReal = 1.0;
+	private double exponentImag;
+
 	public ExponentOp() {
-		super();
-		// TODO Auto-generated constructor stub
+		this(new ParameterBlock());
 	}
 
 	public ExponentOp(ParameterBlock paramBlock, int priority) {
 		super(paramBlock, priority);
-		// TODO Auto-generated constructor stub
 	}
-
-	double exponentReal, exponentImag; 
 
 	public ExponentOp(ParameterBlock paramBlock) {
-		super(paramBlock, CombineOpsRule.UNARY_OP_TIER_2);
-		exponentReal = 1.0;
-		exponentImag = 0.0; 
+		this(paramBlock, CombineOpsRule.UNARY_OP_TIER_2);
 	}
 
-	/* (non-Javadoc)
-	 * @see signals.core.Operation#getOptionsInterface()
-	 */
 	@Override
 	public OperationOptionsPanel getOptionsInterface() {
-		
-		return new ParameterOptionsPanel( this );
+		return new ParameterOptionsPanel(this);
 	}
-	
-	
+
 	@Override
 	public Function create(Function input) {
-		
-		double[] real = input.getReal(); 
-		double[] imag = input.getImaginary(); 
-		
-		boolean zeroCentered = input.isZeroCentered();
-		
-		NumberFormat format = Core.getDisplayOptions().getFormat(); 
-		
-		String name = input.getCompactDescriptor() + "^(" + format.format(exponentReal) + "+ i"+ format.format(exponentImag) 
-							+ ")"; 
-		
-		double[][] output = ArrayMath.complexPower(real, imag, exponentReal, exponentImag );
-		double[] realOut = output[0]; 
-		double[] imagOut = output[1];
-		
-		if( input instanceof Function1D ) {
-			
-			return FunctionFactory.createFunction1D( realOut, imagOut, zeroCentered, name ); 
-			
-		} 
-		
-		int x_dimension = ((Function2D)input).getDimensionX();
-		int y_dimension = ((Function2D)input).getDimensionY();
-
-		return FunctionFactory.createFunction2D( realOut, imagOut, zeroCentered, name, 
-				x_dimension, y_dimension ); 
+		NumberFormat format = Core.getDisplayOptions().getFormat();
+		String power = format.format(exponentReal);
+		if (exponentImag != 0) {
+			power += (exponentImag < 0 ? " - " : " + ") + format.format(Math.abs(exponentImag)) + "i";
+		}
+		// Parenthesize the base so a sum, negative input or previous power stays grouped.
+		String name = "(" + input.getCompactDescriptor() + ")^(" + power + ")";
+		double[][] output = ArrayMath.complexPower(input.getReal(), input.getImaginary(), exponentReal, exponentImag);
+		if (input instanceof Function1D) {
+			return FunctionFactory.createFunction1D(output[0], output[1], input.isZeroCentered(), name);
+		}
+		Function2D image = (Function2D) input;
+		return FunctionFactory.createFunction2D(output[0], output[1], input.isZeroCentered(), name,
+				image.getDimensionX(), image.getDimensionY());
 	}
 
-	/* (non-Javadoc)
-	 * @see signals.core.AnalyticFunctionTerm1D#initTypeModel(signals.core.DataGeneratorTypeModel)
-	 */
 	@Override
 	public void initTypeModel(DataGeneratorTypeModel model) {
-		
 		super.initTypeModel(model);
-//		model.setLargeIcon("/operationIcons/RaiseToPowerLarge.png");
-//		model.setSmallIcon("/operationIcons/RaiseToPowerSmall.png");
-		model.setName("exponent");
-		
+		model.setName("Exponent");
 		model.setDocPath("/operationdoc/exponent.html");
 	}
 
 	@Override
 	public String getOpIconPath() {
-
-		return "/operationIcons/RaiseToPowerOp.png"; 
+		return "/operationIcons/RaiseToPowerOp.png";
 	}
 
 	public void parameterChanged(int index, String newVal) {
-		
-		if( index == 0 ) {
-			exponentReal = Double.parseDouble(newVal); 
-		} else {
-			exponentImag = Double.parseDouble(newVal); 
-		}
+		setValue(index, Double.parseDouble(newVal));
 	}
 
+	@Override
 	public int getNumParams() {
 		return 2;
 	}
 
+	@Override
 	public double getValue(int index) {
-			
-		if( index == 0 ) return exponentReal; 
-		return exponentImag; 
+		return index == 0 ? exponentReal : exponentImag;
 	}
 
+	@Override
 	public void setValue(int index, double value) {
-		
-		if( index == 0 ) exponentReal = value; 
-		else exponentImag = value; 
-		
+		if (index == 0) exponentReal = value;
+		else exponentImag = value;
 	}
 
+	@Override
 	public String getParamDescriptor() {
-		return "complex exponent (a+ib)";
+		return "Raise each sample to the power a + bi";
 	}
 
-	public String getParamName( int index ) {
-	
-		if( index == 0 ) return "a"; 
-		return "b";
+	@Override
+	public String getParamName(int index) {
+		return index == 0 ? "Real (a)" : "Imaginary (b)";
 	}
 }

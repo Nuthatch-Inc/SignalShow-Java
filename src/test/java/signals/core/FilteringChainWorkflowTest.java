@@ -47,7 +47,9 @@ class FilteringChainWorkflowTest {
 
   static Stream<Arguments> geometries() {
     return Stream.of(Arguments.of(32, 16, false), Arguments.of(32, 16, true),
-        Arguments.of(16, 32, false), Arguments.of(16, 32, true));
+        Arguments.of(16, 32, false), Arguments.of(16, 32, true),
+        Arguments.of(19, 15, false), Arguments.of(19, 15, true),
+        Arguments.of(16, 21, false), Arguments.of(16, 21, true));
   }
 
   static Stream<Arguments> filteringCases() {
@@ -138,7 +140,7 @@ class FilteringChainWorkflowTest {
   private static double[][] kernelSamples(int width, int height, boolean centered, int shift) {
     double[][] kernel = new double[2][width * height];
     int ox = centered ? width / 2 : 0;
-    int oy = centered ? height / 2 - 1 : height - 1;
+    int oy = height - 1 - (centered ? height / 2 : 0);
     double total = 0;
     for (int row = 0; row < height; row++) {
       for (int col = 0; col < width; col++) {
@@ -162,7 +164,7 @@ class FilteringChainWorkflowTest {
       int height, boolean centered, boolean correlation) {
     double[][] result = new double[2][width * height];
     int ox = centered ? width / 2 : 0;
-    int oy = centered ? height / 2 - 1 : height - 1;
+    int oy = height - 1 - (centered ? height / 2 : 0);
     for (int row = 0; row < height; row++) {
       for (int col = 0; col < width; col++) {
         int out = row * width + col;
@@ -185,7 +187,7 @@ class FilteringChainWorkflowTest {
   private static double[][] directDft(double[][] input, int width, int height, boolean centered) {
     double[][] output = new double[2][width * height];
     int ox = centered ? width / 2 : 0;
-    int oy = centered ? height / 2 - 1 : height - 1;
+    int oy = height - 1 - (centered ? height / 2 : 0);
     double scale = Math.sqrt(width * height);
     for (int fr = 0; fr < height; fr++) {
       for (int fc = 0; fc < width; fc++) {

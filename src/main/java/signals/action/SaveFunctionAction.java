@@ -7,8 +7,9 @@ import javax.swing.AbstractAction;
 import signals.core.Core;
 import signals.core.Function1D;
 import signals.core.Function2D;
-import signals.core.OperatorSystem1D;
-import signals.core.OperatorSystem2D;
+import signals.core.Function;
+import signals.core.FunctionProducer;
+import javax.swing.JOptionPane;
 import signals.gui.SaveFunction1DDialog;
 import signals.gui.SaveFunction2DDialog;
 import signals.io.ResourceLoader;
@@ -16,42 +17,30 @@ import signals.io.ResourceLoader;
 @SuppressWarnings("serial")
 public class SaveFunctionAction extends AbstractAction {
 	
-	static final String description = "Export Function as Data or Image";
+	static final String description = "Export Function as Data or Image…";
 
 	public SaveFunctionAction() {
 		
-		super( description, ResourceLoader.createImageIcon("/guiIcons/export.png") ); 
+		super( description, ResourceLoader.createImageIcon("/guiIcons/export.png") );
+		putValue(SHORT_DESCRIPTION, "Export a separate file for each selected part.");
 	
 	}
 	
-	public void actionPerformed(ActionEvent e) {
-		
-	if( Core.getGUI().getFunctionList().getListSize() > 0 ) {
-			
-			Object function = Core.getGUI().getFunctionList().getSelectedItem(); 
-			
-			if( function instanceof Function1D ) {
-				
-				(new SaveFunction1DDialog( (Function1D)function )).display();
-				
-			} else if ( function instanceof Function2D ) {
-				
-				(new SaveFunction2DDialog( (Function2D)function )).display(); 
-				
-			} else if ( function instanceof OperatorSystem2D ) {
-				
-				Function2D result = (Function2D) ((OperatorSystem2D) function).getFunction();
-				if (result != null) (new SaveFunction2DDialog(result)).display();
-				
-			} else if ( function instanceof OperatorSystem1D ) {
-				
-				Function1D result = (Function1D) ((OperatorSystem1D) function).getFunction();
-				if (result != null) (new SaveFunction1DDialog(result)).display();
-				
-			} 
-			
+	static Function selectedOutput() {
+		var selected = Core.getFunctionList().getSelectedItem();
+		if (!(selected instanceof FunctionProducer producer)) return null;
+		Function result = producer.getFunction();
+		if (result == null) {
+			JOptionPane.showMessageDialog(Core.getFrame(),
+					"Complete the calculation before exporting its samples.",
+					"Cannot Export Samples", JOptionPane.INFORMATION_MESSAGE);
 		}
-
+		return result;
 	}
 
+	@Override public void actionPerformed(ActionEvent e) {
+		Function result = selectedOutput();
+		if (result instanceof Function1D signal) new SaveFunction1DDialog(signal).display();
+		if (result instanceof Function2D image) new SaveFunction2DDialog(image).display();
+	}
 }

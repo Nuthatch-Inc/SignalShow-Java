@@ -1,7 +1,18 @@
 <html>
-
- <body>
- <h1>Complement Filter</h1>
-
- </body>
- </html>
+<body>
+<h1>Complement Filter</h1>
+<p>Use this operation to build a filter from a signal or image. Try a blur
+kernel as input. A larger <b>Order</b> gives the filter more gain where
+the input spectrum is weak. It can also amplify noise.</p>
+<p>Enter a whole number of zero or more. Order 0 uses unit gain. For an
+order <i>n</i>, let <i>r</i> be the magnitude at one frequency divided by
+the largest magnitude in the input spectrum. The gain at that frequency is</p>
+<p><code>1 + (1 &minus; r) + ... + (1 &minus; r)<sup>n</sup></code></p>
+<p>At the strongest frequency the gain is 1. Where the input magnitude
+is zero the gain is <i>n</i> + 1. The filter cannot recover information
+missing from the input.</p>
+<p>SignalShow reverses the phase of each frequency and applies the inverse
+Fourier transform to give the filter in the original sample coordinates.
+Both transforms divide by the square root of the sample count.</p>
+</body>
+</html>

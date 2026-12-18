@@ -3,6 +3,7 @@ package signals.core;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.lang.ref.SoftReference;
+import java.util.Objects;
 
 import signals.gui.ThumbnailGraphic;
 import signals.gui.ThumbnailProducer;
@@ -16,8 +17,7 @@ import signals.operation.ArrayMath;
 public abstract class Function implements ThumbnailProducer, Showable, FunctionProducer {
 	
 	//cached data
-	@SuppressWarnings("unchecked")
-	protected SoftReference real, imaginary, magnitude, phase; 
+	protected SoftReference<double[]> real, imaginary, magnitude, phase;
 	
 	//descriptor for tool tips
 	protected String descriptor;
@@ -126,9 +126,17 @@ public abstract class Function implements ThumbnailProducer, Showable, FunctionP
 	 * @param descriptor the descriptor to set
 	 */
 	public void setDescriptor(String descriptor) {
+		if (Objects.equals(this.descriptor, descriptor)) return;
 		this.descriptor = descriptor;
+		// A sampled result can still carry its old imported name as an equation.
+		if (hasCustomEquation && !Objects.equals(customEquation, descriptor)) {
+			hasCustomEquation = false;
+			customEquation = null;
+		}
+		// Linked calculations cache their displayed expressions with their samples.
+		modifyID();
 	}
-	
+
 	public double[] getPart( Constants.Part part ) {
 		
 		double[] toReturn = null; 
@@ -164,21 +172,22 @@ public abstract class Function implements ThumbnailProducer, Showable, FunctionP
 		return toReturn;
 	}
 	
+	// Hold the result of a successful lookup even if the cache is cleared next.
+	private static double[] cachedSamples(SoftReference<double[]> reference) {
+		return reference == null ? null : reference.get();
+	}
+
 	/**
 	 * 
 	 * @return the real part of this function
 	 */
-	@SuppressWarnings("unchecked")
 	public double[] getReal() {
-		
-		double[] re = null; 
-		if( real == null || real.get() == null ) {
-			
-			re = createReal(); 
-			real = new SoftReference( re ); 
-			
-		} else re = (double[]) real.get(); 
-		return re; 
+		double[] samples = cachedSamples(real);
+		if (samples == null) {
+			samples = createReal();
+			real = new SoftReference<>(samples);
+		}
+		return samples;
 	}
 	
 	
@@ -186,51 +195,39 @@ public abstract class Function implements ThumbnailProducer, Showable, FunctionP
 	 * 
 	 * @return the imaginary part of this function
 	 */
-	@SuppressWarnings("unchecked")
 	public double[] getImaginary() {
-		
-		double[] im = null; 
-		if( imaginary == null || imaginary.get() == null ) {
-			
-			im = createImaginary(); 
-			imaginary = new SoftReference( im ); 
-			
-		} else im = (double[]) imaginary.get(); 
-		return im; 
+		double[] samples = cachedSamples(imaginary);
+		if (samples == null) {
+			samples = createImaginary();
+			imaginary = new SoftReference<>(samples);
+		}
+		return samples;
 	}
 	
 	/**
 	 * 
 	 * @return the magnitude of this function
 	 */
-	@SuppressWarnings("unchecked")
 	public double[] getMagnitude() {
-		
-		double[] ma = null; 
-		if( magnitude == null || magnitude.get() == null ) {
-			
-			ma = createMagnitude(); 
-			magnitude = new SoftReference( ma ); 
-			
-		} else ma = (double[]) magnitude.get(); 
-		return ma; 
+		double[] samples = cachedSamples(magnitude);
+		if (samples == null) {
+			samples = createMagnitude();
+			magnitude = new SoftReference<>(samples);
+		}
+		return samples;
 	}
 	
 	/**
 	 * 
 	 * @return the phase of this function
 	 */
-	@SuppressWarnings("unchecked")
-	public double[] getPhase() { 
-		
-		double[] ph = null; 
-		if( phase == null || phase.get() == null ) {
-			
-			ph = createPhase(); 
-			phase = new SoftReference( ph ); 
-			
-		} else ph = (double[]) phase.get(); 
-		return ph; 
+	public double[] getPhase() {
+		double[] samples = cachedSamples(phase);
+		if (samples == null) {
+			samples = createPhase();
+			phase = new SoftReference<>(samples);
+		}
+		return samples;
 	}
 	
 	public abstract double[] getUnwrappedPhase(); 

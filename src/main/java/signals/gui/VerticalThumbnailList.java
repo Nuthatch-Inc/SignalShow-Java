@@ -112,28 +112,20 @@ public class VerticalThumbnailList extends JList {
 			}});
 	} 
 
-	public void select( int index ) {
+	/** Show one editor and release the unused results. Leave collection to the JVM. */
+	public void select(int index) {
+		for (int i = 0; i < model.size(); i++) {
+			Showable item = (Showable) model.get(i);
+			if (i == index) item.show();
+			else item.freeMemory();
+		}
+	}
 
-		//select this function, free up memory in other functions
-		for( int i = 0; i < model.size(); ++i ) {
-
-			Object item = getItemAt(index);
-
-			if( i == index ) {
-
-				((Showable)item).show();
-
-			} else {
-
-				((Showable)model.get(i)).freeMemory(); 
-
-			}
-
-		}           
-
-		System.runFinalization(); 
-		System.gc(); 
-
+	/** Append all linked inputs together, without opening their editors in turn. */
+	public void addProject(java.util.List<FunctionProducer> items) {
+		model.addAll(items);
+		int root = model.size() - 1;
+		setSelectedIndex(root);
 	}
 
 	public int getMouseOver() {

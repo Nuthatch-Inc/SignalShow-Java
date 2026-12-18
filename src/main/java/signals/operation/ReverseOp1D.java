@@ -36,8 +36,8 @@ public class ReverseOp1D extends UnaryOperation {
 		
 		String name = "reverse(" + input.getCompactDescriptor() + ")"; 
 	
-		double[] realOut = ArrayMath.reverse(real);
-		double[] imagOut = ArrayMath.reverse(imag);
+		double[] realOut = ArrayMath.reverse(real, zeroCentered);
+		double[] imagOut = ArrayMath.reverse(imag, zeroCentered);
 		
 		return FunctionFactory.createFunction1D( realOut, imagOut, zeroCentered, name ); 
 			
