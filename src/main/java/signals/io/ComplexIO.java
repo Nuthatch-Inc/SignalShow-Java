@@ -101,7 +101,11 @@ public class ComplexIO {
 				String token = next();
 				if (token == null) throw new IOException("Missing " + part + " sample " + (i + 1) + " of " + count + ".");
 				try {
-					values[i] = Double.parseDouble(token);
+					values[i] = SampleText.decimal(token);
+					if (!SampleText.inRange(token, values[i])) {
+						throw new IOException("Invalid " + part + " sample " + (i + 1) + " of " + count
+								+ ". Use a finite decimal number that fits in double precision.");
+					}
 				} catch (NumberFormatException e) {
 					throw new IOException("Invalid " + part + " sample " + (i + 1) + " of " + count + ".", e);
 				}
@@ -141,17 +145,17 @@ public class ComplexIO {
 					throw new IOException("Give the signal a name on a single line before exporting.");
 				}
 				writer.write(name + "\n");
-				writePart(writer, function.getReal(), columns);
+				writePart(writer, function.getReal(), columns, "real");
 				writer.write("\n\n");
-				writePart(writer, function.getImaginary(), columns);
+				writePart(writer, function.getImaginary(), columns, "imaginary");
 			}
 		});
 	}
 
-	private static void writePart(BufferedWriter writer, double[] samples, int columns) throws IOException {
+	private static void writePart(BufferedWriter writer, double[] samples, int columns, String part) throws IOException {
 		for (int i = 0; i < samples.length; i++) {
 			if (i % columns == 0) writer.write('\n');
-			writer.write(Double.toString(samples[i]));
+			writer.write(SampleText.format(samples[i], part, i + 1));
 			if (columns > 1) writer.write(' ');
 		}
 	}

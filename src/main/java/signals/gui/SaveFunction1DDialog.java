@@ -6,10 +6,11 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
+import signals.core.Constants;
 import signals.core.Constants.Part;
 import signals.core.Function;
 import signals.core.Function1D;
-import signals.io.ImageWriter;
+import signals.io.SampleText;
 import signals.io.ImageWriter.ImageType;
 import signals.io.OutputFile;
 
@@ -30,9 +31,11 @@ public class SaveFunction1DDialog extends SaveFunctionDialog {
 		for (Part part : options.selectedParts()) {
 			outputs.add(new OutputFile(options.destination(part), temp -> {
 				try (BufferedWriter writer = Files.newBufferedWriter(temp.toPath())) {
+					String channel = Constants.partLabel(part);
+					int position = 0;
 					for (double sample : signal.getPart(part)) {
 						writer.write('\n');
-						writer.write(ImageWriter.textSample(sample));
+						writer.write(SampleText.forData(sample, channel, ++position));
 					}
 				}
 			}));

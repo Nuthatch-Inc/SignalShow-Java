@@ -244,6 +244,34 @@ class ExportOptionsTest {
         }
     }
 
+    @ParameterizedTest @ValueSource(strings = {"curve", "image", "csv"})
+    void lateInvalidChannelLeavesBothEarlierFilesAvailable(String mode) throws Exception {
+        boolean csv = "csv".equals(mode);
+        boolean curve = "curve".equals(mode);
+        String suffix = csv ? ".csv" : ".txt";
+        var real = Files.writeString(directory.resolve("Pair_REAL_PART" + suffix), "first");
+        var imag = Files.writeString(directory.resolve("Pair_IMAGINARY_PART" + suffix), "second");
+        onEdt(() -> {
+            var panel = new ExportOptions(preferences, "Pair", true, submit, csv ? ImageType.CSV : ImageType.TEXT);
+            panel.parts.get(Part.IMAGINARY_PART).setSelected(true);
+            var signal = curve
+                    ? FunctionFactory.createFunction1D(new double[4], new double[4], true, "Pair")
+                    : FunctionFactory.createFunction2D(new double[4], new double[4], true, "Pair", 2, 2);
+            signal.getImaginary()[3] = Double.POSITIVE_INFINITY;
+            var outputs = curve ? SaveFunction1DDialog.outputs(panel, (Function1D) signal)
+                    : SaveFunction2DDialog.outputs(panel, (Function2D) signal);
+            var problem = assertThrows(IOException.class, () -> await(panel.save(outputs, preferences, files -> true)));
+            assertTrue(problem.getMessage().contains("Imaginary Part sample 4"));
+            assertEquals("first", Files.readString(real));
+            assertEquals("second", Files.readString(imag));
+            signal.getImaginary()[3] = -4;
+            assertTrue(await(panel.save(outputs, preferences, files -> true)));
+            assertTrue(Files.readString(imag).contains("-4.0"));
+            assertTrue(Files.readString(real).contains("0.0"));
+            return null;
+        });
+    }
+
     private static JFormattedTextField entry(Component root, String name) {
         if (root instanceof JFormattedTextField input
                 && String.valueOf(input.getAccessibleContext().getAccessibleName()).startsWith(name)) return input;

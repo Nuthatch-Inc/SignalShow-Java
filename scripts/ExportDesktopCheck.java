@@ -76,6 +76,56 @@ public class ExportDesktopCheck extends WaveDesktopCheck {
         System.out.println("PASS " + name + ", 32 values in five locales");
     }
 
+    private static void complexReplacement() throws Exception {
+        var path = home.resolve("Limits.txt");
+        String original = "1D 4\ntrue\nPrior samples\n\n1 2 3 4\n\n\n0 0 0 0";
+        Files.writeString(path, original);
+        var source = signals.io.ComplexIO.read(path.toFile());
+        Core.addToMainList(source);
+        source.getImaginary()[2] = Double.NEGATIVE_INFINITY;
+        for (boolean repair : new boolean[]{false, true}) {
+            if (repair) source.getImaginary()[2] = -.125;
+            boolean[] confirmed = {false};
+            String[] warning = {null};
+            var prompts = new Timer(25, event -> {
+                for (var w : Window.getWindows()) if (w instanceof JDialog d && d.isShowing()) {
+                    if ("Confirm Replacement".equals(d.getTitle())) {
+                        confirmed[0] = true;
+                        button(d, "Replace").doClick(0);
+                    } else if ("Export Incomplete".equals(d.getTitle())) {
+                        var error = find(d, JOptionPane.class);
+                        warning[0] = String.valueOf(error.getMessage());
+                        error.setValue(JOptionPane.OK_OPTION);
+                    }
+                }
+            });
+            var submit = new Timer(25, event -> {
+                for (var w : Window.getWindows()) if (w instanceof signals.gui.SaveComplexDialog d && d.isShowing()) {
+                    ((Timer)event.getSource()).stop();
+                    visible(d, JTextField.class, c -> true).setText(path.toString());
+                    button(d, "Export").doClick(0);
+                    if (d.isShowing()) button(d, "Cancel").doClick(0);
+                    return;
+                }
+            });
+            prompts.start();
+            submit.start();
+            try { action("Export Complex Samples…").doClick(0); }
+            finally { submit.stop(); prompts.stop(); }
+            check(confirmed[0], "replacement confirmation");
+            if (repair) {
+                check(warning[0] == null, "unexpected warning " + warning[0]);
+                var restored = signals.io.ComplexIO.read(path.toFile());
+                check(Arrays.equals(restored.getImaginary(), source.getImaginary()), "replacement on retry");
+            } else {
+                check(warning[0] != null && warning[0].contains("imaginary sample 3") &&
+                        !warning[0].contains("filename"), "sample error " + warning[0]);
+                check(Files.readString(path).equals(original), "file changed after failed export");
+            }
+        }
+        System.out.println("PASS invalid imaginary sample, preserved file and corrected replacement");
+    }
+
     private static void images() throws Exception {
         var input = FunctionFactory.createFunction2D(new double[]{-2,-1,-1,-2}, new double[]{0,1,1,0},
                 true, "Pair", 2, 2);
@@ -100,6 +150,7 @@ public class ExportDesktopCheck extends WaveDesktopCheck {
             text(false);
             text(true);
             images();
+            complexReplacement();
         });
     }
 }

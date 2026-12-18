@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileSystemException;
 import java.nio.file.InvalidPathException;
 import java.util.List;
 import java.util.concurrent.CompletionException;
@@ -62,8 +63,12 @@ public abstract class SaveDialog extends DialogTemplate {
 			return result.getNow(false);
 		} catch (IOException | InvalidPathException | CompletionException failure) {
 			Throwable cause = failure instanceof CompletionException ? failure.getCause() : failure;
-			JOptionPane.showMessageDialog(this, FileFailure.writing(cause,
-					cause.getMessage() + "\nCheck the filename and folder, then try again."),
+			String message = cause.getMessage();
+			if (message == null || message.isBlank()) message = "Could not write the selected files.";
+			if (cause instanceof FileSystemException || cause instanceof InvalidPathException) {
+				message += "\nCheck the filename and folder, then try again.";
+			}
+			JOptionPane.showMessageDialog(this, FileFailure.writing(cause, message),
 					"Export Incomplete", JOptionPane.ERROR_MESSAGE);
 			return false;
 		}

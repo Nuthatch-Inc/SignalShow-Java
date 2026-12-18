@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified frequency peaks, cutoffs, display precision and retained filter settings. Next check numeric input ranges and keyboard access.",
+    "state": "Verified input ranges and atomic rejection of nonfinite complex, paired TXT and paired CSV samples. Next check keyboard access in the 2D term editor.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 08:29 Pacific, 55% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 08:39 Pacific, 54% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3415,11 +3415,12 @@
         "complex-insertion-2026-10-12",
         "profiles-2026-10-12",
         "corner-persistence-2026-10-12",
-        "directional-reuse-2026-10-13"
+        "directional-reuse-2026-10-13",
+        "sample-ranges-2026-12-18"
       ],
       "summary": "Dimensions, origins, names and complex samples survive exactly. Reopened non-centered source produces independently verified Threshold/Times outputs, including typed cutoff 0.25. An earlier automation focus failure is recorded separately.",
       "environment": "macOS arm64, Oracle JDK 25+37; native app and production paths",
-      "reviewedOn": "2026-10-12"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "files-complex-1d",
@@ -3435,11 +3436,12 @@
       "scope": "Actual ComplexIO and file dialogs.",
       "evidence": [
         "complex-insertion-2026-10-12",
-        "usage1d-2026-10-13"
+        "usage1d-2026-10-13",
+        "sample-ranges-2026-12-18"
       ],
       "summary": "Native save/reopen preserves name, dimensions, origin and both complex channels in centered/uncentered modes; subsequent squared magnitude passes.",
       "environment": "macOS arm64/JDK 25; 497-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "files-image-import",
@@ -3478,7 +3480,8 @@
         "exports-2026-10-13",
         "github-publication-2026-10-13",
         "file-fidelity-2026-12-18",
-        "copy-export-2026-12-18"
+        "copy-export-2026-12-18",
+        "sample-ranges-2026-12-18"
       ],
       "summary": "Native ring-mask TIFF/PNG/BMP pixels match exactly; JPEG decodes with expected lossy edges. Complex CSV/text samples pass; duplicate suffix and negative shared-scale defects fixed and verified in the rebuilt app.",
       "environment": "macOS arm64/JDK25; 491-test package",
@@ -5709,11 +5712,12 @@
       "expected": "The name, origin, dimensions and both numeric channels survive.",
       "scope": "Production math or file/model path with synthetic data; headless only.",
       "evidence": [
-        "regional-files-2026-11-05"
+        "regional-files-2026-11-05",
+        "sample-ranges-2026-12-18"
       ],
       "summary": "French and German formats tested for signals and rectangular images.",
       "environment": "macOS; Java 25, headless",
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "files-complex-import-retry",
@@ -5730,10 +5734,11 @@
       "scope": "Swing action with controlled file choice and list callback. Production parser, function creation and operations. Native chooser remains open.",
       "summary": "BUG-081 fixed. Eleven previously failing cases now report recoverable errors. Two origins, odd rectangles, single-channel signals and complex data round-trip.",
       "evidence": [
-        "files-recovery-2026-12-17"
+        "files-recovery-2026-12-17",
+        "sample-ranges-2026-12-18"
       ],
       "environment": "macOS arm64, Java 25, headless Swing",
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "files-channel-batch",
@@ -6327,7 +6332,8 @@
       "evidence": [
         "sample-import-2026-12-18",
         "file-fidelity-2026-12-18",
-        "portable-images-2026-12-18"
+        "portable-images-2026-12-18",
+        "sample-ranges-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -7205,7 +7211,8 @@
       "environment": "M4 Pro, JDK 25, Swing controls, local files in disposable homes.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "copy-export-2026-12-18"
+        "copy-export-2026-12-18",
+        "sample-ranges-2026-12-18"
       ]
     },
     {
@@ -7283,6 +7290,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "frequency-peaks-2026-12-18"
+      ]
+    },
+    {
+      "id": "files-numeric-limits",
+      "area": "files",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Import a small decimal and retry a failed text export",
+      "steps": [
+        "Compare exact zero, an exponent smaller than double precision and the smallest positive double from a file.",
+        "Try replacing both channels when the last imaginary reading is infinite. Correct and retry."
+      ],
+      "expected": "Only exact zeros become zero. A failed write retains the previous files. The error identifies the invalid sample.",
+      "scope": "Regional decimal and ordinary TXT, complex files, 1D and 2D channels, paired TXT and CSV.",
+      "summary": "Subnormal and signed zeros survived. Infinite or undefined readings could not overwrite the original pair. Swing replacement and retry matched both numeric arrays.",
+      "environment": "M4 Pro, JDK 25. Temporary regional settings, generated files and an isolated application.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "sample-ranges-2026-12-18"
       ]
     }
   ],
@@ -10222,6 +10248,19 @@
         "scripts/FrequencyImagesDesktopCheck.java",
         "src/test/java/signals/demo/FrequencyPeakWorkflowTest.java",
         "src/main/resources/operationdoc/fft.html"
+      ]
+    },
+    "sample-ranges-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25. Temporary regional settings, generated files and an isolated application.",
+      "summary": "Distinguished signed zero, subnormals and out-of-range measurements. A late invalid sample left every previous file in place. A corrected export replaced both channels.",
+      "limits": "Plain text, complex files, individual TXT and CSV. Hardware readings and raster conversions are separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-sample-ranges.md",
+        "scripts/ExportDesktopCheck.java",
+        "src/test/java/signals/io/TextImportTest.java",
+        "src/test/java/signals/core/ComplexDataWorkflowTest.java",
+        "src/test/java/signals/gui/ExportOptionsTest.java"
       ]
     }
   },

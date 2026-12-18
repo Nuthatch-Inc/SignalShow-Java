@@ -56,7 +56,7 @@ class TextImportTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"", "  \t\n", "1 2 mistake 3", "1 2 NaN", "1 Infinity",
-            "1 -Infinity", "1 1e999", "1D 5 true\nname\n1 2 3", "1 2 7.3b"})
+            "1 -Infinity", "1 1e999", "1D 5 true\nname\n1 2 3", "1 2 7.3b", "1 2 0x1p2", "1 2 1f"})
     void blankAndMalformedCurvesGiveAnActionableExplanation(String text) throws IOException {
         var input = file(text);
         IOException problem = assertThrows(IOException.class, () -> TextImport.read1D(input));
@@ -81,5 +81,29 @@ class TextImportTest {
         var input = file(text);
         IOException problem = assertThrows(IOException.class, () -> TextImport.read2D(input));
         assertFalse(problem.getMessage().isBlank());
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"1e-399", "-1e-400", "1e-324", "0.001e-323"})
+    void nonzeroTextCannotSilentlyBecomeAZero(String token) throws IOException {
+        var curve = file("1 " + token);
+        var error = assertThrows(IOException.class, () -> TextImport.read1D(curve));
+        assertTrue(error.getMessage().contains("sample 2"));
+        var image = file("2 2\n1 2\n3 " + token);
+        assertTrue(assertThrows(IOException.class, () -> TextImport.read2D(image)).getMessage().contains("sample 4"));
+    }
+
+    @Test void keepRepresentableLimitsAndLocalizedZeros() throws IOException {
+        double[] limits = {0, -0.0, Double.MIN_VALUE, -Double.MIN_VALUE};
+        assertArrayEquals(limits, TextImport.read1D(file("0e-399 -0.0e-420 5e-324 -3e-324")));
+        var format = Locale.Category.FORMAT;
+        Locale before = Locale.getDefault(format);
+        try {
+            Locale.setDefault(format, Locale.GERMANY);
+            assertArrayEquals(limits, TextImport.read1D(file("0,0e-399 -0,0e-420 5,0e-324 -3,0e-324")));
+            var bad = file("1,2e-461");
+            assertThrows(IOException.class, () -> TextImport.read1D(bad));
+        } finally {
+            Locale.setDefault(format, before);
+        }
     }
 }

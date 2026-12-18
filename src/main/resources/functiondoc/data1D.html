@@ -4,7 +4,9 @@
  <h1>1D Data</h1>
 
  <p>Choose <b>Load Text File</b> to read finite numbers from a UTF-8 text
- file. Separate readings with spaces, tabs or line breaks.</p>
+ file. Separate readings with spaces, tabs or line breaks. If a reading
+ falls outside double precision, rescale the measurements before import.
+ For example, <code>1e-399</code> is too small to keep.</p>
 
  <p>SignalShow centers your readings on the smallest power-of-two grid
  that holds them and fills empty positions with zeros. Five readings

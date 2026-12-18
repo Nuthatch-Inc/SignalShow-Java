@@ -260,8 +260,8 @@ class ComplexDataWorkflowTest {
   }
 
 
-  @Test
-  void importActionCancelsReportsFailureAndRetriesOnTheEventThread(@TempDir Path directory) throws Exception {
+  @ParameterizedTest @ValueSource(strings = {"", "1e-399", "Infinity"})
+  void importActionCancelsReportsFailureAndRetriesOnTheEventThread(String last, @TempDir Path directory) throws Exception {
     class ImportAction extends LoadComplexAction {
       File choice;
       int additions;
@@ -287,7 +287,7 @@ class ComplexDataWorkflowTest {
     });
     assertNull(Core.getIOOptions().getCurrentDirectory());
 
-    Path file = Files.writeString(directory.resolve("samples.txt"), "1D 2\ntrue\nIncomplete\n1 2 3");
+    Path file = Files.writeString(directory.resolve("samples.txt"), "1D 2\ntrue\nIncomplete\n1 2 3 " + last);
     action.choice = file.toFile();
     SwingUtilities.invokeAndWait(() -> {
       action.actionPerformed(null);
@@ -326,5 +326,44 @@ class ComplexDataWorkflowTest {
     assertEquals(source.isZeroCentered(), reopened.isZeroCentered());
     assertArrayEquals(source.getReal(), reopened.getReal(), 0);
     assertArrayEquals(source.getImaginary(), reopened.getImaginary(), 0);
+  }
+
+  @ParameterizedTest @ValueSource(strings = {"NaN", "+Infinity", "-Infinity", "1e400", "1e-399", "1D", "1f", "0x1p2"})
+  void reportTheOffendingPartAndPositionBeforeCreatingAFunction(String token, @TempDir Path directory)
+          throws IOException {
+    var input = directory.resolve("invalid.txt");
+    Files.writeString(input, "2D 2 2\nfalse\nExample\n\n1 2 3 4\n\n\n-1 -2 " + token + " -4");
+    IOException failure = assertThrows(IOException.class, () -> ComplexIO.readSamples(input.toFile()));
+    assertTrue(failure.getMessage().contains("imaginary sample 3 of 4"));
+    Files.writeString(input, "1D 4\ntrue\nExample\n\n" + token + " 2 3 4\n\n\n-1 -2 -3 -4");
+    failure = assertThrows(IOException.class, () -> ComplexIO.readSamples(input.toFile()));
+    assertTrue(failure.getMessage().contains("real sample 1 of 4"));
+  }
+
+  @Test void keepZerosAndSubnormalComplexDataOnReopen(@TempDir Path directory) throws IOException {
+    var input = Files.writeString(directory.resolve("limits.txt"),
+            "1D 2\ntrue\nLimits\n\n-0.000e-999 5e-324\n\n\n0e100 -4.9e-324").toFile();
+    var function = ComplexIO.read(input);
+    assertArrayEquals(new double[]{-0.0, Double.MIN_VALUE}, function.getReal());
+    assertArrayEquals(new double[]{0, -Double.MIN_VALUE}, function.getImaginary());
+    ComplexIO.write(input, function);
+    assertSameSamples(function, ComplexIO.read(input));
+  }
+
+  @ParameterizedTest @ValueSource(booleans = {true, false})
+  void exportingANonfiniteResultProtectsBothPartsOfAPreviousSave(boolean real, @TempDir Path directory)
+          throws IOException {
+    var file = directory.resolve("trial.txt");
+    String good = "1D 2\ntrue\nTrial\n\n1 2\n\n\n3 4";
+    Files.writeString(file, good);
+    var source = ComplexIO.read(file.toFile());
+    var channel = real ? source.getReal() : source.getImaginary();
+    channel[1] = real ? Double.NaN : Double.NEGATIVE_INFINITY;
+    var error = assertThrows(IOException.class, () -> ComplexIO.write(file.toFile(), source));
+    assertTrue(error.getMessage().contains((real ? "real" : "imaginary") + " sample 2"));
+    assertEquals(good, Files.readString(file));
+    channel[1] = -0.125;
+    ComplexIO.write(file.toFile(), source);
+    assertSameSamples(source, ComplexIO.read(file.toFile()));
   }
 }

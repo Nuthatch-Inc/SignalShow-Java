@@ -5,7 +5,9 @@
  <p>Choose <b>Load Text File</b> for a grid of numbers. Start with the
  width and height as positive whole numbers. Give one finite value per
  pixel, reading each row from left to right and starting at the top.
- Separate numbers with spaces, tabs or line breaks in a UTF-8 text file.</p>
+ Separate numbers with spaces, tabs or line breaks in a UTF-8 text file.
+ If a value would round to zero or overflow, rescale the measurements
+ before import.</p>
 
  <p>This file gives a three-column image with two rows.</p>
  <pre>3 2

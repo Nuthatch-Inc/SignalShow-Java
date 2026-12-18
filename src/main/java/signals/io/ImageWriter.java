@@ -11,6 +11,7 @@ import java.util.Locale;
 import javax.imageio.ImageIO;
 import javax.media.jai.PlanarImage;
 
+import signals.core.Constants;
 import signals.core.Constants.Part;
 import signals.core.Function2D;
 import signals.gui.plot.ImageDisplayMath;
@@ -244,13 +245,6 @@ public class ImageWriter {
 		}
 	}
 
-	/** A decimal like 1.234 also denotes a grouped integer in some locales.
-	 * Keep TXT portable without changing how the Data editors read local files. */
-	public static String textSample(double value) {
-		String token = Double.toString(value);
-		return TextImport.couldBeGroupedInteger(token) ? token + '0' : token;
-	}
-
 	private static void writeSamples(File file, Function2D function, Part part, ImageType type) throws IOException {
 		int width = function.getDimensionX();
 		int height = function.getDimensionY();
@@ -271,13 +265,14 @@ public class ImageWriter {
 			}
 
 			double[] data = function.getPart(part);
+			String channel = Constants.partLabel(part);
 			int i = 0;
 			for (int y = 0; y < height; y++) {
 				writer.write('\n');
 				for (int x = 0; x < width; x++) {
 					if (csv && x > 0) writer.write(',');
 					double value = data[i++];
-					writer.write(csv ? Double.toString(value) : textSample(value));
+					writer.write(csv ? SampleText.format(value, channel, i) : SampleText.forData(value, channel, i));
 					if (!csv) writer.write(' ');
 				}
 			}
