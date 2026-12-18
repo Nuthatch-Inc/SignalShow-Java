@@ -10,12 +10,17 @@ import java.awt.geom.Line2D;
 import java.awt.image.RenderedImage;
 import java.awt.image.BufferedImage;
 import java.text.NumberFormat;
+import java.text.DecimalFormat;
+import java.text.ParseException;
 import java.util.ArrayList;
 
 import javax.media.jai.Interpolation;
 import javax.media.jai.InterpolationBilinear;
 import javax.media.jai.InterpolationNearest;
 import javax.swing.JPanel;
+import javax.swing.JFormattedTextField;
+import javax.swing.JSpinner;
+import javax.swing.text.DefaultFormatterFactory;
 import javax.swing.SpinnerNumberModel;
 
 import signals.core.Core;
@@ -77,12 +82,8 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 		yAxis = new Axis( true );
 		xAxis = new Axis( false );
 
-		//max and min parameter editors
-		SpinnerNumberModel maxSpinner = new SpinnerNumberModel( 1, -10000, 10000, 0.1 ); 
-		SpinnerNumberModel minSpinner = new SpinnerNumberModel( 0, -10000, 10000, 0.1 ); 
-
-		maxEditor = new ParameterEditor( 3, maxSpinner, MAX_SPINNER_INDEX, this ); 
-		minEditor = new ParameterEditor( 3, minSpinner, MIN_SPINNER_INDEX, this ); 
+		maxEditor = scaleEditor(MAX_SPINNER_INDEX, 1, "Grayscale maximum");
+		minEditor = scaleEditor(MIN_SPINNER_INDEX, 0, "Grayscale minimum");
 
 		add( imageAxesPanel );
 		
@@ -106,13 +107,40 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 		setOpaque( true );
 	}
 	
+	// Use a short scale label until the field has keyboard focus. An unedited
+	// label must never feed a rounded value back into the image calculation.
+	private ParameterEditor scaleEditor(int index, double initial, String label) {
+		var model = new SpinnerNumberModel(initial, null, null, 0.1);
+		var spinner = new ParameterEditor(6, model, index, this);
+		spinner.setAccessibleName(label);
+		var field = ((JSpinner.NumberEditor) spinner.getEditor()).getTextField();
+		var exact = field.getFormatter();
+		var shortDecimal = new DecimalFormat("0.####");
+		var scientific = new DecimalFormat("0.##E0");
+		var compact = new JFormattedTextField.AbstractFormatter() {
+			@Override public String valueToString(Object value) throws ParseException {
+				String text = exact.valueToString(value);
+				if (!(value instanceof Number n) || text.length() <= 8) return text;
+				double size = Math.abs(n.doubleValue());
+				return (size >= 0.001 && size < 1000 ? shortDecimal : scientific).format(value);
+			}
+
+			@Override public Object stringToValue(String text) throws ParseException {
+				var current = model.getNumber();
+				return text.equals(valueToString(current)) ? current : exact.stringToValue(text);
+			}
+		};
+		field.setFormatterFactory(new DefaultFormatterFactory(exact, compact, exact));
+		return spinner;
+	}
+
 	private boolean fitPreview;
 
 	/** Pin the natural size so shrinking the preview cannot collapse the next layout. */
 	public void fitPreviewToEditor() {
 		if (hasAxes && !fitPreview) {
 			setPreferredSize(getPreferredSize());
-			setMinimumSize(new Dimension(330, 184));
+			setMinimumSize(new Dimension(Math.max(330, getPreferredSize().width - displayDimension.width + 144), 184));
 			fitPreview = true;
 		}
 	}
@@ -199,7 +227,9 @@ public class ImageDisplayPanel extends JPanel implements ParameterUser, Deconstr
 
 	public void parameterChanged(int index, String newValue) {
 
-		double newExtremum = Double.parseDouble(newValue); 
+		double newExtremum = Double.parseDouble(newValue);
+		if (index == MAX_SPINNER_INDEX && newExtremum == imageMath.getMaxValue()
+				|| index == MIN_SPINNER_INDEX && newExtremum == imageMath.getMinValue()) return;
 		boolean valid = false; 
 
 		switch( index ) { 

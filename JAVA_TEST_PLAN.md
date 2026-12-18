@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 05:16 Pacific December 18 the weekly allowance had
-70% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 05:43 Pacific December 18 the weekly allowance had
+68% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -72,9 +72,11 @@ new Imaginary operation in this reader or later.
 passed with 2,375 tests and six desktop checks. In 96 previous projects,
 376 comparisons at 0.5 changed after recalculation. Reopening the saved
 results again preserved the corrected samples.
-The inventory covers 181 of 183 scenarios and all 135 numerical entries
-within the stated scopes. Next check convolution and correlation demos with
-a near-zero filter sum, mismatched inputs and an odd-height image.
+[Convolution and correlation demos](docs/audit/evidence/2026-12-18-filter-demonstrations.md)
+passed with 2,396 tests and fifteen packaged checks after fixing the Help test.
+The inventory covers 183 of 185 scenarios and all 135 numerical entries
+within the stated scopes. Next check small coefficients, Clip limits and
+Subtract Mean followed by Signum in saved calculations.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then

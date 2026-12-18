@@ -26,6 +26,21 @@ zero with a unit impulse there. In storage order the impulse falls
 at &#8722;16 on A's grid and shifts the result by half a period.
 With <b>Align coordinates</b>, the result equals A.</p>
 
+<p><b>Convolution Demo.</b> Choose signals of the same size.
+For the 9 by 7 example, choose Convolution and Wrap Around.
+Turn off Normalize Filter/Reference. With normalization on, the demo divides
+each channel of the second signal by its own sum. A channel whose
+values cancel to zero or nearly zero stays unchanged. For example,
+a full period of cosine keeps its amplitude. Turn off Wrap Around to
+treat values beyond the grid as zero.</p>
+
+<p>Use <b>Next step</b> to follow the moving filter.
+<b>Finish calculation</b> computes all positions at once using Fourier
+transforms. Its last few digits can differ from those of the individual sums.
+<b>Copy Result to Library</b> keeps the samples. If you choose
+<b>Copy Partial Result</b> during playback, the positions still to come
+contain zeros.</p>
+
 <p>More on convolution at
 <a href="https://en.wikipedia.org/wiki/Convolution" target="_blank">Wikipedia</a>
 and <a href="https://mathworld.wolfram.com/Convolution.html" target="_blank">Wolfram MathWorld</a>.</p>

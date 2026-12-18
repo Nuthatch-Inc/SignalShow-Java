@@ -2,21 +2,11 @@ package signals.operation;
 
 public class CalculusOperations {
 
-	//computes area (or volume) of a function
-	public static double area( double[] input ) {
-		
-		int dimension = input.length;
-		
-		double area = 0;
-		for( int i = 0; i < dimension; i++ ) {
-			
-			area += input[i]; 
-		}
-		
-		return area;
-		
+	/** The last inclusive sum, without building an array at every demo frame. */
+	public static double area(double[] input) {
+		return prefix(input, null, 0, 1, input.length);
 	}
-	
+
 	/** Backward difference at unit spacing, with a zero at the first sample. */
 	public static double[] derivative(double[] input) {
 		return derivative2D(input, input.length, 1, true);
@@ -59,27 +49,25 @@ public class CalculusOperations {
 
 	// Retain the low part of each sum. If bits lost from that correction
 	// could change the rounded answer, finish the line at full precision.
-	private static void prefix(double[] input, double[] output, int start, int step, int count) {
-		if (count == 0) return;
-		double sum = output[start] = input[start];
+	private static double prefix(double[] input, double[] output, int start, int step, int count) {
+		if (count == 0) return 0;
+		double sum = input[start], total = sum;
+		if (output != null) output[start] = sum;
 		if (!Double.isFinite(sum)) {
-			nonfiniteTail(input, output, start, step, count);
-			return;
+			return nonfiniteTail(input, output, start, step, count);
 		}
 		double correction = 0, tail = 0, bound = 0;
 		for (int n = 1, pos = start + step; n < count; n++, pos += step) {
 			double value = input[pos];
 			double next = sum + value;
 			if (!Double.isFinite(next)) {
-				if (!Double.isFinite(value)) nonfiniteTail(input, output, pos, step, count - n);
-				else widePrefix(input, output, start, step, count, n);
-				return;
+				if (!Double.isFinite(value)) return nonfiniteTail(input, output, pos, step, count - n);
+				return widePrefix(input, output, start, step, count, n);
 			}
 			double error = residual(sum, value, next);
 			if (error != 0) {
 				if (!Double.isFinite(error)) {
-					widePrefix(input, output, start, step, count, n);
-					return;
+					return widePrefix(input, output, start, step, count, n);
 				}
 				double adjusted = correction + error;
 				double low = residual(correction, error, adjusted);
@@ -92,7 +80,8 @@ public class CalculusOperations {
 				}
 			}
 			sum = next;
-			double total = correction == 0 ? sum : sum + correction;
+			if (output == null && n < count - 1) continue;
+			total = correction == 0 ? sum : sum + correction;
 			if (tail != 0 || bound != 0) {
 				double low = residual(sum, correction, total);
 				double extra = low + tail;
@@ -103,40 +92,42 @@ public class CalculusOperations {
 					double margin = Math.ulp(Math.nextDown(Math.abs(rounded))) * .5;
 					double limit = Math.nextUp(Math.abs(residual(total, extra, rounded)) + Math.abs(omitted));
 					if (!Double.isFinite(rounded) || limit + bound >= margin) {
-						widePrefix(input, output, start, step, count, n);
-						return;
+						return widePrefix(input, output, start, step, count, n);
 					}
 				}
 				total = rounded;
 			}
-			output[pos] = total;
+			if (output != null) output[pos] = total;
 		}
+		return total;
 	}
 
 	// After the first nonfinite input, normal floating point addition
 	// determines the remainder of the line.
-	private static void nonfiniteTail(double[] input, double[] output, int pos, int step, int count) {
-		double total = output[pos] = input[pos];
+	private static double nonfiniteTail(double[] input, double[] output, int pos, int step, int count) {
+		double total = input[pos];
+		if (output != null) output[pos] = total;
 		for (int left = count - 1; left > 0; left--) {
 			pos += step;
 			total += input[pos];
-			output[pos] = total;
+			if (output != null) output[pos] = total;
 		}
+		return total;
 	}
 
 	// Reconstruct exact binary input values only on ambiguous lines, including
 	// prefixes that overflow and later return to range. Leave earlier outputs
 	// in place so their signed zeros remain intact.
-	private static void widePrefix(double[] input, double[] output, int start, int step, int count, int from) {
+	private static double widePrefix(double[] input, double[] output, int start, int step, int count, int from) {
 		var sum = java.math.BigDecimal.ZERO;
 		for (int pos = start, n = 0; n < count; n++, pos += step) {
 			double value = input[pos];
 			if (!Double.isFinite(value)) {
-				nonfiniteTail(input, output, pos, step, count - n);
-				return;
+				return nonfiniteTail(input, output, pos, step, count - n);
 			}
 			if (value != 0) sum = sum.add(new java.math.BigDecimal(value));
-			if (n >= from) output[pos] = sum.doubleValue();
+			if (output != null && n >= from) output[pos] = sum.doubleValue();
 		}
+		return sum.doubleValue();
 	}
 }

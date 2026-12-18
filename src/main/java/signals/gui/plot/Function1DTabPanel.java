@@ -37,7 +37,8 @@ public class Function1DTabPanel extends JTabbedPane implements ResizablePane {
 
 		plots = new PlotCursorPanel[4]; 
 
-		ImageIcon[] icons = new ImageIcon[4]; 
+		String[] names = { "Real", "Imaginary", "Magnitude", "Phase" };
+		ImageIcon[] icons = new ImageIcon[4];
 		icons[REAL] = IconCache.getIcon("/demoIcons/realTab.png"); 
 		icons[IMAG] = IconCache.getIcon("/demoIcons/imagTab.png"); 
 		icons[MAG] = IconCache.getIcon("/demoIcons/magTab.png"); 
@@ -47,7 +48,8 @@ public class Function1DTabPanel extends JTabbedPane implements ResizablePane {
 		for( int i=0; i < parts.length; i++ ) {
 
 			plots[i] = new PlotCursorPanel( size ); 
-			addTab( "", icons[i], plots[i] ); 
+			addTab("", icons[i], plots[i], names[i]);
+			getAccessibleContext().getAccessibleChild(i).getAccessibleContext().setAccessibleName(names[i]);
 		}
 
 	}

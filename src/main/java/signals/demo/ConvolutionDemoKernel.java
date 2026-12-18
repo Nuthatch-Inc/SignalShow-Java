@@ -13,6 +13,28 @@ final class ConvolutionDemoKernel {
     private final int width, height, originX, originY;
     private final boolean twoDimensional, centered, convolution, wrap;
 
+    /** Recheck the pair when the user returns after changing a signal's size. */
+    static String problem(Function input, Function filter, BinaryOperation op) {
+        if (input == null || filter == null || input.getFunction() == null || filter.getFunction() == null)
+            return "Choose two complete signals.";
+        if (!op.acceptsDimensions(input, filter))
+            return "Match the sizes (" + dimensions(input) + " and " + dimensions(filter) + ").";
+        if (!finite(input)) return "Choose an input with finite samples.";
+        if (input != filter && !finite(filter)) return "Choose a filter or reference with finite samples.";
+        return null;
+    }
+
+    private static String dimensions(Function f) {
+        if (f instanceof Function2D image) return image.getDimensionX() + " × " + image.getDimensionY();
+        return Integer.toString(((Function1D)f).getDimension());
+    }
+
+    private static boolean finite(Function f) {
+        for (double v : f.getReal()) if (!Double.isFinite(v)) return false;
+        for (double v : f.getImaginary()) if (!Double.isFinite(v)) return false;
+        return true;
+    }
+
     ConvolutionDemoKernel(Function input, Function kernel, boolean convolution,
             boolean wrap, boolean normalize) {
         this.kernel = normalize ? new NormalizeOp(null).create(kernel) : kernel;
@@ -23,7 +45,7 @@ final class ConvolutionDemoKernel {
         height = twoDimensional ? ((Function2D) input).getDimensionY() : 1;
         centered = input.isZeroCentered();
         originX = centered ? width / 2 : 0;
-        originY = twoDimensional ? (centered ? height / 2 - 1 : height - 1) : 0;
+        originY = height - 1 - (centered ? height / 2 : 0);
     }
 
     Function atOutput(int index) {
@@ -53,6 +75,13 @@ final class ConvolutionDemoKernel {
         }
         return sampled(movedReal, movedImaginary, width, height, centered,
             "translate(" + kernel.getCompactDescriptor() + ")");
+    }
+
+    Function snapshot(double[] real, double[] imaginary, boolean partial) {
+        String kind = convolution ? "Convolution" : "Correlation";
+        String mode = wrap ? "wrap" : "zero fill";
+        String name = (partial ? "Partial " : "") + kind + " [" + mode + "]";
+        return sampled(real.clone(), imaginary.clone(), width, height, centered, name);
     }
 
     Function complete(Function input, BinaryOperation operation) {

@@ -1,7 +1,6 @@
 package signals.demo;
 
 import signals.core.BinaryOperation;
-import signals.core.Core;
 import signals.core.Function;
 import signals.gui.IconCache;
 
@@ -18,13 +17,11 @@ public class ConvolutionModel2D extends ConvolutionModel {
 		return new ConvolutionModel2D( input1, input2, reverseKernel, op, step, wrapAround, normalize ); 
 	}
 
-	public void show() {
-
-		Convolve2D demo = new Convolve2D(input1, input2, reverseKernel, op, wrapAround, normalize );  
-		Core.getGUI().removeContent(); 
-		Core.getGUI().setContent(demo); 
+	@Override
+	AnimatedPane animation() {
+		return new Convolve2D(input1, input2, reverseKernel, op, wrapAround, normalize);
 	}
-	
+
 	public void showNew() {
 		show(); 
 	}

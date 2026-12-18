@@ -3,7 +3,6 @@ package signals.gui.plot;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 
-import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.SpringLayout;
@@ -71,24 +70,8 @@ public class ArgandDiagram extends AnimatedPane implements ResizablePane {
 		imagPanel.setFunction(imag); 
 	}
 
-	public JComponent createAnimationToolBar() {
-
-		JPanel animationToolBar = new JPanel(); 
-
-		animationToolBar.add( new JButton( toBeginAction ) );
-		animationToolBar.add( new JButton(slowerAction) );
-		animationToolBar.add( new JButton(stepAction) );
-		animationToolBar.add( new JButton(stopAction) );
-		animationToolBar.add( new JButton(playAction) );
-		animationToolBar.add( new JButton(fasterAction) );
-
-		return animationToolBar; 
-
-	} 
-
-	public void stepForward() {
-
-		super.stepForward(); 
+	@Override public JComponent createAnimationToolBar() {
+		return playbackControls(false);
 	}
 
 	@Override

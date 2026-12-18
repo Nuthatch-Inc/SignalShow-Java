@@ -47,6 +47,18 @@ public class WaveDesktopCheck extends ProjectDesktopCheck {
         checkLesson(selector, "frequency index 8");
     }
 
+    // JEditorPane.getText() serializes the entire HTML structure. Inspect the
+    // displayed words under the document read lock while the page is arriving.
+    private static boolean containsLesson(JEditorPane pane, String expected) {
+        var doc = pane.getDocument();
+        var words = new StringBuilder();
+        doc.render(() -> {
+            try { words.append(doc.getText(0,doc.getLength())); }
+            catch (javax.swing.text.BadLocationException e) { throw new AssertionError(e); }
+        });
+        return words.toString().replaceAll("\\s+", " ").contains(expected);
+    }
+
     static void checkLesson(Container selector, String expected) {
         var doc = visible(selector, JEditorPane.class, c -> true);
         check(doc != null, "help visible");
@@ -54,11 +66,17 @@ public class WaveDesktopCheck extends ProjectDesktopCheck {
         var loop = Toolkit.getDefaultToolkit().getSystemEventQueue().createSecondaryLoop();
         long end = System.nanoTime() + 4_000_000_000L;
         var timer = new Timer(25, e -> {
-            if (doc.getText().contains(expected) || failure != null || System.nanoTime()>end) loop.exit();
+            try {
+                if (failure!=null || System.nanoTime()>end || containsLesson(doc,expected)) loop.exit();
+            } catch (Throwable t) {
+                failure=t;
+                loop.exit();
+            }
         });
         timer.start();
         try { loop.enter(); } finally { timer.stop(); }
-        check(doc.getText().contains(expected), "missing in Help: " + expected);
+        if (failure!=null) throw new AssertionError(failure);
+        check(containsLesson(doc,expected), "missing in Help: " + expected);
     }
 
     static void verify(Function1D f) {

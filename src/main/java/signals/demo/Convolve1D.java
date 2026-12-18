@@ -2,10 +2,8 @@ package signals.demo;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.GridLayout;
 
-import javax.swing.Box;
-import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JPanel;
 
 import signals.core.BinaryOperation;
@@ -85,7 +83,9 @@ public class Convolve1D extends AnimatedPane {
 		inputPanel = new Function1DTabPanel(size);
 		outputPanel = new Function1DTabPanel(size);
 
-		JPanel contentPanel = new JPanel();
+		inputPanel.getAccessibleContext().setAccessibleName("Input and " + kernelLabel.toLowerCase());
+		outputPanel.getAccessibleContext().setAccessibleName("Output");
+		JPanel contentPanel = new JPanel(new GridLayout(2, 1, 0, 4));
 
 		contentPanel.add(inputPanel);
 		contentPanel.add(outputPanel);
@@ -212,23 +212,6 @@ public class Convolve1D extends AnimatedPane {
 		for (int i = 0; i < step && !lastStep(); i++) step();
 	}
 
-	public JComponent createAnimationToolBar() {
-
-		JPanel animationToolBar = new JPanel();
-
-		animationToolBar.add(new JButton(toBeginAction));
-		animationToolBar.add(new JButton(slowerAction));
-		animationToolBar.add(new JButton(stepAction));
-		animationToolBar.add(new JButton(playAction));
-		animationToolBar.add(new JButton(stopAction));
-		animationToolBar.add(new JButton(fasterAction));
-		animationToolBar.add(Box.createHorizontalGlue());
-		animationToolBar.add(new JButton(exportAction));
-
-		return animationToolBar;
-
-	}
-
 	@Override
 	public void toEnd() {
 
@@ -237,16 +220,23 @@ public class Convolve1D extends AnimatedPane {
 		outputImag = output.getImaginary();
 		stepNumber = dimension + 3;
 		outputPanel.removePlots();
-		outputPanel.addFunction((Function1D) output);
+		outputPanel.addFunction((Function1D) output, "Output");
 
 		inputPanel.removePlots();
-		inputPanel.addFunction((Function1D) function);
-		inputPanel.addFunction((Function1D) kernel);
+		inputPanel.addFunction((Function1D) function, functionLabel);
+		inputPanel.addFunction((Function1D) kernel, kernelLabel);
+	}
+
+	@Override
+	protected boolean hasPartialResult() {
+		return stepNumber > 3 && !lastStep();
 	}
 
 	@Override
 	public void export() {
-		Core.getFunctionList().addItem(output);
+		if (lastStep() || hasPartialResult()) {
+			Core.addToMainList(movingKernel.snapshot(outputReal, outputImag, !lastStep()));
+		}
 	}
 
 	@Override

@@ -2,13 +2,12 @@ package signals.demo;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
-import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 
@@ -99,12 +98,16 @@ public class Convolve2D extends AnimatedPane {
 		display.setIndices(dimensionX, dimensionY, zeroCentered);
 		outputDisplay.setIndices(dimensionX, dimensionY, zeroCentered);
 
-		inputPanel = new JPanel(); 
+		inputPanel = new JPanel(new BorderLayout());
 		inputPanel.setBorder(BorderFactory.createTitledBorder(panelTitle)); 
-		outputPanel = new JPanel(); 
+		outputPanel = new JPanel(new BorderLayout());
 		outputPanel.setBorder(BorderFactory.createTitledBorder("Output")); 
 
-		inputPanel.add(display); 
+		display.fitPreviewToEditor();
+		outputDisplay.fitPreviewToEditor();
+		display.getAccessibleContext().setAccessibleName(panelTitle);
+		outputDisplay.getAccessibleContext().setAccessibleName("Output");
+		inputPanel.add(display);
 		outputPanel.add( outputDisplay ); 
 
 		realButton = new JRadioButton("Show Real"); 
@@ -137,14 +140,23 @@ public class Convolve2D extends AnimatedPane {
 		inputReal = function.getPart( Constants.Part.REAL_PART ); 
 		inputImag = function.getPart( Constants.Part.IMAGINARY_PART ); 
 
-		JPanel contentPanel = new JPanel(); 
-		contentPanel.add( inputPanel ); 
-		contentPanel.add( outputPanel ); 
-		contentPanel.add( partPanel ); 
-
-		setLayout( new BorderLayout() ); 
-		add( contentPanel, BorderLayout.CENTER ); 
-		add( createAnimationToolBar(), BorderLayout.NORTH ); 
+		// Stack the images when two sets of axes and color keys cannot fit.
+		var grid = new GridLayout(1, 2, 4, 4);
+		JPanel previews = new JPanel(grid) {
+			@Override public void doLayout() {
+				int minimum = inputPanel.getMinimumSize().width + outputPanel.getMinimumSize().width + grid.getHgap();
+				grid.setRows(getWidth() >= minimum ? 1 : 2);
+				super.doLayout();
+			}
+		};
+		previews.add(inputPanel);
+		previews.add(outputPanel);
+		var content = new JPanel(new BorderLayout());
+		content.add(previews, BorderLayout.CENTER);
+		content.add(partPanel, BorderLayout.SOUTH);
+		setLayout(new BorderLayout());
+		add(content, BorderLayout.CENTER);
+		add(createAnimationToolBar(), BorderLayout.NORTH);
 
 		step(); 
 
@@ -268,21 +280,6 @@ public class Convolve2D extends AnimatedPane {
 		step();
 	}
 
-	public JComponent createAnimationToolBar() {
-
-		JPanel animationToolBar = new JPanel(); 
-
-		animationToolBar.add( new JButton( toBeginAction ) );
-		animationToolBar.add( new JButton(slowerAction) );
-		animationToolBar.add( new JButton(stepAction) );
-		animationToolBar.add( new JButton(playAction) );
-		animationToolBar.add( new JButton(stopAction) );
-		animationToolBar.add( new JButton(fasterAction) );
-
-		return animationToolBar; 
-
-	} 
-
 	@Override
 	public void toEnd() {
 
@@ -298,8 +295,15 @@ public class Convolve2D extends AnimatedPane {
 	}
 
 	@Override
+	protected boolean hasPartialResult() {
+		return stepNumber > 3 && !lastStep();
+	}
+
+	@Override
 	public void export() {
-		Core.getFunction2DList().addItem(output); 
+		if (lastStep() || hasPartialResult()) {
+			Core.addToMainList(movingKernel.snapshot(outputReal, outputImag, !lastStep()));
+		}
 	}
 
 	@Override

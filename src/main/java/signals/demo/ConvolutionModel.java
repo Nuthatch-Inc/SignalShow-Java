@@ -1,6 +1,11 @@
 package signals.demo;
 
+import java.awt.BorderLayout;
 import javax.swing.ImageIcon;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import signals.core.Core;
+import signals.operation.NormalizeOp;
 
 import signals.core.BinaryOperation;
 import signals.core.DemoModel;
@@ -143,14 +148,30 @@ public abstract class ConvolutionModel extends DemoModel {
 		step++; 
 	}
 
-	public abstract void show(); 
+	abstract AnimatedPane animation();
+
+	JComponent view() {
+		String problem = ConvolutionDemoKernel.problem(input1, input2, op);
+		if (problem != null) return new JLabel(problem + " Then return to this demo.", JLabel.CENTER);
+		var pane = animation();
+		String notice = normalize ? NormalizeOp.notice(input2) : null;
+		if (notice != null) pane.add(new JLabel(notice, JLabel.CENTER), BorderLayout.SOUTH);
+		return pane;
+	}
+
+	@Override
+	public void show() {
+		var content = view();
+		Core.getGUI().removeContent();
+		Core.getGUI().setContent(content);
+	}
 
 	public String getCompactDescriptor() {
-		return "Convolution Demo";
+		return reverseKernel ? "Convolution Demo" : "Correlation Demo";
 	}
 
 	public String getLongDescriptor() {
-		return "Convolution Demo: " + input1.getLongDescriptor() + " *  " + input2.getLongDescriptor();
+		return getCompactDescriptor() + " (" + input1.getLongDescriptor() + ", " + input2.getLongDescriptor() + ")";
 	}
 
 }

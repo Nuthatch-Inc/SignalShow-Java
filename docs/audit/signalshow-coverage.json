@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified running sums through threshold and first differences in both editors. Next check demo normalization, odd heights and mismatched sizes.",
+    "state": "Verified impulse positions, filter normalization and accessible playback in both demo sizes. Next check Clip, Offset and Subtract Mean.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 05:16 Pacific, 70% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 05:43 Pacific, 68% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -658,7 +658,8 @@
         "arbitrary-fft-2026-12-17",
         "alignment-and-samples-2026-12-18",
         "image-correlation-memory-2026-12-18",
-        "circular-products-2026-12-18"
+        "circular-products-2026-12-18",
+        "filter-demonstrations-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -682,7 +683,8 @@
         "arbitrary-fft-2026-12-17",
         "alignment-and-samples-2026-12-18",
         "image-correlation-memory-2026-12-18",
-        "circular-products-2026-12-18"
+        "circular-products-2026-12-18",
+        "filter-demonstrations-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1466,7 +1468,8 @@
         "arbitrary-fft-2026-12-17",
         "alignment-and-samples-2026-12-18",
         "image-correlation-memory-2026-12-18",
-        "circular-products-2026-12-18"
+        "circular-products-2026-12-18",
+        "filter-demonstrations-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1492,7 +1495,8 @@
         "arbitrary-fft-2026-12-17",
         "alignment-and-samples-2026-12-18",
         "image-correlation-memory-2026-12-18",
-        "circular-products-2026-12-18"
+        "circular-products-2026-12-18",
+        "filter-demonstrations-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -3323,11 +3327,12 @@
       "expected": "Demonstration controls and images remain consistent without exceptions.",
       "scope": "Native controls and switching/reopening only; settings reset and numerical coverage are explicit separate gaps.",
       "evidence": [
-        "demos-2026-10-13"
+        "demos-2026-10-13",
+        "filter-demonstrations-2026-12-18"
       ],
       "summary": "Convolution, frequency filtering and frequency-location views open and respond to bounded controls at 64×32. Shared animation timer cleanup fixed and verified separately from numerical accuracy.",
       "environment": "macOS arm64/JDK25; 495-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "files-complex-2d",
@@ -4101,10 +4106,11 @@
       "evidence": [
         "demos-2026-10-13",
         "band-filter-2026-10-13",
-        "demo-settings-2026-10-13"
+        "demo-settings-2026-10-13",
+        "filter-demonstrations-2026-12-18"
       ],
       "environment": "macOS arm64/JDK25",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-convolution-numerics",
@@ -4122,7 +4128,8 @@
       "summary": "Fixed BUG-032: ignored 2D normalization, shifted/missing samples, absent reference conjugation and wrong imaginary overlay. Native amplitude 2 remains2; all 256 complex correlation samples match independent sums after editing/reopening.",
       "evidence": [
         "demo-calculations-2026-10-13",
-        "circular-products-2026-12-18"
+        "circular-products-2026-12-18",
+        "filter-demonstrations-2026-12-18"
       ],
       "environment": "macOS arm64/JDK 25; final 529-test package",
       "reviewedOn": "2026-12-18"
@@ -4142,10 +4149,11 @@
       "scope": "Native 32×16 uncentered Gaussian cosine and centered/uncentered DC-only Constant; component checks include 1D, Ideal, both origins and three frequency bands. Filtering Band Pass/Band Reject remain separate.",
       "summary": "Fixed wrong uncentered frequency bins, suppressed DC-only output and invalid RGB scales. Native cosine gain, imaginary result and DC-only Constant reconstructions agree with independent expectations.",
       "evidence": [
-        "frequency-2026-10-13"
+        "frequency-2026-10-13",
+        "filter-demonstrations-2026-12-18"
       ],
       "environment": "macOS arm64/JDK 25; final 539-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-constant-grid",
@@ -5114,11 +5122,12 @@
       "expected": "Grayscale spans the observed minimum and maximum; histogram bins cover the real negative data range without an invented zero maximum.",
       "scope": "128×64 and 64×128, both origins, headless Swing and rendered pixels.",
       "evidence": [
-        "negative-display-2026-10-14"
+        "negative-display-2026-10-14",
+        "filter-demonstrations-2026-12-18"
       ],
       "summary": "BUG-062 fixed: negative output channels retain full grayscale contrast, correct fields and histogram ranges/counts.",
       "environment": "macOS arm64; JDK 25; headless Swing",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "platform-post-release-fixes-mac",
@@ -5328,7 +5337,8 @@
       "evidence": [
         "accessibility-2026-10-15",
         "parameter-precision-2026-12-18",
-        "new-image-choices-2026-12-18"
+        "new-image-choices-2026-12-18",
+        "filter-demonstrations-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -6663,6 +6673,46 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "discrete-calculus-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-filter-demonstration",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Step through an impulse response and save the complete curve or image",
+      "steps": [
+        "Choose two different sizes and then a matching pair.",
+        "Apply a cosine to an origin impulse. Step three times and copy the partial result.",
+        "Finish and copy to the library. Compare with the cosine. Repeat with two centered 9 by 7 impulses."
+      ],
+      "expected": "The demo explains incompatible sizes. The first output appears after positioning. The complete curve peaks at one and the image peaks at stored index 31.",
+      "scope": "Both dimensions, convolution and correlation, Wrap Around on and off.",
+      "summary": "Compared stepped and completed results. Checked library copies in both dimensions, labels and timer bounds.",
+      "environment": "M4 Pro, JDK 25, 800 by 600 and 1230 by 810, isolated Swing windows.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "filter-demonstrations-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-compact-filter-plots",
+      "area": "usage",
+      "priority": "P1",
+      "status": "checked",
+      "title": "Read both channels on a small screen",
+      "steps": [
+        "Open a complex demo in an 800 by 600 window.",
+        "Compare the input and result, select the imaginary channel and widen the window.",
+        "Return to the original width. Inspect a grayscale limit close to zero and open it for editing."
+      ],
+      "expected": "Both plots and channel controls remain available. Tiny limits retain the exponent and opening the field preserves the exact value.",
+      "scope": "Native demo sizing, unit checks of decimal point and comma input.",
+      "summary": "Checked both size transitions and compact values. A previous layout showed just 161 of 296 pixels of the second image.",
+      "environment": "M4 Pro, JDK 25, 800 by 600 and 1230 by 810, isolated Swing windows.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "filter-demonstrations-2026-12-18"
       ]
     }
   ],
@@ -9392,6 +9442,21 @@
         "src/test/java/signals/core/CalculusWorkflowTest.java",
         "src/main/resources/operationdoc/derivative.html",
         "src/main/resources/operationdoc/integral.html"
+      ]
+    },
+    "filter-demonstrations-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, 800 by 600 and 1230 by 810, isolated Swing windows.",
+      "summary": "Compared 12,224 values in 96 generated cases with spatial sums, checked both packaged demos in each dimension and timed copying completed grids. Verified limits with decimal points and commas.",
+      "limits": "Larger completions can still block the interface. No physical key or speech check.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-filter-demonstrations.md",
+        "scripts/ConvolutionDesktopCheck.java",
+        "src/test/java/signals/core/DemoControlsTest.java",
+        "src/test/java/signals/core/DemoFilterWorkflowTest.java",
+        "src/test/java/signals/core/ImageScaleReadoutTest.java",
+        "src/main/resources/operationdoc/convolve.html",
+        "src/main/resources/operationdoc/correlate.html"
       ]
     }
   },
