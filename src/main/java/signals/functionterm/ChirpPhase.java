@@ -30,7 +30,7 @@ final class ChirpPhase {
                 double k = Math.rint(base / step);
                 if (Math.abs(k) < 0x1p53 && Math.fma(-k, step, base) == 0
                         && (!squaredRadius || Math.fma(width, width, -step) == 0)) {
-                    samples[i] = amplitude * component(channel + 2 * (int)((long)k & 1), degrees);
+                    samples[i] = amplitude * SinusoidPhase.component(channel + 2 * (int)((long)k & 1), degrees);
                     continue;
                 }
             }
@@ -45,7 +45,7 @@ final class ChirpPhase {
                 // Separate powers can overflow for a finite ratio (e.g. 8^256 / 16^256).
                 double halfTurns = Math.pow((x - center) / width, order) % 2;
                 double q = Math.rint(Math.fma(2, halfTurns, degrees / 90));
-                value = component(channel + (int)q, Math.fma(halfTurns - .5 * q, 180, degrees));
+                value = SinusoidPhase.component(channel + (int)q, Math.fma(halfTurns - .5 * q, 180, degrees));
             }
             samples[i] = amplitude * value;
         }
@@ -66,22 +66,12 @@ final class ChirpPhase {
             offset = Math.fma(-additional, 90, offset);
             quadrant += quarters(additional);
         }
-        return component(quadrant, offset);
+        return SinusoidPhase.component(quadrant, offset);
     }
 
     // At 2^54 and above, every representable integer is a multiple of four.
     private static int quarters(double q) {
         return Math.abs(q) < 0x1p54 ? (int)((long)q & 3) : 0;
-    }
-
-    private static double component(int quadrant, double degrees) {
-        double radians = Math.toRadians(degrees);
-        return switch (quadrant & 3) {
-            case 0 -> Math.cos(radians);
-            case 1 -> degrees == 0 ? 0 : -Math.sin(radians);
-            case 2 -> -Math.cos(radians);
-            default -> degrees == 0 ? 0 : Math.sin(radians);
-        };
     }
 
     /** Reuse two words per power. A rounded square alone can move a sample across a quadrant. */

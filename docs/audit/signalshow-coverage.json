@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified periodic filters, channel scales, translated data and reflection with older projects. Next test sine and cosine in Signum and Invert.",
+    "state": "Background checks only. Verified periodic wave zeros through Signum and Invert. Next review numeric editor limits and stored values.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 10:21 Pacific, 46% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 10:29 Pacific, 45% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -62,7 +62,8 @@
         "pointwise-edits-2026-12-18",
         "sinc-crossings-2026-12-18",
         "chirp-phase-2026-12-18",
-        "periodic-products-2026-12-18"
+        "periodic-products-2026-12-18",
+        "sinusoid-nodes-2026-12-18"
       ],
       "notApplicable": "The operation has no adjustable parameters.",
       "reviewedOn": "2026-12-18"
@@ -508,7 +509,8 @@
         "scaled-complex-2026-12-17",
         "pointwise-edits-2026-12-18",
         "sinc-crossings-2026-12-18",
-        "periodic-products-2026-12-18"
+        "periodic-products-2026-12-18",
+        "sinusoid-nodes-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -798,7 +800,8 @@
         "complex-components-2026-12-18",
         "pointwise-edits-2026-12-18",
         "chirp-phase-2026-12-18",
-        "periodic-products-2026-12-18"
+        "periodic-products-2026-12-18",
+        "sinusoid-nodes-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "notApplicable": "The operation has no adjustable parameters."
@@ -1283,7 +1286,8 @@
         "scaled-complex-2026-12-17",
         "pointwise-edits-2026-12-18",
         "sinc-crossings-2026-12-18",
-        "periodic-products-2026-12-18"
+        "periodic-products-2026-12-18",
+        "sinusoid-nodes-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -2227,7 +2231,8 @@
         "chirp-aperture-2026-10-13",
         "math-generators-final-2026-10-14",
         "complex-grating-2026-11-05",
-        "chirp-phase-2026-12-18"
+        "chirp-phase-2026-12-18",
+        "sinusoid-nodes-2026-12-18"
       ],
       "executiveSummary": "The named Mac chirp/aperture chain returned the expected results before and after source edits. Both channels were compared independently. This does not certify other creation callers or the handbook.",
       "reviewedOn": "2026-12-18"
@@ -2296,9 +2301,10 @@
         "annular-chain-2026-10-13",
         "basis-chain-2026-10-13",
         "math-generators-final-2026-10-14",
-        "complex-grating-2026-11-05"
+        "complex-grating-2026-11-05",
+        "sinusoid-nodes-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:DeltaFunctionTerm1D",
@@ -2787,9 +2793,10 @@
         "composite-chain-2026-10-13",
         "windowed-chain-2026-10-13",
         "math-generators-final-2026-10-14",
-        "complex-grating-2026-11-05"
+        "complex-grating-2026-11-05",
+        "sinusoid-nodes-2026-12-18"
       ],
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:SincFunctionTerm1D",
@@ -4786,7 +4793,8 @@
       "evidence": [
         "math-generators-final-2026-10-14",
         "sinc-crossings-2026-12-18",
-        "chirp-phase-2026-12-18"
+        "chirp-phase-2026-12-18",
+        "sinusoid-nodes-2026-12-18"
       ],
       "summary": "Eight Cartesian families, circle/annulus centers and radii, magnitude/phase edits and downstream complex operations match independent references.",
       "environment": "macOS arm64; JDK 25; headless Maven",
@@ -4920,7 +4928,8 @@
         "impulses-2026-12-18",
         "peak-editor-2026-12-18",
         "sinc-crossings-2026-12-18",
-        "chirp-phase-2026-12-18"
+        "chirp-phase-2026-12-18",
+        "sinusoid-nodes-2026-12-18"
       ],
       "summary": "72 ordinary profile/channel/chain cases pass at stated tolerances; minor Bessel order-5 approximation left unchanged. Square Wave now gives zero at exact transitions. A separate sweep matched 80,000 reference signs.",
       "environment": "macOS arm64; JDK 25; headless Maven",
@@ -6213,7 +6222,8 @@
       "scope": "Production math, headless Swing and local Node probes. Native and browser interaction remain open.",
       "summary": "Four interpolation modes and both origins passed. A 512 by 256 quarter turn took 0.217 ms locally, down from 1.901 ms.",
       "evidence": [
-        "grid-controls-2026-12-18"
+        "grid-controls-2026-12-18",
+        "sinusoid-nodes-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, headless Swing, Maven 3.9.11, Node 25.3.0 and packaged OpenCV",
       "reviewedOn": "2026-12-18"
@@ -7167,7 +7177,8 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "chirp-phase-2026-12-18",
-        "product-keyboard-2026-12-18"
+        "product-keyboard-2026-12-18",
+        "sinusoid-nodes-2026-12-18"
       ]
     },
     {
@@ -7561,6 +7572,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "periodic-products-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-sinusoid-nodes",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Read Signum and Invert at a sine or cosine zero",
+      "steps": [
+        "Set a real Sine or Cosine to period 4. Apply Signum or Invert and inspect both components.",
+        "Reopen the saved project. Compare an exact zero with a nearby point."
+      ],
+      "expected": "Each four-sample cycle has two exact zeros. Moving the center can give a small nonzero signal.",
+      "scope": "Periodic real input, two origins, rings, separable images, fractional offsets and earlier files.",
+      "summary": "All 31 false signs and the corresponding reciprocal peaks disappeared. Small nonzero samples retained their sign.",
+      "environment": "macOS, JDK 25. Headless Java, independent rational phases and four old projects tested in the packaged application.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "sinusoid-nodes-2026-12-18"
       ]
     }
   ],
@@ -10614,6 +10644,17 @@
         "src/test/java/signals/core/CircularSupportWorkflowTest.java",
         "src/test/java/signals/core/SampledTimeWorkflowTest.java",
         "src/main/java/signals/operation/CircularProduct.java"
+      ]
+    },
+    "sinusoid-nodes-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS, JDK 25. Headless Java, independent rational phases and four old projects tested in the packaged application.",
+      "summary": "The real sine and cosine curves no longer create false signs or reciprocal peaks at exact zeros. All four previous projects matched byte for byte. The largest difference in a separate 118,024-component comparison was 2.22 × 10⁻¹⁶.",
+      "limits": "Generated inputs and finite comparisons. A sampled copy still holds its original sample values.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-sinusoid-nodes.md",
+        "src/test/java/signals/core/SinusoidNodesTest.java",
+        "src/main/java/signals/functionterm/SinusoidPhase.java"
       ]
     }
   },

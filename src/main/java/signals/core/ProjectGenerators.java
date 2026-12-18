@@ -117,6 +117,9 @@ final class ProjectGenerators {
             require(bessel.hasValidOrder() && bessel.getWidth() != 0,
                     "Bessel requires a nonzero width and a whole order from 0 to 100000.");
         }
+        if (term instanceof CosineFunctionTerm1D wave) {
+            require(wave.getWidth() != 0, "A sinusoid requires a nonzero period.");
+        }
         if (term instanceof SquareWaveFunctionTerm1D square) {
             require(square.getWidth() != 0, "Square Wave requires a nonzero period.");
         }

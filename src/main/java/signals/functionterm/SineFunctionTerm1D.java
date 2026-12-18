@@ -33,24 +33,7 @@ public class SineFunctionTerm1D extends CosineFunctionTerm1D {
 	 */
 	@Override
 	public double[] create(double[] indices) {
-		
-		int dimension = indices.length; 
-		double[] sine = new double[ dimension ];		
-		
-		double width = getWidth(); 
-		double center = getCenter();
-		double amplitude = getAmplitude();
-		double initialPhase = getInitialPhase();
-		
-		double twoPiOverPeriod = 2 * Math.PI / width;					
-		for ( int i = 0; i < dimension; ++i )  { 
-			
-			sine[i] = amplitude * Math.sin( twoPiOverPeriod * (indices[i] - center) + Math.toRadians(initialPhase) );  
-			
-		}	
-		
-		return sine;
-		
+		return SinusoidPhase.samples(this, indices, true);
 	}
 	
 	@Override

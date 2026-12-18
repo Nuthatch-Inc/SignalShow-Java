@@ -59,24 +59,7 @@ public class CosineFunctionTerm1D extends AnalyticFunctionTerm1D {
 	 */
 	@Override
 	public double[] create(double[] indices) {
-		
-		int dimension = indices.length; 
-		double[] cosine = new double[ dimension ];		
-		
-		double width = getWidth(); 
-		double center = getCenter();
-		double amplitude = getAmplitude();
-		double initialPhase = getInitialPhase();
-		
-		double twoPiOverPeriod = 2 * Math.PI / width;					
-		for ( int i = 0; i < dimension; ++i )  { 
-			
-			cosine[i] = amplitude * Math.cos( twoPiOverPeriod * (indices[i] - center) + Math.toRadians(initialPhase) );  
-			
-		}	
-		
-		return cosine;
-		
+		return SinusoidPhase.samples(this, indices, false);
 	}
 
 	/* (non-Javadoc)
