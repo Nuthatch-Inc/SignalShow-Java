@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified pending edits, calculator selection, library removal and saved expressions. Next check arithmetic, Backspace and keypad commands.",
+    "state": "Verified arithmetic keys, deletion and expression labels. Next check pending operation inputs during Save and editing linked systems.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 06:59 Pacific, 62% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 07:07 Pacific, 61% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -4586,7 +4586,8 @@
       "summary": "All12 exports/196,608 complex samples pass; precedence/grouping and copied-term removal verified, original chain unchanged; clean log.",
       "evidence": [
         "composite-chain-2026-10-13",
-        "compound-selection-2026-12-18"
+        "compound-selection-2026-12-18",
+        "calculator-keys-2026-12-18"
       ],
       "environment": "Native Mac arm64/JDK25 unchanged606-test package",
       "reviewedOn": "2026-12-18"
@@ -5064,7 +5065,8 @@
       "scope": "Short native check of the three verified headless fixes; no soak or Windows claim.",
       "evidence": [
         "calculator-native-2026-10-14",
-        "compound-selection-2026-12-18"
+        "compound-selection-2026-12-18",
+        "calculator-keys-2026-12-18"
       ],
       "summary": "Native creation grouping, prepend Real to Threshold, parameter edit and Clear/rebuild/reopen pass. Seven complex exports match independent formulas; no crash.",
       "environment": "macOS arm64; local packaged audit JAR; native CUA; independent Python verification",
@@ -6362,7 +6364,8 @@
       "summary": "The library no longer clips the last seven curves. A hundred move events yielded no spurious model edits. Collecting 64 eligible inputs marked 64 thumbnails for redraw, down from 2,080.",
       "evidence": [
         "first-calculation-2026-12-18",
-        "compound-selection-2026-12-18"
+        "compound-selection-2026-12-18",
+        "calculator-keys-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -6464,7 +6467,8 @@
       "summary": "The first six checks exposed an available signal despite invalid grouping. All nine regressions passed. An editable group remains in the channel until corrected.",
       "evidence": [
         "source-expressions-2026-12-18",
-        "compound-selection-2026-12-18"
+        "compound-selection-2026-12-18",
+        "calculator-keys-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, packaged Swing with disposable homes.",
       "reviewedOn": "2026-12-18"
@@ -7089,7 +7093,28 @@
       "environment": "M4 Pro, JDK 25, isolated Swing components, desktop menu and library checks.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "compound-selection-2026-12-18"
+        "compound-selection-2026-12-18",
+        "calculator-keys-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-expression-keys",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Type arithmetic and delete a term from an expression",
+      "steps": [
+        "Create a 1D constant with value four. With the expression selected, press minus and add a constant of two.",
+        "Use Backspace to remove the last term, then Delete to remove the subtraction. Type a negative number in the amplitude field.",
+        "Repeat with an XY image and the numeric keypad. Inspect the two removal buttons."
+      ],
+      "expected": "The difference is two. Repair restores four. Editing a negative number leaves the terms intact. The two actions identify which item they remove.",
+      "scope": "Line and image calculators, including read-only controls, disabled actions and modified keys.",
+      "summary": "All arithmetic and removal keys use the same action as their buttons. Numeric input and library removal remain separate.",
+      "environment": "M4 Pro, JDK 25, Swing events, isolated packaged desktop.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "calculator-keys-2026-12-18"
       ]
     }
   ],
@@ -9944,6 +9969,17 @@
         "docs/audit/evidence/2026-12-18-compound-selection.md",
         "scripts/CompoundDesktopCheck.java",
         "src/test/java/signals/core/CompoundSelectionWorkflowTest.java"
+      ]
+    },
+    "calculator-keys-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, Swing events, isolated packaged desktop.",
+      "summary": "Checked minus, keypad arithmetic, both deletion keys, field editing, modified keys, protected cells and accessible names. Reopened expressions accepted subtraction and its removal.",
+      "limits": "Synthetic Swing keys on Mac. Check physical keyboard layouts, input methods, and screen reader separately.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-calculator-keys.md",
+        "scripts/CompoundDesktopCheck.java",
+        "src/test/java/signals/core/CalculatorKeyWorkflowTest.java"
       ]
     }
   },

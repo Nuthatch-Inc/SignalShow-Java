@@ -3,10 +3,7 @@ package signals.gui.datagenerator;
 import java.util.ArrayList;
 import java.util.Iterator;
 
-import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JPanel;
-import javax.swing.KeyStroke;
 
 import signals.core.CombineTermsRule;
 import signals.core.FunctionTerm2D;
@@ -115,26 +112,8 @@ public class FunctionCalculator2D extends DataGeneratorCalculator {
 
 	}
 
-	public JPanel getButtonPanel() { 
-
-		JPanel buttonPanel = super.getButtonPanel(); 
-
-		AddAction addAction = new AddAction();
-		SubtractAction subtractAction = new SubtractAction();
-		MultiplyAction multiplyAction = new MultiplyAction(); 
-
-		buttonPanel.add( new JButton( addAction ));
-		buttonPanel.add( new JButton( subtractAction ));
-		buttonPanel.add( new JButton( multiplyAction ));
-
-		//add key bindings
-		getInputMap( JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT ).put(KeyStroke.getKeyStroke("shift EQUALS"), "add");
-		getActionMap().put("add", addAction);
-
-		getInputMap( JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT ).put(KeyStroke.getKeyStroke("shift 8"), "multiply");
-		getActionMap().put("multiply", multiplyAction);
-
-		return buttonPanel; 
+	@Override public JPanel getButtonPanel() {
+		return withArithmetic(super.getButtonPanel());
 	}
 
 	public void delete() {

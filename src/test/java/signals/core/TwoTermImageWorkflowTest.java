@@ -142,9 +142,9 @@ class TwoTermImageWorkflowTest {
       amplitude(panel, "5");
       assertConstantImage(panel, grouped ? 32 : 17);
       list.setSelected(list.getListSize() - 1);
-      click(panel, "Delete"); // Remove C, then the now-unneeded multiplication token.
+      click(panel, "Delete from expression"); // Remove C, then the now-unneeded multiplication token.
       list.setSelected(list.getListSize() - 1);
-      click(panel, "Delete");
+      click(panel, "Delete from expression");
       assertConstantImage(panel, 8);
       list.setSelected(list.getListSize() - 1);
       click(panel, "Multiply");

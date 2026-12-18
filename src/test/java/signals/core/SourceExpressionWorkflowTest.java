@@ -138,7 +138,7 @@ class SourceExpressionWorkflowTest extends MathAuditSupport {
             try {
                 bar.editPartA();
                 find(visibleView[0],HorizontalThumbnailList.class).setSelected(1);
-                press(visibleView[0],"Delete");
+                press(visibleView[0],"Delete from expression");
                 assertNotNull(input.getFunction(),"An empty part stands for zero");
                 press(visibleView[0],"Open Parenthesis");
                 assertNull(input.getFunction());
@@ -146,7 +146,7 @@ class SourceExpressionWorkflowTest extends MathAuditSupport {
                 bar.editPartA();
                 assertArrayEquals(new int[]{LEFT_PAREN},find(visibleView[0],DataGeneratorCalculator.class).getCodeList());
                 find(visibleView[0],HorizontalThumbnailList.class).setSelected(1);
-                press(visibleView[0],"Delete");
+                press(visibleView[0],"Delete from expression");
                 assertSame(input,input.getFunction());
                 checkViews(bar,true);
                 assertEquals(16,intensity(input).getFunction().getReal()[0],1e-10);

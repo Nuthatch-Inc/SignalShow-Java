@@ -277,17 +277,17 @@ class CompoundSelectionWorkflowTest extends MathAuditSupport {
             // A modifier-click on the active cell uses JTable's toggle path.
             strip.changeSelection(0, 5, false, false);
             strip.changeSelection(0, 5, true, false);
-            click("Delete");
+            click("Delete from expression");
             assertEquals(4, strip.getSelectedIndex());
             assertNull(signal.getFunction());
             assertNull(linked.getFunction());
             var calculator = find(view, DataGeneratorCalculator.class, c -> true);
             key(calculator, JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT, "DELETE");
             expect(signal, linked.getFunction(), 5);
-            for (int i = 0; i < 3; i++) click("Delete");
+            for (int i = 0; i < 3; i++) click("Delete from expression");
             assertEquals(0, strip.getSelectedIndex());
             expect(signal, linked.getFunction(), 0);
-            click("Delete");
+            click("Delete from expression");
             assertEquals(1, strip.getListSize());
 
             addConstant(image, "New Term", "6.5");

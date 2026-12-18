@@ -2,6 +2,7 @@ import static signals.core.CombineTermsRule.*;
 
 import java.awt.KeyboardFocusManager;
 import java.awt.event.FocusEvent;
+import java.awt.event.KeyEvent;
 import java.awt.image.renderable.ParameterBlock;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +66,14 @@ public class CompoundDesktopCheck extends WaveDesktopCheck {
         check(value == expected, "expected " + expected + " at center, found " + value);
     }
 
+    private static void key(HorizontalThumbnailList cells, String key) {
+        var stroke = KeyStroke.getKeyStroke(key);
+        var event = new KeyEvent(cells, KeyEvent.KEY_PRESSED, 1, stroke.getModifiers(), stroke.getKeyCode(),
+                KeyEvent.CHAR_UNDEFINED);
+        KeyboardFocusManager.getCurrentKeyboardFocusManager().redispatchEvent(cells, event);
+        check(event.isConsumed(), key);
+    }
+
     private static void test(boolean image) {
         // Open an existing expression as Duplicate does, including the 2D term strip.
         var source = input(image).clone();
@@ -99,11 +108,21 @@ public class CompoundDesktopCheck extends WaveDesktopCheck {
         var remove = visible(Core.getFrame(), JButton.class,
                 b -> "Remove from library".equals(b.getAccessibleContext().getAccessibleName()));
         check(remove != null && remove.isEnabled(), "library action");
-        click("Delete");
+        click("Delete from expression");
         check(library.getListSize() == count && library.getSelectedItem() == copy, "deleted from library");
         check(copy.getFunction() == null, "incomplete expression still had a result");
-        click("Delete");
+        click("Delete from expression");
         center(copy, 10.25);
+        key(cells, "MINUS");
+        check(cells.getColumnCount() == (image ? 5 : 6), "subtraction in " + name + " has " + cells.getColumnCount() + " columns");
+        if (!image) key(cells, "BACK_SPACE");
+        check(copy.getFunction() == null, "incomplete subtraction");
+        key(cells, "BACK_SPACE");
+        center(copy, 10.25);
+        cells.changeSelection(0, 0, false, false);
+        var erase = visible(Core.getFrame(), JButton.class,
+                b -> "Delete from expression".equals(b.getAccessibleContext().getAccessibleName()));
+        check(erase != null && !erase.isEnabled(), "protected equals marker");
         remove.doClick(0);
         check(library.getListSize() == count - 1 && library.getSelectedItem() == source, "wrong item removed");
         center(source, 19.25);

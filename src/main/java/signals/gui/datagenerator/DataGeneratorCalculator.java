@@ -59,8 +59,6 @@ public abstract class DataGeneratorCalculator extends JPanel implements ListSele
 		
 		addEqualsSign(); 
 		
-		//TODO: add key bindings for numpad (when on a numpad computer)
-
 		//panel layout
 		setLayout( new BorderLayout() ); 
 		JScrollPane listScrollPane = new JScrollPane( list , ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER, 
@@ -71,6 +69,8 @@ public abstract class DataGeneratorCalculator extends JPanel implements ListSele
 		listScrollPane.setPreferredSize( new Dimension( getListWidth(), getListHeight() + GUI.getScrollBarWidth() + 10 ) );
 		
 		if (hasButtons) {
+			list.getAccessibleContext().setAccessibleDescription(
+					"Use Left and Right to select an item. Backspace or Delete removes it from the expression.");
 			JPanel controls = getButtonPanel();
 			for (var component : controls.getComponents()) {
 				if (component instanceof JButton button && button.getToolTipText() != null) {
@@ -111,6 +111,7 @@ public abstract class DataGeneratorCalculator extends JPanel implements ListSele
 		LeftParenAction leftParenAction = new LeftParenAction(); 
 		RightParenAction rightParenAction = new RightParenAction(); 
 		DeleteAction deleteAction = new DeleteAction();
+		deleteAction.setEnabled(list.getSelectedIndex() > 0);
 		NewFunctionAction newFunctionAction = new NewFunctionAction(); 
 
 		//create the calculator button panel
@@ -131,7 +132,9 @@ public abstract class DataGeneratorCalculator extends JPanel implements ListSele
 		getInputMap( JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT ).put(KeyStroke.getKeyStroke("F1"), "new");
 		getActionMap().put("new", newFunctionAction);
 
-		getInputMap( JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT ).put(KeyStroke.getKeyStroke("DELETE"), "delete");
+		var keys = getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+		keys.put(KeyStroke.getKeyStroke("DELETE"), "delete");
+		keys.put(KeyStroke.getKeyStroke("BACK_SPACE"), "delete");
 		getActionMap().put("delete", deleteAction);
 
 		getInputMap( JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT ).put(KeyStroke.getKeyStroke("LEFT"), "left_ar");
@@ -153,6 +156,22 @@ public abstract class DataGeneratorCalculator extends JPanel implements ListSele
 		return buttonPanel;
 	}
 	
+	// The term editor and its numeric fields are siblings of this calculator.
+	// Keep shortcuts local to the expression strip and its buttons.
+	protected final JPanel withArithmetic(JPanel panel) {
+		addArithmeticButton(panel, "add", new AddAction(), "shift EQUALS", "ADD");
+		addArithmeticButton(panel, "subtract", new SubtractAction(), "MINUS", "SUBTRACT");
+		addArithmeticButton(panel, "multiply", new MultiplyAction(), "shift 8", "MULTIPLY");
+		return panel;
+	}
+
+	private void addArithmeticButton(JPanel panel, String name, AbstractAction action, String... keys) {
+		panel.add(new JButton(action));
+		getActionMap().put(name, action);
+		var input = getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+		for (String key : keys) input.put(KeyStroke.getKeyStroke(key), name);
+	}
+
 	public void removeAllItems() {
 		
 		adjusting = true; 
@@ -372,7 +391,7 @@ public abstract class DataGeneratorCalculator extends JPanel implements ListSele
 		public DeleteAction() {
 
 			super( "", IconCache.getIcon("/guiIcons/delete.png")  );
-			putValue(SHORT_DESCRIPTION, "Delete" );
+			putValue(SHORT_DESCRIPTION, "Delete from expression");
 		}
 
 		public void actionPerformed(ActionEvent e) {
@@ -386,7 +405,10 @@ public abstract class DataGeneratorCalculator extends JPanel implements ListSele
 
 	public void valueChanged(ListSelectionEvent e) {
 
-		if ( !e.getValueIsAdjusting() && list.getSelectedIndex() != -1 ) {
+		if (e.getValueIsAdjusting()) return;
+		var remove = getActionMap().get("delete");
+		if (remove != null) remove.setEnabled(list.getSelectedIndex() > 0);
+		if (list.getSelectedIndex() != -1) {
 
 			adjusting = true; 
 			updateDependents();

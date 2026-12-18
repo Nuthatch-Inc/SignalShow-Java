@@ -1158,7 +1158,7 @@ class OperationEditingWorkflowTest {
                 var strip=find(panel.calculator,HorizontalThumbnailList.class);
                 assertEquals(4,panel.getFunction().getReal()[0],1e-10);
                 strip.setSelected(5);
-                button(panel,"Delete").doClick(0);
+                button(panel,"Delete from expression").doClick(0);
                 assertNull(sys.getFunction());
                 assertFalse(panel.saveButton.isEnabled());
                 var message=advice(panel,"closing parenthesis");
@@ -1245,7 +1245,7 @@ class OperationEditingWorkflowTest {
                     assertEquals(column == 7 || column == 2 ? 1 : 3, strip.getSelectedIndex());
                 }
                 strip.setSelected(7);
-                button(panel,"Delete").doClick(0);
+                button(panel,"Delete from expression").doClick(0);
                 assertNull(panel.getFunction());
                 assertFalse(panel.saveButton.isEnabled());
             } finally { panel.deconstruct(); }
