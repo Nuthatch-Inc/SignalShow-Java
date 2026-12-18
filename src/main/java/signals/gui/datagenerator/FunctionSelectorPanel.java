@@ -21,6 +21,7 @@ import signals.core.Deconstructable;
 import signals.core.Function;
 import signals.core.FunctionProducer;
 import signals.core.OperatorSystem;
+import signals.gui.ThumbnailProducer;
 
 @SuppressWarnings("serial")
 public abstract class FunctionSelectorPanel extends JPanel implements Deconstructable {
@@ -148,7 +149,7 @@ public abstract class FunctionSelectorPanel extends JPanel implements Deconstruc
 
         public void setFunction(FunctionProducer source) {
             function = source;
-            String label = source instanceof Function signal ? signal.getCompactDescriptor() : "Operation result";
+            String label = source instanceof ThumbnailProducer item ? item.getCompactDescriptor() : "Operation result";
             if (label == null || label.isBlank()) label = "Untitled signal";
             String name = "Input " + position + ", " + label;
             getAccessibleContext().setAccessibleName(name);

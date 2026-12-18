@@ -23,6 +23,8 @@ import signals.gui.datagenerator.OperatorSystemToolBar;
  */
 public abstract class OperatorSystem implements ThumbnailProducer, FunctionProducer, Showable {
 
+	private static final int MAX_GENERATED_EQUATION = 4096;
+
 	//input functions
 	ArrayList<FunctionProducer> inputList;
 
@@ -96,13 +98,33 @@ public abstract class OperatorSystem implements ThumbnailProducer, FunctionProdu
 		showState = OperatorSystemToolBar.EDIT; 
 	}
 
+	// Library cells and input choices are measured before samples are painted.
+	// Describe just the last step and its direct inputs, without visiting the graph.
+	private String operationName() {
+		if (!combineOpsRule.complete(inputList.size())) return "Incomplete calculation";
+		var steps = combineOpsRule.postfixOps;
+		return steps == null || steps.isEmpty() ? "Linked input" : steps.getLast().getTypeModel().getName();
+	}
+
+	private static String inputName(FunctionProducer input) {
+		if (input instanceof OperatorSystem link) return link.operationName();
+		String name = input instanceof Function signal ? signal.getCompactDescriptor() : null;
+		if (name == null || name.isBlank()) return "Untitled signal";
+		if (name.codePointCount(0, name.length()) <= 32) return name;
+		return name.substring(0, name.offsetByCodePoints(0, 32)) + "…";
+	}
+
 	public String getCompactDescriptor() {
-		return "Operator System";
+		String name = operationName();
+		if (!combineOpsRule.complete(inputList.size())) return name;
+		if (opList.size() > 1) return name + " (" + opList.size() + " operations)";
+		String first = inputName(inputList.getFirst());
+		String second = inputList.size() == 2 ? ", " + inputName(inputList.getLast()) : "";
+		return name + " (" + first + second + ")";
 	}
 
 	public String getLongDescriptor() {
-		
-		return "Operator System";
+		return getCompactDescriptor();
 	}
 
 	public String getShowState() {
@@ -207,6 +229,13 @@ public abstract class OperatorSystem implements ThumbnailProducer, FunctionProdu
 		}
 		Function result = combineOpsRule.combine(inputs);
 		if (result != null) {
+			// Using a previous result twice at each step doubles the displayed
+			// equation each time. Keep a copied result small enough to save. Never
+			// shorten the original name of a source or a pass-through calculation.
+			if (!opList.isEmpty() && result.customEquation != null
+					&& result.customEquation.length() > MAX_GENERATED_EQUATION && !inputs.contains(result)) {
+				result.setEquation(operationName() + " (…)");
+			}
 			// Record exactly the versions used, even when a soft reference has been reclaimed.
 			inputID.clear();
 			for (FunctionProducer input : inputs) inputID.add(input.getFunction().getID());

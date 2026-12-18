@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified indexed bars, offset labels and data interpolation against independent DFT sums. Next check nested result names after editing.",
+    "state": "Verified grouped arithmetic, accessible linked names and copied samples in reopened projects. Next test searches by displayed name and compare convolution signs.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 09:51 Pacific, 48% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 10:07 Pacific, 47% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -608,7 +608,8 @@
       "evidence": [
         "workflow-regressions-2026-10-12",
         "math-precedence-2026-10-14",
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -630,7 +631,8 @@
       "evidence": [
         "workflow-regressions-2026-10-12",
         "math-precedence-2026-10-14",
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -652,7 +654,8 @@
       "evidence": [
         "workflow-regressions-2026-10-12",
         "math-precedence-2026-10-14",
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1424,7 +1427,8 @@
         "arithmetic-2026-10-13",
         "shift-scale-2026-10-13",
         "math-precedence-2026-10-14",
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1449,7 +1453,8 @@
         "polar-chain-2026-10-13",
         "math-complex-2026-10-14",
         "math-precedence-2026-10-14",
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -1475,7 +1480,8 @@
         "chirp-aperture-2026-10-13",
         "annular-chain-2026-10-13",
         "math-precedence-2026-10-14",
-        "alignment-and-samples-2026-12-18"
+        "alignment-and-samples-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "executiveSummary": "The named Mac chirp/aperture chain returned the expected results before and after source edits. Both channels were compared independently. This does not certify other creation callers or the handbook."
@@ -6070,7 +6076,8 @@
         "compound-selection-2026-12-18",
         "pending-inputs-2026-12-18",
         "data-terms-2026-12-18",
-        "sample-resize-2026-12-18"
+        "sample-resize-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6097,7 +6104,8 @@
         "sinc-crossings-2026-12-18",
         "fractional-delay-2026-12-18",
         "pending-inputs-2026-12-18",
-        "data-terms-2026-12-18"
+        "data-terms-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6432,7 +6440,8 @@
       "evidence": [
         "first-calculation-2026-12-18",
         "compound-selection-2026-12-18",
-        "calculator-keys-2026-12-18"
+        "calculator-keys-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25.0.1, offline Maven 3.9.11, headless Swing",
       "reviewedOn": "2026-12-18"
@@ -6493,7 +6502,8 @@
       "summary": "Direct additions enabled their menus. Removing a copy left the calculation usable. Neither editor inserted incomplete terms without a source.",
       "evidence": [
         "alignment-and-samples-2026-12-18",
-        "repair-calculations-2026-12-18"
+        "repair-calculations-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "environment": "Apple silicon Mac, JDK 25, offline Maven, packaged Swing and JavaScript CPU checks.",
       "reviewedOn": "2026-12-18"
@@ -6513,7 +6523,8 @@
       "scope": "1D and 2D components, project round trips, 1D packaged link repair and both sample export actions.",
       "summary": "Eleven invalid expressions left the original project intact. Repair by replacing the input or editing its source restored the result.",
       "evidence": [
-        "repair-calculations-2026-12-18"
+        "repair-calculations-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "environment": "Apple silicon Mac, JDK 25, offline Maven and packaged Swing in a disposable home.",
       "reviewedOn": "2026-12-18"
@@ -6554,7 +6565,8 @@
       "scope": "Actual Swing list renderer, term previews and packaged desktop library. Eight one- and two-pixel strips, complex curves and images.",
       "summary": "The same 1024-square row used 1,808 bytes per repaint after warmup. The linked result used 2,064 bytes. The large view stayed at 256 pixels and all thin gradients remained visible.",
       "evidence": [
-        "library-repaint-2026-12-18"
+        "library-repaint-2026-12-18",
+        "linked-labels-2026-12-18"
       ],
       "environment": "Mac M4 Pro, JDK 25, Swing event thread in a headless JVM and a separate 1536 MiB packaged desktop run.",
       "reviewedOn": "2026-12-18"
@@ -7466,6 +7478,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "sample-bars-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-linked-formula",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Read a nested product before and after editing a linked sum",
+      "steps": [
+        "Multiply a sum of two signals by C, check Plot of Result, then change the inner sum to a difference.",
+        "Inspect the input name and reopen the edited project. Copy a repeated sum and save it as samples."
+      ],
+      "expected": "Parentheses identify the linked expression. The equation, sampled copy and input name match the calculation.",
+      "scope": "Curves and images, two origins, earlier projects and a long generated equation.",
+      "summary": "The origin changed from 7 + 6i to −7 + 4i as the input label and equation changed. A copied result previously too large to save reopened successfully.",
+      "environment": "macOS, JDK 25. Headless and packaged Swing actions on generated projects.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "linked-labels-2026-12-18"
       ]
     }
   ],
@@ -10485,6 +10516,17 @@
         "docs/audit/evidence/2026-12-18-sample-bars.md",
         "src/test/java/signals/core/IndexedBarWorkflowTest.java",
         "src/test/java/signals/core/OffsetAxisWorkflowTest.java"
+      ]
+    },
+    "linked-labels-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "macOS, JDK 25. Headless and packaged Swing actions on generated projects.",
+      "summary": "All four centered and corner curve and image projects showed (A + B) x C, then (A - B) x C after an upstream change. All samples and the updated input names agreed after reopening. A sampled 15-step copy reopened with 32768 + 32768i.",
+      "limits": "No physical keyboard or spoken screen reader. Automatic shortening only applies to long generated formulas.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-linked-labels.md",
+        "src/test/java/signals/core/LinkedExpressionLabelTest.java",
+        "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java"
       ]
     }
   },

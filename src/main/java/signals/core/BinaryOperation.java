@@ -1,6 +1,7 @@
 package signals.core;
 
 import java.awt.image.renderable.ParameterBlock;
+import java.util.regex.Pattern;
 import javax.swing.JCheckBox;
 import signals.gui.operation.OperationOptionsPanel;
 
@@ -81,12 +82,22 @@ public abstract class BinaryOperation extends Operation {
         Samples left = Samples.of(inputA), right = Samples.of(inputB);
         if (alignCoordinates) right = right.onGridOf(left);
         double[][] output = combine(left, right);
-        String name = describe(inputA.getCompactDescriptor(), inputB.getCompactDescriptor());
+        String name = describe(operand(inputA), operand(inputB));
         if (alignCoordinates) name = "Aligned{" + name + "}";
         if (inputA instanceof Function2D) {
             return FunctionFactory.createFunction2D(output[0], output[1], left.centered, name, left.width, left.height);
         }
         return FunctionFactory.createFunction1D(output[0], output[1], left.centered, name);
+    }
+
+    // A nested calculation or a sampled copy can supply an entire expression as
+    // its label. Keep it together when it becomes either side of a new operation.
+    private static final Pattern ARITHMETIC = Pattern.compile(" x |[+*/×÷−-]");
+
+    private static String operand(Function input) {
+        String label = input.getCompactDescriptor();
+        if (label == null || label.isBlank()) return "Untitled signal";
+        return ARITHMETIC.matcher(label).find() ? "(" + label + ")" : label;
     }
 
     protected abstract String describe(String left, String right);

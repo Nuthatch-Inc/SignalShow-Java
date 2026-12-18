@@ -1252,6 +1252,125 @@ class OperationEditingWorkflowTest {
         });
     }
 
+    @ParameterizedTest @CsvSource({"false,false", "false,true", "true,false", "true,true"})
+    void linkedProductKeepsItsGroupingThroughTheEditorAndProject(boolean image, boolean centered,
+            @TempDir Path temp) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            int length = image ? 35 : 7;
+            int origin = (image ? (centered ? 2 : 4) * 7 : 0) + (centered ? 3 : 0);
+            Function[] samples = new Function[3];
+            double[][] pairs = {{1, 2}, {3, -1}, {2, 1}};
+            for (int i = 0; i < samples.length; ++i) {
+                double[] real = new double[length], imag = new double[length];
+                real[origin] = pairs[i][0];
+                imag[origin] = pairs[i][1];
+                String name = List.of("A", "B", "C").get(i);
+                samples[i] = image ? FunctionFactory.createFunction2D(real, imag, centered, name, 7, 5)
+                        : FunctionFactory.createFunction1D(real, imag, centered, name);
+            }
+            OperatorSystem inner = image ? new OperatorSystem2D() : new OperatorSystem1D();
+            OperatorSystem outer = image ? new OperatorSystem2D() : new OperatorSystem1D();
+            prepareLibrary(samples[0], samples[1], samples[2], inner, outer);
+            for (OperatorSystem system : List.of(inner, outer)) {
+                var panel = editor(image, system);
+                try {
+                    button(panel.calculator, "New Binary Operation").doClick(0);
+                    var strip = find(panel.calculator, HorizontalThumbnailList.class);
+                    strip.setSelected(1);
+                    pick(panel, system == inner ? samples[0] : inner);
+                    strip.setSelected(3);
+                    pick(panel, system == inner ? samples[1] : samples[2]);
+                    strip.setSelected(2);
+                    if (system == outer) selectOperation(panel, TimesOp.class);
+                } finally { panel.deconstruct(); }
+            }
+            // (1 + 2i + 3 - i)(2 + i) = 7 + 6i. Without grouping it would be 8 + 3i.
+            assertProduct(outer, image, centered, length, origin, 7, 6, "(A + B) x C");
+            var file = temp.resolve("linked.sig").toFile();
+            assertDoesNotThrow(() -> ProjectIO.output(file, outer).save());
+            var reopened = assertDoesNotThrow(() -> ProjectIO.open(file));
+            prepareLibrary(reopened.toArray(FunctionProducer[]::new));
+            var product = (OperatorSystem) reopened.getLast();
+            var sum = (OperatorSystem) product.getInputList().getFirst();
+            assertProduct(product, image, centered, length, origin, 7, 6, "(A + B) x C");
+            var libraryRow = library.getAccessibleContext().getAccessibleChild(reopened.indexOf(sum))
+                    .getAccessibleContext();
+            assertTrue(libraryRow.getAccessibleName().contains("Sum + (A, B)"));
+            var edit = editor(image, sum);
+            try {
+                find(edit.calculator, HorizontalThumbnailList.class).setSelected(2);
+                selectOperation(edit, MinusOp.class);
+            } finally { edit.deconstruct(); }
+            assertProduct(product, image, centered, length, origin, -7, 4, "(A - B) x C");
+            assertTrue(libraryRow.getAccessibleName().contains("Difference - (A, B)"));
+            var view = editor(image, product);
+            try {
+                var strip = find(view.calculator, HorizontalThumbnailList.class);
+                strip.setSelected(1);
+                var linked = view.functionSelectorPanel.selectedButton;
+                assertSame(sum, linked.function);
+                assertTrue(linked.getToolTipText().endsWith("Difference - (A, B)"));
+                assertEquals(linked.getToolTipText(), linked.getAccessibleContext().getAccessibleName());
+                var inputCell = strip.getAccessibleContext().getAccessibleChild(1).getAccessibleContext();
+                assertTrue(inputCell.getAccessibleName().contains("Difference - (A, B)"));
+                strip.setSelected(2);
+                selectOperation(view, MinusOp.class);
+                strip.setSelected(1);
+                pick(view, product.getInputList().getLast());
+                strip.setSelected(3);
+                activate(linked, "ENTER");
+                assertProduct(product, image, centered, length, origin, 4, -2, "C - (A - B)");
+                view.saveButton.doClick(0);
+                var copy = (Function) library.getSelectedItem();
+                assertEquals("C - (A - B)", copy.getCompactDescriptor());
+                var snapshot = temp.resolve("snapshot.sig").toFile();
+                assertDoesNotThrow(() -> ProjectIO.output(snapshot, copy).save());
+                var saved = assertDoesNotThrow(() -> ProjectIO.open(snapshot)).getFirst();
+                assertProduct(saved, image, centered, length, origin, 4, -2, "C - (A - B)");
+            } finally { view.deconstruct(); }
+        });
+    }
+
+    private static void assertProduct(FunctionProducer producer, boolean image, boolean centered, int length,
+            int origin, double re, double im, String label) {
+        var result = producer.getFunction();
+        assertEquals(centered, result.isZeroCentered());
+        double[] real = new double[length], imag = new double[length];
+        real[origin] = re;
+        imag[origin] = im;
+        assertChannels(result, real, imag);
+        var plot = image ? new signals.gui.plot.Function2DOverviewPanel(result)
+                : new signals.gui.plot.Function1DOverviewPanel(result);
+        try {
+            assertEquals(label, find(plot, javax.swing.JTextArea.class).getText());
+        } finally { plot.deconstruct(); }
+    }
+
+    @Test void copiedSharedCalculationStillFitsAnEditableProject(@TempDir Path temp) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            double[] data = {0, 0, 0, 1, 0, 0, 0};
+            Function source = FunctionFactory.createFunction1D(data, data, true, "A");
+            OperatorSystem result = chain(false, List.of(source), List.of(), FUNCTION);
+            for (int i = 0; i < 17; ++i) {
+                var sum = new PlusOp(null);
+                result = chain(false, List.of(result, result), List.of(sum), FUNCTION, sum.getPriority(), FUNCTION);
+            }
+            prepareLibrary(source, result);
+            var panel = editor(false, result);
+            try {
+                panel.saveButton.doClick(0);
+                Function copy = (Function) library.getSelectedItem();
+                var file = temp.resolve("copy.sig").toFile();
+                assertDoesNotThrow(() -> ProjectIO.output(file, copy).save());
+                var saved = assertDoesNotThrow(() -> ProjectIO.open(file)).getFirst().getFunction();
+                assertEquals(131072, saved.getReal()[3]);
+                assertEquals(131072, saved.getImaginary()[3]);
+                assertTrue(saved.getCompactDescriptor().contains("…"));
+                assertTrue(saved.getCompactDescriptor().length() < 4096);
+            } finally { panel.deconstruct(); }
+        });
+    }
+
     private static CreateOperationSystemPanel editor(boolean image, OperatorSystem system) {
         // Preserve the real event bus, pickers, operation editors, preview, and saveStateToModel.
         // No JFrame, desktop input, or replacement calculation/publication implementation.
