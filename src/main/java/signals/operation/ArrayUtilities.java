@@ -256,213 +256,51 @@ public class ArrayUtilities {
 
 	}
 
-	public static double[] translate1D( double[] data, int shiftAmount ) {
+	public static double[] translate1D(double[] data, int shiftAmount) {
+		return translate(data, data.length, 1, shiftAmount, 0, true);
+	}
 
-		int dimension = data.length;
-		double[] shifted = new double[dimension];
+	public static double[] translate1DLinear(double[] data, int shiftAmount) {
+		return translate(data, data.length, 1, shiftAmount, 0, false);
+	}
 
-		for( int i = 0; i < dimension; i++ ) {
+	public static double[] translate2DLinear(double[] input, int width, int height, int dx, int dy) {
+		if (dx == 0 && dy == 0) return input;
+		return translate(input, width, height, dx, dy, false);
+	}
 
-			int oldIndex = i - shiftAmount; 
+	public static double[] translate2D(double[] input, int width, int height, int dx, int dy) {
+		if (dx == 0 && dy == 0) return input;
+		return translate(input, width, height, dx, dy, true);
+	}
 
-			while( oldIndex < 0 ) {
-
-				oldIndex = dimension + oldIndex;	
-			} 
-
-			if( oldIndex >= dimension ) {
-
-				oldIndex %= dimension;
+	// Rows run from the top down. A positive Y shift moves data up, so
+	// output row r reads input row r + dy. One row also covers 1D signals.
+	private static double[] translate(double[] input, int width, int height, int dx, int dy, boolean wrap) {
+		double[] output = new double[width * height];
+		if (output.length == 0) return output;
+		if (wrap) {
+			int right = Math.floorMod(dx, width);
+			int row = Math.floorMod(dy, height);
+			for (int dst = 0; dst < output.length; dst += width) {
+				int src = row * width;
+				System.arraycopy(input, src, output, dst + right, width - right);
+				if (right > 0) System.arraycopy(input, src + width - right, output, dst, right);
+				if (++row == height) row = 0;
 			}
-
-			shifted[i] = data[oldIndex];
-
+		} else {
+			// Reject disjoint rectangles before taking the absolute shift.
+			if (dx <= -width || dx >= width || dy <= -height || dy >= height) return output;
+			int src = Math.max(0, dy) * width + Math.max(0, -dx);
+			int dst = Math.max(0, -dy) * width + Math.max(0, dx);
+			int count = width - Math.abs(dx);
+			for (int rows = height - Math.abs(dy); rows > 0; rows--) {
+				System.arraycopy(input, src, output, dst, count);
+				src += width;
+				dst += width;
+			}
 		}
-
-		return shifted;
-	}
-
-	public static double[] translate1DLinear( double[] data, int shiftAmount ) {
-
-		int dimension = data.length;
-		double[] shifted = new double[dimension];
-
-		for( int i = 0; i < dimension; i++ ) {
-
-			int oldIndex = i - shiftAmount; 
-
-			if( oldIndex >= 0 && oldIndex < dimension ) {
-
-				shifted[i] = data[oldIndex];
-			}
-		}
-
-		return shifted;
-	}
-
-	public static double[] translate2DLinear( double[] input, int x_dimension, int y_dimension, int shiftAmountX,
-			int shiftAmountY ) {
-
-		shiftAmountY = -shiftAmountY;
-
-		double[][] expanded = ArrayUtilities.expand(input, x_dimension, y_dimension);
-		double[][] output = new double[y_dimension][x_dimension]; 
-
-		if( shiftAmountX != 0 ) { //x direction
-
-			//shift in x direction
-			for( int i = 0; i < x_dimension; ++i ) {
-
-				int oldIndex = i - shiftAmountX; 
-
-				if( oldIndex >= 0 && oldIndex < x_dimension ) {
-
-					for( int j = 0; j < y_dimension; ++ j )  { 
-
-						output[j][i] = expanded[j][oldIndex];
-					}
-				}
-			}
-
-			if( shiftAmountY != 0 ) { //x and y directions
-				
-				expanded = new double[y_dimension][x_dimension];
-
-				for( int j = 0; j < y_dimension; ++ j ) {
-
-					int oldIndex = j - shiftAmountY; 
-
-					if( oldIndex >= 0 && oldIndex < y_dimension ) {
-
-						for( int i = 0; i < x_dimension; ++ i ) {  
-
-							expanded[j][i] = output[oldIndex][i]; 
-						}
-					}
-
-				}
-
-				return ArrayUtilities.flatten( expanded );
-
-			} else { //x direction only 
-
-				return ArrayUtilities.flatten( output );
-			}
-
-		} else if( shiftAmountY != 0 ) { //y direction only 
-
-			//shift in y direction only
-			for( int j = 0; j < y_dimension; ++ j ) {
-
-				int oldIndex = j - shiftAmountY; 
-
-				if( oldIndex >= 0 && oldIndex < y_dimension ) {
-
-					for( int i = 0; i < x_dimension; ++ i ) {  
-
-						output[j][i] = expanded[oldIndex][i]; 
-					}
-				}
-
-			}
-
-			return ArrayUtilities.flatten( output );
-
-		} 
-
-		return input; //neither x nor y direction
-
-	}
-
-	public static double[] translate2D( double[] input, int x_dimension, int y_dimension, int shiftAmountX,
-			int shiftAmountY ) {
-
-		shiftAmountY = -shiftAmountY;
-
-		double[][] expanded = ArrayUtilities.expand(input, x_dimension, y_dimension);
-		double[][] output = new double[y_dimension][x_dimension]; 
-
-		if( shiftAmountX != 0 ) { //x direction
-
-			for( int i = 0; i < x_dimension; ++i ) {
-
-				int oldIndex = i - shiftAmountX; 
-
-				while( oldIndex < 0 ) {
-
-					oldIndex = x_dimension + oldIndex;	
-				} 
-
-				if( oldIndex >= x_dimension ) {
-
-					oldIndex %= x_dimension;
-				}
-
-				for( int j = 0; j < y_dimension; ++ j )  { 
-
-					output[j][i] = expanded[j][oldIndex];
-				}
-			}
-
-
-			if( shiftAmountY != 0 ) { //x and y directions
-
-				for( int j = 0; j < y_dimension; ++ j ) {
-
-					int oldIndex = j - shiftAmountY; 
-
-					while( oldIndex < 0 ) {
-
-						oldIndex = y_dimension + oldIndex;	
-					} 
-
-					if( oldIndex >= y_dimension ) {
-
-						oldIndex %= y_dimension;
-					}
-
-
-					for( int i = 0; i < x_dimension; ++ i ) {  
-
-						expanded[j][i] = output[oldIndex][i]; 
-					}
-				}
-
-				return ArrayUtilities.flatten( expanded );
-
-			} else { //x direction only 
-
-				return ArrayUtilities.flatten( output );
-			}
-
-		} else if( shiftAmountY != 0 ) { //y direction only 
-
-			for( int j = 0; j < y_dimension; ++ j ) {
-
-				int oldIndex = j - shiftAmountY; 
-
-				while( oldIndex < 0 ) {
-
-					oldIndex = y_dimension + oldIndex;	
-				} 
-
-				if( oldIndex >= y_dimension ) {
-
-					oldIndex %= y_dimension;
-				}
-
-
-				for( int i = 0; i < x_dimension; ++ i ) {  
-
-					output[j][i] = expanded[oldIndex][i]; 
-				}
-			}
-
-			return ArrayUtilities.flatten( output );
-
-		} 
-
-		return input; //neither x nor y direction
+		return output;
 	}
 
 	public static double[] checkerBoard( double[] array ) {

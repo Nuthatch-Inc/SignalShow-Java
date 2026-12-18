@@ -13,7 +13,8 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 # The two memory stress tests have separate fixture and heap requirements.
-CHECKS = ("Project", "Image", "Wave", "Impulse", "Peak", "Cursor", "Overview", "Noise", "Handle", "Rotation")
+CHECKS = ("Project", "Image", "Wave", "Impulse", "Peak", "Cursor", "Overview", "Noise", "Handle",
+          "Rotation", "Fourier", "Translate")
 
 
 def check_idle():

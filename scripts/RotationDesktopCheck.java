@@ -128,8 +128,12 @@ public class RotationDesktopCheck extends WaveDesktopCheck {
             }
             var prior=system();
             click("Plot of Result");
+            frame.validate();
+            String rotation="Rotate [-43°, positive clockwise, Center sample, Bicubic (sharper)](ramp)";
+            check(visible(frame,JTextArea.class,t->rotation.equals(t.getText()))!=null,"rotation plot label");
             choose(true,"oblique",-1);
             choose(false,"oblique.ssproj",-1);
+            check(rotation.equals(system().getFunction().getLongDescriptor()),"restored rotation label");
             check(system()!=prior && system().getInputList().getFirst()!=source,"independent project");
             verify(-43,false,Interpolation.INTERP_BICUBIC_2);
             click("Edit System");

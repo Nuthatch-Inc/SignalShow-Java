@@ -3,9 +3,13 @@ package signals.gui.operation;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.ActionEvent;
 
+import javax.swing.AbstractAction;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JSpinner;
+import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.border.TitledBorder;
 
@@ -20,9 +24,16 @@ public class ParameterOptionsPanel extends OperationOptionsPanel implements Para
  
 	ParametricOperation paramOp; 
 	
-	public ParameterOptionsPanel( Operation dependent ) {
-		
-		super( dependent );
+	public ParameterOptionsPanel(Operation dependent) {
+		this(dependent, false);
+	}
+
+	public static ParameterOptionsPanel wholeSamples(Operation dependent) {
+		return new ParameterOptionsPanel(dependent, true);
+	}
+
+	private ParameterOptionsPanel(Operation dependent, boolean wholeSamples) {
+		super(dependent);
 		
 		paramOp = (ParametricOperation)dependent; 
 		
@@ -44,9 +55,17 @@ public class ParameterOptionsPanel extends OperationOptionsPanel implements Para
 		
 		for( int i = 0; i < paramOp.getNumParams(); ++i ) {
 			
-			SpinnerNumberModel scaleModel = new SpinnerNumberModel(paramOp.getValue(i), -100000.0, 100000.0, 0.1); 
+			SpinnerNumberModel scaleModel;
+			if (wholeSamples) {
+				int shift = (int)paramOp.getValue(i);
+				// A saved shift can exceed the usual editing range.
+				scaleModel = new SpinnerNumberModel(shift, Math.min(-100000, shift), Math.max(100000, shift), 1);
+			} else {
+				scaleModel = new SpinnerNumberModel(paramOp.getValue(i), -100000.0, 100000.0, 0.1);
+			}
 			ParameterEditor editor = new ParameterEditor(5, scaleModel, i, this);
 			editor.setAccessibleName(paramOp.getParamName(i));
+			if (wholeSamples) restoreInvalidShift(editor);
 			JPanel editorPanel = new JPanel(); 
 			editorPanel.add( editor );
 			editorPanel.setBorder( new TitledBorder( paramOp.getParamName( i )));
@@ -55,6 +74,25 @@ public class ParameterOptionsPanel extends OperationOptionsPanel implements Para
 			
 		}
 	
+	}
+
+	// A student typing "-1.9" sees a live preview of "-1" on the way.
+	// Keep Swing's invalid-entry feedback, then restore the last committed
+	// shift on Enter just as the field already does on Escape or focus loss.
+	private static void restoreInvalidShift(ParameterEditor editor) {
+		var field = ((JSpinner.NumberEditor)editor.getEditor()).getTextField();
+		var actions = field.getActionMap();
+		var submit = actions.get(JTextField.notifyAction);
+		actions.put(JTextField.notifyAction, new AbstractAction() {
+			@Override public boolean isEnabled() { return submit.isEnabled(); }
+			@Override public void actionPerformed(ActionEvent event) {
+				submit.actionPerformed(event);
+				if (!field.isEditValid()) {
+					field.setValue(editor.getValue());
+					field.selectAll();
+				}
+			}
+		});
 	}
 
 	public void parameterChanged(int index, String newVal) {

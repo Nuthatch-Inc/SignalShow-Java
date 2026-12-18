@@ -10,6 +10,7 @@ import signals.core.DataGeneratorTypeModel;
 import signals.core.Function;
 import signals.core.Function2D;
 import signals.core.FunctionFactory;
+import signals.core.StringConversions;
 import signals.core.UnaryOperation;
 import signals.gui.operation.InterpolationOptionsPanel;
 import signals.gui.operation.OperationOptionsPanel;
@@ -89,8 +90,11 @@ public class RotateOp2D extends UnaryOperation implements InterpolationUser, Par
 			imaginary = new double[width * height];
 			resample(input, width, height, px / 2., py / 2., turn, real, imaginary);
 		}
-		return FunctionFactory.createFunction2D(real, imaginary, input.isZeroCentered(),
-				"Rot{" + input.getCompactDescriptor() + "}", width, height);
+		String label = "Rotate [" + StringConversions.parameter(angle) + "°, positive "
+				+ (counterclockwise ? "counterclockwise" : "clockwise") + ", "
+				+ (samplePivot ? "Center sample" : "Image midpoint") + ", "
+				+ InterpolationUser.label(interpolation) + "](" + input.getCompactDescriptor() + ")";
+		return FunctionFactory.createFunction2D(real, imaginary, input.isZeroCentered(), label, width, height);
 	}
 
 	private static double[] exactTurn(double[] source, int width, int height, int px, int py, double turn) {

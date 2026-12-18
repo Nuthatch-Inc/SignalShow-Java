@@ -22,56 +22,25 @@ public class InterpolationOptionsPanel extends OperationOptionsPanel implements 
 		
 		super( dependent );
 		
-		JRadioButton nearestRB = new JRadioButton( "Nearest Neighbor"); 
-		JRadioButton bilinearRB = new JRadioButton("Bilinear"); 
-		JRadioButton bicubicRB = new JRadioButton("Bicubic");
-		JRadioButton bicubic2RB = new JRadioButton("Bicubic (sharper)");
-		
-		nearestRB.setActionCommand( ""+Interpolation.INTERP_NEAREST);
-		bilinearRB.setActionCommand( ""+Interpolation.INTERP_BILINEAR );
-		bicubicRB.setActionCommand( ""+Interpolation.INTERP_BICUBIC);
-		bicubic2RB.setActionCommand( ""+Interpolation.INTERP_BICUBIC_2);
-		
-		nearestRB.addActionListener( this ); 
-		bilinearRB.addActionListener( this ); 
-		bicubicRB.addActionListener( this ); 
-		bicubic2RB.addActionListener( this );
-		
-		ButtonGroup normalizationGroup = new ButtonGroup(); 
-		normalizationGroup.add(nearestRB); 
-		normalizationGroup.add(bilinearRB);
-		normalizationGroup.add(bicubicRB); 
-		normalizationGroup.add(bicubic2RB); 
-		
-		switch( getInterpolation() ) {
-		
-		case Interpolation.INTERP_BILINEAR: 
-			bilinearRB.setSelected(true); 
-			break; 
-		case Interpolation.INTERP_NEAREST: 
-			nearestRB.setSelected(true); 
-			break; 
-		case Interpolation.INTERP_BICUBIC: 
-			bicubicRB.setSelected(true); 
-			break;
-		case Interpolation.INTERP_BICUBIC_2: 
-			bicubic2RB.setSelected(true); 
-			break;
+		JPanel choices = new JPanel();
+		choices.setLayout(new BoxLayout(choices, BoxLayout.PAGE_AXIS));
+		ButtonGroup methods = new ButtonGroup();
+		for (int mode : new int[]{Interpolation.INTERP_NEAREST, Interpolation.INTERP_BILINEAR,
+				Interpolation.INTERP_BICUBIC, Interpolation.INTERP_BICUBIC_2}) {
+			JRadioButton button = new JRadioButton(InterpolationUser.label(mode));
+			button.setActionCommand(Integer.toString(mode));
+			button.setSelected(mode == getInterpolation());
+			button.addActionListener(this);
+			methods.add(button);
+			choices.add(button);
 		}
-		
-		JPanel normalizationPanel = new JPanel(); 
-		normalizationPanel.setLayout(new BoxLayout( normalizationPanel, BoxLayout.PAGE_AXIS ) ); 
-		normalizationPanel.add(nearestRB); 
-		normalizationPanel.add(bilinearRB); 
-		normalizationPanel.add(bicubicRB); 
-		normalizationPanel.add(bicubic2RB);
-		
+
 		Border loweredetched = BorderFactory.createEtchedBorder(EtchedBorder.LOWERED);
 		Border title = BorderFactory.createTitledBorder(
 			       loweredetched, "Interpolation");
-		normalizationPanel.setBorder(title);
+		choices.setBorder(title);
 
-		add( normalizationPanel ); 
+		add(choices);
 		
 	}
 

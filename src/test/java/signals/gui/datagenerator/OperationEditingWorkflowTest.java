@@ -12,6 +12,8 @@ import javax.accessibility.AccessibleRole;
 import javax.swing.KeyStroke;
 import javax.swing.JViewport;
 import java.lang.reflect.Field;
+import java.nio.file.Path;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,6 +27,7 @@ import javax.swing.ListModel;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -48,6 +51,8 @@ import signals.operation.DivideOp;
 import signals.operation.RealOp;
 import signals.operation.ConjugateOp;
 import signals.operation.ThresholdOp;
+import signals.operation.ParametricOperation;
+import signals.operation.TranslateOp1D;
 import signals.operation.TranslateOp2D;
 import signals.operation.DerivativeOp2D;
 import signals.operation.FourierTransformOp;
@@ -544,6 +549,141 @@ class OperationEditingWorkflowTest {
             CreateOperationSystemPanel reopened = editor(image, chain);
             try { assertThresholdChain(chain, downstream, source, outer, 0.75); }
             finally { reopened.deconstruct(); }
+        });
+    }
+
+    // Swing's formatted text actions read the focused text component.
+    // Deliver its normal focus events without creating a native window.
+    private static void textFocus(javax.swing.JFormattedTextField field, boolean gained) {
+        java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().redispatchEvent(field,
+                new FocusEvent(field, gained ? FocusEvent.FOCUS_GAINED : FocusEvent.FOCUS_LOST));
+    }
+
+    private static void sendShiftKey(javax.swing.JFormattedTextField text, String key) {
+        var binding = text.getInputMap().get(KeyStroke.getKeyStroke(key));
+        var action = text.getActionMap().get(binding);
+        assertNotNull(action, key);
+        assertTrue(action.isEnabled(), key);
+        action.actionPerformed(new ActionEvent(text, ActionEvent.ACTION_PERFORMED, key));
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void translateStepsByWholeSamplesAndReopensTheExactWrappedShift(boolean image,
+            @TempDir Path folder) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var file = folder.resolve("shift.ssproj").toFile();
+            var input = new double[image ? 12 : 4];
+            for (int j = 0; j < input.length; j++) input[j] = j + 1;
+            Function source = image
+                    ? FunctionFactory.createFunction2D(input, input.clone(), true, "grid", 4, 3)
+                    : FunctionFactory.createFunction1D(input, input.clone(), true, "ramp");
+            OperatorSystem shifts = image ? new OperatorSystem2D() : new OperatorSystem1D();
+            Operation power = (Operation)new SquaredMagnitudeOp().getDefaultInstance();
+            var linked = chain(image, List.of(shifts), List.of(power), power.getPriority(), FUNCTION);
+            prepareLibrary(source, shifts, linked);
+            var panel = editor(image, shifts);
+            double[] wrapped = image ? new double[]{8,5,6,7, 12,9,10,11, 4,1,2,3} : new double[]{4,1,2,3};
+            String shift = image ? "1 sample right, 1 sample up" : "1 sample right";
+            String label = image ? "grid" : "ramp";
+            String wrappedLabel = "Translate [" + shift + ", wrap around](" + label + ")";
+            try {
+                button(panel.calculator, "New Unary Operation").doClick(0);
+                selectOperation(panel, image ? TranslateOp2D.class : TranslateOp1D.class);
+                var wrap = option(panel, JCheckBox.class, "wrap around");
+                assertFalse(wrap.isSelected());
+                var fields = new ArrayList<ParameterEditor>();
+                collect(panel.operationPanel.getEditor(), ParameterEditor.class, fields);
+                assertEquals(image ? 2 : 1, fields.size());
+                for (int axis = 0; axis < fields.size(); axis++) {
+                    var spinner = fields.get(axis);
+                    var text = ((JSpinner.NumberEditor)spinner.getEditor()).getTextField();
+                    spinner.getActionMap().get("increment").actionPerformed(new ActionEvent(spinner, 0, "increment"));
+                    assertEquals("1", text.getText());
+                    assertEquals(axis == 0 ? "X (+ right)" : "Y (+ up)", text.getAccessibleContext().getAccessibleName());
+                    for (String action : List.of("ENTER", "ESCAPE", "blur")) {
+                        textFocus(text, true);
+                        try {
+                            text.selectAll();
+                            for (String key : List.of("-", "1", ".", "9")) text.replaceSelection(key);
+                            assertFalse(text.isEditValid());
+                            assertThrows(ParseException.class, spinner::commitEdit);
+                            if (!action.equals("blur")) {
+                                sendShiftKey(text, action);
+                                assertEquals("1", text.getText());
+                            }
+                        } finally { textFocus(text, false); }
+                        assertTrue(text.isEditValid());
+                        assertEquals("1", text.getText());
+                        assertEquals(1, ((ParametricOperation)shifts.getOpList().getFirst()).getValue(axis));
+                    }
+                }
+                double[] filled = image ? new double[]{0,5,6,7, 0,9,10,11, 0,0,0,0} : new double[]{0,1,2,3};
+                assertWithIntensity(shifts, linked, new double[][]{filled, filled});
+                assertEquals("Translate [" + shift + ", zero fill](" + label + ")",
+                        panel.getFunction().getLongDescriptor());
+                wrap.doClick(0);
+                assertWithIntensity(shifts, linked, new double[][]{wrapped, wrapped});
+                assertEquals(wrappedLabel, panel.getFunction().getCompactDescriptor());
+                assertTrue(linked.getFunction().getLongDescriptor().contains(wrappedLabel));
+                assertDoesNotThrow(() -> ProjectIO.output(file, linked).save());
+            } finally { panel.deconstruct(); }
+
+            var reopened = (OperatorSystem)assertDoesNotThrow(() -> ProjectIO.open(file)).getLast();
+            var operation = (OperatorSystem)reopened.getInputList().getFirst();
+            prepareLibrary(operation.getInputList().getFirst(), operation, reopened);
+            var edit = editor(image, operation);
+            try {
+                find(edit.calculator, HorizontalThumbnailList.class).setSelected(1);
+                assertWithIntensity(operation, reopened, new double[][]{wrapped, wrapped});
+                assertEquals(wrappedLabel, edit.getFunction().getLongDescriptor());
+                var wrap = option(edit, JCheckBox.class, "wrap around");
+                assertTrue(wrap.isSelected());
+                wrap.doClick(0);
+                var fields = new ArrayList<ParameterEditor>();
+                collect(edit.operationPanel.getEditor(), ParameterEditor.class, fields);
+                for (var spinner : fields) {
+                    assertEquals(1, spinner.getValue());
+                    spinner.getActionMap().get("decrement").actionPerformed(new ActionEvent(spinner, 0, "decrement"));
+                    assertEquals(0, spinner.getValue());
+                    var text = ((JSpinner.NumberEditor)spinner.getEditor()).getTextField();
+                    textFocus(text, true);
+                    try {
+                        spinner.setText("-1.0");
+                        sendShiftKey(text, "ENTER");
+                        assertEquals(-1, spinner.getValue());
+                    } finally { textFocus(text, false); }
+                }
+                double[] reverse = image ? new double[]{0,0,0,0, 2,3,4,0, 6,7,8,0} : new double[]{2,3,4,0};
+                assertWithIntensity(operation, reopened, new double[][]{reverse, reverse});
+                String opposite = image ? "1 sample left, 1 sample down" : "1 sample left";
+                assertEquals("Translate [" + opposite + ", zero fill](" + label + ")",
+                        edit.getFunction().getLongDescriptor());
+            } finally { edit.deconstruct(); }
+        });
+    }
+
+    @ParameterizedTest @ValueSource(booleans = {false, true})
+    void anExistingShiftLargerThanTheUsualRangeCanStillBeEdited(boolean image, @TempDir Path folder)
+            throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var op = (Operation)(image ? new TranslateOp2D() : new TranslateOp1D()).getDefaultInstance();
+            var params = (ParametricOperation)op;
+            params.setValue(0, 165432);
+            if (image) params.setValue(1, -204800);
+            var system = chain(image, List.of(source(image, 1)), List.of(op), op.getPriority(), FUNCTION);
+            var file = folder.resolve("large.ssproj").toFile();
+            assertDoesNotThrow(() -> ProjectIO.output(file, system).save());
+            var opened = (OperatorSystem)assertDoesNotThrow(() -> ProjectIO.open(file)).getLast();
+            var restored = opened.getOpList().getFirst();
+            var fields = new ArrayList<ParameterEditor>();
+            collect(restored.getOptionsInterface(), ParameterEditor.class, fields);
+            assertEquals(165432, fields.getFirst().getValue());
+            if (image) assertEquals(-204800, fields.getLast().getValue());
+            for (int i = 0; i < fields.size(); i++) {
+                fields.get(i).setText("2");
+                assertDoesNotThrow(fields.get(i)::commitEdit);
+                assertEquals(2, ((ParametricOperation)restored).getValue(i));
+            }
         });
     }
 

@@ -7,9 +7,7 @@ import signals.core.DataGeneratorTypeModel;
 import signals.core.Function;
 import signals.core.FunctionFactory;
 import signals.core.UnaryOperation;
-import signals.gui.operation.CheckBoxOptionsPanel;
 import signals.gui.operation.OperationOptionsPanel;
-import signals.gui.operation.ParameterOptionsPanel;
 
 public class TranslateOp1D extends UnaryOperation implements ParametricOperation, BooleanOperation {
 	
@@ -36,10 +34,7 @@ public class TranslateOp1D extends UnaryOperation implements ParametricOperation
 
 	@Override
 	public OperationOptionsPanel getOptionsInterface() {
-		OperationOptionsPanel op = new OperationOptionsPanel(this); 
-		op.add( new ParameterOptionsPanel( this )); 
-		op.add( new CheckBoxOptionsPanel(this, "wrap around")); 
-		return op;
+		return Translation.options(this);
 	}
 
 	public void incrementShiftAmount() {
@@ -79,7 +74,7 @@ public class TranslateOp1D extends UnaryOperation implements ParametricOperation
 			ArrayUtilities.translate1DLinear(input.getReal(), shiftAmount); 
 		double[] imag = wrapAround ? ArrayUtilities.translate1D(input.getImaginary(), shiftAmount) :
 			ArrayUtilities.translate1DLinear(input.getImaginary(), shiftAmount); 
-		String name = "translate("+input.getCompactDescriptor()+")";
+		String name = Translation.name(input, shiftAmount, 0, wrapAround);
 		return FunctionFactory.createFunction1D( real, imag, input.isZeroCentered(), name ); 
 	}
 	
@@ -118,12 +113,12 @@ public class TranslateOp1D extends UnaryOperation implements ParametricOperation
 	}
 
 	public String getParamDescriptor() {
-		return "Positive: right. Negative: left";
+		return "Shift by whole samples";
 	}
 
 	public String getParamName( int index ) {
 	
-		return "amount";
+		return "X (+ right)";
 	}
 	
 	public boolean isSelected() {

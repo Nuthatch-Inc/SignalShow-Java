@@ -8,9 +8,7 @@ import signals.core.Function;
 import signals.core.Function2D;
 import signals.core.FunctionFactory;
 import signals.core.UnaryOperation;
-import signals.gui.operation.CheckBoxOptionsPanel;
 import signals.gui.operation.OperationOptionsPanel;
-import signals.gui.operation.ParameterOptionsPanel;
 
 public class TranslateOp2D extends UnaryOperation implements ParametricOperation, BooleanOperation {
 
@@ -42,10 +40,7 @@ public class TranslateOp2D extends UnaryOperation implements ParametricOperation
 	@Override
 	public OperationOptionsPanel getOptionsInterface() {
 		
-		OperationOptionsPanel op = new OperationOptionsPanel(this); 
-		op.add( new ParameterOptionsPanel( this )); 
-		op.add( new CheckBoxOptionsPanel(this, "wrap around")); 
-		return op;
+		return Translation.options(this);
 	}
 
 
@@ -57,7 +52,7 @@ public class TranslateOp2D extends UnaryOperation implements ParametricOperation
 
 		boolean zeroCentered = input.isZeroCentered();
 
-		String name = "translate(" + input.getCompactDescriptor() + ")"; 
+		String name = Translation.name(input, shiftAmountX, shiftAmountY, wrapAround);
 
 		int x_dimension = ((Function2D)input).getDimensionX();
 		int y_dimension = ((Function2D)input).getDimensionY();
@@ -108,13 +103,12 @@ public class TranslateOp2D extends UnaryOperation implements ParametricOperation
 	}
 
 	public String getParamDescriptor() {
-		return "Shift Amount";
+		return "Shift by whole samples";
 	}
 
 	public String getParamName( int index ) {
 
-		if( index == 0 ) return "X-Direction"; 
-		else return "Y-Direction"; 
+		return index == 0 ? "X (+ right)" : "Y (+ up)";
 	}
 
 

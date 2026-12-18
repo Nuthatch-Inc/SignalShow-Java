@@ -1,15 +1,43 @@
 <html>
+<body>
+<h1>FFT</h1>
+<p>The Fourier transform shows how strongly each frequency contributes
+to a signal. Its magnitude gives the strength and its phase records
+the relative timing or position. A frequency bin counts cycles across
+the whole input.</p>
 
- <body>
- <h1>FFT</h1>
+<p><b>Try it.</b> Use 32 samples. Repeat the four complex values
+1, i, &minus;1, &minus;i eight times. The forward FFT gives a single peak
+at bin 8. That is 8/32 = 0.25 cycles per sample. At 800 samples per
+second the peak would represent 200 Hz.</p>
 
- <p>Computes the Fourier transform of the input</p>
- 
-<p>Read more about the FFT at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Fast_Fourier_transform" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/FastFourierTransform.html" target="_blank">Wolfram MathWorld</a></li> 
+<p><b>Normalization.</b> N counts all samples. For a 16 by 8 image
+N is 128. The selection applies to the forward and inverse directions
+alike. The 32-sample example gives the following peak heights.</p>
+<ul>
+<li><b>Divide by &#8730;N</b> gives &#8730;32, about 5.657. This default preserves
+the sum of squared magnitudes.</li>
+<li><b>No Normalization</b> gives 32.</li>
+<li><b>Divide by N</b> gives 1.</li>
 </ul>
 
- </body>
- </html>
+<p><b>Getting the signal back.</b> Put a second FFT after the first
+and select <b>inverse</b> on the second one. Use Divide by &#8730;N twice,
+or pair No Normalization with Divide by N. Choosing No Normalization
+twice multiplies every sample by N.</p>
+
+<p><b>Direction.</b> For bin k and sample n, the forward sum uses
+exp(&minus;2&#960;i k n / N), with a negative sign. Inverse uses the
+positive sign. Applying inverse directly to the example puts the peak
+at &minus;8 on a centered axis, or 24 on an axis starting at zero.</p>
+
+<p><b>Images.</b> Count horizontal cycles to the right and vertical
+cycles upward. Each axis uses its own length for the phase. A peak at
+(4, &minus;1) on a 16 by 8 grid means 4 cycles across and one cycle
+down. The same point reads (4, 7) when both axes start at zero.</p>
+
+<p><b>Plot of Result</b> shows the calculation with your choices.
+<b>FFT of Result</b> applies another forward transform with Divide by
+&#8730;N. The FFT view of an ordinary signal also uses this default.</p>
+</body>
+</html>

@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Rechecked all 133 numerical entries within their recorded scopes. Next verify FFT controls, scaling and frequency coordinates.",
+    "state": "Verified transform labels, signed shifts and results in both editors. Next check convolution and correlation formulas and alignment work.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 04:35 Pacific, 73% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 04:47 Pacific, 72% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -24,17 +24,19 @@
       "source": "src/main/java/signals/operation/FourierTransformOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Production operations on 32/64-sample complex signals in both origins; direct-sum FFT references in both directions/all normalizations, and direct spatial convolution/correlation/autocorrelation references. Inputs preserved. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons.",
-      "remaining": "Broader input combinations, equations and handbook review; no new GUI evidence.",
+      "scope": "Forward and inverse with each normalization, direct sums, peak coordinates, paired inverses, both origins, rectangular and odd grids. Plot and copied labels, controls, Help and saved projects.",
+      "remaining": "Physical input and Windows remain separate. Checks cover the stated signals and sizes.",
       "evidence": [
         "math-generators-final-2026-10-14",
-        "arbitrary-fft-2026-12-17"
-      ]
+        "arbitrary-fft-2026-12-17",
+        "fft-rotate-labels-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:SignumOp",
@@ -401,16 +403,18 @@
       "source": "src/main/java/signals/operation/TranslateOp1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Independent physical reflection, polynomial differences/sums, translation edits and complex chains on 32/64 samples with both origins. Source arrays preserved.",
-      "remaining": "Broader parameters, generated equations and help review; no native UI check.",
+      "scope": "Signed whole samples, increment and invalid input, zero fill and wrap, integer limits, both origins, linked output, desktop controls, result names, Help and older files.",
+      "remaining": "Physical input and Windows remain separate. Checks cover the stated signals and sizes.",
       "evidence": [
-        "math-coordinates-1d-2026-10-14"
-      ]
+        "math-coordinates-1d-2026-10-14",
+        "whole-sample-translate-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary1DList:InvertOp",
@@ -639,13 +643,13 @@
       "source": "src/main/java/signals/operation/FourierTransformOp.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Actual 2D option controls also checked on a 32×16 complex Gaussian, both origins, with linked Intensity and reopening. Checked the shared transform on non-power-of-two, two-sample and odd axes. See the FFT evidence for operation-specific comparisons.",
-      "remaining": "Further parameter combinations, generated equations and handbook review remain separate; native GUI was not exercised in this round.",
+      "scope": "Forward and inverse with each normalization, direct sums, peak coordinates, paired inverses, both origins, rectangular and odd grids. Plot and copied labels, controls, Help and saved projects.",
+      "remaining": "Physical input and Windows remain separate. Checks cover the stated signals and sizes.",
       "evidence": [
         "filtering-2026-10-13",
         "spatial-filtering-2026-10-13",
@@ -655,9 +659,10 @@
         "resize-transform-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
         "usage-options-2026-10-14",
-        "arbitrary-fft-2026-12-17"
+        "arbitrary-fft-2026-12-17",
+        "fft-rotate-labels-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:SignumOp",
@@ -712,12 +717,12 @@
       "source": "src/main/java/signals/operation/RotateOp2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "not-applicable",
+        "equations": "verified",
         "numerics": "verified",
         "parameters": "verified",
         "handbook": "verified"
       },
-      "scope": "Pixel-by-pixel comparisons of both channels, four interpolation methods, two pivots and directions, both origins, rectangular and mixed grids, complete footprints, angular ties and perimeters. Intensity, Help, desktop options and project reopen.",
+      "scope": "Pixel-by-pixel comparisons of both channels, four interpolation methods, two pivots and directions, both origins, rectangular and mixed grids, complete footprints, angular ties and perimeters. Intensity, Help, desktop options and project reopen. Result and nested plot labels include the angle, direction, pivot and method.",
       "remaining": "Oblique samples can differ from Chirplet because its OpenCV path uses different kernels, fractional weights and padding.",
       "evidence": [
         "roger-rotation-2026-10-12",
@@ -727,10 +732,10 @@
         "cubic-rotation-2026-11-05",
         "grid-controls-2026-12-18",
         "grid-options-2026-12-18",
-        "rotation-preview-2026-12-18"
+        "rotation-preview-2026-12-18",
+        "fft-rotate-labels-2026-12-18"
       ],
-      "reviewedOn": "2026-12-18",
-      "notApplicable": "The Rotate editor shows a named operation and its settings without a generated equation."
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:ScaleOp",
@@ -1095,19 +1100,20 @@
       "source": "src/main/java/signals/operation/TranslateOp2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Automated production 2D operations with independent physical-coordinate or direct-sum references, both origins and asymmetric rectangular complex inputs; bounded by the October 14 evidence. Actual 2D option controls also checked on a 32×16 complex Gaussian, both origins, with linked Intensity and reopening.",
-      "remaining": "Further parameter combinations, generated equations and handbook review remain separate; native GUI was not exercised in this round.",
+      "scope": "Signed whole samples, increment and invalid input, zero fill and wrap, integer limits, both origins, linked output, desktop controls, result names, Help and older files.",
+      "remaining": "Physical input and Windows remain separate. Checks cover the stated signals and sizes.",
       "evidence": [
         "shift-scale-2026-10-13",
         "math-coordinates-spectral-2026-10-14",
-        "usage-options-2026-10-14"
+        "usage-options-2026-10-14",
+        "whole-sample-translate-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "unary2DList:InvertOp",
@@ -4154,10 +4160,11 @@
       "scope": "Native centered128×64 Fourier basis, shifts(13,−7)/(−9,5), fill/wrap, scales0.5+0.25i/−0.25+0.75i, Plus and source period edit.",
       "summary": "All12 exports/98,304 complex samples match independent references. Imaginary-editor source edit updates both channels and downstream stages; log clean.",
       "evidence": [
-        "shift-scale-2026-10-13"
+        "shift-scale-2026-10-13",
+        "whole-sample-translate-2026-12-18"
       ],
       "environment": "macOS arm64/JDK25 native578-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-chirp-aperture-chain",
@@ -4906,11 +4913,12 @@
       "expected": "Actual controls update both computed channels and linked results, retaining parameters when reopened.",
       "scope": "32×16 analytic input, both origins; headless Swing/editor path with independent expected samples. Native and Windows checks remain separate.",
       "evidence": [
-        "usage-options-2026-10-14"
+        "usage-options-2026-10-14",
+        "whole-sample-translate-2026-12-18"
       ],
       "summary": "Both origins pass with actual operation controls, independent channel expectations, cached Intensity and editor reopening.",
       "environment": "macOS arm64; JDK 25; headless Swing",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-2d-direction-options",
@@ -4944,11 +4952,12 @@
       "expected": "Actual controls update both computed channels and linked results, retaining parameters when reopened.",
       "scope": "32×16 analytic input, both origins; headless Swing/editor path with independent expected samples. Native and Windows checks remain separate.",
       "evidence": [
-        "usage-options-2026-10-14"
+        "usage-options-2026-10-14",
+        "fft-rotate-labels-2026-12-18"
       ],
       "summary": "Both origins pass with actual operation controls, independent channel expectations, cached Intensity and editor reopening.",
       "environment": "macOS arm64; JDK 25; headless Swing",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "math-division-zero-crossings",
@@ -5169,9 +5178,10 @@
       "summary": "Four actual edit/Plot/FFT/revisit workflows pass with no new defect; 18 affected tests pass. All visible channels match closed-form coefficients and linked Intensity follows source edits.",
       "environment": "macOS arm64; JDK 25; actual headless toolbar/editor/overview controls",
       "evidence": [
-        "fourier-view-2026-10-14"
+        "fourier-view-2026-10-14",
+        "fft-rotate-labels-2026-12-18"
       ],
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-histogram-view-restoration",
@@ -5688,10 +5698,11 @@
       "scope": "Production ComplexIO, FourierTransformOp and both origin settings. Native chooser and packaged builds remain open.",
       "summary": "BUG-088 and BUG-089 fixed. Odd, even composite and prime lengths, mixed rectangular axes and centered length-two images retain their dimensions and signed phase.",
       "evidence": [
-        "arbitrary-fft-2026-12-17"
+        "arbitrary-fft-2026-12-17",
+        "fft-rotate-labels-2026-12-18"
       ],
       "environment": "macOS arm64, Java 25, headless Swing",
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-fft-custom-sizes",
@@ -5708,10 +5719,11 @@
       "scope": "Swing toolbar actions, plot data and operation model. Headless view host. Native controls remain open.",
       "summary": "BUG-088 fixed. All 12 toolbar cases passed, including both origins, asymmetric images and a 1D phase ramp.",
       "evidence": [
-        "arbitrary-fft-2026-12-17"
+        "arbitrary-fft-2026-12-17",
+        "fft-rotate-labels-2026-12-18"
       ],
       "environment": "macOS arm64, Java 25, headless Swing",
-      "reviewedOn": "2026-12-17"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-odd-polar-grid",
@@ -6424,7 +6436,48 @@
       "environment": "macOS arm64, JDK 25, generated inputs.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "rotation-preview-2026-12-18"
+        "rotation-preview-2026-12-18",
+        "fft-rotate-labels-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-fft-direction-copy",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Read the direction and scale on a spectrum and its saved copy",
+      "steps": [
+        "Transform a four-sample repeating wave on a 32-point curve. Check each normalization and toggle inverse.",
+        "Compare Plot of Result with FFT of Result. Save and reopen the calculation and a separate sample copy.",
+        "Repeat with a 16 by 8 image."
+      ],
+      "expected": "Inverse moves the peak to the opposite frequency. The plot identifies each transform and its divisor. Both files keep the matching text and values.",
+      "scope": "Six direction and normalization choices in each dimension, rectangular image and known tones.",
+      "summary": "All peaks, two plots and saved results matched. The second FFT used the default setting.",
+      "environment": "M4 Pro, JDK 25, offline package, Swing, Java and Chirplet array calculations.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "fft-rotate-labels-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-integer-shifts",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Shift by one sample and check what crosses the edge",
+      "steps": [
+        "Click each Translate spinner once. Enter −1.9 and press Enter.",
+        "Type 3 for X and −2 for Y on an image. Enable wrap around. Save and reopen.",
+        "Select Translate and replace X with −1."
+      ],
+      "expected": "Increment by 1. An invalid fraction restores the previous setting. Only the wrapped version brings cropped values back across the opposite edge.",
+      "scope": "95-sample curve and rectangular image. Both channels and a reopened calculation.",
+      "summary": "The 800 by 600 editor kept fields visible. Each sample and result label matched before and after saving.",
+      "environment": "M4 Pro, JDK 25, offline package, Swing, Java and Chirplet array calculations.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "whole-sample-translate-2026-12-18"
       ]
     }
   ],
@@ -9067,6 +9120,34 @@
         "src/test/java/signals/core/MathRotationInterpolationTest.java",
         "src/test/java/signals/core/GridOptionsWorkflowTest.java"
       ]
+    },
+    "fft-rotate-labels-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, offline package, Swing, Java and Chirplet array calculations.",
+      "summary": "Direction, scale and sample count agree with calculated peaks. Rotation names include the angle, sign convention, pivot and kernel. All 72 curve transforms matched Chirplet within 3.20e-14 per component.",
+      "limits": "Separate checks for physical input, Windows and GPU precision.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-fft-rotate-labels.md",
+        "scripts/FourierDesktopCheck.java",
+        "scripts/RotationDesktopCheck.java",
+        "src/main/resources/operationdoc/fft.html",
+        "src/test/java/signals/core/TransformLabelTest.java",
+        "src/test/java/signals/core/MathSpectralOperationsTest.java"
+      ]
+    },
+    "whole-sample-translate-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, offline package, Swing, Java and Chirplet array calculations.",
+      "summary": "Two whole-sample editors, 72 linked files and eight sampled copies. All 223992 components agreed with Chirplet for wrapped shifts.",
+      "limits": "Covers integer moves. Chirplet’s fractional curve delay remains separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-integer-translate.md",
+        "docs/audit/evidence/2026-12-18-fft-rotate-labels.md",
+        "scripts/TranslateDesktopCheck.java",
+        "src/main/resources/operationdoc/translate.html",
+        "src/test/java/signals/core/MathTranslationSamplesTest.java",
+        "src/test/java/signals/gui/datagenerator/OperationEditingWorkflowTest.java"
+      ]
     }
   },
   "limitations": [
@@ -9467,6 +9548,23 @@
       ],
       "reviewedOn": "2026-12-18",
       "chirpletRevision": "59edec8908ff7492d85272052e2ca93b4b7dcfc9"
+    },
+    {
+      "id": "translation-boundary",
+      "title": "Translation and wrapping",
+      "signalshow": "Translate uses signed whole samples. New calculations fill gaps with zero until wrap around is checked.",
+      "chirplet": "Shift wraps. A 1D delay can also be fractional. The 2D operation requires whole pixels.",
+      "effect": "Select wrap around in Java for equivalent whole shifts. Positive X moves right and positive Y moves up. Reverse row order when comparing top-first Java arrays with framebuffer rows.",
+      "chirpletSource": "src/lib/signals/operations/unary/ShiftOp.js",
+      "mathIds": [
+        "unary1DList:TranslateOp1D",
+        "unary2DList:TranslateOp2D"
+      ],
+      "evidence": [
+        "whole-sample-translate-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18",
+      "chirpletRevision": "8433d55cdddc289e0f4b0a6a5c2e451088a1991b"
     }
   ]
 }

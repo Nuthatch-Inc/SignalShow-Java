@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 04:35 Pacific December 18 the weekly allowance had
-73% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 04:47 Pacific December 18 the weekly allowance had
+72% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -59,9 +59,12 @@ passed with 2,255 tests and four native checks. [Six distributions](docs/audit/e
 passed in both editors with 2,284 tests, 60 prior projects and the
 extended desktop noise check. [Image rotation and compact previews](docs/audit/evidence/2026-12-18-rotation-and-previews.md)
 passed with 2,302 tests, 15 earlier projects and ten packaged checks.
-The inventory covers 175 of 177 scenarios. The numerical column now
-covers all 133 entries within their recorded scopes. Next check how the FFT
-controls and Help convey signs, scaling and frequency coordinates.
+[FFT labels](docs/audit/evidence/2026-12-18-fft-rotate-labels.md) and
+[Translate](docs/audit/evidence/2026-12-18-integer-translate.md) passed
+with 2,331 tests, 80 earlier files and six desktop checks. The inventory
+covers 177 of 179 scenarios. All 133 numerical entries have scoped
+checks. Next check convolution and correlation equations, saved results
+and allocations when the two inputs use different origins.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then

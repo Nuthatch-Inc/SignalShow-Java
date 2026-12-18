@@ -1,12 +1,17 @@
 <html>
+<body>
+<h1>Translate</h1>
+<p>Move a signal by a whole number of samples. Positive X moves it
+right and negative X moves it left. On a 2D image, positive Y moves
+it up and negative Y moves it down. You can change both axes at once.
+The real and imaginary parts move together.</p>
 
- <body>
- <h1>Translate</h1>
+<p>By default, empty positions fill with zeros. Select <b>wrap around</b>
+to return samples that cross one edge at the opposite edge. The signal
+keeps its size and origin.</p>
 
- <p>Translate a function by a given shift amount. Because signals are assumed to be periodic, 
- the function will "wrap around".</p>
- 
-  <p>For 2D functions, select x or y direction.</p>
-
- </body>
- </html>
+<p><b>Try it.</b> Start with the values 1, 2, 3, 4. Set X to 1.
+You get 0, 1, 2, 3. Select <b>wrap around</b> and you get 4, 1, 2, 3.
+With wrapping on, a shift of 5 gives that same result.</p>
+</body>
+</html>

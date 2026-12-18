@@ -17,7 +17,7 @@ public class Transforms {
 		boolean zeroCentered = input.isZeroCentered(); 
 
 		double[][] output = computeFFT1D( real, imag, zeroCentered, inverse, normalization );
-		String name = "FFT{ " + input.getCompactDescriptor() + " }"; 
+		String name = fftLabel(input, inverse, normalization, real.length);
 		return FunctionFactory.createFunction1D( output[0], output[1], zeroCentered, name ); 
 
 	}
@@ -31,10 +31,21 @@ public class Transforms {
 		int y_dimension = ((Function2D)input).getDimensionY();
 
 		double[][] output = computeFFT2D( real, imag, zeroCentered, inverse, x_dimension, y_dimension, normalization );
-		String name = "FFT{ " + input.getCompactDescriptor() + " }"; 
+		String name = fftLabel(input, inverse, normalization, real.length);
 		return FunctionFactory.createFunction2D( output[0], output[1], zeroCentered, name, x_dimension, y_dimension ); 
 	}
 	
+	// The plot and a copied result share this description. Both transform
+	// directions use the selected divisor, including for rectangular images.
+	private static String fftLabel(Function input, boolean inverse, int normalization, int samples) {
+		String scale = switch (normalization) {
+			case NORMALIZE_N -> "Divide by " + samples;
+			case NORMALIZE_ROOT_N -> "Divide by √" + samples;
+			default -> "No Normalization";
+		};
+		return (inverse ? "Inverse FFT" : "FFT") + " [" + scale + "](" + input.getCompactDescriptor() + ")";
+	}
+
 	//DCT assumes range of indices is [0, N-1]
 	public static double[][] computeDCT1D( double[] real, double[] imaginary ) {
 		
