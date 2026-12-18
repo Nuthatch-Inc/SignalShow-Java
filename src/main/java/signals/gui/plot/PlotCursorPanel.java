@@ -19,6 +19,7 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 
 import signals.core.Core;
+import signals.core.Deconstructable;
 import signals.core.StringConversions;
 import signals.core.SourceData1D;
 import signals.core.Constants.Part;
@@ -38,7 +39,7 @@ import signals.operation.PhaseUnwrapper1D;
  *
  */
 @SuppressWarnings("serial")
-public class PlotCursorPanel extends DisplayCursorPanel implements ResizablePane {
+public class PlotCursorPanel extends DisplayCursorPanel implements ResizablePane, Deconstructable {
 
 	//actions
 	AbstractAction paintAction, windowfitAction, autofitAction, cursorAction, leftAction, rightAction;
@@ -341,6 +342,14 @@ public class PlotCursorPanel extends DisplayCursorPanel implements ResizablePane
 			showReading(label, prefix + reading(value) + suffix,
 					prefix + StringConversions.parameter(value) + suffix);
 		}
+	}
+
+	@Override public void deconstruct() {
+		cursorModeOn = false;
+		sourceData.clear();
+		indices = null;
+		graphic.setPlotPanel(null);
+		graphic.removeAll();
 	}
 
 	public void removeAll() {

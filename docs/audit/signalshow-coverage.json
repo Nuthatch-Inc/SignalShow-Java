@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified plot expansion, readouts and histogram navigation. Next inspect long equations in compact windows and memory across view changes.",
+    "state": "Verified equation access and switching among Plot, Histogram and Profiles. Next check noise controls and histogram accuracy.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 03:17 Pacific, 79% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 03:28 Pacific, 78% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3167,7 +3167,8 @@
         "square-wave-2026-12-18",
         "impulses-2026-12-18",
         "peak-editor-2026-12-18",
-        "cursor-readings-2026-12-18"
+        "cursor-readings-2026-12-18",
+        "overview-lifecycle-2026-12-18"
       ],
       "summary": "Native sine and rectangle parameters, multiplication/threshold/Real chain, result plots and source edits pass; all samples verified.",
       "environment": "macOS arm64/JDK 25; 497-test package",
@@ -3712,9 +3713,10 @@
       "scope": "Native centered 128×64 image; component/model wide/tall and both-origin checks.",
       "summary": "BUG-015 repaired. All eight fixtures pass; native two exported cuts match both source channels exactly; full package passes 434 tests.",
       "environment": "macOS arm64, JDK 25; Swing and native app",
-      "reviewedOn": "2026-10-12",
+      "reviewedOn": "2026-12-18",
       "evidence": [
-        "profiles-2026-10-12"
+        "profiles-2026-10-12",
+        "overview-lifecycle-2026-12-18"
       ]
     },
     {
@@ -5142,7 +5144,8 @@
       "environment": "macOS arm64; JDK 25; saved-view dispatch and actual histogram/overview components",
       "evidence": [
         "histogram-restore-2026-10-14",
-        "cursor-readings-2026-12-18"
+        "cursor-readings-2026-12-18",
+        "overview-lifecycle-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -6226,7 +6229,27 @@
       "environment": "macOS arm64, JDK 25, generated inputs.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "cursor-readings-2026-12-18"
+        "cursor-readings-2026-12-18",
+        "overview-lifecycle-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-overview-equation-and-views",
+      "area": "usage",
+      "priority": "P1",
+      "status": "checked",
+      "title": "Read the last term and return to Plot after changing views",
+      "steps": [
+        "Open a mixture with sixteen terms at 800 × 600. Navigate to the end of the equation and select it.",
+        "Expand magnitude, open Histogram and return to Plot. For an image, include Profiles."
+      ],
+      "expected": "The last line is fully visible on request. The detached views no longer refer to sample data. The reopened signal is unchanged.",
+      "scope": "One and sixteen terms at two window sizes plus a 1024 × 512 image with both channels.",
+      "summary": "Both short and wrapped equations remained accessible. The original channels survived all five trips through other views.",
+      "environment": "macOS arm64, JDK 25, generated inputs.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "overview-lifecycle-2026-12-18"
       ]
     }
   ],
@@ -8786,6 +8809,17 @@
         "scripts/CursorDesktopCheck.java",
         "src/test/java/signals/core/CursorReadingWorkflowTest.java",
         "src/test/java/signals/core/ImageInspectionWorkflowTest.java"
+      ]
+    },
+    "overview-lifecycle-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, Swing controls and a disposable package window.",
+      "summary": "All terms in a long equation can be reached. Five detached views dropped their sample references without changing library data.",
+      "limits": "Checks reference paths, not garbage collection or total heap. No physical keyboard, speech or Windows acceptance.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-overview-lifecycle.md",
+        "scripts/OverviewDesktopCheck.java",
+        "src/test/java/signals/core/OverviewLifecycleWorkflowTest.java"
       ]
     }
   },

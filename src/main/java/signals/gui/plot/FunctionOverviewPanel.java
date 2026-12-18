@@ -2,11 +2,13 @@ package signals.gui.plot;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
+import java.awt.KeyboardFocusManager;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.LayoutManager;
 import java.awt.event.ActionEvent;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.MouseEvent;
@@ -17,6 +19,7 @@ import javax.swing.KeyStroke;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import javax.swing.JScrollPane;
 
 import signals.core.Constants;
 import signals.core.Core;
@@ -124,7 +127,18 @@ public abstract class FunctionOverviewPanel extends JPanel implements MouseListe
 	}
 
 	public void deconstruct() {
-		
+		// A Swing child can outlive the view that displayed it.
+		// Release the source and display buffers before dropping the panels.
+		if (plots != null) {
+			for (var plot : plots) {
+				plot.removeMouseListener(this);
+				if (plot instanceof Deconstructable view) view.deconstruct();
+			}
+		}
+		if (largePlotPanel instanceof Deconstructable view) view.deconstruct();
+		function = null;
+		largeSelectedIndex = -1;
+		removeAll();
 		cardlayout = null;
 		equationArea = null;
 		plotPanel = null;
@@ -134,50 +148,56 @@ public abstract class FunctionOverviewPanel extends JPanel implements MouseListe
 	}
 	
 	public JComponent createEquationArea() {
-		
-		equationArea = new JTextArea() {
-			@Override
-			public Dimension getPreferredSize() {
-				Dimension d = super.getPreferredSize();
-				// Limit height to prevent vertical expansion
-				return new Dimension(d.width, Math.min(d.height, 60));
+		equationArea = new JTextArea();
+		equationArea.setOpaque(false);
+		equationArea.setEditable(false);
+		equationArea.setLineWrap(true);
+		equationArea.setWrapStyleWord(true);
+		equationArea.setFont(Core.getDisplayOptions().getLabelFont());
+		equationArea.getAccessibleContext().setAccessibleName("Equation");
+		// Tab and Shift+Tab leave this read-only field. Arrow keys and
+		// selection shortcuts still work for inspecting and copying terms.
+		var focus = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+		for (int direction : new int[]{KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS,
+				KeyboardFocusManager.BACKWARD_TRAVERSAL_KEYS}) {
+			equationArea.setFocusTraversalKeys(direction, focus.getDefaultFocusTraversalKeys(direction));
+		}
+
+		// Constrain the viewport, leaving the full wrapped document reachable.
+		var scroll = new JScrollPane(equationArea, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+				JScrollPane.HORIZONTAL_SCROLLBAR_NEVER) {
+			@Override public Dimension getPreferredSize() {
+				var size = super.getPreferredSize();
+				return new Dimension(size.width, Math.min(60, size.height));
 			}
-			@Override
-			public Dimension getMaximumSize() {
+			@Override public Dimension getMaximumSize() {
 				return new Dimension(Integer.MAX_VALUE, 60);
 			}
-			@Override
-			public Dimension getMinimumSize() {
-				return new Dimension(1, 17);
-			}
-			@Override
-			public void setSize(Dimension d) {
-				// Clamp the height to prevent the component from being sized too tall
-				super.setSize(new Dimension(d.width, Math.min(d.height, 60)));
-			}
-			@Override
-			public void setSize(int width, int height) {
-				// Clamp the height to prevent the component from being sized too tall
-				super.setSize(width, Math.min(height, 60));
-			}
 		};
-		equationArea.setBackground(new Color( 0, 0, 0, 0 )); 
-		equationArea.setOpaque(false);  // Explicitly set non-opaque for transparency
-		equationArea.setEditable(false);
-		equationArea.setFocusable(false);
-		equationArea.setLineWrap(true);
-		equationArea.setFont(Core.getDisplayOptions().getLabelFont());
-		
-		return equationArea; 
+		scroll.setBorder(null);
+		scroll.setOpaque(false);
+		scroll.getViewport().setOpaque(false);
+		// Wrapping becomes known after the viewport receives its first width.
+		equationArea.addComponentListener(new ComponentAdapter() {
+			@Override public void componentResized(ComponentEvent e) {
+				if (scroll.getParent() != null) scroll.getParent().revalidate();
+			}
+		});
+		return scroll;
 	}
-	
+
+	private void showEquation(String text) {
+		equationArea.setText(text);
+		equationArea.setCaretPosition(0);
+	}
+
 	public abstract Dimension getThumbSize(); 
 	
 	public void refreshText( String newName ) {
 		
 		if ( function != null ) { 
 			function.setDescriptor(newName);
-			equationArea.setText(function.getLongDescriptor());
+			showEquation(function.getLongDescriptor());
 			revalidate(); 
 			repaint();
 		}
@@ -189,7 +209,7 @@ public abstract class FunctionOverviewPanel extends JPanel implements MouseListe
 		
 		// Handle null function (e.g., when system hasn't generated output yet)
 		if (function != null) {
-			equationArea.setText(function.getLongDescriptor());
+			showEquation(function.getLongDescriptor());
 			
 			if( largeSelectedIndex != -1 ) {
 				
@@ -202,7 +222,7 @@ public abstract class FunctionOverviewPanel extends JPanel implements MouseListe
 			revalidate(); 
 			repaint();
 		} else {
-			equationArea.setText("No function available");
+			showEquation("No function available");
 		}
 	}
 	
@@ -222,6 +242,7 @@ public abstract class FunctionOverviewPanel extends JPanel implements MouseListe
 	}
 
 	public void sizeChanged() {
+		if (plots == null) return;
 		
 		for( DisplayCursorPanel plot : plots ) {
 			

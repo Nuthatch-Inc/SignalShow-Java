@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 02:43 Pacific December 18 the weekly allowance had
-82% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 03:28 Pacific December 18 the weekly allowance had
+78% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -47,8 +47,10 @@ now preserve the position of a dragged peak. The package passed 2,148
 tests. The [cursor and keyboard checks](docs/audit/evidence/2026-12-18-cursor-readings.md)
 cover both origins, all four panels, padded image boundaries, small
 values and changing the bin count. All 2,161 tests passed in the package.
-The current inventory covers 168 of 170 scenarios.
-Next verify long equations in the overview and inspect repeated view changes.
+The [overview and view changes](docs/audit/evidence/2026-12-18-overview-lifecycle.md)
+passed in both window sizes, with 2,164 tests and three native checks.
+The current inventory covers 169 of 171 scenarios.
+Next check noise controls and histogram counts for narrow distributions.
 Physical keyboard, VoiceOver and Windows remain separate.
 
 ## Earlier scopes

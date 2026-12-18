@@ -63,15 +63,19 @@ public class ImageCursorPanel extends DisplayCursorPanel implements Deconstructa
 		cursorModeOn = false;
 	}
 	
-	public void deconstruct() {
-		
-		graphic.deconstruct(); 
-		
+	@Override public void deconstruct() {
+		shutOffCursorMode();
+		sourceData = null;
+		indices = null;
+		graphic.setImageCursorPanel(null);
+		graphic.deconstruct();
 	}
-	
-	public void setGraphic( ImageCursorGraphic graphic ) {
-		
-		remove( graphic );
+
+	public void setGraphic(ImageCursorGraphic graphic) {
+		if (this.graphic == graphic) return;
+		remove(this.graphic);
+		this.graphic.setImageCursorPanel(null);
+		this.graphic.deconstruct();
 		this.graphic = graphic;
 		add( graphic, BorderLayout.CENTER );
 		graphic.setImageCursorPanel(this);

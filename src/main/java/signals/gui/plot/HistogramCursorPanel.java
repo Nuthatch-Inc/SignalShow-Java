@@ -40,6 +40,11 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 		graphic.indexedXAxis = false; // Bins contain sample values, not array indices.
 	}
 
+	@Override public void deconstruct() {
+		rawDataR = rawDataI = null;
+		super.deconstruct();
+	}
+
 	public void setPlot( Function function ) {
 
 		rawDataR = function.getReal();
@@ -187,6 +192,7 @@ public class HistogramCursorPanel extends PlotCursorPanel implements ParameterUs
 	}
 
 	public void parameterChanged(int index, String newVal) {
+		if (rawDataR == null) return;
 
 		int newNumBins = Integer.parseInt(newVal); 
 

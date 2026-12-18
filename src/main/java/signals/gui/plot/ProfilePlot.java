@@ -17,6 +17,7 @@ import javax.swing.SpinnerNumberModel;
 
 import signals.core.Constants;
 import signals.core.Core;
+import signals.core.Deconstructable;
 import signals.core.Function;
 import signals.core.Function2D;
 import signals.core.SourceData1D;
@@ -28,7 +29,7 @@ import signals.gui.ParameterUser;
 import signals.gui.ResizablePane;
 
 @SuppressWarnings("serial")
-public class ProfilePlot extends JPanel implements ParameterUser, ActionListener, ResizablePane {
+public class ProfilePlot extends JPanel implements ParameterUser, ActionListener, ResizablePane, Deconstructable {
 
 	ImageCursorPanel imagePanel;
 	PlotCursorPanel plotPanel; 
@@ -198,6 +199,12 @@ public class ProfilePlot extends JPanel implements ParameterUser, ActionListener
 		add( plotPanel, BorderLayout.SOUTH );
 	}
 	
+	@Override public void deconstruct() {
+		function2D = null;
+		imagePanel.deconstruct();
+		plotPanel.deconstruct();
+	}
+
 	public void setXLine() {
 		
 		plotPanel.removeAll(); 
@@ -230,6 +237,7 @@ public class ProfilePlot extends JPanel implements ParameterUser, ActionListener
 	}
 	
 	public void parameterChanged(int index, String newVal) {
+		if (function2D == null) return;
 	
 		
 		switch( index ) {
@@ -267,6 +275,7 @@ public class ProfilePlot extends JPanel implements ParameterUser, ActionListener
 	}
 
 	public void actionPerformed(ActionEvent e) {
+		if (function2D == null) return;
 		
 		switch( Integer.parseInt(e.getActionCommand()) ) {
 		
@@ -340,7 +349,7 @@ public class ProfilePlot extends JPanel implements ParameterUser, ActionListener
 
 	public void sizeChanged() {
 	
-		plotPanel.sizeChanged(); 
+		if (function2D != null) plotPanel.sizeChanged();
 	}
 	
 }

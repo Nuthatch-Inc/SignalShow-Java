@@ -30,26 +30,6 @@ public class Function2DOverviewPanel extends FunctionOverviewPanel {
 		super(function);
 	}
 
-	@Override
-	public void deconstruct() {
-
-		super.deconstruct();  
-
-		if( plots != null ) {
-
-			for( int i=0; i < parts.length; i++ ) {
-
-				if( plots[i] != null )
-					((ImageCursorPanel)plots[i]).deconstruct(); 
-
-			}
-
-			if( largePlotPanel != null )
-				((ImageCursorPanel)largePlotPanel).deconstruct(); 
-
-		}
-	}
-
 	public class PopinImage extends ImageCursorPanel {
 
 		public PopinImage(Dimension size) {
