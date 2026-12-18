@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 07:36 Pacific December 18 the weekly allowance had
-59% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 07:47 Pacific December 18 the weekly allowance had
+58% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -114,8 +114,12 @@ pending field after approval. Immediate plots and links settle their edits.
 [Duplicate and sample exports](docs/audit/evidence/2026-12-18-copy-export.md)
 passed 2,610 tests and 12 packaged desktop runs, including the Pending
 check twice. A pending seed and trial count reached both channels.
-The inventory covers 201 of 203 scenarios and all 136 numerical entries
-within the stated scopes. Next inspect image profiles and guide positions.
+[Profiles](docs/audit/evidence/2026-12-18-image-profiles.md) passed 2,627
+tests and all 27 packaged desktop checks. An out-of-bounds line produces a
+zero curve. Back inside the grid the resized guide and the exported complex
+samples matched the chosen cut.
+The inventory covers 202 of 204 scenarios and all 136 numerical entries
+within the stated scopes. Next inspect FFT peak visibility and repeated views.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then

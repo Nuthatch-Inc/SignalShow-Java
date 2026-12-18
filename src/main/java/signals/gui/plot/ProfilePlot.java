@@ -2,6 +2,7 @@ package signals.gui.plot;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -13,6 +14,7 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 
 import signals.core.Constants;
@@ -68,7 +70,9 @@ public class ProfilePlot extends JPanel implements ParameterUser, ActionListener
 		selectedPart = Constants.Part.REAL_PART; 
 		
 		Dimension graphicSize = new Dimension( 200, 200); 
-		graphic = new ImageProfileCutGraphic(graphicSize); 
+		graphic = new ImageProfileCutGraphic(graphicSize);
+		graphic.setLayout(new FlowLayout(FlowLayout.CENTER, 2, 5));
+		graphic.fitPreviewToEditor();
 		imagePanel = new ImageCursorPanel(graphicSize);
 		imagePanel.setGraphic(graphic);
 		imagePanel.setImage( new SourceData2D( function2D, selectedPart ) );
@@ -95,20 +99,13 @@ public class ProfilePlot extends JPanel implements ParameterUser, ActionListener
 		y0 = 0; 
 		rise = 0; 
 		
-		SpinnerNumberModel x0_model = new SpinnerNumberModel(x0, -10000, 10000, 1); 
-		x0Editor = new ParameterEditor( 3, x0_model, X0_PARAM, this ); //3 columns 
-		x0Editor.setEnabled(false); 
-		
-		SpinnerNumberModel run_model = new SpinnerNumberModel(run, -10000, 10000, 1); 
-		runEditor = new ParameterEditor( 3, run_model, RUN_PARAM, this ); //3 columns 
+		x0Editor = lineParameter(X0_PARAM, "x intercept");
+		runEditor = lineParameter(RUN_PARAM, "x change per y sample");
+		y0Editor = lineParameter(Y0_PARAM, "y intercept");
+		riseEditor = lineParameter(RISE_PARAM, "y change per x sample");
+		x0Editor.setEnabled(false);
 		runEditor.setEnabled(false);
-		
-		SpinnerNumberModel y0_model = new SpinnerNumberModel(y0, -10000, 10000, 1); 
-		y0Editor = new ParameterEditor( 3, y0_model, Y0_PARAM, this ); //3 columns 
-		
-		SpinnerNumberModel rise_model = new SpinnerNumberModel(rise, -10000, 10000, 1); 
-		riseEditor = new ParameterEditor( 3, rise_model, RISE_PARAM, this ); //3 columns 
-		
+
 		graphic.setYLine(0, - firstIndexY);
 		
 		//part selection radio buttons
@@ -173,7 +170,8 @@ public class ProfilePlot extends JPanel implements ParameterUser, ActionListener
 		yPanel.add( new JLabel(" x + ") ); 
 		yPanel.add( y0Editor );
 		
-		JButton saveButton = new JButton( "Export Profile as New 1D Function"); 
+		JButton saveButton = new JButton("Export as 1D");
+		saveButton.setToolTipText("Add the complex profile to the library as a new 1D function.");
 		saveButton.setActionCommand(""+SAVE_BUTTON); 
 		saveButton.addActionListener(this); 
 
@@ -188,15 +186,13 @@ public class ProfilePlot extends JPanel implements ParameterUser, ActionListener
 		buttonPanel.add( Box.createVerticalGlue() ); 
 		buttonPanel.add(saveButton); 
 		buttonPanel.add( Box.createVerticalGlue() );
-		buttonPanel.setBorder(Core.getBorders().getEtchedBufferBorder());
+		buttonPanel.setBorder(Core.getBorders().getFrame());
 		
 		upperPanel.add( buttonPanel, BorderLayout.EAST); 
 		
 		setLayout( new BorderLayout() ); 
-		add( upperPanel, BorderLayout.CENTER );
-		
-		
-		add( plotPanel, BorderLayout.SOUTH );
+		add(upperPanel, BorderLayout.NORTH);
+		add(plotPanel, BorderLayout.CENTER);
 	}
 	
 	@Override public void deconstruct() {
@@ -205,37 +201,45 @@ public class ProfilePlot extends JPanel implements ParameterUser, ActionListener
 		plotPanel.deconstruct();
 	}
 
+	private ParameterEditor lineParameter(int index, String name) {
+		var field = new ParameterEditor(3, new SpinnerNumberModel(0, -10000, 10000, 1), index, this);
+		field.setAccessibleName(name);
+		field.setToolTipText(name + ". Samples outside the image are zero.");
+		((JSpinner.NumberEditor)field.getEditor()).getTextField().setToolTipText(field.getToolTipText());
+		return field;
+	}
+
 	public void setXLine() {
-		
-		plotPanel.removeAll(); 
-		Function data = ((Function2D)function2D).getXProfile( run, x0 );
-		plotPanel.addPlot( new SourceData1D( data, selectedPart ) );  
+		showCut(((Function2D)function2D).getXProfile(run, x0));
 		graphic.setXLine(run, x0 - firstIndexX);
 	}
-	
+
 	public void setYLine() {
-		
-		plotPanel.removeAll();  
-		Function data = ((Function2D)function2D).getYProfile( rise, y0 );
-		plotPanel.addPlot( new SourceData1D( data, selectedPart ) ); 
+		showCut(((Function2D)function2D).getYProfile(rise, y0));
 		graphic.setYLine(rise, y0 - firstIndexY);
 	}
 
-	public void setSelectedPart( Part part ) {
-		
-		selectedPart = part; 
-		imagePanel.removeAll();
-		imagePanel.setImage( new SourceData2D( function2D, selectedPart ) );
-		if( xButton.isSelected() ) {
-			
-			setXLine(); 
-			
-		} else {
-			
-			setYLine(); 
-		}
+	private void showCut(Function data) {
+		// The curve and the image have independent display options.
+		boolean squared = plotPanel.isSquaredMagnitude();
+		boolean log = plotPanel.isLogMagnitude();
+		boolean unwrap = plotPanel.isPhaseUnwrapped();
+		plotPanel.removeAll();
+		plotPanel.addPlot(new SourceData1D(data, selectedPart));
+		plotPanel.setSquaredMagnitude(squared);
+		plotPanel.setLogMagnitude(log);
+		plotPanel.setPhaseUnwrapped(unwrap);
 	}
-	
+
+	public void setSelectedPart(Part part) {
+		if (part == selectedPart) return;
+		selectedPart = part;
+		imagePanel.removeAll();
+		imagePanel.setImage(new SourceData2D(function2D, part));
+		if (xButton.isSelected()) setXLine();
+		else setYLine();
+	}
+
 	public void parameterChanged(int index, String newVal) {
 		if (function2D == null) return;
 	
@@ -279,8 +283,8 @@ public class ProfilePlot extends JPanel implements ParameterUser, ActionListener
 		
 		switch( Integer.parseInt(e.getActionCommand()) ) {
 		
-		case X_BUTTON: 
-			
+		case X_BUTTON:
+			if (runEditor.isEnabled()) return;
 			riseEditor.setEnabled( false ); 
 			y0Editor.setEnabled(false); 
 			
@@ -291,8 +295,8 @@ public class ProfilePlot extends JPanel implements ParameterUser, ActionListener
 			
 			break; 
 			
-		case Y_BUTTON: 
-			
+		case Y_BUTTON:
+			if (riseEditor.isEnabled()) return;
 			riseEditor.setEnabled( true ); 
 			y0Editor.setEnabled(true);
 			

@@ -7,432 +7,83 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.geom.Line2D;
 
-
 @SuppressWarnings("serial")
 public class ImageProfileCutGraphic extends ImageCursorGraphic {
 
 	Line2D.Double line;
-	
-	BasicStroke linestroke; 
-	
+	private boolean alongX;
+	private int slope;
+	private int interceptIndex;
+
 	public ImageProfileCutGraphic(Dimension displayDimension) {
 		super(displayDimension);
-		line = PlottingGraphics.yAxis(displayDimension.height, 0, 0); 
-		lineStroke = new BasicStroke( 3 );
+		lineStroke = new BasicStroke(3, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER);
 	}
 
-//	public void setVerticalLine( int x0 ) {
-//		
-//		double x0Location = mathToPlotX(x0); 
-//		line = PlottingGraphics.yAxis(displayDimension.height, x0Location, 0); 
-//		repaint();
-//	}
-	
-	public void setYLine( int rise, int y0 ) {
-		
-		int xStart = zeroCentered ? dimension / 2 : 0;
-		int y = y0; 
-		int x = xStart; 
-		
-		int x1 = 0, y1 = 0, x2 = 0, y2 = 0; 
+	public void setYLine(int rise, int yIndexAtZero) {
+		setLine(true, rise, yIndexAtZero);
+	}
 
-		if( rise > 0 ) {
+	public void setXLine(int run, int xIndexAtZero) {
+		setLine(false, run, xIndexAtZero);
+	}
 
-			if( y < 0 ) { 
+	private void setLine(boolean alongX, int slope, int interceptIndex) {
+		this.alongX = alongX;
+		this.slope = slope;
+		this.interceptIndex = interceptIndex;
+		previewSizeChanged();
+	}
 
-				//move into picture
-				while( y < 0 ) {
-
-					y += rise; 
-					++x; 
-				}
-				
-				x1 = x; 
-				y1 = y; 
-
-				//travel upwards from intercept
-				while( x < dimension-1 && y < dimension-1 ) {
-
-					y += rise; 
-					++x;  
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			} else if( y >= dimension ) {
-
-				//move into picture
-				while( y >= dimension ) {
-
-					y -= rise; 
-					--x; 
-				}
-
-				x1 = x; 
-				y1 = y; 
-				
-				//travel downwards from intercept
-				while( x > 0 && y > 0 ) {
-
-					y -= rise; 
-					--x; 
-
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			} else { //y0 is in the center
-
-				//travel upwards from intercept
-				while( x < dimension-1 && y < dimension-1 ) {
-
-					y += rise;
-					++x; 
-
-				}
-				
-				x1 = x; 
-				y1 = y; 
-				
-
-				y = y0; 
-				x = xStart; 
-
-				//travel downwards from intercept
-				while( x > 0 && y > 0 ) {
-
-					y -= rise; 
-					--x; 
-
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			}
-
-		} else if ( rise < 0 ) {
-
-			if( y < 0 ) { 
-
-				//move into picture
-				while( y < 0 ) {
-
-					y -= rise; 
-					--x;
-				}
-				
-				x1 = x; 
-				y1 = y;
-
-				//travel upwards from intercept
-				while( y < dimension-1 && x > 0 ) {
-
-					y -= rise; 
-					--x;
-
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			} else if( y >= dimension ) {
-
-				//move into picture
-				while( y >= dimension ) {
-
-					y += rise; 
-					++x; 
-				}
-				
-				x1 = x; 
-				y1 = y;
-
-				//travel downwards from intercept
-				while( y > 0 && x < dimension-1 ) {
-
-					y += rise; 
-					++x; 
-
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			} else { //y0 is in the center
-
-				//travel upwards from intercept
-				while( y < dimension-1 && x > 0 ) {
-
-					y -= rise; 
-					--x;
-
-				}
-				
-				x1 = x; 
-				y1 = y;
-
-				y = y0; 
-				x = xStart; 
-
-				//travel downwards from intercept
-				while( y > 0 && x < dimension-1 ) {
-
-					y += rise; 
-					++x; 
-
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			}
-
-
-		} else { //flat rise( horizontal line)
-
-			x1 = 0; 
-			y1 = y0; 
-			x2 = dimension; 
-			y2 = y0; 
-
-		}
-		
-		//int xOffset; 
-		int yOffset; 
-		
-		if( zeroCentered ) {
-			
-			//xOffset = Math.max( 0, (y_dimension - x_dimension) / 2 ); 
-			yOffset = Math.max( 0, (x_dimension - y_dimension) / 2 ); 
-			
-		} else {
-			
-			//xOffset = 0;
-			// Corner-origin images are already bottom-aligned in the display.
-			yOffset = 0;
-		}
-		
-		
-		
-		line = new Line2D.Double(mathToPlotX(x1),mathToPlotY(y1+yOffset),
-				mathToPlotX(x2),mathToPlotY(y2+yOffset));
-		
+	@Override protected void previewSizeChanged() {
+		line = sampleGrid == null ? null : cut();
 		repaint();
 	}
-	
-	public void setXLine( int run, int x0 ) {
-		
-		int yStart = zeroCentered ? dimension / 2 : 0;
-		int y = yStart; 
-		int x = x0; 
-		
-		int x1 = 0, y1 = 0, x2 = 0, y2 = 0; 
 
-		if( run > 0 ) {
+	/** Clip the equation to the edges of the fitted cells, with the same centers as the cursor. */
+	private Line2D.Double cut() {
+		var grid = sampleGrid;
+		double start = (alongX ? grid.firstX() : grid.firstY()) - .5;
+		double end = start + (alongX ? grid.columns() : grid.rows());
+		int span = alongX ? grid.rows() : grid.columns();
 
-			if( x < 0 ) { 
-
-				//move into picture
-				while( x < 0 ) {
-
-					x += run; 
-					++y; 
-				}
-				
-				x1 = x; 
-				y1 = y; 
-
-				//travel upwards from intercept
-				while( x < dimension-1 && y < dimension-1 ) {
-
-					x += run;
-					++y; 
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			} else if( x >= dimension ) {
-
-				//move into picture
-				while( x >= dimension ) {
-
-					x -= run; 
-					--y; 
-				}
-
-				x1 = x; 
-				y1 = y; 
-				
-				//travel downwards from intercept
-				while( x > 0 && y > 0 ) {
-
-					x -= run; 
-					--y; 
-
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			} else { //x0 is in the center
-
-				//travel upwards from intercept
-				while( x < dimension-1 && y < dimension-1 ) {
-
-					x += run;
-					++y; 
-
-				}
-				
-				x1 = x; 
-				y1 = y; 
-				
-
-				y = yStart; 
-				x = x0; 
-
-				//travel downwards from intercept
-				while( x > 0 && y > 0 ) {
-
-					x -= run; 
-					--y; 
-
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			}
-
-		} else if ( run < 0 ) {
-
-			if( x < 0 ) { 
-
-				//move into picture
-				while( x < 0 ) {
-
-					x -= run; 
-					--y; 
-				}
-				
-				x1 = x; 
-				y1 = y;
-
-				//travel downwards from intercept
-				while( x < dimension-1 && y > 0 ) {
-
-					x -= run; 
-					--y; 
-
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			} else if( x >= dimension ) {
-
-				//move into picture
-				while( x >= dimension ) {
-
-					x += run; 
-					++y; 
-				}
-				
-				x1 = x; 
-				y1 = y;
-
-				//travel upwards from intercept
-				while( x > 0 && y < dimension-1 ) {
-
-					x += run; 
-					++y; 
-
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			} else { //x0 is in the center
-
-				//travel downwards from intercept
-				while( x < dimension-1 && y > 0 ) {
-					
-					x -= run; 
-					--y; 
-
-				}
-				
-				x1 = x; 
-				y1 = y;
-
-				y = yStart; 
-				x = x0; 
-
-				//travel upwards from intercept
-				while( x > 0 && y < dimension-1 ) {
-
-					x += run; 
-					++y; 
-
-				}
-				
-				x2 = x; 
-				y2 = y; 
-
-			}
-
-
-		} else { //flat run (vertical line)
-
-			x1 = x0; 
-			y2 = 0; 
-			x2 = x0; 
-			y2 = dimension; 
-
-		}
-		
-		int xOffset; 
-		//int yOffset; 
-		
-		if( zeroCentered ) {
-			
-			xOffset = Math.max( 0, (y_dimension - x_dimension) / 2 ); 
-			//yOffset = Math.max( 0, (x_dimension - y_dimension) / 2 ); 
-			
+		if (slope == 0) {
+			if (interceptIndex < 0 || interceptIndex >= span) return null;
 		} else {
-			
-			xOffset = 0;
-			//yOffset = Math.max( 0, (x_dimension - y_dimension) );
+			double edge1 = (-.5 - interceptIndex) / slope;
+			double edge2 = (span - .5 - interceptIndex) / slope;
+			start = Math.max(start, Math.min(edge1, edge2));
+			end = Math.min(end, Math.max(edge1, edge2));
+			// A steep cut can cross the image between samples and select no pixels.
+			if (Math.ceil(start) > Math.floor(end)) return null;
 		}
-		
-		
-		
-		line = new Line2D.Double(mathToPlotX(x1+xOffset),mathToPlotY(y1),
-				mathToPlotX(x2+xOffset),mathToPlotY(y2));
-		
-		repaint();
+
+		double intercept = (double)interceptIndex + (alongX ? grid.firstY() : grid.firstX());
+		double a = slope * start + intercept;
+		double b = slope * end + intercept;
+		return alongX
+				? new Line2D.Double(grid.pixelX(start), grid.pixelY(a), grid.pixelX(end), grid.pixelY(b))
+				: new Line2D.Double(grid.pixelX(a), grid.pixelY(start), grid.pixelX(b), grid.pixelY(end));
 	}
-	
-	public void createImageAxesPanel() {
-		
+
+	@Override public void createImageAxesPanel() {
 		imageAxesPanel = new ImageProfileCutPanel();
 	}
-	
+
 	public class ImageProfileCutPanel extends ImageAxesPanel {
-		
-		public void paintComponent( Graphics g ) {
-			
-			super.paintComponent(g); 
-			
-			Graphics2D g2 = (Graphics2D)g; 
-			g2.setStroke( lineStroke );
-			g2.setColor(new Color( 0, 187, 255 ));
-			g2.draw( line );
+		@Override public void paintComponent(Graphics g) {
+			super.paintComponent(g);
+			if (line == null) return;
+			Graphics2D g2 = (Graphics2D)g.create();
+			try {
+				// The sample grid numbers pixel centers from zero. Java2D numbers their edges.
+				g2.translate(.5, .5);
+				g2.setStroke(lineStroke);
+				g2.setColor(new Color(0, 187, 255));
+				g2.draw(line);
+			} finally {
+				g2.dispose();
+			}
 		}
 	}
-	
 }

@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified Duplicate and both exports from a focused field. Next inspect the image profile controls and guide alignment.",
+    "state": "Confirmed profile recovery, exported complex samples and guide placement. Next check visibility and speed of rectangular Fourier displays.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 07:36 Pacific, 59% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 07:47 Pacific, 58% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -3927,7 +3927,8 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "profiles-2026-10-12",
-        "overview-lifecycle-2026-12-18"
+        "overview-lifecycle-2026-12-18",
+        "image-profiles-2026-12-18"
       ]
     },
     {
@@ -5312,11 +5313,12 @@
       "expected": "The image channel and plot values agree; the marker identifies the pixels used for the profile.",
       "scope": "Actual Swing fields, radio buttons, plot data and rendered-image coordinates; native interaction remains separate.",
       "evidence": [
-        "profile-cut-2026-10-14"
+        "profile-cut-2026-10-14",
+        "image-profiles-2026-12-18"
       ],
       "summary": "BUG-066 fixed: the wide corner-origin marker was 100 display pixels above its selected row. All 23 affected tests pass; actual image and profile channels also match independent formulas.",
       "environment": "macOS arm64; JDK 25; actual headless Swing components",
-      "reviewedOn": "2026-10-14"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "usage-image-cursor-refresh",
@@ -6619,7 +6621,8 @@
       "environment": "macOS arm64, JDK 25, generated images.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "image-guides-2026-12-18"
+        "image-guides-2026-12-18",
+        "image-profiles-2026-12-18"
       ]
     },
     {
@@ -7185,6 +7188,25 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "copy-export-2026-12-18"
+      ]
+    },
+    {
+      "id": "files-complex-profile",
+      "area": "files",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Save a complex profile after moving outside the image",
+      "steps": [
+        "Open a centered 128 by 64 image. Try intercept 32 for a horizontal line, return to 3 and resize.",
+        "Select Squared in the magnitude curve. Move it, select x = 1y-2, export as 1D, save and reopen."
+      ],
+      "expected": "An empty cut is zero. The marker returns over the chosen row. The exported complex values follow increasing y.",
+      "scope": "Centered rectangle, controls, rendered guide, 64 sample pairs in the project.",
+      "summary": "Both channels, origin and negative intercept suffix survived Save Project and Open Project.",
+      "environment": "M4 Pro, JDK 25. Generated grids and a disposable desktop project.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "image-profiles-2026-12-18"
       ]
     }
   ],
@@ -10076,6 +10098,17 @@
         "scripts/ExportDesktopCheck.java",
         "src/test/java/signals/action/ProjectParameterWorkflowTest.java",
         "src/test/java/signals/gui/ExportOptionsTest.java"
+      ]
+    },
+    "image-profiles-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25. Generated grids and a disposable desktop project.",
+      "summary": "An invalid horizontal profile gave a zero curve and recovered on edit. Resizing preserved the painted row. Both channels of a sloping cut matched after reopening.",
+      "limits": "Swing controls, synthetic data, offscreen painting and local project files. Physical displays and spoken output remain separate.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-image-profiles.md",
+        "scripts/ProfileDesktopCheck.java",
+        "src/test/java/signals/core/ImageProfileWorkflowTest.java"
       ]
     }
   },
