@@ -1,28 +1,21 @@
 <html>
-
- <body>
- <h1>Exponential Noise</h1>
-
- <p>The Exponential distribution describes the times 
- between events in a Poisson process, i.e. a process in 
- which events occur continuously and independently at a constant average rate &#955;</p>
-
- <p align="center"><img src="exponentialnoise.png"></p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>&#955;, rate parameter</li>
-<li>seed, the seed used for the pseudorandom number generator.</li>
+<body>
+<h1>Exponential Noise</h1>
+<p>Imagine waiting for the next event in a Poisson process. Set
+<b>Mean</b> to 2 and open Histogram. Short waits are common. About
+half the waits fall below 2 ln(2), or roughly 1.39.</p>
+<p>The equation shows the mean &#956;. For a positive mean the event rate
+is &#955; = 1/&#956;, so a mean of 2 corresponds to a rate of 0.5.
+The variance is &#956;<sup>2</sup>.</p>
+<p align="center"><img src="exponentialnoise.png"
+alt="For nonnegative x the waiting time density is lambda times exp of negative lambda x. It is zero for negative x."></p>
+<p>A mean of zero gives zeros. Keep the same <b>Seed</b> and change
+the mean from 2 to &#8722;2. SignalShow reflects each sample about zero.
+The minus sign before Exp identifies this reflected signal.
+Use a positive mean for elapsed times.</p>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Exponential_distribution" target="_blank">Wikipedia</a></li>
+<li><a href="https://mathworld.wolfram.com/ExponentialDistribution.html" target="_blank">Wolfram MathWorld</a></li>
 </ul>
-
-<p>Mean: 1/&#955; </p>
- <p>Variance: 1/&#955;<sup>2</sup> </p>
- 
-   <p>Read more about the exponential distribution at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Exponential_distribution" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/ExponentialDistribution.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
-
- </body>
- </html>
+</body>
+</html>

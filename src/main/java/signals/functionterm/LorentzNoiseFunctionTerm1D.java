@@ -3,11 +3,11 @@
  */
 package signals.functionterm;
 
+import static signals.core.StringConversions.parameter;
+
 import java.awt.image.renderable.ParameterBlock;
-import java.text.NumberFormat;
 import java.util.Random;
 
-import signals.core.Core;
 import signals.core.DataGeneratorTypeModel;
 
 /**
@@ -59,7 +59,7 @@ public class LorentzNoiseFunctionTerm1D extends NoiseFunctionTerm1D {
 //		model.setSmallIcon("/functionIcons/LorentzNoiseDistribution1DSmall.png");
 		model.setName("Cauchy Lorentz Noise");
 		
-		String[] param_names = { "Center", "Width", "Seed"}; 
+		String[] param_names = { "Center", "Half-Width", "Seed" };
 		model.setParamNames( param_names );
 		
 		model.setDocPath("/functiondoc/lorentznoise.html");
@@ -67,7 +67,6 @@ public class LorentzNoiseFunctionTerm1D extends NoiseFunctionTerm1D {
 	
 	@Override
 	public String getEquation(String[] variables) {
-		NumberFormat format = Core.getDisplayOptions().getFormat();
-		return "Cauchy\uFF5E(" + getMean() +", " + format.format(getStDev()) +")"; 
+		return "Cauchy～(x₀=" + parameter(getCenter()) + ", γ=" + parameter(Math.abs(getStDev())) + ")";
 	}
 }

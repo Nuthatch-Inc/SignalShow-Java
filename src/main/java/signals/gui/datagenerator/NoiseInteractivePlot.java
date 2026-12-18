@@ -3,6 +3,7 @@ package signals.gui.datagenerator;
 import java.awt.event.MouseEvent;
 import signals.functionterm.BinomialNoiseFunctionTerm1D;
 import signals.functionterm.PoissonNoiseFunctionTerm1D;
+import signals.functionterm.RayleighNoiseFunctionTerm1D;
 import signals.gui.plot.PlottingMath;
 
 /** Data and Histogram edit the same noise parameters on perpendicular axes. */
@@ -55,6 +56,8 @@ abstract class NoiseInteractivePlot extends AnalyticInteractivePlot {
             value = Math.clamp(value, 0, PoissonNoiseFunctionTerm1D.MAX_MEAN);
         if (currentFunction instanceof BinomialNoiseFunctionTerm1D binomial)
             value = Math.clamp(value, 0, binomial.getN());
+        if (currentFunction instanceof RayleighNoiseFunctionTerm1D)
+            value = Math.clamp(value, 0, RayleighNoiseFunctionTerm1D.MAX_MEAN);
         editor.setCenter(value);
     }
 

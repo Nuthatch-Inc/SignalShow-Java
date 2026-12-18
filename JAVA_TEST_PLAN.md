@@ -6,7 +6,7 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 04:18 Pacific December 18 the weekly allowance had
+`check_usage: true`. At 04:24 Pacific December 18 the weekly allowance had
 74% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
@@ -55,9 +55,10 @@ All 2,188 tests and the noise, cursor and image desktop checks passed.
 [Binomial Noise and compact editors](docs/audit/evidence/2026-12-18-binomial-and-compact.md)
 passed with 2,220 tests, five earlier projects and five native checks.
 [Image guides and compact apertures](docs/audit/evidence/2026-12-18-image-guides.md)
-passed with 2,255 tests and four native checks. The current inventory
-covers 173 of 175 scenarios. Next verify continuous noise labels and
-equations and compare them with samples from older files.
+passed with 2,255 tests and four native checks. [Six distributions](docs/audit/evidence/2026-12-18-six-distributions.md)
+passed in both editors with 2,284 tests, 60 prior projects and the
+extended desktop noise check. The inventory covers 174 of 176 scenarios.
+Next verify and correct the oblique cubic image rotation failure.
 Physical keyboard, VoiceOver and Windows remain separate.
 
 ## Earlier scopes

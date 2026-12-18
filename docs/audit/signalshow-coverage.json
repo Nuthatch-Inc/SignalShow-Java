@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Verified aperture handles, image cursors, compact controls and a project return. Next compare noise equations with their actual samples and saved projects.",
+    "state": "Checked six noise families in both editors and retained all samples from 60 earlier files. Next verify and repair oblique cubic image rotation.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 04:18 Pacific, 74% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 04:24 Pacific, 74% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -1395,60 +1395,66 @@
     {
       "id": "noise2DList:GaussianNoiseFunctionTerm2D",
       "class": "GaussianNoiseFunctionTerm2D",
-      "title": "GaussianNoiseFunctionTerm2D",
+      "title": "Gaussian Noise",
       "area": "2D noise",
       "source": "src/main/java/signals/functionterm/GaussianNoiseFunctionTerm2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
         "noise-chain-2026-10-13",
-        "math-noise-2026-10-14"
-      ]
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "noise2DList:ExponentialNoiseFunctionTerm2D",
       "class": "ExponentialNoiseFunctionTerm2D",
-      "title": "ExponentialNoiseFunctionTerm2D",
+      "title": "Exponential Noise",
       "area": "2D noise",
       "source": "src/main/java/signals/functionterm/ExponentialNoiseFunctionTerm2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
-        "math-noise-2026-10-14"
-      ]
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "noise2DList:LorentzNoiseFunctionTerm2D",
       "class": "LorentzNoiseFunctionTerm2D",
-      "title": "LorentzNoiseFunctionTerm2D",
+      "title": "Cauchy Lorentz Noise",
       "area": "2D noise",
       "source": "src/main/java/signals/functionterm/LorentzNoiseFunctionTerm2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
-        "math-noise-2026-10-14"
-      ]
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "noise2DList:PoissonNoiseFunctionTerm2D",
@@ -1492,62 +1498,67 @@
     {
       "id": "noise2DList:RayleighNoiseFunctionTerm2D",
       "class": "RayleighNoiseFunctionTerm2D",
-      "title": "RayleighNoiseFunctionTerm2D",
+      "title": "Rayleigh Noise",
       "area": "2D noise",
       "source": "src/main/java/signals/functionterm/RayleighNoiseFunctionTerm2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
-        "math-noise-2026-10-14"
-      ]
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "noise2DList:SaltAndPepperNoiseFunctionTerm2D",
       "class": "SaltAndPepperNoiseFunctionTerm2D",
-      "title": "SaltAndPepperNoiseFunctionTerm2D",
+      "title": "Salt and Pepper Noise",
       "area": "2D noise",
       "source": "src/main/java/signals/functionterm/SaltAndPepperNoiseFunctionTerm2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
-        "math-noise-2026-10-14"
-      ]
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "noise2DList:UniformNoiseFunctionTerm2D",
       "class": "UniformNoiseFunctionTerm2D",
-      "title": "UniformNoiseFunctionTerm2D",
+      "title": "Uniform Noise",
       "area": "2D noise",
       "source": "src/main/java/signals/functionterm/UniformNoiseFunctionTerm2D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
         "creation-2026-10-13",
         "noise-chain-2026-10-13",
-        "math-noise-2026-10-14"
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
       ],
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "image2DList:ZeroFunctionTerm2D",
@@ -2187,16 +2198,18 @@
       "source": "src/main/java/signals/functionterm/ExponentialNoiseFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
-        "math-noise-2026-10-14"
-      ]
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:GaussianFunctionTerm1D",
@@ -2233,16 +2246,18 @@
       "source": "src/main/java/signals/functionterm/GaussianNoiseFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
-        "math-noise-2026-10-14"
-      ]
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:HammingWindowFunctionTerm1D",
@@ -2333,16 +2348,18 @@
       "source": "src/main/java/signals/functionterm/LorentzNoiseFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
-        "math-noise-2026-10-14"
-      ]
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:MonomialFunctionTerm1D",
@@ -2469,16 +2486,18 @@
       "source": "src/main/java/signals/functionterm/RayleighNoiseFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
-        "math-noise-2026-10-14"
-      ]
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:RectangleFunctionTerm1D",
@@ -2511,21 +2530,23 @@
     {
       "id": "functionTerm1DList:SaltAndPepperNoiseFunctionTerm1D",
       "class": "SaltAndPepperNoiseFunctionTerm1D",
-      "title": "Salt And Pepper Noise",
+      "title": "Salt and Pepper Noise",
       "area": "1D generators",
       "source": "src/main/java/signals/functionterm/SaltAndPepperNoiseFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
-        "math-noise-2026-10-14"
-      ]
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:SignumFunctionTerm1D",
@@ -2721,16 +2742,18 @@
       "source": "src/main/java/signals/functionterm/UniformNoiseFunctionTerm1D.java",
       "checks": {
         "definition": "verified",
-        "equations": "unreviewed",
+        "equations": "verified",
         "numerics": "verified",
-        "parameters": "partial",
-        "handbook": "unreviewed"
+        "parameters": "verified",
+        "handbook": "verified"
       },
-      "scope": "Ordinary seeded distribution means/variances/quantiles; 2D editor seed edits, both origins and rectangular shapes, complex Intensity chains and independent copies. Poisson 1D editor also checked.",
-      "remaining": "Other parameter ranges, labels/equations/handbook and native platforms remain separate; no extreme-parameter sweep.",
+      "scope": "Distribution, seeded checks, readable equation, matching Help and numeric controls. Signed settings, 0.0004, zero, editing and opening earlier projects in both dimensions.",
+      "remaining": "Checks cover the documented ranges and examples. Physical input and Windows remain separate.",
       "evidence": [
-        "math-noise-2026-10-14"
-      ]
+        "math-noise-2026-10-14",
+        "noise-controls-2026-12-18"
+      ],
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:WelchWindowFunctionTerm1D",
@@ -4208,7 +4231,8 @@
       "summary": "All12 exports/98,304 complex samples pass. Live operations use current channels; views preserve samples and seed restoration is repeatable. Clean native log.",
       "evidence": [
         "noise-chain-2026-10-13",
-        "binomial-and-compact-2026-12-18"
+        "binomial-and-compact-2026-12-18",
+        "noise-controls-2026-12-18"
       ],
       "environment": "Native Mac arm64/JDK25, unchanged584-test package",
       "reviewedOn": "2026-12-18"
@@ -4557,7 +4581,8 @@
       "evidence": [
         "math-noise-2026-10-14",
         "poisson-noise-2026-12-18",
-        "binomial-and-compact-2026-12-18"
+        "binomial-and-compact-2026-12-18",
+        "noise-controls-2026-12-18"
       ],
       "summary": "37 noise cases and 11 regressions pass after fixing Poisson Seed editing; ordinary distributions pass independent properties.",
       "environment": "macOS arm64; JDK 25; headless Maven",
@@ -5162,7 +5187,8 @@
         "cursor-readings-2026-12-18",
         "overview-lifecycle-2026-12-18",
         "poisson-noise-2026-12-18",
-        "binomial-and-compact-2026-12-18"
+        "binomial-and-compact-2026-12-18",
+        "noise-controls-2026-12-18"
       ],
       "reviewedOn": "2026-12-18"
     },
@@ -5763,7 +5789,8 @@
         "peak-editor-2026-12-18",
         "poisson-noise-2026-12-18",
         "binomial-and-compact-2026-12-18",
-        "image-guides-2026-12-18"
+        "image-guides-2026-12-18",
+        "noise-controls-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6351,6 +6378,26 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "image-guides-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-noise-levels",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Predict the levels in a Salt and Pepper signal and image",
+      "steps": [
+        "Set Mean to 2, Amplitude to 0.5, Fraction to 0.25 and Seed to 7329.",
+        "Compare Histogram with Data, then save and reopen the curve and image.",
+        "Compare the labeled controls, equations and Help in the other five distributions."
+      ],
+      "expected": "One level at 2 and two at 1.5 and 2.5. A fixed seed repeats the samples. Each field describes the parameter that it changes.",
+      "scope": "Six families, both editors and older project fixtures.",
+      "summary": "Verified every level for 128 curve and 65536 image samples. A saved negative Rayleigh setting now shows the mean actually used by the generator.",
+      "environment": "macOS arm64, JDK 25, generated inputs.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "noise-controls-2026-12-18"
       ]
     }
   ],
@@ -8960,6 +9007,23 @@
         "src/test/java/signals/core/AnalyticImageHandlesTest.java",
         "src/test/java/signals/core/ImageSampleGridTest.java",
         "src/test/java/signals/core/CursorReadingWorkflowTest.java"
+      ]
+    },
+    "noise-controls-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, offline Maven, saved baseline projects and isolated Swing windows.",
+      "summary": "12 editor paths matched distribution examples. Older files retained 122880 sampled values bit for bit through duplication, resave and reopen.",
+      "limits": "Covers named parameters, seeded examples and signed settings in both dimensions. No Windows or physical input verification.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-six-distributions.md",
+        "scripts/NoiseDesktopCheck.java",
+        "src/test/java/signals/core/NoiseParameterWorkflowTest.java",
+        "src/main/resources/functiondoc/exponentialnoise.html",
+        "src/main/resources/functiondoc/gaussiannoise.html",
+        "src/main/resources/functiondoc/lorentznoise.html",
+        "src/main/resources/functiondoc/rayleighnoise.html",
+        "src/main/resources/functiondoc/saltandpeppernoise.html",
+        "src/main/resources/functiondoc/uniformnoise.html"
       ]
     }
   },

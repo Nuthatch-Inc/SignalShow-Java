@@ -3,13 +3,13 @@
  */
 package signals.functionterm;
 
+import static signals.core.StringConversions.parameter;
+
 import java.awt.image.renderable.ParameterBlock;
-import java.text.NumberFormat;
 import java.util.Random;
 
 import javax.swing.SpinnerNumberModel;
 
-import signals.core.Core;
 import signals.core.DataGeneratorTypeModel;
 
 /**
@@ -79,19 +79,19 @@ public class SaltAndPepperNoiseFunctionTerm1D extends NoiseFunctionTerm1D {
 		Class[] param_classes = { Double.class, Double.class, Double.class, Integer.class };
 		model.setParamClasses( param_classes );
 		
-		String[] param_names =  { "A"+'\u2080', "x"+'\u2080', "f", "Seed" }; 
+		String[] param_names = { "Mean", "Amplitude", "Fraction", "Seed" };
 		model.setParamNames( param_names );
 		
 		Object[] param_defaults = { new Double(0), new Double(1), new Double(.05),  new Integer( 1 ) }; 
 		model.setParamDefaults( param_defaults );
 		
-		SpinnerNumberModel meanSpinnerModel = new SpinnerNumberModel( 1.0, -100000.0, 100000.0, 0.1);
-		SpinnerNumberModel stdevSpinnerModel = new SpinnerNumberModel( 0.0, -100000.0, 100000.0, 0.1);
+		SpinnerNumberModel meanSpinnerModel = new SpinnerNumberModel( 0.0, -100000.0, 100000.0, 0.1);
+		SpinnerNumberModel amplitudeSpinnerModel = new SpinnerNumberModel( 1.0, -100000.0, 100000.0, 0.1);
 		SpinnerNumberModel noiseFractionSpinnerModel = new SpinnerNumberModel( 0.05, 0.0, 1.0, 0.05);
 		SpinnerNumberModel seedSpinnerModel = new SpinnerNumberModel( new Integer(1), 
 				new Integer(0), new Integer(100000), new Integer(1) );
 		
-		SpinnerNumberModel[] spinnerModels = { meanSpinnerModel, stdevSpinnerModel, 
+		SpinnerNumberModel[] spinnerModels = { meanSpinnerModel, amplitudeSpinnerModel,
 												noiseFractionSpinnerModel, seedSpinnerModel };
 		model.setSpinnerModels(spinnerModels);
 		
@@ -113,8 +113,8 @@ public class SaltAndPepperNoiseFunctionTerm1D extends NoiseFunctionTerm1D {
 	
 	@Override
 	public String getEquation(String[] variables) {
-		NumberFormat format = Core.getDisplayOptions().getFormat();
-		return amplitudeMultiplierString() + "Salt+Pepper\uFF5E(" + format.format(getCenter()) +")"; 
+		return "Salt+Pepper～(μ=" + parameter(getMean()) + ", A=" + parameter(getAmplitude())
+				+ ", f=" + parameter(getNoiseFraction()) + ")";
 	}
 		
 }

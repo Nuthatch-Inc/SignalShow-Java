@@ -1,28 +1,20 @@
 <html>
-
- <body>
- <h1>Uniform Noise</h1>
-
- <p>In the uniform distribution, any amplitude within the allowed
- range of amplitudes is equally likely to occur.
- The shape of the probability density function of
-a uniform distribution is a rectangle.</p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>width, b</li>
-<li>mean, &#956;</li>
-<li>seed, the seed used for the pseudorandom number generator.</li>
+<body>
+<h1>Uniform Noise</h1>
+<p>Set <b>&#956;</b> to 2 and <b>Half-Width</b> to 0.5. Every sample
+falls between 1.5 and 2.5. In Histogram, intervals of equal length
+inside this range have the same chance of receiving a sample.</p>
+<p>The mean is &#956;. The distance from the mean to either endpoint is
+the half-width h. The full width b is 2h. The variance is
+h<sup>2</sup>/3, or b<sup>2</sup>/12.</p>
+<p align="center"><img src="uniformnoise.png"
+alt="The density has height 1/b across the full width b centered at the mean."></p>
+<p>Try a different <b>Seed</b> to change the pattern. A half-width of
+zero gives the mean at every sample. A negative setting reflects the
+same draws about the mean. The equation shows the distance h.</p>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Uniform_distribution" target="_blank">Wikipedia</a></li>
+<li><a href="https://mathworld.wolfram.com/UniformDistribution.html" target="_blank">Wolfram MathWorld</a></li>
 </ul>
-
- <p>mean: &#956</p>
- <p>variance: width<sup>2</sup>/12</p>
- 
-    <p>Read more about the uniform distribution at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Uniform_distribution" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/UniformDistribution.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
-
- </body>
- </html>
+</body>
+</html>

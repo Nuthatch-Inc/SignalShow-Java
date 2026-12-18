@@ -195,12 +195,65 @@ public class NoiseDesktopCheck extends WaveDesktopCheck {
         Core.removeSelectedFromMainList();
     }
 
+    static void distributionExamples(boolean image) throws Exception {
+        Core.getFrame().setSize(800,600);
+        String dim=image?"2D":"1D";
+        action("New "+dim+" Function from Real and Imaginary Parts").doClick(0);
+        if (image) click("Noise");
+        Core.getFrame().validate();
+        var selector=visible(Core.getFrame(),DataGeneratorSelectorPanel.class,p->true);
+        var f=(Function)Core.getFunctionList().getSelectedItem();
+        for(String[] example:new String[][]{
+                {"Gaussian","Gaussian Noise","μ","σ"},
+                {"Uniform","Uniform Noise","μ","Half-Width"},
+                {"Exponential","Exponential Noise","Mean"},
+                {"Rayleigh","Rayleigh Noise","Mean"},
+                {"Lorentz","Cauchy Lorentz Noise","Center","Half-Width"},
+                {"Salt And Pepper","Salt and Pepper Noise","Mean","Amplitude","Fraction"}}) {
+            var kind=example[0];
+            selector.displayExactMatch(kind+" Noise");
+            selector.selectFirst();
+            checkLesson(selector,example[1]);
+            for (int i=2;i<example.length;i++) {
+                control(example[i]);
+                enter(example[i],i==2?"2":i==3?"0.5":"0.25");
+            }
+            control("Seed");
+            enter("Seed","7329");
+            double[] values=f.getReal().clone();
+            check(Arrays.stream(values).allMatch(Double::isFinite),"finite "+kind);
+            var rng=new java.util.Random(7329);
+            for(double v:values) {
+                if(kind.equals("Uniform")) check(1.5<=v && v<=2.5,"uniform interval");
+                if(kind.equals("Exponential") || kind.equals("Rayleigh")) check(v>=0,kind+" sign");
+                if(kind.equals("Salt And Pepper")) {
+                    double r=rng.nextDouble();
+                    check(v==(r<.125?1.5:r>.875?2.5:2),"fraction and amplitude");
+                }
+            }
+            full(plot("Histogram"),kind+" Histogram");
+            tabs().setSelectedIndex(tabs().indexOfTab("Data"));
+            Core.getFrame().validate();
+            check(Arrays.equals(values,f.getReal()),"tab changed "+kind);
+            System.out.println("PASS "+dim+" "+kind+" Help, controls, histogram and "+values.length+" samples");
+        }
+        var samples=f.getReal().clone();
+        choose(true,"levels"+dim,-1);
+        choose(false,"levels"+dim+".ssproj",-1);
+        var restored=(Function)Core.getFunctionList().getSelectedItem();
+        check(restored!=f && Arrays.equals(samples,restored.getReal()),"seeded levels restored");
+        Core.removeSelectedFromMainList();
+        Core.removeSelectedFromMainList();
+    }
+
     public static void main(String... args) throws Exception {
         runIsolated(()->{
             Core.get().launchMainGUI();
             Core.getIOOptions().setCurrentDirectory(home.toFile());
             var options=Core.getFunctionCreationOptions();
             options.setDimensionIndex1D(Arrays.asList(options.getAvailableDimensions()).indexOf(128));
+            distributionExamples(false);
+            distributionExamples(true);
             imageNoise();
             binomial(800);
             binomial(1024);

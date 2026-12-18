@@ -3,13 +3,13 @@
  */
 package signals.functionterm;
 
+import static signals.core.StringConversions.parameter;
+
 import java.awt.image.renderable.ParameterBlock;
-import java.text.NumberFormat;
 import java.util.Random;
 
 import javax.swing.SpinnerNumberModel;
 
-import signals.core.Core;
 import signals.core.DataGeneratorTypeModel;
 
 /**
@@ -34,7 +34,7 @@ public class ExponentialNoiseFunctionTerm1D extends NoiseFunctionTerm1D {
 	@Override
 	public double[] create( int dimension ) {		
 		
-		//probability of a trial occuring
+		// A signed mean reflects the same waiting times about zero.
 		double mean = getMean();
 		int seed = getSeed();
 		
@@ -66,7 +66,7 @@ public class ExponentialNoiseFunctionTerm1D extends NoiseFunctionTerm1D {
 		Class[] param_classes = { Double.class, Integer.class };
 		model.setParamClasses( param_classes );
 		
-		String[] param_names = { "mean="+'\u03B2', "Seed"}; 
+		String[] param_names = { "Mean", "Seed" };
 		model.setParamNames( param_names );
 		
 		Object[] param_defaults = { new Double(1), new Integer( 1 )}; 
@@ -92,7 +92,8 @@ public class ExponentialNoiseFunctionTerm1D extends NoiseFunctionTerm1D {
 	
 	@Override
 	public String getEquation(String[] variables) {
-		NumberFormat format = Core.getDisplayOptions().getFormat();
-		return "Exp\uFF5E(" + format.format(1/getMean()) +")"; 
+		double mean = getMean();
+		if (mean == 0) return "0";
+		return (mean < 0 ? "−" : "") + "Exp～(μ=" + parameter(Math.abs(mean)) + ")";
 	}
 }

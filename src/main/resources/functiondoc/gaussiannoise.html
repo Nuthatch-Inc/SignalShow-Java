@@ -1,31 +1,20 @@
 <html>
-
- <body>
- <h1>Gaussian Noise</h1>
-
- <p>The shape of the normal distribution is a Gaussian function. The mean value is
- the most likely amplitude to occur. The probability that
-an amplitude will differ from the mean progressively decreases as the value moves
-away from the mean.</p>
-
- <p align="center"><img src="gaussiannoise.png"></p>
- 
- <p>Parameters:</p>
-<ul type="square">
-<li>standard deviation, &#963;</li>
-<li>mean, &#956; or <n></li>
-<li>seed, the seed used for the pseudorandom number generator.</li>
+<body>
+<h1>Gaussian Noise</h1>
+<p>Set <b>&#956;</b> to 2 and <b>&#963;</b> to 0.5. About 68% of the
+samples should fall between 1.5 and 2.5. Open Histogram and change
+<b>Seed</b> to see how the counts vary.</p>
+<p>The center of the bell curve is the mean &#956;. Its standard deviation
+is &#963; and its variance is &#963;<sup>2</sup>. The equation labels the
+standard deviation explicitly.</p>
+<p align="center"><img src="gaussiannoise.png"
+alt="The normal density peaks at the mean and falls symmetrically on either side."></p>
+<p>Zero spread gives the mean at every sample. A negative spread setting
+reflects the same draws about the mean. The standard deviation remains
+the absolute value of the setting.</p>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Normal_distribution" target="_blank">Wikipedia</a></li>
+<li><a href="https://mathworld.wolfram.com/NormalDistribution.html" target="_blank">Wolfram MathWorld</a></li>
 </ul>
-
- <p>mean: &#956</p>
- <p>variance: &#963;<sup>2</sup></p>
- 
-  <p>Read more about the normal distribution at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Normal_distribution" target="_blank">Wikipedia</a></li>
-<li><a href="http://mathworld.wolfram.com/NormalDistribution.html" target="_blank">Wolfram MathWorld</a></li> 
-</ul>
-  
-
- </body>
- </html>
+</body>
+</html>

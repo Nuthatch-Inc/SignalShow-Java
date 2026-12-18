@@ -124,6 +124,9 @@ final class ProjectGenerators {
             require(hann.getWidth() != 0, "Hann requires a nonzero half-width.");
         }
         DataGenerator parameters = term instanceof NoiseFunctionTerm2D noise ? noise.getFunctionTerm1D() : term;
+        // Apply the same positive mean to legacy signed Rayleigh settings in either dimension.
+        if (io.reading() && parameters instanceof RayleighNoiseFunctionTerm1D rayleigh)
+            rayleigh.setCenter(block.getDoubleParameter(rayleigh.getCenterIndex()));
         if (parameters instanceof PoissonNoiseFunctionTerm1D poisson) {
             require(poisson.hasValidMean(), "Poisson Noise needs a mean from 0 to 100000.");
         }

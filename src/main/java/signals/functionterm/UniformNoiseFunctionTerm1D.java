@@ -3,11 +3,11 @@
  */
 package signals.functionterm;
 
+import static signals.core.StringConversions.parameter;
+
 import java.awt.image.renderable.ParameterBlock;
-import java.text.NumberFormat;
 import java.util.Random;
 
-import signals.core.Core;
 import signals.core.DataGeneratorTypeModel;
 
 /**
@@ -67,9 +67,6 @@ public class UniformNoiseFunctionTerm1D extends NoiseFunctionTerm1D {
 	
 	@Override
 	public String getEquation(String[] variables) {
-		NumberFormat format = Core.getDisplayOptions().getFormat();
-		double min = getMean() - getStDev(); 
-		double max = getMean() + getStDev(); 
-		return "U\uFF5E(" + format.format(min) +", " + format.format(max) +")"; 
+		return "U～(μ=" + parameter(getMean()) + ", h=" + parameter(Math.abs(getStDev())) + ")";
 	}
 }

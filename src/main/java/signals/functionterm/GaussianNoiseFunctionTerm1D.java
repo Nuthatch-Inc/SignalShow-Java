@@ -3,11 +3,11 @@
  */
 package signals.functionterm;
 
+import static signals.core.StringConversions.parameter;
+
 import java.awt.image.renderable.ParameterBlock;
-import java.text.NumberFormat;
 import java.util.Random;
 
-import signals.core.Core;
 import signals.core.DataGeneratorTypeModel;
 
 /**
@@ -64,7 +64,6 @@ public class GaussianNoiseFunctionTerm1D extends NoiseFunctionTerm1D {
 	
 	@Override
 	public String getEquation(String[] variables) {
-		NumberFormat format = Core.getDisplayOptions().getFormat();
-		return "N\uFF5E(" + format.format(getMean()) +", " + format.format(getStDev()) +")"; 
+		return "N～(μ=" + parameter(getMean()) + ", σ=" + parameter(Math.abs(getStDev())) + ")";
 	}
 }
