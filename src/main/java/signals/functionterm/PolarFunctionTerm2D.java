@@ -37,8 +37,12 @@ public class PolarFunctionTerm2D extends SeparableFunctionTerm2D {
 		// Sampled profiles need these domains; the pixel count is not a 1D scale.
 		int radialDimension = Math.max(x_dimension, y_dimension) / 2;
 		double[] radius = Indices.sliceRadius(x_dimension, y_dimension, zeroCentered);
-		double[] r_data = PolarFunctionMath.reflect(
-				functionTerm1DA.create(radius, radialDimension, false), x_dimension, y_dimension, zeroCentered);
+		// Integer Cartesian samples have exact squared radii. Preserve them
+		// for even chirps rather than squaring a rounded square root.
+		double[] profile = functionTerm1DA instanceof ChirpFunctionTerm1D chirp
+				? ChirpPhase.samples(chirp, radius, true)
+				: functionTerm1DA.create(radius, radialDimension, false);
+		double[] r_data = PolarFunctionMath.reflect(profile, x_dimension, y_dimension, zeroCentered);
 		double[] angle = Indices.angleIndices(x_dimension, y_dimension, zeroCentered);
 		double[] angle_data = functionTerm1DB.create(angle, zeroCentered ? 360 : 90, zeroCentered);
 				

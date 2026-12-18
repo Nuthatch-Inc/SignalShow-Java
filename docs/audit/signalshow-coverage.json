@@ -4,10 +4,10 @@
   "baselineCommit": "081b04daaab0eece66ae3e2c04c31a1d55673973",
   "purpose": "Stabilize ordinary Java SignalShow use, especially creating and editing 2D signals and applying operations. Record mathematical accuracy, real usage, file behavior and memory evidence before considering broader Chirplet feature parity or architectural changes.",
   "activity": {
-    "state": "Sinc and Sinc Squared passed desktop edits, linked Invert and Signum and reopening. Next check chirp phases, translations and origins.",
+    "state": "Complex chirp controls, quarter turns and reopened Signum results passed. Next check editing compound expressions and redundant recalculation.",
     "check_usage": true,
     "usagePolicy": "/Users/julietfiss/src/nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md#monitor-usage",
-    "lastUsageReading": "2026-12-18 06:32 Pacific, 64% weekly allowance remaining.",
+    "lastUsageReading": "2026-12-18 06:41 Pacific, 63% weekly allowance remaining.",
     "authorization": "Juliet requested continuing math, performance and usability testing with the Mac, browser and Java interface and local check-ins on main. No publication requested."
   },
   "scenarioPlan": {
@@ -58,7 +58,8 @@
         "math-complex-2026-10-14",
         "complex-components-2026-12-18",
         "pointwise-edits-2026-12-18",
-        "sinc-crossings-2026-12-18"
+        "sinc-crossings-2026-12-18",
+        "chirp-phase-2026-12-18"
       ],
       "notApplicable": "The operation has no adjustable parameters.",
       "reviewedOn": "2026-12-18"
@@ -755,7 +756,8 @@
         "windowed-chain-2026-10-13",
         "math-complex-2026-10-14",
         "complex-components-2026-12-18",
-        "pointwise-edits-2026-12-18"
+        "pointwise-edits-2026-12-18",
+        "chirp-phase-2026-12-18"
       ],
       "reviewedOn": "2026-12-18",
       "notApplicable": "The operation has no adjustable parameters."
@@ -2170,10 +2172,11 @@
       "evidence": [
         "chirp-aperture-2026-10-13",
         "math-generators-final-2026-10-14",
-        "complex-grating-2026-11-05"
+        "complex-grating-2026-11-05",
+        "chirp-phase-2026-12-18"
       ],
       "executiveSummary": "The named Mac chirp/aperture chain returned the expected results before and after source edits. Both channels were compared independently. This does not certify other creation callers or the handbook.",
-      "reviewedOn": "2026-11-05"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "functionTerm1DList:CombFunctionTerm1D",
@@ -4337,10 +4340,11 @@
       "summary": "All10 exports/81,920 complex samples independently verified. Coupled real/imaginary parameters retained; no crash or stale result; clean native log.",
       "evidence": [
         "chirp-aperture-2026-10-13",
-        "complex-grating-2026-11-05"
+        "complex-grating-2026-11-05",
+        "chirp-phase-2026-12-18"
       ],
       "environment": "macOS arm64/JDK25 native578-test package",
-      "reviewedOn": "2026-10-13"
+      "reviewedOn": "2026-12-18"
     },
     {
       "id": "gui-2d-intensity-clipping-chain",
@@ -4694,7 +4698,8 @@
       "scope": "Automated mathematical production-path checks; no GUI acceptance.",
       "evidence": [
         "math-generators-final-2026-10-14",
-        "sinc-crossings-2026-12-18"
+        "sinc-crossings-2026-12-18",
+        "chirp-phase-2026-12-18"
       ],
       "summary": "Eight Cartesian families, circle/annulus centers and radii, magnitude/phase edits and downstream complex operations match independent references.",
       "environment": "macOS arm64; JDK 25; headless Maven",
@@ -4827,7 +4832,8 @@
         "square-wave-2026-12-18",
         "impulses-2026-12-18",
         "peak-editor-2026-12-18",
-        "sinc-crossings-2026-12-18"
+        "sinc-crossings-2026-12-18",
+        "chirp-phase-2026-12-18"
       ],
       "summary": "72 ordinary profile/channel/chain cases pass at stated tolerances; minor Bessel order-5 approximation left unchanged. Square Wave now gives zero at exact transitions. A separate sweep matched 80,000 reference signs.",
       "environment": "macOS arm64; JDK 25; headless Maven",
@@ -5977,7 +5983,8 @@
         "image-guides-2026-12-18",
         "noise-controls-2026-12-18",
         "file-fidelity-2026-12-18",
-        "sinc-crossings-2026-12-18"
+        "sinc-crossings-2026-12-18",
+        "chirp-phase-2026-12-18"
       ],
       "environment": "macOS arm64, JDK 25, offline Maven, headless tests and a packaged Swing integration check.",
       "reviewedOn": "2026-12-18"
@@ -6713,7 +6720,8 @@
       "environment": "M4 Pro, JDK 25, isolated 800 by 600 packaged editors.",
       "reviewedOn": "2026-12-18",
       "evidence": [
-        "complex-components-2026-12-18"
+        "complex-components-2026-12-18",
+        "chirp-phase-2026-12-18"
       ]
     },
     {
@@ -6992,6 +7000,26 @@
       "reviewedOn": "2026-12-18",
       "evidence": [
         "sinc-crossings-2026-12-18"
+      ]
+    },
+    {
+      "id": "usage-complex-chirp-nodes",
+      "area": "usage",
+      "priority": "P0",
+      "status": "checked",
+      "title": "Read both channels of a chirp at a quarter turn",
+      "steps": [
+        "Edit width 1 on a centered 256-sample complex chirp. Compare n = 2 and n = 8.",
+        "Apply Signum, save the project and open the copy.",
+        "Repeat on a 64 by 32 radial chirp with width 8 and power 2."
+      ],
+      "expected": "The line alternates between 1 and −1 with a zero imaginary channel. The image gives i at (4,4) and −1 at (8,0).",
+      "scope": "Real and imaginary tabs, exact quarter turns, old definitions, a translated cubic and 2D with both origins.",
+      "summary": "The line and image kept all expected signs. The complex controls and Help matched the computed values.",
+      "environment": "M4 Pro, JDK 25, headless editors and the isolated desktop package.",
+      "reviewedOn": "2026-12-18",
+      "evidence": [
+        "chirp-phase-2026-12-18"
       ]
     }
   ],
@@ -9811,6 +9839,17 @@
         "docs/audit/evidence/2026-12-18-sinc-crossings.md",
         "scripts/SincDesktopCheck.java",
         "src/test/java/signals/core/SincZeroWorkflowTest.java"
+      ]
+    },
+    "chirp-phase-2026-12-18": {
+      "date": "2026-12-18",
+      "environment": "M4 Pro, JDK 25, headless editors and the isolated desktop package.",
+      "summary": "Checked complex phase, signed increments, 21,118 reference values and earlier projects. Preserved exact axes on centered 2D chirps at both editor and project boundaries.",
+      "limits": "Extremely high powers with nonintegral ratios can still exhaust precision. Negative powers are undefined at zero distance.",
+      "sources": [
+        "docs/audit/evidence/2026-12-18-chirp-phase.md",
+        "scripts/ChirpDesktopCheck.java",
+        "src/test/java/signals/core/ChirpEditingWorkflowTest.java"
       ]
     }
   },

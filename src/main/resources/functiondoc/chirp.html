@@ -1,36 +1,38 @@
 <html>
+<body>
+<h1>Chirp</h1>
 
- <body>
- <h1>Chirp</h1>
+<p>A chirp changes frequency as you move along the signal. The default
+quadratic chirp has evenly spaced changes in frequency. Its oscillations
+spread out near the center and crowd together farther away.</p>
 
- <p>The chirp is an oscillating function whose frequency varies with position. 
- The functional form of a chirp is a sinusoid whose argument (phase) is a 
- monomial (such as a quadratic or cubic function). Because the frequency of a 
- sinusoid is proportional to the derivative of its phase, and the phase varies spatially, the chirp function
- has a frequency that also varies spatially. The most commonly used
- chirp function is the quadratic phase chirp, whose frequency varies linearly with position.</p>
+<p align="center"><img src="chirp.png"
+ alt="A times the cosine of pi times the squared scaled distance from the center, plus the initial phase"></p>
 
- <p align="center"><img src="chirp.png"></p>
- 
- <p>Parameters:</p>
+<p>Controls</p>
 <ul type="square">
-<li>Amplitude, A<sub>0</sub></li>
-<li>Width, &#945;</li>
-<li>Initial Phase, &#632;<sub>0</sub></li>
-<li>Center, x<sub>0</sub>*</li> 
-<li>Phase exponent, n</li>
-</ul>
-*the center parameter has been added to SignalShow for convenience
- 
- <p>Support: infinite </p>
- <p>Area: varies. The areas of two common chirp functions are shown below: </p>
- <p align="center"><img src="chirp2.png"></p>
-  <p>Symmetry: even </p>
-
-  <p>Read more about chirp functions at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Chirp" target="_blank">Wikipedia</a></li>
+<li>A<sub>0</sub> scales the signal.</li>
+<li>x<sub>0</sub> moves the center, in samples.</li>
+<li>&#945; sets the width, in samples. A larger positive width spreads out the oscillations.</li>
+<li>&#981;<sub>0</sub> adds a phase in degrees. The equation shows it in radians.</li>
+<li>n is the integer power of (x &minus; x<sub>0</sub>) / &#945;. The diagram shows n = 2.</li>
 </ul>
 
- </body>
- </html>
+<p>Try a centered 256-sample signal with amplitude 1, center 0, width 16,
+phase 0&deg; and n = 2. At x = 0 the cosine equals 1. At x = &plusmn;16
+it equals &minus;1. The phase advances by (x + 0.5) / 256 cycles from x to x + 1.
+Now change the width to 1. The sampled cosine alternates between 1 and &minus;1.</p>
+
+<p>With an even power the signal is symmetric about the center. With an odd
+power the cosine is symmetric at zero initial phase, but a phase shift can
+break that symmetry. At n = 1 the frequency is constant. At n = 0 the phase
+is constant. Negative powers are undefined at the center.</p>
+
+<p>Chirps extend indefinitely. The following areas apply to continuous
+quadratic chirps with unit amplitude and width, centered at zero with zero initial phase.</p>
+<p align="center"><img src="chirp2.png"
+ alt="The integrals over the whole real line of cosine and sine of pi times x squared both equal one over the square root of two"></p>
+
+<p><a href="https://en.wikipedia.org/wiki/Chirp" target="_blank">More about chirps</a></p>
+</body>
+</html>

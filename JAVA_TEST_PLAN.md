@@ -6,8 +6,8 @@ December 17–18. Juliet requested a continuing usability, performance and
 mathematics audit, the earlier Chirplet parity recommendations, local check-ins
 on main and a release report. She authorized native Java testing in addition to
 model checks. No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 06:32 Pacific December 18 the weekly allowance had
-64% remaining. Follow the Continuous Audit usage procedure in
+`check_usage: true`. At 06:41 Pacific December 18 the weekly allowance had
+63% remaining. Follow the Continuous Audit usage procedure in
 `nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
 in the sibling checkout.
 
@@ -95,9 +95,12 @@ the population deviation and keep their full counts when changing bins.
 [Sinc zeros](docs/audit/evidence/2026-12-18-sinc-crossings.md)
 passed 2,474 tests and ten packaged desktop checks. Width edits and
 reopened reciprocals retained all 15 zeros at b = 16 on 256 samples.
-The inventory covers 194 of 196 scenarios and all 135 numerical entries
-within the stated scopes. Next check chirp phase on 1D curves and 2D
-images, especially Signum after a change of origin.
+[Chirp phase](docs/audit/evidence/2026-12-18-chirp-phase.md)
+passed 2,488 tests and twelve desktop checks. Both channels kept their
+signs on quarter turns, including old saved calculations.
+The inventory covers 195 of 197 scenarios and all 135 numerical entries
+within the stated scopes. Next check editing a compound expression,
+empty selections, recovery from errors and linked calculation cost.
 
 To check the packaged app on a display, close other instances and run
 `mvn -o -Djava.awt.headless=true package`, then

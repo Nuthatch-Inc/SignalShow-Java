@@ -76,35 +76,11 @@ public class ChirpFunctionTerm1D extends AnalyticFunctionTerm1D {
 		return true;
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see signals.core.FunctionTerm1D#create(double[])
-	 */
+	boolean sine() { return false; }
+
 	@Override
 	public double[] create(double[] indices) {
-
-		double width = getWidth();
-		double center = getCenter();
-		double amplitude = getAmplitude();
-		int Order = getOrder();
-		double initialPhase = getInitialPhase();
-
-		int dimension = indices.length;
-		double[] chirp = new double[dimension];
-
-		// get the value of the center in math coordinates
-		double piOverBPow = Math.PI / (Math.pow(width, Order));
-
-		for (int i = 0; i < dimension; i++) {
-
-			chirp[i] = amplitude
-					* Math.cos(piOverBPow * Math.pow((indices[i] - center), Order) + Math.toRadians(initialPhase));
-
-		}
-
-		return chirp;
-
+		return ChirpPhase.samples(this, indices, false);
 	}
 
 	/*
@@ -155,7 +131,7 @@ public class ChirpFunctionTerm1D extends AnalyticFunctionTerm1D {
 	@Override
 	public String getEquation(String[] variables) {
 
-		return amplitudeMultiplierString() + "cos[\u03C0(" + formattedParamString(variables[0]) + ")^" + getOrder()
+		return amplitudeMultiplierString() + (sine() ? "sin" : "cos") + "[\u03C0(" + formattedParamString(variables[0]) + ")^" + getOrder()
 				+ StringConversions.PhaseString(getInitialPhase()) + "]";
 	}
 }

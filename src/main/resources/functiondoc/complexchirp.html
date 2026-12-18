@@ -1,46 +1,42 @@
 <html>
+<body>
+<h1>Complex Chirp</h1>
 
- <body>
- <h1>Complex Chirp</h1>
+<p>The real channel shows the cosine of the phase. The imaginary channel
+shows its sine. Edit either channel to change both. The magnitude stays
+equal to the absolute value of the amplitude wherever the phase is defined.</p>
 
- <p>The complex chirp is an oscillating function whose frequency varies with position. 
- The functional form of a complex chirp is a complex exponential whose argument (phase) is a 
- monomial (such as a quadratic or cubic function). Because the frequency of a 
- complex exponential is proportional to the derivative of its phase, and the phase varies spatially, the chirp function
- has a frequency that also varies spatially. The most commonly used
- chirp function is the quadratic phase chirp, whose frequency varies linearly with position.
- The real part of the complex chirp is an even "cosine chirp" and the imaginary part
- is an odd "sine chirp", which is -90&deg; out of phase with the real part. The complex chirp has a constant magnitude.</p>
- 
- <p>To edit the complex chirp function, edit the parameters of either the real or imaginary part. 
- The parameters of the other part will automatically update.</p>
+<p align="center"><img src="complexchirp.png"
+ alt="The complex chirp combines a cosine and a sine with the same quadratic phase"></p>
 
- <p align="center"><img src="complexchirp.png"></p>
- 
- <p>Parameters:</p>
+<p>Controls</p>
 <ul type="square">
-<li>Amplitude, A<sub>0</sub></li>
-<li>Width, &#945;</li>
-<li>Initial Phase, &#632;<sub>0</sub></li>
-<li>Center, x<sub>0</sub>*</li> 
-<li>Phase exponent, n</li>
-</ul>
-*the center parameter has been added to SignalShow for convenience
- 
- <p>Support: infinite </p>
- <p>Area: varies. The areas of two common chirp functions are shown below: </p>
- <p align="center"><img src="chirp2.png"></p>
-  <p>Symmetry: even (real part), odd (imaginary part) </p>
-
-  <p>Read more about chirp functions at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Chirp" target="_blank">Wikipedia</a></li>
+<li>A<sub>0</sub> scales both channels.</li>
+<li>x<sub>0</sub> moves the center, in samples.</li>
+<li>&#945; sets the width, in samples. A larger positive width spreads out the oscillations.</li>
+<li>&#981;<sub>0</sub> adds a phase in degrees. The equation shows it in radians.</li>
+<li>n is the integer power of (x &minus; x<sub>0</sub>) / &#945;. The diagram shows n = 2.</li>
 </ul>
 
- <p>Read more about complex exponentials at:</p>
-<ul type="square">
-<li><a href="http://en.wikipedia.org/wiki/Euler%27s_formula" target="_blank">Wikipedia</a></li>
-</ul>
+<p>Try a centered 256-sample signal with amplitude 1, center 0, width 16,
+phase 0&deg; and n = 2. Compare x = &minus;4 and x = 4. Both samples have
+real part 0.9808 and imaginary part 0.1951. At x = &plusmn;16 the real part is
+&minus;1 and the imaginary part is zero. Change the width to 1. The real part
+alternates between 1 and &minus;1 and the imaginary part stays at zero.</p>
 
- </body>
- </html>
+<p>For n = 2 the phase advances by (x + 0.5 &minus; x<sub>0</sub>) / &#945;<sup>2</sup>
+cycles from sample x to x + 1. The frequency changes linearly.
+Both channels are symmetric about the center for every even power.
+For odd powers with zero initial phase the cosine is even and the sine is odd.
+A phase shift mixes the two channels. At n = 0 the phase is constant.
+Negative powers are undefined at the center.</p>
+
+<p>Chirps extend indefinitely. These areas apply to the continuous real and
+imaginary parts at unit amplitude and width, centered at zero with zero initial phase.</p>
+<p align="center"><img src="chirp2.png"
+ alt="The integrals over the whole real line of cosine and sine of pi times x squared both equal one over the square root of two"></p>
+
+<p><a href="https://en.wikipedia.org/wiki/Chirp" target="_blank">More about chirps</a>
+and <a href="https://en.wikipedia.org/wiki/Euler%27s_formula" target="_blank">Euler's formula</a></p>
+</body>
+</html>
