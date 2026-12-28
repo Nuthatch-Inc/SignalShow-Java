@@ -4,8 +4,11 @@ Create a signal or image, change its parameters and inspect its Fourier
 transform. A calculation stays linked to its inputs, so you can change
 a source and compare the new answer.
 
-These instructions apply to the current source build. Earlier releases,
-including 1.2.7, predate editable projects.
+[Download SignalShow 1.3.0](https://github.com/Nuthatch-Inc/SignalShow-Java/releases/tag/v1.3.0)
+for Windows x64, Mac with Apple silicon or Java 25 and later. The
+[release notes](docs/releases/1.3.0.md) introduce editable projects,
+new operations and how to exchange complex samples with Chirplet.
+You need version 1.3.0 or later to open an editable project from this release.
 
 ## Try a signal
 
