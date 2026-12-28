@@ -1,16 +1,23 @@
 # SignalShow Java audit
 
-## Active scope
+## Current release
 
-December 17–18. Juliet requested a continuing usability, performance and
-mathematics audit, the earlier Chirplet parity recommendations, local check-ins
-on main and a release report. Juliet is using the computer again. Continue in
-the background only with headless Java and no visible windows or audio.
-No publication requested. Baseline `23e18e7`.
-`check_usage: true`. At 10:29 Pacific December 18 the weekly allowance had
-45% remaining. Follow the Continuous Audit usage procedure in
-`nuthatch-desktop/.github/skills/continuous_audit/continuous_audit.md`
-in the sibling checkout.
+[SignalShow 1.3.0](https://github.com/Nuthatch-Inc/SignalShow-Java/releases/tag/v1.3.0)
+was published on December 28, 2026 from `92a55a9`. The [release notes](docs/releases/1.3.0.md)
+describe the new features and mathematical changes since 1.2.7. The
+[release verification](docs/audit/evidence/2026-12-28-release.md) covers the
+2,918 local tests, both installer builds, five sample exchanges with Chirplet
+and all four public downloads. The release tag stays on the tested source.
+
+The two remaining platform scenarios require interactive testing on Windows.
+At the next code audit, compare the limits shown in numeric editors with the
+values retained after saving and reopening a project.
+
+## December 17–18 audit
+
+The audit started at `23e18e7` and covered usability, performance, mathematics
+and comparisons with Chirplet. The team kept these changes on main for testing
+until the December 28 release.
 
 The [first project build](docs/audit/evidence/2026-12-18-projects.md) at
 `0c4389e` passed 1,802 tests. The [second local build](docs/audit/evidence/2026-12-18-division-cepstrum.md)
@@ -210,7 +217,7 @@ clipping, additional displayed equations and native acceptance remain separate.
 `check_usage: true`; weekly 78% remaining at resumption, 76% at handoff.
 
 
-October 15 publication complete: **1.2.7** is the latest GitHub release from main,
+On October 15, GitHub published **1.2.7** from main,
 including BUG-060–070. The clean local package passes 1,256 tests; both platform
 CI builds and extracted installer payloads pass. All four public assets, hashes
 and the latest-release link are verified. See
@@ -391,7 +398,7 @@ exhausted memory, corrupted files or long endurance tests. Long soak tests remai
 manual unless specifically requested. Memory measurements must identify heap
 settings, dimensions, channels, operations, retained documents and hardware.
 
-## Current continuation
+## October 14 follow-up
 
 Juliet published the math-audit branch at `a576f27` on October 14. The subsequent
 follow-up corrects Clear/rebuild ownership, group boundaries and consecutive
@@ -406,11 +413,11 @@ unfixed. The targeted source/creation/calculator queue is complete. Broader
 parameter combinations, lower-priority labels, and Windows interactive testing
 remain distinct follow-up work. No test app is open and no audit process is
 running; existing user servers are preserved. The fixes are committed on main and
-published as the latest 1.2.6 release with clean Mac/Windows installers and a JAR.
+published as version 1.2.6 with clean Mac/Windows installers and a JAR.
 All 1,130 tests pass locally and in both platform builds; public downloads and
 checksums were verified. Develop directly on main for subsequent work.
 
-## Current verified baseline
+## Earlier test results through version 1.2.6
 
 The original 195 tests passed on macOS/JDK 25. Thirty new checks of actual
 FunctionFactory/operation classes and Swing parameter editors exposed six failing
